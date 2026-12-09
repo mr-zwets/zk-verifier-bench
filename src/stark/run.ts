@@ -1,8 +1,10 @@
 // Plan runner (HARNESS-CHANGES task 6). One run = one statement, one proof and the transactions an
 // entry builds for it (RULES, "Words used below").
 //
-//   buildRun     funding outputs -> a funding transaction -> the plan's transactions, each spending real
+//   planSpec     the plan and the encoder's answer -> a run spec (what fixes every transaction)
+//   assembleRun  funding outputs -> a funding transaction -> the spec's transactions, each spending real
 //                outpoints (the id of the funding transaction or of an earlier plan transaction)
+//   buildRun     both steps
 //   evaluateRun  every input on the regime's standard and consensus VM, whole-transaction verification
 //                on both, bytes, op-cost, hash iterations
 //
@@ -18,7 +20,7 @@ import {
   encodeTransactionOutput, hash256, hashTransactionUiOrder, sha256,
   type Output, type TransactionCommon,
 } from '@bitauth/libauth';
-import { createRealVm, createRealVmTxv5, createStandardVm, createStandardVmTxv5, lockingEnvelope, type LockingEnvelope } from '../harness/vm.js';
+import { createLoosenedVm, createRealVm, createRealVmTxv5, createStandardVm, createStandardVmTxv5, lockingEnvelope, type LockingEnvelope } from '../harness/vm.js';
 import type { LoadedEntry } from './entry.js';
 import {
   bytesToHex, candidate, hashIterationLimit, hexToBytes, opCostBudget,
@@ -67,11 +69,50 @@ export function declaredLockings(entry: LoadedEntry): Map<string, { code: string
  * Index 1, so that it is not a token genesis input. */
 export const FUNDING_BASE_OUTPOINT = { hash: sha256.hash(new TextEncoder().encode('verifier.cash stark harness: funding source v1')), index: 1 };
 
+/** The outpoint base of inputs the harness adds in a tamper (G-chain, "adding an input"). Not part of
+ * any honest run. Index 1 and up, so that it is not a token genesis input. */
+export const EXTRA_INPUT_TXID = sha256.hash(new TextEncoder().encode('verifier.cash stark harness: extra input v1'));
+
+/** Where an input's coin comes from: funding output `index`, output `vout` of plan transaction `tx`,
+ * or (tampers only) an output the harness makes up at its own outpoint. */
+export type SpecSource =
+  | { kind: 'funding'; index: number }
+  | { kind: 'tx'; tx: number; vout: number }
+  | { kind: 'extra'; outpointIndex: number; output: Output };
+export interface SpecInput {
+  source: SpecSource;
+  unlocking: Uint8Array;
+}
+export interface SpecTx {
+  verdict: boolean;
+  inputs: SpecInput[];
+  outputs: Output[];
+}
+/**
+ * Everything that fixes the transactions of one run, before any transaction id exists. An honest run's
+ * spec comes from the plan and the encoder's answer (`planSpec`). The gates edit a copy of it (drop an
+ * input, change an output, ...) and assemble it again, so a tampered run is built by the same code as
+ * an honest one.
+ */
+export interface RunSpec {
+  regimeName: string;
+  regime: Regime;
+  fixed: Benchmark['transaction'];
+  fundingOutputs: Output[];
+  /** the declared code item and wrap of each funding output */
+  fundingCode: { code: string; wrap: Wrap }[];
+  /** token categories the funding transaction creates */
+  fundingCategories: string[];
+  /** every locking the entry may create or spend (hex) -> the code item it wraps */
+  declared: Map<string, { code: string; wrap: Wrap }>;
+  txs: SpecTx[];
+}
+
 export interface BuiltSource {
-  /** `funding:<i>` or `tx:<k>:<vout>` */
+  /** `funding:<i>`, `tx:<k>:<vout>` or `extra:<n>` */
   from: string;
   output: Output;
-  /** the declared code item the spent locking wraps */
+  /** the declared code item the spent locking wraps (`(harness)` for an input a tamper added) */
   code: string;
   wrap: Wrap;
   envelope: LockingEnvelope;
@@ -89,50 +130,25 @@ export interface BuiltTx {
 export interface BuiltRun {
   regimeName: string;
   regime: Regime;
+  spec: RunSpec;
   funding: { transaction: TransactionCommon; encoded: Uint8Array; txid: Uint8Array; outputs: Output[]; outputBytes: number[] };
   txs: BuiltTx[];
 }
 
-const sourceName = (s: PlanSource) => (s.kind === 'funding' ? `funding:${s.index}` : `tx:${s.tx}:${s.vout}`);
+const sourceName = (s: SpecSource) => (s.kind === 'funding' ? `funding:${s.index}` : s.kind === 'tx' ? `tx:${s.tx}:${s.vout}` : `extra:${s.outpointIndex}`);
 
 /**
- * Build the funding transaction and the plan's transactions for one statement.
+ * The spec of an honest run: the plan's graph, the encoder's unlockings and outputs.
  * `statementOutputs` become the outputs of the verdict transaction, unchanged (RULES §2.1).
- * `encoded` is the encoder's answer: the unlocking of every input and the outputs of the other
- * transactions.
+ * Refuses (gate `plan`) an answer that does not fit the plan.
  */
-export function buildRun(entry: LoadedEntry, benchmark: Benchmark, statementOutputs: OutputJson[], encoded: EncodeResponse): BuiltRun {
+export function planSpec(entry: LoadedEntry, benchmark: Benchmark, statementOutputs: OutputJson[], encoded: EncodeResponse): RunSpec {
   const { plan } = entry;
-  const regime = benchmark.regimes[plan.board.regime]!;
-  const fixed = benchmark.transaction;
-  const lockings = declaredLockings(entry);
+  const declared = declaredLockings(entry);
   if (encoded.txs.length !== plan.txs.length) throw candidate('plan', `encode() returned ${encoded.txs.length} transaction(s), the plan has ${plan.txs.length}`);
-
-  // funding outputs, and one transaction that creates them. A token category is minted there by
-  // spending an outpoint whose transaction id is the category and whose index is 0 (a token genesis).
-  const fundingOutputs: Output[] = plan.funding.map((f) => ({
-    lockingBytecode: wrapCode(entry.code.get(f.code)!, f.wrap),
-    valueSatoshis: f.valueSats,
-    ...(f.token ? { token: tokenFromJson(f.token) } : {}),
-  }));
-  const categories = [...new Set(plan.funding.flatMap((f) => (f.token ? [f.token.category] : [])))];
-  const fundingTx: TransactionCommon = {
-    version: fixed.version,
-    locktime: fixed.locktime,
-    inputs: [
-      { outpointTransactionHash: FUNDING_BASE_OUTPOINT.hash, outpointIndex: FUNDING_BASE_OUTPOINT.index, sequenceNumber: fixed.sequenceNumber, unlockingBytecode: new Uint8Array(0) },
-      ...categories.map((c) => ({ outpointTransactionHash: hexToBytes(c), outpointIndex: 0, sequenceNumber: fixed.sequenceNumber, unlockingBytecode: new Uint8Array(0) })),
-    ],
-    outputs: fundingOutputs,
-  };
-  const fundingEncoded = encodeTransaction(fundingTx);
-  const fundingTxid = hashTransactionUiOrder(fundingEncoded);
-
-  const txs: BuiltTx[] = [];
-  plan.txs.forEach((ptx, k) => {
+  const txs: SpecTx[] = plan.txs.map((ptx, k) => {
     const enc = encoded.txs[k]!;
     if (enc.unlockings.length !== ptx.inputs.length) throw candidate('plan', `transaction ${k}: encode() returned ${enc.unlockings.length} unlocking(s), the plan has ${ptx.inputs.length} input(s)`);
-
     let outputs: Output[];
     if (ptx.verdict) {
       if (enc.outputs !== undefined) throw candidate('plan', `transaction ${k} is the verdict: its outputs are the statement's, encode() must not return any (RULES §2.1)`);
@@ -140,50 +156,108 @@ export function buildRun(entry: LoadedEntry, benchmark: Benchmark, statementOutp
     } else {
       if (!enc.outputs || enc.outputs.length === 0) throw candidate('plan', `transaction ${k}: encode() returned no outputs for a transaction that is not the verdict`);
       enc.outputs.forEach((o, j) => {
-        if (!lockings.has(o.lockingBytecode)) throw candidate('plan', `transaction ${k} output ${j}: the locking does not wrap a declared code item (RULES §3)`);
+        if (!declared.has(o.lockingBytecode)) throw candidate('plan', `transaction ${k} output ${j}: the locking does not wrap a declared code item (RULES §3)`);
       });
       outputs = enc.outputs.map(outputFromJson);
     }
+    return { verdict: ptx.verdict, outputs, inputs: ptx.inputs.map((src: PlanSource, i) => ({ source: src, unlocking: hexToBytes(enc.unlockings[i]!) })) };
+  });
+  return {
+    regimeName: plan.board.regime,
+    regime: benchmark.regimes[plan.board.regime]!,
+    fixed: benchmark.transaction,
+    // a token category is minted by the funding transaction (assembleRun)
+    fundingOutputs: plan.funding.map((f) => ({
+      lockingBytecode: wrapCode(entry.code.get(f.code)!, f.wrap),
+      valueSatoshis: f.valueSats,
+      ...(f.token ? { token: tokenFromJson(f.token) } : {}),
+    })),
+    fundingCode: plan.funding.map((f) => ({ code: f.code, wrap: f.wrap })),
+    fundingCategories: [...new Set(plan.funding.flatMap((f) => (f.token ? [f.token.category] : [])))],
+    declared,
+    txs,
+  };
+}
 
+/**
+ * Build the funding transaction and the transactions of a spec, each spending real outpoints (the id
+ * of the funding transaction or of an earlier transaction of the run).
+ */
+export function assembleRun(spec: RunSpec): BuiltRun {
+  const { fixed, fundingOutputs } = spec;
+  // one transaction creates the funding outputs. A token category is minted there by spending an
+  // outpoint whose transaction id is the category and whose index is 0 (a token genesis).
+  const fundingTx: TransactionCommon = {
+    version: fixed.version,
+    locktime: fixed.locktime,
+    inputs: [
+      { outpointTransactionHash: FUNDING_BASE_OUTPOINT.hash, outpointIndex: FUNDING_BASE_OUTPOINT.index, sequenceNumber: fixed.sequenceNumber, unlockingBytecode: new Uint8Array(0) },
+      ...spec.fundingCategories.map((c) => ({ outpointTransactionHash: hexToBytes(c), outpointIndex: 0, sequenceNumber: fixed.sequenceNumber, unlockingBytecode: new Uint8Array(0) })),
+    ],
+    outputs: fundingOutputs,
+  };
+  const fundingEncoded = encodeTransaction(fundingTx);
+  const fundingTxid = hashTransactionUiOrder(fundingEncoded);
+
+  const txs: BuiltTx[] = [];
+  spec.txs.forEach((stx, k) => {
     const sources: BuiltSource[] = [];
-    const inputs = ptx.inputs.map((src, i) => {
-      let output: Output, outpointTransactionHash: Uint8Array, outpointIndex: number;
+    const inputs = stx.inputs.map((input, i) => {
+      const src = input.source;
+      let output: Output, outpointTransactionHash: Uint8Array, outpointIndex: number, wrapped: { code: string; wrap: Wrap };
       if (src.kind === 'funding') {
-        output = fundingOutputs[src.index]!;
+        const o = fundingOutputs[src.index];
+        if (!o) throw candidate('plan', `transaction ${k} input ${i}: funding output ${src.index} does not exist`);
+        output = o;
         outpointTransactionHash = fundingTxid;
         outpointIndex = src.index;
-      } else {
-        const prev = txs[src.tx]!;
+        wrapped = spec.fundingCode[src.index]!;
+      } else if (src.kind === 'tx') {
+        const prev = txs[src.tx];
+        if (!prev) throw candidate('plan', `transaction ${k} input ${i}: transaction ${src.tx} is not an earlier transaction`);
         const o = prev.transaction.outputs[src.vout];
         if (!o) throw candidate('plan', `transaction ${k} input ${i}: transaction ${src.tx} has no output ${src.vout} (it has ${prev.transaction.outputs.length})`);
         output = o;
         outpointTransactionHash = prev.txid;
         outpointIndex = src.vout;
+        // outputs of an honest run wrap a declared item (planSpec); a tampered output may not
+        wrapped = spec.declared.get(bytesToHex(output.lockingBytecode)) ?? { code: '(undeclared)', wrap: 'p2s' };
+      } else {
+        output = src.output;
+        outpointTransactionHash = EXTRA_INPUT_TXID;
+        outpointIndex = src.outpointIndex;
+        wrapped = { code: '(harness)', wrap: 'p2s' };
       }
-      // funding lockings wrap a declared item by construction, outputs of earlier transactions were checked above
-      const declared = lockings.get(bytesToHex(output.lockingBytecode))!;
-      const fundingWrap = src.kind === 'funding' ? { code: plan.funding[src.index]!.code, wrap: plan.funding[src.index]!.wrap } : declared;
-      sources.push({ from: sourceName(src), output, code: fundingWrap.code, wrap: fundingWrap.wrap, envelope: lockingEnvelope(output.lockingBytecode) });
-      return { outpointTransactionHash, outpointIndex, sequenceNumber: fixed.sequenceNumber, unlockingBytecode: hexToBytes(enc.unlockings[i]!) };
+      sources.push({ from: sourceName(src), output, code: wrapped.code, wrap: wrapped.wrap, envelope: lockingEnvelope(output.lockingBytecode) });
+      return { outpointTransactionHash, outpointIndex, sequenceNumber: fixed.sequenceNumber, unlockingBytecode: input.unlocking };
     });
-    const transaction: TransactionCommon = { version: fixed.version, locktime: fixed.locktime, inputs, outputs };
+    const transaction: TransactionCommon = { version: fixed.version, locktime: fixed.locktime, inputs, outputs: stx.outputs };
     const bytes = encodeTransaction(transaction);
-    txs.push({ index: k, verdict: ptx.verdict, transaction, sourceOutputs: sources.map((s) => s.output), sources, encoded: bytes, txid: hashTransactionUiOrder(bytes) });
+    txs.push({ index: k, verdict: stx.verdict, transaction, sourceOutputs: sources.map((s) => s.output), sources, encoded: bytes, txid: hashTransactionUiOrder(bytes) });
   });
 
   return {
-    regimeName: plan.board.regime,
-    regime,
+    regimeName: spec.regimeName,
+    regime: spec.regime,
+    spec,
     funding: { transaction: fundingTx, encoded: fundingEncoded, txid: fundingTxid, outputs: fundingOutputs, outputBytes: fundingOutputs.map((o) => encodeTransactionOutput(o).length) },
     txs,
   };
 }
 
+/**
+ * Build the funding transaction and the plan's transactions for one statement.
+ * `encoded` is the encoder's answer: the unlocking of every input and the outputs of the other
+ * transactions.
+ */
+export const buildRun = (entry: LoadedEntry, benchmark: Benchmark, statementOutputs: OutputJson[], encoded: EncodeResponse): BuiltRun =>
+  assembleRun(planSpec(entry, benchmark, statementOutputs, encoded));
+
 // ---------------------------------------------------------------------------------------------
 // evaluate
 // ---------------------------------------------------------------------------------------------
 
-type Vm = ReturnType<typeof createRealVm>;
+export type Vm = ReturnType<typeof createRealVm>;
 const vmCache = new Map<VmProfile, { standard: Vm; consensus: Vm }>();
 /** The standard (relay) and consensus VM of a regime: the existing profiles of src/harness/vm.ts. */
 export function regimeVms(profile: VmProfile): { standard: Vm; consensus: Vm } {
@@ -193,6 +267,17 @@ export function regimeVms(profile: VmProfile): { standard: Vm; consensus: Vm } {
     vmCache.set(profile, v);
   }
   return v;
+}
+
+let free: Vm | undefined;
+/**
+ * The limit-free consensus VM (src/harness/vm.ts `createLoosenedVm`): the BCH 2026 instruction set in
+ * consensus mode with every resource ceiling lifted (bytecode and stack item length, op-cost, hash
+ * iterations, stack depth). A script that fails here fails a check, not a limit: RULES §6 counts a
+ * rejection only on this VM. Both regimes run the same instruction set, so one VM serves both.
+ */
+export function freeVm(): Vm {
+  return (free ??= createLoosenedVm() as Vm);
 }
 
 /** Bytes of all-zero data pushes of an unlocking, push opcodes included: the harness's existing
@@ -264,7 +349,7 @@ export interface RunResult {
   accepted: boolean;
 }
 
-function verdict(vm: Vm, program: { inputIndex: number; sourceOutputs: Output[]; transaction: TransactionCommon }): VmVerdict {
+export function verdict(vm: Vm, program: { inputIndex: number; sourceOutputs: Output[]; transaction: TransactionCommon }): VmVerdict {
   const state = vm.evaluate(program);
   const ok = vm.stateSuccess(state);
   return { accepted: ok === true, ...(ok === true ? {} : { error: ok }), opCost: state.metrics.operationCost, hashIterations: state.metrics.hashDigestIterations };

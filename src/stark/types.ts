@@ -23,6 +23,21 @@ export class StarkFailure extends Error {
     this.gate = gate;
   }
 }
+/** One thing a gate found wrong. A gate passes when it has no finding. */
+export interface Finding {
+  gate: FailGate;
+  /** the run (vector name) the finding belongs to, if it belongs to one */
+  run?: string;
+  tx?: number;
+  input?: number;
+  detail: string;
+  /**
+   * G-standard and G-opcost only: who else enforces the rule that was broken. `vm`: the regime's VM
+   * rejects the input for it. `verify`: libauth's whole-transaction relay check fails for it. G-accept
+   * uses this to leave such a rejection to the gate that owns the cause. Absent: only this gate checks it.
+   */
+  enforcedBy?: 'vm' | 'verify';
+}
 export const candidate = (gate: FailGate, detail: string) => new StarkFailure('candidate', gate, detail);
 export const infrastructure = (gate: FailGate, detail: string) => new StarkFailure('infrastructure', gate, detail);
 
