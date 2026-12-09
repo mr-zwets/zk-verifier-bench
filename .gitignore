@@ -7,3 +7,6 @@ data/**/*.hex
 data/**/*.asm
 data/**/*.meta.json
 __pycache__/
+
+# STARK harness: prover binary and proofs of fresh statements (regenerable, see src/stark/prover.ts)
+/.cache/

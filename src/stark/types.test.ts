@@ -95,3 +95,24 @@ test('an encoder answer is checked field by field', () => {
     { txs: [{ unlockings: [], outputs: [{ lockingBytecode: '6a', valueSatoshis: '1', token: { category: '11' } }] }] },
   ]) assert.throws(() => validateEncodeResponse(bad), SchemaError, JSON.stringify(bad));
 });
+
+test('the registry names the pinned prover, the calculator and the statement package', () => {
+  assert.equal(b.prover.crate, 'pq-stark-batch-prover');
+  assert.match(b.prover.srcSha256, /^[0-9a-f]{64}$/);
+  assert.deepEqual(b.calc, { script: 'calc/stark_bits.py', version: '1.0.0' });
+  assert.equal(b.categories['private-spend']!.package, 'statements/private-spend');
+  assert.equal(b.categories['general-program']!.package, undefined);
+  for (const [name, set] of Object.entries(b.sets)) assert.equal(set.vk, `statements/private-spend/vk/${name}.json`);
+  const bad: [string, (x: any) => void][] = [
+    ['no prover', (x) => { delete x.prover; }],
+    ['a short source hash', (x) => { x.prover.srcSha256 = 'abcd'; }],
+    ['an unknown prover key', (x) => { x.prover.url = 'https://example.org'; }],
+    ['a calculator outside stark/', (x) => { x.calc.script = '../calc.py'; }],
+    ['an absolute package path', (x) => { x.categories['private-spend'].package = '/tmp/statements'; }],
+  ];
+  for (const [name, mutate] of bad) {
+    const x = raw();
+    mutate(x);
+    assert.throws(() => validateBenchmark(x), SchemaError, name);
+  }
+});

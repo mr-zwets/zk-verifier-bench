@@ -106,6 +106,13 @@ export function uintBig(x: unknown, path: string, max?: bigint): bigint {
   return v;
 }
 
+/** A path below stark/: no absolute path, no `..`. */
+export function relPath(x: unknown, path: string): string {
+  const s = str(x, path);
+  if (s === '' || s.startsWith('/') || s.split('/').some((part) => part === '' || part === '.' || part === '..')) throw new SchemaError(path, 'expected a relative path without "." or ".."');
+  return s;
+}
+
 export const hexToBytes = (h: string): Uint8Array => Uint8Array.from(Buffer.from(h, 'hex'));
 export const bytesToHex = (b: Uint8Array): string => Buffer.from(b).toString('hex');
 
@@ -124,6 +131,8 @@ export interface Category {
   open: boolean;
   zeroKnowledgeRequired: boolean;
   publicValues: number | null;
+  /** directory of the statement package (SPEC, tree, vk, public vectors), relative to stark/. Absent for a closed category. */
+  package?: string;
 }
 export interface Regime {
   ranked: boolean;
@@ -173,21 +182,26 @@ export interface Benchmark {
     encoder: { startupMs: number; perCallMs: number; memoryMb: number; outputBytes: number };
   };
   powCapBitsPerSite: number;
+  /** the pinned prover of the fixed-proof tier; a binary is identified by `srcSha256` */
+  prover: { crate: string; version: string; plonky3: string; srcSha256: string; repo: string; path: string; commit: string; referenceBinarySha256: string };
+  /** the security calculator, path relative to stark/ */
+  calc: { script: string; version: string };
   transaction: { version: number; locktime: number; sequenceNumber: number };
 }
 
 export function validateBenchmark(x: unknown): Benchmark {
   const p = 'benchmark.json';
-  const top = obj(x, p, ['schema', 'rulesVersion', 'categories', 'tiers', 'regimes', 'floors', 'sets', 'counts', 'limits', 'powCapBitsPerSite', 'transaction'], ['note', 'setFamilies']);
+  const top = obj(x, p, ['schema', 'rulesVersion', 'categories', 'tiers', 'regimes', 'floors', 'sets', 'counts', 'limits', 'powCapBitsPerSite', 'prover', 'calc', 'transaction'], ['note', 'setFamilies']);
   if (top.schema !== 'stark-benchmark-v1') throw new SchemaError(`${p}.schema`, 'expected "stark-benchmark-v1"');
   const rulesVersion = str(top.rulesVersion, `${p}.rulesVersion`);
 
   const categories: Record<string, Category> = {};
   for (const [k, v] of record(top.categories, `${p}.categories`)) {
     const q = `${p}.categories.${k}`;
-    const c = obj(v, q, ['statement', 'open', 'zeroKnowledgeRequired', 'publicValues']);
+    const c = obj(v, q, ['statement', 'open', 'zeroKnowledgeRequired', 'publicValues'], ['package']);
     categories[k] = { statement: str(c.statement, `${q}.statement`), open: bool(c.open, `${q}.open`), zeroKnowledgeRequired: bool(c.zeroKnowledgeRequired, `${q}.zeroKnowledgeRequired`),
-      publicValues: c.publicValues === null ? null : int(c.publicValues, `${q}.publicValues`, 0, 1 << 16) };
+      publicValues: c.publicValues === null ? null : int(c.publicValues, `${q}.publicValues`, 0, 1 << 16),
+      ...(c.package !== undefined ? { package: relPath(c.package, `${q}.package`) } : {}) };
   }
 
   const tiersIn = obj(top.tiers, `${p}.tiers`, TIERS);
@@ -236,6 +250,8 @@ export function validateBenchmark(x: unknown): Benchmark {
   const l = obj(top.limits, `${p}.limits`, ['entryFiles', 'entryBytes', 'scorerThreads', 'scorerMemoryGb', 'scorerMinutes', 'proverMinutes', 'openPrsPerAccountPerBoard', 'encoder']);
   const e = obj(l.encoder, `${p}.limits.encoder`, ['startupMs', 'perCallMs', 'memoryMb', 'outputBytes'], ['note']);
   const t = obj(top.transaction, `${p}.transaction`, ['version', 'locktime', 'sequenceNumber'], ['note']);
+  const pr = obj(top.prover, `${p}.prover`, ['crate', 'version', 'plonky3', 'srcSha256', 'repo', 'path', 'commit', 'referenceBinarySha256'], ['note']);
+  const ca = obj(top.calc, `${p}.calc`, ['script', 'version'], ['note']);
   return {
     schema: 'stark-benchmark-v1', rulesVersion, categories, tiers, regimes, floors, sets,
     counts: { public: int(c.public, `${p}.counts.public`, 1), fresh: int(c.fresh, `${p}.counts.fresh`), promotion: int(c.promotion, `${p}.counts.promotion`) },
@@ -247,11 +263,19 @@ export function validateBenchmark(x: unknown): Benchmark {
       encoder: { startupMs: int(e.startupMs, `${p}.limits.encoder.startupMs`, 1), perCallMs: int(e.perCallMs, `${p}.limits.encoder.perCallMs`, 1), memoryMb: int(e.memoryMb, `${p}.limits.encoder.memoryMb`, 16), outputBytes: int(e.outputBytes, `${p}.limits.encoder.outputBytes`, 1) },
     },
     powCapBitsPerSite: int(top.powCapBitsPerSite, `${p}.powCapBitsPerSite`, 0, 64),
+    prover: {
+      crate: str(pr.crate, `${p}.prover.crate`), version: str(pr.version, `${p}.prover.version`), plonky3: hexStr(pr.plonky3, `${p}.prover.plonky3`, 20),
+      srcSha256: hexStr(pr.srcSha256, `${p}.prover.srcSha256`, 32), repo: str(pr.repo, `${p}.prover.repo`), path: str(pr.path, `${p}.prover.path`),
+      commit: str(pr.commit, `${p}.prover.commit`), referenceBinarySha256: hexStr(pr.referenceBinarySha256, `${p}.prover.referenceBinarySha256`, 32),
+    },
+    calc: { script: relPath(ca.script, `${p}.calc.script`), version: str(ca.version, `${p}.calc.version`) },
     transaction: { version: int(t.version, `${p}.transaction.version`, 1, 2), locktime: int(t.locktime, `${p}.transaction.locktime`, 0, 0xffffffff), sequenceNumber: int(t.sequenceNumber, `${p}.transaction.sequenceNumber`, 0, 0xffffffff) },
   };
 }
 
 export const BENCHMARK_PATH = fileURLToPath(new URL('../../stark/benchmark.json', import.meta.url));
+/** The stark/ directory of this checkout: paths in benchmark.json are relative to it. */
+export const STARK_DIR = fileURLToPath(new URL('../../stark/', import.meta.url));
 
 /** Read and check stark/benchmark.json. A broken registry is the harness's fault. */
 export function loadBenchmark(path: string = BENCHMARK_PATH): Benchmark {

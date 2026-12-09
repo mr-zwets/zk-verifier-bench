@@ -1,0 +1,32 @@
+{
+ "schema": "stark-calc-input-v1",
+ "note": "Example of the open-system input: M1 under Z128 cap 5, declared by hand. It gives the same figures as --vk on the registered set.",
+ "name": "example-m1-z128-cap5",
+ "module": "fri-deep",
+ "field": "goldilocks",
+ "extensionDegree": 3,
+ "hash": "sha256",
+ "digestBytes": 32,
+ "fri": {
+  "logBlowup": 9,
+  "maxLogArity": 3,
+  "logFinalPolyLen": 8,
+  "queries": 24,
+  "capHeight": 5,
+  "powBits": { "lookup": 0, "ood": 0, "batch": 20, "commit": 2, "query": 24 }
+ },
+ "zk": { "declared": "yes", "randomCodewords": 3, "saltElements": 2 },
+ "tables": [
+  { "name": "m1", "logN": 10, "width": 17, "opensNext": true, "preprocessedWidth": 0, "preprocessedNext": false,
+    "constraints": 53, "maxDegree": 4, "lookups": 0, "interactionsPerRow": 0, "busWidth": 0, "publicValues": 12, "periodic": 11 }
+ ],
+ "transcriptOrder": ["ali", "deep", "batch", "fold1", "query"],
+ "theorems": {
+  "ali": "[ADK] Thm 2 item 1",
+  "deep": "[ADK] Thm 2 item 2",
+  "batch": "[BCIKS20] Thm 7.2 (powers batching, BATCHING-PROOF.md)",
+  "fold1": "[BCIKS20] Lemma 8.2 with Thm 7.2/7.4 ([ADK] Thm 2 item 4)",
+  "query": "[ADK] Thm 2 item 5",
+  "digest": "[BGKTTZ] Cor. 5"
+ }
+}

@@ -4,7 +4,7 @@
   "note": "Machine-readable form of stark/RULES.md §1, §2 and §5. The rules text wins where they disagree. Every figure is a proposal until the rules leave draft.",
 
   "categories": {
-    "private-spend": { "statement": "private-spend/M1", "open": true, "zeroKnowledgeRequired": true, "publicValues": 12 },
+    "private-spend": { "statement": "private-spend/M1", "open": true, "zeroKnowledgeRequired": true, "publicValues": 12, "package": "statements/private-spend" },
     "general-program": { "statement": "general-program/G1", "open": false, "zeroKnowledgeRequired": false, "publicValues": null }
   },
 
@@ -79,6 +79,20 @@
   },
 
   "powCapBitsPerSite": 28,
+
+  "prover": {
+    "note": "The pinned prover of the fixed-proof tier (HARNESS-CHANGES tasks 1-3). srcSha256 is what the harness requires of a binary (`pq-stark-batch-prover version`). The binary hash is the reference build only: another compiler gives another file. `commit` is on branch wip/stark-bench-data of bch-zk-verifiers, not on main yet.",
+    "crate": "pq-stark-batch-prover",
+    "version": "0.1.0",
+    "plonky3": "0d803737b681774186cd283b1fd2d8e493655c82",
+    "srcSha256": "365def0228d5d585afb05db486381cd639d3c3a8953c632f523a8fb0305dab35",
+    "repo": "bch-zk-verifiers",
+    "path": "stark/plonky3-batch/prover",
+    "commit": "9dd83a6",
+    "referenceBinarySha256": "811e5af0ddd8e8a2171a46a66ee782652d093f372b72f85625f666e96115a60a"
+  },
+
+  "calc": { "script": "calc/stark_bits.py", "version": "1.0.0" },
 
   "transaction": {
     "note": "Fields the plan runner fixes for every plan transaction. See stark/DEVIATIONS.md.",
