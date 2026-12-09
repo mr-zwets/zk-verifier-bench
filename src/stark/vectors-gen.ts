@@ -21,6 +21,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { missingRoundTerms, runCalculator } from './calc.js';
 import { openProver, proveDefects, proveStatement, writeRawVk, writeTree, type Prover } from './prover.js';
 import { loadReference, type Reference } from './reference.js';
@@ -202,7 +203,8 @@ async function main(): Promise<number> {
   return report(checkManifest(dir));
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()!)) {
+// only when this file is the command: fresh.ts and declared.ts import it
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().then((code) => process.exit(code), (e) => {
     if (e instanceof StarkFailure) console.error(`${e.failClass} failure at ${e.gate}: ${e.message}`); else console.error(e);
     process.exit(2);

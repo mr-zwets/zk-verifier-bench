@@ -267,7 +267,7 @@ What they cover and what they leave (the table per check is `DEVIATIONS.md` §24
 | each PoW check | yes: one per site that has bits |
 | the folded value against the final polynomial | yes: `fold` |
 | the reduced opening (DEEP and batching arithmetic) | yes: `deep` |
-| one constraint among many (a DAG that is not the whole AIR) | only if a changed cell violates nothing else: three cells violate 9 or 10 of the base constraints each |
+| one constraint among many (M1 has 53; a DAG that is not the whole AIR) | only if a changed cell violates nothing that is kept: each of the three cells gives 9 or 10 nonzero constraint values |
 | a range check (NF lane < p, challenge sample < p, inverse hints), ζ outside the trace domain, unreduced-lane arithmetic | no |
 
 So a script that drops the whole constraint check, a PoW check or the fold comparison now fails
@@ -402,7 +402,7 @@ Bounding the work:
    failed PR and the per-account PR limit are done by hand. The BCHN run (task 15) is built for plans
    of one transaction without a baked token category.
 2. No row is reviewed. The baseline lacks an independent reviewer, the promotion set and a bound on
-   per-input op-cost (measured 90.40 to 91.02 % of the budget). Its BCHN run agrees on the 40 runs of
+   per-input op-cost (measured: worst input 91.01 % of the budget). Its BCHN run agrees on the 40 runs of
    its score (`DEVIATIONS.md` §22); the promotion set, once it exists, needs the run again.
 3. G1 needs the maintainer's approval before any vector work.
 4. Prover determinism is checked at 1, 3, 4 and 6 threads on one machine and one compiler, not across

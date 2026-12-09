@@ -22,7 +22,9 @@ Section 17 was added with task 13 (`export.ts`, the `stark` section of `results.
 Section 18 is the rules-and-gates review. Section 19 is the fix phase after it, with the declared
 parameter sets of RULES §2.3 (`declared.ts`). Section 20 is the integration of the sandbox worker and
 the candidate entry. Section 21 is the independent review before the merge. Section 22 is the BCHN
-run of task 15 (`node-check.ts`, `bchn.ts`).
+run of task 15 (`node-check.ts`, `bchn.ts`). Section 23 is triage (task 16). Section 24 is the fix
+phase after §21: the defective proofs (task 18), the node check and the declared-set record in the
+export. Figures in §16 to §22 are those of their day; the scores of both entries were made again in §24.
 
 ## 1. Entry format
 
@@ -1521,7 +1523,7 @@ could not run (no such ref, no common ancestor, not a repository). 17 tests in
    fetched ref, and the PR branch is never checked out. No machine enforces this.
 3. *Who owns an entry.* Git does not say who wrote a commit. A change to an existing entry is
    refused by default; `--own-entry` is the maintainer's statement that the author is the entrant.
-4. *Hidden files* are refused by triage and not by the loader (`entry.ts`), which the entrant's own
+4. *Hidden files* (changed in §24.7: the loader refuses them too) are refused by triage and not by the loader (`entry.ts`), which the entrant's own
    scoring run uses. An entry with a `.gitattributes` scores locally and is refused at triage. Reason:
    such files change what git and tools do with the directory, and an entry has no use for them.
 5. *The limits count the entry's own files.* Before this change the loader counted `score.json`,
@@ -1564,3 +1566,158 @@ used); `pnpm stark:triage origin/main` with that exact ref.
    only in the strict sandbox, in a runner that is thrown away.
 2. The PR limit per account and closing a failed PR are by hand.
 3. `node-check.json` is still not in the export or on the site (§22.5 item 1).
+
+## 24. Fix phase after the independent review: defective proofs, and what else changed (2026-12-09)
+
+This section records what was done about the findings of §21, of the candidate's soundness review
+(bch-zk-verifiers `SOUNDNESS-T8-ADDENDUM-1.md` §14), of the site review, and about the open items of
+§22 and §23. Nothing was decided by the maintainer in between: three rules changes of this day wait
+for his confirmation (24.9).
+
+**24.1 The finding.** §21.1: no rejection case depended on the constraint check at ζ, on a PoW check,
+or on the comparison with the final polynomial, because every case was a blind edit of a valid proof
+and a blind edit changes the transcript. A script without its algebra passed every gate. §21.2 named
+the remedy (vectors that one check alone rejects) and left it to the maintainer, because such a vector
+is accepted by exactly the scripts that lack the check.
+
+**24.2 What was built.** The pinned prover has a `defects` command (bch-zk-verifiers
+`stark/plonky3-batch/prover/src/defect.rs`, `BENCH.md` "Defective proofs"; commits `f9eff49` and
+`61ba73f` on `wip/stark-candidate`). For one statement it makes the honest proof and eight proofs with one
+deviation each:
+
+| kind | deviation of the prover | the one check that fails | Plonky3 `verify_batch` | reference verifier |
+|---|---|---|---|---|
+| `witness#0`, `#1`, `#2` | one trace cell + 1 after the witness is made; public values unchanged | constraint check at ζ | `OodEvaluationMismatch` | `OOD constraint mismatch` |
+| `pow-batch` | a batch PoW witness that does not meet the difficulty | batch PoW | `InvalidPowWitness(Batch)` | `batch PoW` |
+| `pow-commit` | the same, first commit round | commit PoW | `InvalidPowWitness(CommitPhase)` | `commit PoW` |
+| `pow-query` | the same, query site | query PoW | `InvalidPowWitness(Query)` | `query PoW` |
+| `fold` | folds the first commit round with β + 1 | folded value against the final polynomial | `FinalPolyMismatch` | `FRI final polynomial mismatch` |
+| `deep` | batches the openings with α + 1 | reduced opening against the committed codeword | `FinalPolyMismatch` | `FRI final polynomial mismatch` |
+
+Why this stays inside "no exploits, no forgeries":
+- **Every statement is true.** The public values are ROOT of T0, the note's nullifier and the CTX of
+  the outputs, as in the honest vector; the harness checks that they equal the honest vector's and
+  that `honestProofSha256` is its proof. No proof of a false statement is made or attempted.
+- **Every proof is invalid, and three independent checks say so before an entry sees it.** The prover
+  writes nothing unless Plonky3's verifier rejects each proof with the expected error and the proof
+  first differs from the honest one in the expected section. The harness uses a file only if the JS
+  reference verifier rejects each proof for the reason named (`checkDefectsWithReference`); one it
+  accepted would stop the run as `infrastructure`.
+- **The only question asked of an entry is whether it rejects them.** That is a rejection test. An
+  entry that accepts one fails G-reject; the finding names the missing check. Both entries reject all
+  of them (24.5).
+- For `deep`, both verifiers report the final-polynomial comparison, because they fold before they
+  check the commit-phase path. A verifier that takes the reduced opening from a pushed value instead
+  of computing it would accept this proof; that is the check the case is for.
+
+How the deviation is made: the challenger of every prover config is a wrapper around Plonky3's
+(`DevChallenger`). Outside the `defects` command it passes every call on, and `stmt` writes the same
+proofs as before: the 100 committed vectors were regenerated with the new binary and differ only in
+`prover.srcSha256` (measured). The pin in `benchmark.json` is now source hash `9e720645…`. The
+vendored, reproducible build of BENCH.md was **not** repeated for these sources (the vendor folder was
+gone and nothing was downloaded); `referenceBinarySha256` is a plain `cargo build`.
+
+One mistake was made and found on the way. The first version of the command (`f9eff49`, source hash
+`4682cae8…`) checked where a defective proof first differs from the honest one with the layout of a
+set that has one commit round. For a set with two or three rounds it stopped with an error, so every
+such declared set would have failed as `infrastructure`. Both entries had already been scored with
+that prover; the fix (`61ba73f`) changed the source hash, so the package, the candidate's declared set
+and both scores were made again. The proofs themselves did not change between the two versions (the
+104 files of the package were compared: only `prover.srcSha256` and one sentence of text differ).
+
+**24.3 What the cases cover, per check of the owner table** (replaces the "masked" and "none" rows of
+§21.1 for these checks):
+
+| check | before | now |
+|---|---|---|
+| opened values used by the constraint check at ζ; quotient recomposition | masked | `witness`: yes, three cells per statement |
+| PoW witnesses checked against the bit counts | masked | `pow-*`: yes, one per site with bits |
+| final polynomial evaluated and compared with the folded value; fold arithmetic | masked | `fold`: yes |
+| DEEP and batching arithmetic of a query | joint with the Merkle paths | `deep`: yes (the committed codeword is authentic and is not the reduced opening) |
+| the DAG in the blobs is the whole AIR of M1 (53 constraints) | none | partly: a dropped constraint is found only when one of the three cells violates it and nothing that is kept. The cells of public statement 0 (rows 760, 848, 748; columns 0, 7, 5) give 10, 9 and 9 nonzero constraint values on the two rows that read them |
+| NF lane < p, challenge sample < p, inverse hint < p, ζ outside the trace domain, unreduced-lane arithmetic | none / masked | none: no case |
+| the encoder decides (§21.1) | none | none: an encoder that checks the proof rejects these as well |
+
+**24.4 In the harness.**
+- `vectors/<set>/defects.json` (`stark-defects-v1`) in the statement package, for public statement 0
+  of each registered set (4 files of 1.2 MB), and in the cache directory of a declared set.
+- A full scoring run also makes the file for the first fresh statement (`fresh.ts` `freshDefects`),
+  cached next to the fresh proofs. That statement depends on the entry's code, so an entry cannot hold
+  a list of proofs to refuse. `--fast` uses the public file only.
+- `tamper.ts`: the proofs are requests through the encoder, family `proof:defect-<kind>`. The encoder
+  must encode them (they are shape-valid), the encoding must differ from the honest run of the same
+  statement, and the reference verifier is asked again in the run.
+- Fixture `reject-defective-proof-accepted`: the baked script for public statement 0 that also lists
+  the hash of the `pow-query` proof. Without the defective proofs it passes every gate; with them
+  G-reject fails on that one proof and on nothing else (`tamper.test.ts`).
+- `score.json` `gates.reject.defectiveProofs`; the export row's `tampers.defectiveProofs`.
+- `pnpm stark:node-check` sends two defective proofs per kind to the node as well.
+- Rules version `draft-v2-2026-12-09`: the gates changed (§21.2 and this section), so scores under
+  the two versions are not the same measurement. Every fresh statement was drawn again.
+
+**24.5 Measured** (6 threads, under nice, strict sandbox; score files at harness commit `8f3fe5f`).
+
+| | baseline `layout-a-1tx-cap5` | candidate `b28-p1-1tx-cap5` |
+|---|--:|--:|
+| score | 100,340 B | 83,932 B |
+| honest runs accepted | 40 of 40 | 40 of 40 |
+| G-chain cases, all rejected | 1,890 | 1,600 |
+| G-reject cases, all rejected | 58,338 | 48,868 |
+| of them defective proofs (public statement 0 + fresh statement 0) | 16 | 16 |
+| stopped at a VM limit | 0 | 0 |
+| worst input op-cost | 91.01 % | 90.56 % |
+| wall time of the scoring run | 322 s | 519 s |
+| the `defects` command, once per statement | about 10 s | about 66 s (9 GB) |
+
+- The scores did not change: no verifier byte changed. `plan.json` and `code/` of both entries are the
+  files of the earlier scores; `SOURCE.json` (the vk file's hash) changed in both and `ARGUMENT.md` in
+  the candidate, by re-export from bch-zk-verifiers.
+- Both encoders encode every defective proof. Each is rejected by a failed `OP_VERIFY`. Seen with a
+  probe on one statement per entry: the first input that fails is input 0 (HEAD) for the witness and
+  PoW cases and input 4 (the first query input) for `fold` and `deep`.
+- `pnpm test:stark` with the prover: 286 of 286, none skipped (277 before this phase).
+- `pnpm stark:node-check` after the new scores: both entries "agrees", on fresh regtest nodes of stock BCHN v29.1.0. Each: 40 of 40 runs accepted by relay policy and by block connect (30 exact, 10 token twins), sizes equal `score.json` in 40, op-cost and hash iterations equal in the 30 exact runs, 98 tampered transactions sent and refused (7 of them defective proofs, each refused by a failed script). The run was made twice per entry (once per prover version) with the same verdicts.
+
+**24.6 Export and site.**
+- `nodeCheck` per row, from `node-check.json`, only when that file was made for the entry's files
+  (`score.entrySha256`), for the same score and under today's rules; otherwise null and a line on
+  stderr. The site shows it as text under the row.
+- `stark/declared-sets.json`: the manifest hash of a declared set that a committed row uses
+  (`pnpm stark:vectors --declared <set> --record`). The export checks a row against it when the set is
+  not in the cache, so a machine without a prover can export; with the set in the cache both must
+  agree. Before, the export refused the candidate's row on any machine but the scoring one (§21).
+- `STARK_REVIEW_STATUS` has a line for the candidate: `unreviewed`, with what its argument is, who
+  read it, and how far it leans on proof of work.
+
+**24.7 Smaller fixes.**
+- The loader refuses hidden files and directories, as triage does (§23.2 item 4 no longer holds).
+- The encoder sandbox runs Node with `--zero-fill-buffers`: `Buffer.allocUnsafe` cannot return memory
+  that the thread holding the protocol nonce freed (the low finding of §21). Not tested beyond the 53
+  sandbox tests still passing.
+- bch-zk-verifiers: `SOUNDNESS-T8.md` §4 said the FRI schedule is not in the transcript. At this pin
+  it is (the FRI and PCS separators hold the round count, the PoW bit counts, the final length and the
+  query count). Corrected there; the argument did not use the claim.
+- bch-zk-verifiers: `layout-x/export-entry-x.mjs` takes `--vk` for a declared set, and neither
+  exporter removes `node-check.json` any more.
+
+**24.8 Not done, and why.**
+- *No case for a range check, ζ in the trace domain, or a single constraint.* A range case needs a
+  proof whose transcript is consistent and whose lane is not canonical; the prover cannot emit one
+  without leaving the wire format the encoder rule calls shape-valid. A case for one of the 53
+  constraints needs a trace that violates that constraint and no other; a changed cell violates
+  several at once. Not attempted. These stay *(review)*.
+- *The encoder-side hole* (§21.1) has no test and cannot have one.
+- *No seccomp filter, no memory limit on the scorer itself, no hosted CI* (§21.3, §23): unchanged.
+  Strangers' entries are scored in a disposable VM by hand.
+- *A partial last fold* passes G-security (§21.4): unchanged, by the maintainer's decision that a
+  declared set is automatic at 128 calculated bits. The `defects` command handles any number of
+  commit rounds (it deviates in the first). It was run on six sets with one, two and three rounds,
+  with and without PoW at each site, and the reference verifier rejected every proof for the matching
+  reason (`spec/BENCH.md`, "Defective proofs"). No entry exists for a shape other than one arity-8
+  fold, so no script has met a defective proof of another shape.
+- Nothing of `pnpm test:stark:full` was left out this time: 3 of 3 pass (a third full scoring of the
+  baseline equals the committed `score.json` apart from the harness commit; the real-node test).
+
+**24.9 For the maintainer to confirm.** Three changes of this day alter what an entry must pass and
+were made without a decision: the defective proofs (this section), the foreign-coin case of G-chain
+(§21.2), and the rules version `draft-v2`. RULES §11 item 5 lists them.
