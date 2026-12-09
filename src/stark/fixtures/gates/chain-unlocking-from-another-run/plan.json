@@ -1,0 +1,31 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "chain-unlocking-from-another-run",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "U",
+   "file": "code/U.hex",
+   "sha256": "9992b7b7a467622504ff491948acff7253548bcdd3d12684b7ee88a2ddaa568e"
+  }
+ ],
+ "funding": [
+  {
+   "code": "U",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

@@ -159,8 +159,29 @@ export interface ParameterSet {
   floor: number;
   format: string;
   capHeight: number;
-  /** path of the verifying-key file, relative to stark/ */
+  /** path of the verifying-key file, relative to stark/. Empty for a declared set: its vk is generated
+   * into the cache (declared.ts). */
   vk: string;
+  /** a declared set (RULES §2.3): not in `sets`, parsed from its name against `declaredSets` */
+  declared?: { family: string; values: Record<string, number> };
+}
+/** One parameter of a declared-set family: the name in the set name, the prover's field, its range. */
+export interface DeclaredKey {
+  key: string;
+  /** field of the prover's `params` in the vk file */
+  prover: string;
+  default: number;
+  min: number;
+  max: number;
+  /** the key is always written in the name (the Merkle cap: registered names carry it) */
+  always: boolean;
+}
+export interface SetFamily {
+  category: string;
+  floor: number;
+  format: string;
+  /** in the order a canonical name writes them */
+  keys: DeclaredKey[];
 }
 export interface Benchmark {
   schema: 'stark-benchmark-v1';
@@ -170,6 +191,8 @@ export interface Benchmark {
   regimes: Record<string, Regime>;
   floors: Record<string, Floor>;
   sets: Record<string, ParameterSet>;
+  /** RULES §2.3: families whose sets an entry may declare by name, without a rules change */
+  declaredSets: Record<string, SetFamily>;
   counts: { public: number; fresh: number; promotion: number };
   limits: {
     entryFiles: number;
@@ -191,7 +214,7 @@ export interface Benchmark {
 
 export function validateBenchmark(x: unknown): Benchmark {
   const p = 'benchmark.json';
-  const top = obj(x, p, ['schema', 'rulesVersion', 'categories', 'tiers', 'regimes', 'floors', 'sets', 'counts', 'limits', 'powCapBitsPerSite', 'prover', 'calc', 'transaction'], ['note', 'setFamilies']);
+  const top = obj(x, p, ['schema', 'rulesVersion', 'categories', 'tiers', 'regimes', 'floors', 'sets', 'counts', 'limits', 'powCapBitsPerSite', 'prover', 'calc', 'transaction'], ['note', 'setFamilies', 'declaredSets']);
   if (top.schema !== 'stark-benchmark-v1') throw new SchemaError(`${p}.schema`, 'expected "stark-benchmark-v1"');
   const rulesVersion = str(top.rulesVersion, `${p}.rulesVersion`);
 
@@ -246,6 +269,28 @@ export function validateBenchmark(x: unknown): Benchmark {
     sets[k] = set;
   }
 
+  const declaredSets: Record<string, SetFamily> = {};
+  if (top.declaredSets !== undefined) {
+    const ds = obj(top.declaredSets, `${p}.declaredSets`, ['families'], ['note']);
+    for (const [k, v] of record(ds.families, `${p}.declaredSets.families`)) {
+      const q = `${p}.declaredSets.families.${k}`;
+      if (!/^[A-Za-z0-9]+$/.test(k)) throw new SchemaError(q, 'a family name is letters and digits');
+      const f = obj(v, q, ['category', 'floor', 'format', 'keys'], ['note']);
+      const keys = record(f.keys, `${q}.keys`).map(([key, kv]): DeclaredKey => {
+        const kq = `${q}.keys.${key}`;
+        if (!/^[a-z]+$/.test(key)) throw new SchemaError(kq, 'a key is lowercase letters');
+        const o = obj(kv, kq, ['prover', 'default', 'min', 'max'], ['always', 'note']);
+        const d: DeclaredKey = { key, prover: str(o.prover, `${kq}.prover`), default: int(o.default, `${kq}.default`), min: int(o.min, `${kq}.min`), max: int(o.max, `${kq}.max`), always: o.always === undefined ? false : bool(o.always, `${kq}.always`) };
+        if (d.min > d.max || d.default < 0) throw new SchemaError(kq, 'min is above max');
+        return d;
+      });
+      const fam: SetFamily = { category: str(f.category, `${q}.category`), floor: int(f.floor, `${q}.floor`, 1), format: str(f.format, `${q}.format`), keys };
+      if (!(fam.category in categories)) throw new SchemaError(`${q}.category`, `unknown category "${fam.category}"`);
+      if (!(String(fam.floor) in floors)) throw new SchemaError(`${q}.floor`, `unknown floor ${fam.floor}`);
+      declaredSets[k] = fam;
+    }
+  }
+
   const c = obj(top.counts, `${p}.counts`, ['public', 'fresh', 'promotion']);
   const l = obj(top.limits, `${p}.limits`, ['entryFiles', 'entryBytes', 'scorerThreads', 'scorerMemoryGb', 'scorerMinutes', 'proverMinutes', 'openPrsPerAccountPerBoard', 'encoder']);
   const e = obj(l.encoder, `${p}.limits.encoder`, ['startupMs', 'perCallMs', 'memoryMb', 'outputBytes'], ['note']);
@@ -253,7 +298,7 @@ export function validateBenchmark(x: unknown): Benchmark {
   const pr = obj(top.prover, `${p}.prover`, ['crate', 'version', 'plonky3', 'srcSha256', 'repo', 'path', 'commit', 'referenceBinarySha256'], ['note']);
   const ca = obj(top.calc, `${p}.calc`, ['script', 'version'], ['note']);
   return {
-    schema: 'stark-benchmark-v1', rulesVersion, categories, tiers, regimes, floors, sets,
+    schema: 'stark-benchmark-v1', rulesVersion, categories, tiers, regimes, floors, sets, declaredSets,
     counts: { public: int(c.public, `${p}.counts.public`, 1), fresh: int(c.fresh, `${p}.counts.fresh`), promotion: int(c.promotion, `${p}.counts.promotion`) },
     limits: {
       entryFiles: int(l.entryFiles, `${p}.limits.entryFiles`, 1), entryBytes: int(l.entryBytes, `${p}.limits.entryBytes`, 1),
@@ -323,11 +368,43 @@ export function resolveSet(b: Benchmark, board: Board, set: unknown, path = 'set
     return null;
   }
   const name = str(set, path);
-  if (!Object.hasOwn(b.sets, name)) throw new SchemaError(path, `unknown parameter set "${name}"`);
-  const ps = b.sets[name]!;
+  const ps = Object.hasOwn(b.sets, name) ? b.sets[name]! : parseDeclaredSet(b, name, path);
   if (ps.category !== board.category) throw new SchemaError(path, `set "${name}" is for category "${ps.category}", not "${board.category}"`);
   if (ps.floor !== board.floor) throw new SchemaError(path, `set "${name}" is for the ${ps.floor}-bit floor, not ${board.floor}`);
   return { name, set: ps };
+}
+
+/**
+ * A declared set (RULES §2.3): `<family>+cap=<c>[+<key>=<n>]...`, keys in the family's order, each
+ * written only when it differs from the family's default (the cap always). One set has one name: any
+ * other spelling is refused with the canonical one in the message. Values outside the family's range
+ * are refused here; whether the set reaches the floor is the calculator's question (G-security).
+ */
+export function parseDeclaredSet(b: Benchmark, name: string, path = 'set'): ParameterSet {
+  const [family, ...parts] = name.split('+');
+  const fam = family !== undefined && Object.hasOwn(b.declaredSets, family) ? b.declaredSets[family]! : undefined;
+  if (!fam) throw new SchemaError(path, `unknown parameter set "${name}": neither registered (${Object.keys(b.sets).join(', ')}) nor of a declared-set family (${Object.keys(b.declaredSets).join(', ') || 'none'})`);
+  const values: Record<string, number> = {};
+  for (const part of parts) {
+    const m = /^([a-z]+)=(0|[1-9][0-9]{0,3})$/.exec(part);
+    if (!m) throw new SchemaError(path, `"${part}" in "${name}" is not <key>=<number>`);
+    const key = fam.keys.find((k) => k.key === m[1]);
+    if (!key) throw new SchemaError(path, `"${m[1]}" is not a parameter of family ${family} (${fam.keys.map((k) => k.key).join(', ')})`);
+    if (m[1]! in values) throw new SchemaError(path, `"${m[1]}" is given twice in "${name}"`);
+    const v = Number(m[2]);
+    if (v < key.min || v > key.max) throw new SchemaError(path, `${m[1]}=${v} is outside ${key.min} … ${key.max}, the range of family ${family} (RULES §2.3)`);
+    values[m[1]!] = v;
+  }
+  const full: Record<string, number> = {};
+  for (const k of fam.keys) full[k.key] = values[k.key] ?? k.default;
+  const canonical = [family, ...fam.keys.filter((k) => k.always || full[k.key] !== k.default).map((k) => `${k.key}=${full[k.key]}`)].join('+');
+  if (canonical !== name) throw new SchemaError(path, `"${name}" is not the canonical name of this set; write "${canonical}" (keys in the order ${fam.keys.map((k) => k.key).join(', ')}, a key only when it differs from the default, the cap always)`);
+  return { category: fam.category, floor: fam.floor, format: fam.format, capHeight: full.cap ?? 0, vk: '', declared: { family: family!, values: full } };
+}
+
+/** The parameter set of a name: registered, or declared and valid. Throws SchemaError otherwise. */
+export function setInfo(b: Benchmark, name: string): ParameterSet {
+  return Object.hasOwn(b.sets, name) ? b.sets[name]! : parseDeclaredSet(b, name);
 }
 
 /** Op-cost budget of one input. */

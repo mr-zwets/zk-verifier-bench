@@ -7,6 +7,10 @@
 //   pnpm stark:vectors [--sets a,b]          regenerate into the package and rewrite MANIFEST.sha256
 //   pnpm stark:vectors --manifest            rewrite MANIFEST.sha256 from the files as they are (after
 //                                            an edit of SPEC.md; needs no prover)
+//   pnpm stark:vectors --declared <set> [--check] [--cache <dir>]
+//                                            a declared set (RULES §2.3): make its vk and public vectors
+//                                            in the cache, or, with --check, make them again in a scratch
+//                                            directory and compare
 //   options: --prover <binary> (or STARK_PROVER), --threads <n> (default 6)
 //
 // Generated: tree.json, other-tree.json, statements.json, vk/<set>.json, vectors/<set>/*.json.
@@ -15,14 +19,14 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { runCalculator } from './calc.js';
+import { missingRoundTerms, runCalculator } from './calc.js';
 import { openProver, proveStatement, writeRawVk, writeTree, type Prover } from './prover.js';
 import { loadReference } from './reference.js';
 import {
   checkManifest, deriveStatements, manifestText, otherTreeStatement, packageDir, parseTree, PKG, publicSeed, statementsJson, validateProvedVector,
-  type StatementSpec,
+  type StatementSpec, type TreeFile,
 } from './statements.js';
-import { infrastructure, loadBenchmark, StarkFailure, type Benchmark } from './types.js';
+import { infrastructure, loadBenchmark, setInfo, StarkFailure, type Benchmark } from './types.js';
 
 const CATEGORY = 'private-spend';
 
@@ -32,6 +36,59 @@ export function vkWithCalc(rawVk: string, calc: unknown): string {
   if (!rawVk.startsWith('{\n  "dag": ')) throw infrastructure('benchmark', 'prover vk output: expected sorted keys starting with "dag"');
   const body = JSON.stringify(calc, null, 2).replace(/\n/g, '\n  ');
   return `{\n  "calc": ${body},\n${rawVk.slice(2)}\n`;
+}
+
+/** What `generateSet` needs besides the set: the trees and the public statements. */
+export interface SetContext {
+  tree: TreeFile;
+  other: TreeFile;
+  specs: StatementSpec[];
+  seedHex: string;
+  /** how a calculator refusal or failure is reported. Registered sets: the registry's fault. */
+  calcFailure?: (detail: string) => StarkFailure;
+  /** checked on the prover's raw vk before anything is proved (declared sets: the parameters asked for) */
+  checkRawVk?: (raw: string) => void;
+}
+
+/**
+ * The vk (with the calculator's report) and the proved public vectors of one set, written into `dir`
+ * in package layout. The calculator runs before any proof is made, so a set below the floor costs one
+ * `vk` call. Every proof is accepted by the reference verifier before it is kept. Returns the relative
+ * paths written.
+ */
+export async function generateSet(benchmark: Benchmark, prover: Prover, dir: string, set: string, ctx: SetContext, log: (s: string) => void = () => {}): Promise<string[]> {
+  const reg = setInfo(benchmark, set);
+  if (reg.category !== CATEGORY) throw infrastructure('benchmark', `"${set}" is not a ${CATEGORY} set`);
+  const written: string[] = [];
+  const put = (rel: string, text: string) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), text); written.push(rel); };
+  const calcFailure = ctx.calcFailure ?? ((d: string) => infrastructure('security', d));
+  // verifying key: prover output, then the calculator on it, then both in one file
+  const rawPath = join(dir, `${PKG.vk(set)}.raw`);
+  writeRawVk(prover, set, rawPath);
+  const raw = readFileSync(rawPath, 'utf8');
+  rmSync(rawPath);
+  ctx.checkRawVk?.(raw);
+  mkdirSync(dirname(join(dir, PKG.vk(set))), { recursive: true });
+  writeFileSync(join(dir, PKG.vk(set)), vkWithCalc(raw, null));
+  const calc = runCalculator(benchmark, { vkPath: join(dir, PKG.vk(set)), floor: reg.floor });
+  if (calc.kind === 'refused') throw calcFailure(`set ${set}: the calculator refuses it: ${calc.reason}`);
+  if (calc.failures.length) throw calcFailure(`set ${set}: the calculator does not pass it: ${calc.failures.join('; ')}`);
+  const missing = missingRoundTerms(calc.report);
+  if (missing.length) throw calcFailure(`set ${set}: the calculator report does not show every round term: ${missing.join('; ')}`);
+  put(PKG.vk(set), vkWithCalc(raw, calc.report));
+  // statements with proofs. Each is accepted by the reference verifier before it is kept.
+  const reference = await loadReference({ format: reg.format, vkPath: join(dir, PKG.vk(set)) });
+  const prove = (spec: StatementSpec, rel: string, root: string[]) => {
+    const text = proveStatement(prover, set, spec, ctx.seedHex, join(dir, rel));
+    const v = validateProvedVector(JSON.parse(text), { benchmark, set, spec, seedHex: ctx.seedHex, root }, rel);
+    const verdict = reference.verify(v.publicValues, Buffer.from(v.proofHex, 'hex'));
+    if (!verdict.accept) throw infrastructure('benchmark', `${rel}: the reference verifier rejects the prover's proof: ${verdict.why}`);
+    written.push(rel);
+  };
+  for (const spec of ctx.specs) prove(spec, PKG.vector(set, spec.index), ctx.tree.root);
+  prove(otherTreeStatement(), PKG.otherTreeVector(set), ctx.other.root);
+  log(`  ${set}: vk, ${ctx.specs.length} statements, 1 proof for the other tree`);
+  return written;
 }
 
 /** Write every generated file of the named sets into `dir`. Returns the relative paths written. */
@@ -47,27 +104,7 @@ export async function generate(benchmark: Benchmark, prover: Prover, dir: string
   for (const set of sets) {
     const reg = benchmark.sets[set];
     if (!reg || reg.category !== CATEGORY) throw infrastructure('benchmark', `"${set}" is not a registered ${CATEGORY} set`);
-    // verifying key: prover output, then the calculator on it, then both in one file
-    const rawPath = join(dir, `${PKG.vk(set)}.raw`);
-    writeRawVk(prover, set, rawPath);
-    const raw = readFileSync(rawPath, 'utf8');
-    writeFileSync(join(dir, PKG.vk(set)), vkWithCalc(raw, null));
-    const calc = runCalculator(benchmark, { vkPath: join(dir, PKG.vk(set)), floor: reg.floor });
-    rmSync(rawPath);
-    if (calc.kind !== 'computed' || calc.failures.length) throw infrastructure('security', `set ${set}: the calculator does not pass it: ${calc.kind === 'refused' ? calc.reason : calc.failures.join('; ')}`);
-    put(PKG.vk(set), vkWithCalc(raw, calc.report));
-    // statements with proofs. Each is accepted by the reference verifier before it is kept.
-    const reference = await loadReference({ format: reg.format, vkPath: join(dir, PKG.vk(set)) });
-    const prove = (spec: StatementSpec, rel: string, root: string[]) => {
-      const text = proveStatement(prover, set, spec, seedHex, join(dir, rel));
-      const v = validateProvedVector(JSON.parse(text), { benchmark, set, spec, seedHex, root }, rel);
-      const verdict = reference.verify(v.publicValues, Buffer.from(v.proofHex, 'hex'));
-      if (!verdict.accept) throw infrastructure('benchmark', `${rel}: the reference verifier rejects the prover's proof: ${verdict.why}`);
-      written.push(rel);
-    };
-    for (const spec of specs) prove(spec, PKG.vector(set, spec.index), tree.root);
-    prove(otherTreeStatement(), PKG.otherTreeVector(set), other.root);
-    log(`  ${set}: vk, ${specs.length} statements, 1 proof for the other tree`);
+    written.push(...await generateSet(benchmark, prover, dir, set, { tree, other, specs, seedHex }, log));
   }
   return written;
 }
@@ -93,6 +130,26 @@ async function main(): Promise<number> {
 
   const prover = openProver(benchmark, { ...(opt('--prover') ? { bin: opt('--prover')! } : {}), threads: Number(opt('--threads') ?? 6) });
   const started = Date.now();
+  const declared = opt('--declared');
+  if (declared !== undefined) {
+    // RULES §2.3: a declared set's files in the cache (the scorer makes them on demand as well)
+    const { ensureDeclaredSet } = await import('./declared.js');
+    const cacheRoot = opt('--cache');
+    const where = await ensureDeclaredSet(benchmark, declared, { prover: () => prover, log: console.log, ...(cacheRoot ? { cacheRoot } : {}) });
+    if (!where.generated) console.log(`declared set ${declared}: in the cache at ${where.dir}`);
+    const own = report(checkManifest(where.dir));
+    if (!args.includes('--check')) return own;
+    const scratch = mkdtempSync(join(tmpdir(), 'stark-declared-'));
+    try {
+      const again = await ensureDeclaredSet(benchmark, declared, { prover: () => prover, outDir: join(scratch, 'set'), force: true, log: console.log });
+      const differing = again.files.filter((rel) => { try { return !readFileSync(join(where.dir, rel)).equals(readFileSync(join(again.dir, rel))); } catch { return true; } });
+      for (const rel of differing) console.log(`  differs: ${rel}`);
+      console.log(`${again.files.length} files regenerated in ${((Date.now() - started) / 1000).toFixed(0)} s on ${prover.threads} thread(s); ${differing.length} differ from the cache`);
+      return differing.length || own ? 1 : 0;
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+  }
   if (args.includes('--check')) {
     const scratch = mkdtempSync(join(tmpdir(), 'stark-vectors-'));
     try {

@@ -50,6 +50,25 @@
     "Z128+cap=5": { "category": "private-spend", "floor": 128, "format": "p3b-v1", "capHeight": 5, "vk": "statements/private-spend/vk/Z128+cap=5.json" },
     "Z128+cap=7": { "category": "private-spend", "floor": 128, "format": "p3b-v1", "capHeight": 7, "vk": "statements/private-spend/vk/Z128+cap=7.json" }
   },
+  "declaredSets": {
+    "note": "RULES §2.3: in the fixed-proof tier an entry may name any set of a family below, by its canonical name, without a rules change. The scorer generates the set's vk and vectors with the pinned prover on demand (cached under <cache>/sets/), runs the pinned calculator and ranks the entry if it gives at least the floor with every round term shown. Ranges: PoW at most powCapBitsPerSite per site; rate at most 2^-12 (the prover ceiling of RULES §7: 2^-12 needs about 9 GB per proof); Merkle cap 0 to 8; fold arity 2^1 to 2^4 and final polynomial 2^3 to 2^9, the shapes the layout-a' generator family (bch-zk-verifiers stark/plonky3-batch/onchain gen.mjs) was run on in the exp-params sweep. A wider range is a rules PR.",
+    "families": {
+      "Z128": {
+        "note": "Z128 of the pinned prover (cfg.rs all_sets): log_blowup 9, one arity-8 fold, final length 2^8, 24 queries, PoW query/commit/batch 24/2/20, 3 random codewords, salt 2, zero knowledge. Zero knowledge, random codewords, salt, OOD and lookup PoW are not declarable.",
+        "category": "private-spend", "floor": 128, "format": "p3b-v1",
+        "keys": {
+          "cap":   { "prover": "cap_height",         "default": 0,  "min": 0, "max": 8, "always": true },
+          "lb":    { "prover": "log_blowup",         "default": 9,  "min": 8, "max": 12 },
+          "lf":    { "prover": "log_final_poly_len", "default": 8,  "min": 3, "max": 9 },
+          "arity": { "prover": "max_log_arity",      "default": 3,  "min": 1, "max": 4 },
+          "q":     { "prover": "num_queries",        "default": 24, "min": 1, "max": 64 },
+          "qpow":  { "prover": "query_pow_bits",     "default": 24, "min": 0, "max": 28 },
+          "cpow":  { "prover": "commit_pow_bits",    "default": 2,  "min": 0, "max": 28 },
+          "bpow":  { "prover": "batch_pow_bits",     "default": 20, "min": 0, "max": 28 }
+        }
+      }
+    }
+  },
   "setFamilies": {
     "Z128": {
       "note": "Informative. The harness reads parameters from the set's vk file, not from here.",

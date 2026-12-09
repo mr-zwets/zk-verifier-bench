@@ -1,0 +1,31 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "reject-outputs-unbound",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "B",
+   "file": "code/B.hex",
+   "sha256": "554b44d1d66c302ce386ac95a166088421983facd30c43c2aec99bf0c7f7f936"
+  }
+ ],
+ "funding": [
+  {
+   "code": "B",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

@@ -102,7 +102,9 @@ test('required files and the code list are checked', () => {
 test('plan.json: board, set, id and licence', () => {
   refused(copy((d) => editJson(d, 'plan.json', (x) => { x.board = 'private-spend.fixed-proof.bch-2027.128'; })), /unknown regime/);
   refused(copy((d) => editJson(d, 'plan.json', (x) => { x.board = 'general-program.fixed-proof.bch-2026.128'; })), /closed/);
-  refused(copy((d) => editJson(d, 'plan.json', (x) => { x.set = 'Z128+cap=4'; })), /unknown parameter set/);
+  // Z128+cap=4 is a valid declared set (RULES §2.3); an unknown family and a non-canonical name are refused
+  refused(copy((d) => editJson(d, 'plan.json', (x) => { x.set = 'Q999+cap=4'; })), /unknown parameter set/);
+  refused(copy((d) => editJson(d, 'plan.json', (x) => { x.set = 'Z128+q=24+cap=4'; })), /canonical name/);
   refused(copy((d) => editJson(d, 'plan.json', (x) => { delete x.set; })), /plan\.json\.set/);
   refused(copy((d) => editJson(d, 'plan.json', (x) => { x.id = 'another-name'; })), /is not the directory name/);
   refused(copy((d) => editJson(d, 'plan.json', (x) => { x.board = 'private-spend.fixed-proof.txv5.128'; })), /is not the parent directory/);

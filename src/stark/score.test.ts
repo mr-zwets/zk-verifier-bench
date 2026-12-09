@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { defaultProverPath } from './prover.js';
 import { parseArgs, scoreEntry, summaryLines, type FailJson, type ScoreOptions } from './score.js';
 import { loadPublicSet } from './statements.js';
 import { loadBenchmark, type StarkVector } from './types.js';
@@ -202,4 +203,38 @@ test('scorer --fast on the baseline entry: every gate passes on the public set, 
     assert.equal(c.accepted + c.refused + c.sameBytes, 0, family);
   }
   assert.ok(summaryLines(o, true).some((l) => /This is not a score/.test(l)));
+});
+
+// ---- declared parameter sets (RULES §2.3) ----
+
+const proverBin = process.env.STARK_PROVER ?? defaultProverPath();
+const noProver = existsSync(proverBin) ? false : `no prover at ${proverBin}`;
+test('scorer: a declared set below the floor fails G-security as candidate, before any proof is made', { skip: noProver }, async () => {
+  const dir = join(tmp, 'below-floor');
+  cpSync(BASELINE, dir, { recursive: true });
+  rmSync(join(dir, 'score.json'), { force: true });
+  const plan = JSON.parse(readFileSync(join(dir, 'plan.json'), 'utf8'));
+  // 20 queries at rate 2^-9: the query round is far below 128 bits
+  writeFileSync(join(dir, 'plan.json'), JSON.stringify({ ...plan, id: 'below-floor', set: 'Z128+cap=5+q=20' }, null, 1) + '\n');
+  const cache = join(tmp, 'cache-below-floor'), out = outDir();
+  const o = await scoreEntry({ entryDir: dir, fixture: true, threads: 2, outDir: out, cache, proverBin });
+  assert.deepEqual([o.exitCode, o.fail?.class, o.fail?.gate], [1, 'candidate', 'security'], o.fail?.detail);
+  assert.match(o.fail!.detail, /set Z128\+cap=5\+q=20: the calculator does not pass it: .*RULES §2\.3/);
+  assert.deepEqual(filesOf(out), ['fail.json']);
+  // the vk was made, the calculator said no, nothing was proved and nothing was kept
+  assert.deepEqual(filesOf(join(cache, 'sets', b.prover.srcSha256.slice(0, 16))), []);
+});
+
+test('scorer: a set name outside the family or not canonical is a candidate failure at the entry', async () => {
+  for (const [set, pattern] of [['Z128+cap=5+qpow=29', /qpow=29 is outside 0 … 28/], ['Z128+q=18+cap=5', /canonical/]] as [string, RegExp][]) {
+    const dir = join(tmp, `bad-set-${n}`);
+    cpSync(BASELINE, dir, { recursive: true });
+    rmSync(join(dir, 'score.json'), { force: true });
+    const plan = JSON.parse(readFileSync(join(dir, 'plan.json'), 'utf8'));
+    writeFileSync(join(dir, 'plan.json'), JSON.stringify({ ...plan, id: `bad-set-${n}`, set }, null, 1) + '\n');
+    const out = outDir();
+    const o = await scoreEntry({ entryDir: dir, fixture: true, threads: 1, outDir: out, fast: true });
+    assert.deepEqual([o.exitCode, o.fail?.class, o.fail?.gate], [1, 'candidate', 'entry'], o.fail?.detail);
+    assert.match(o.fail!.detail, pattern);
+  }
 });

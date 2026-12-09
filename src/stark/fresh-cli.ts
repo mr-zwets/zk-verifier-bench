@@ -15,7 +15,8 @@ import { freshPlan, freshStatements } from './fresh.js';
 import { openProver } from './prover.js';
 import { loadReference } from './reference.js';
 import { loadPublicSet } from './statements.js';
-import { loadBenchmark, StarkFailure } from './types.js';
+import { loadBenchmark, setInfo, StarkFailure } from './types.js';
+import { ensureDeclaredSet } from './declared.js';
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
@@ -32,7 +33,10 @@ async function main(): Promise<number> {
   for (const s of plan.specs) console.log(`  ${String(s.index).padStart(3)}: note ${String(s.note).padStart(4)}, profile ${s.profile}, zk seed ${s.zkSeed}, ${s.outputs.length} output(s), ${s.outputs.reduce((n, o) => n + Number(o.valueSatoshis), 0)} sats`);
   if (args.includes('--list')) return 0;
   const prover = openProver(benchmark, { ...(opt('--prover') ? { bin: opt('--prover')! } : {}), threads: Number(opt('--threads') ?? 6) });
-  const reference = await loadReference({ format: benchmark.sets[plan.set]!.format, vkPath: loadPublicSet(benchmark, plan.set).vkPath });
+  const reg = setInfo(benchmark, plan.set);
+  const cacheRoot = opt('--cache') ? { cacheRoot: resolve(opt('--cache')!) } : {};
+  if (reg.declared) await ensureDeclaredSet(benchmark, plan.set, { prover: () => prover, log: console.log, ...cacheRoot });
+  const reference = await loadReference({ format: reg.format, vkPath: loadPublicSet(benchmark, plan.set, undefined, cacheRoot).vkPath });
   const started = Date.now();
   const r = freshStatements(entry, benchmark, prover, { ...base, reference, ...(opt('--cache') ? { cache: resolve(opt('--cache')!) } : {}) });
   const sizes = r.vectors.map((v) => v.proofHex.length / 2);

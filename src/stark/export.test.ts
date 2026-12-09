@@ -91,9 +91,12 @@ test('statuses come from the table, and only STARK statuses apply', () => {
   assert.throws(() => starkReviewStatusOf(BOARD, 'x', { [`${BOARD}/x`]: { status: 'reviewed', accepted: '9 Dec' } }), /YYYY-MM-DD/);
 });
 
-test('a Groth16-only artifact keeps every byte apart from the new key', () => {
-  // the committed results.json before the stark section existed
-  const before = execFileSync('git', ['show', 'cd511b2:results.json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+// the committed results.json before the stark section existed; null outside a git checkout that has it
+const beforeStark = ((): string | null => {
+  try { return execFileSync('git', ['show', 'cd511b2:results.json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
+})();
+test('a Groth16-only artifact keeps every byte apart from the new key', { skip: beforeStark === null ? 'needs a git checkout with commit cd511b2 (results.json before the stark section)' : false }, () => {
+  const before = beforeStark!;
   assert.equal(JSON.parse(before).stark, undefined);
   const section = buildSection(b, collect(b).boards, readReferences(JSON.parse(readFileSync(join(STARK_DIR, 'references.json'), 'utf8'))), '2026-12-09T00:00:00.000Z');
   const merged = mergeStark(before, section);
@@ -185,4 +188,22 @@ test('a score.json with a failed gate is an error, not a row', () => {
   readScore(s, 'score.json');
   s.gates.reject.passed = false;
   assert.throws(() => readScore(s, 'score.json'), /passed is not true/);
+});
+
+test('declined rows are listed with the reason and never ranked; warnings name what a reader must know', () => {
+  const board = parseBoard(b, BOARD);
+  const out = buildBoard(b, board, [
+    variant('small-declined', 80_000, { status: 'declined', reason: 'no owner table (RULES §8)' }),
+    variant('unreviewed', 100_000, { status: 'unreviewed' }),
+  ]);
+  assert.deepEqual(out.entries.map((e) => [e.id, e.rank, e.unranked]), [['unreviewed', 1, undefined], ['small-declined', null, 'review declined']]);
+  assert.equal(starkReviewStatusOf(BOARD, 'x', { [`${BOARD}/x`]: { status: 'declined' } }).status, 'declined');
+  const row = baselineRow();
+  assert.equal(row.setKind, 'registered');
+  assert.ok(row.warnings.some((w) => /Not reviewed: the gates do not show soundness/.test(w)));
+  assert.ok(!row.warnings.some((w) => /unlocking sizes differ/.test(w)), 'the baseline has the same unlocking sizes in every run');
+  // every round term of the calculator is in the row (RULES §2.3)
+  assert.deepEqual(Object.keys(row.security.rounds).sort(), ['ali', 'batch', 'deep', 'fold1', 'query']);
+  for (const r of Object.values(row.security.rounds)) assert.ok(r.bits >= 128 && r.theorem.length > 0);
+  assert.deepEqual([row.security.params.logBlowup, row.security.params.queries, row.security.params.capHeight], [9, 24, 5]);
 });

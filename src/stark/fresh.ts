@@ -17,7 +17,7 @@ import type { LoadedEntry } from './entry.js';
 import { cacheDir, proveStatement, type Prover } from './prover.js';
 import type { Reference } from './reference.js';
 import { deriveStatements, freshSeed, packageDir, parseTree, PKG, validateProvedVector, type StatementSpec } from './statements.js';
-import { hexToBytes, infrastructure, type Benchmark, type StarkVector } from './types.js';
+import { hexToBytes, infrastructure, setInfo, type Benchmark, type ParameterSet, type StarkVector } from './types.js';
 
 export interface FreshPlan {
   /** 64 hex digits */
@@ -57,8 +57,8 @@ export interface FreshSet extends FreshPlan {
  */
 export function freshStatements(entry: Pick<LoadedEntry, 'plan' | 'planSha256' | 'codeHashes'>, benchmark: Benchmark, prover: Prover, opts: FreshOptions = {}): FreshSet {
   const plan = freshPlan(entry, benchmark, opts);
-  const reg = benchmark.sets[plan.set];
-  if (!reg) throw infrastructure('benchmark', `unknown parameter set "${plan.set}"`);
+  let reg: ParameterSet;
+  try { reg = setInfo(benchmark, plan.set); } catch (e) { throw infrastructure('benchmark', (e as Error).message); }
   const root = parseTree(readFileSync(join(packageDir(benchmark, reg.category), PKG.tree), 'utf8')).root;
   const dir = join(opts.cache ?? cacheDir(), 'fresh', prover.srcSha256.slice(0, 16), plan.set, plan.seedHex);
   const vectors: StarkVector[] = [], files: string[] = [];

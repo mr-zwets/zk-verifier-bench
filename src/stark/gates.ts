@@ -86,6 +86,8 @@ export function gateStandard(run: EvaluatedRun): Finding[] {
       if (n > regime.maxUnlockingBytes) add(k, `transaction ${k} input ${i}: unlocking of ${n} B; the limit is ${regime.maxUnlockingBytes} B`, 'vm', i);
       if (!isPushOnly(input.unlockingBytecode)) add(k, `transaction ${k} input ${i}: the unlocking is not push-only`, 'vm', i);
       locking(`transaction ${k} input ${i} spends ${tx.sources[i]!.from}, which`, tx.sourceOutputs[i]!.lockingBytecode, k, i);
+      // the funding transaction is the harness's and is not verified: its outputs are checked for dust here
+      if (tx.sources[i]!.from.startsWith('funding:') && isDustOutput(tx.sourceOutputs[i]!)) add(k, `transaction ${k} input ${i} spends ${tx.sources[i]!.from}: ${tx.sourceOutputs[i]!.valueSatoshis} sat is dust; the threshold is ${getDustThreshold(tx.sourceOutputs[i]!)} sat`, undefined, i);
     });
     if (!tx.verdict) {
       tx.transaction.outputs.forEach((o, j) => {
@@ -141,6 +143,10 @@ export function gateAccept(run: EvaluatedRun, explained: Finding[]): Finding[] {
       if (x.standard.accepted && x.consensus.accepted) continue;
       const where = `transaction ${k} input ${x.index}`;
       const free = verdict(freeVm(), { inputIndex: x.index, sourceOutputs: built.sourceOutputs, transaction: built.transaction });
+      // push-only is a rule of the unlocking bytes that every VM enforces, the limit-free one too: when
+      // G-standard found it on this input, the rejection is G-standard's and says nothing about the script
+      const pushOnlyBroken = !isPushOnly(built.transaction.inputs[x.index]!.unlockingBytecode) && inputExplained(k, x.index);
+      if (!free.accepted && pushOnlyBroken) continue;
       if (!free.accepted) {
         findings.push({ gate: 'accept', run: run.name, tx: k, input: x.index, detail: `${where}: the script rejects (${free.error})` });
         own += 1;

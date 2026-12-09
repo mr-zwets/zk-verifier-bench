@@ -42,7 +42,7 @@ Everything is inside your directory. Nothing else may change in a pull request.
 | file | what it is |
 |---|---|
 | `code/*.hex` | every script: lockings, redeem scripts, code blobs. Lowercase hex, one line. |
-| `plan.json` | the code list with the SHA-256 of each script's bytes, the coins (`funding`), the transaction graph, the parameter set (`Z128+cap=0`, `3`, `5` or `7`) |
+| `plan.json` | the code list with the SHA-256 of each script's bytes, the coins (`funding`), the transaction graph, the parameter set (registered: `Z128+cap=0`, `3`, `5` or `7`; or a declared set, below) |
 | `encode.mjs` | `encode({proof, publicValues, outputs})` returns the unlocking of every input. Pure and sandboxed: it reads its own directory only. No network, no child process, no clock, no randomness. |
 | `claims.json` | zero knowledge, malleable pushes (each with a reason), deployment premises. Add `"baseline": {"id": "layout-a-1tx-cap5", "changedFiles": [...]}`. |
 | `ARGUMENT.md` | why an accepted transaction implies the statement. Needed for review. |
@@ -52,6 +52,26 @@ The baseline's scripts are generated. The generator is in bch-zk-verifiers
 `node stark/plonky3-batch/onchain/export-entry.mjs <this checkout> --id my-entry` writes an entry from
 it. The files `layout.json`, `vk.json`, `lib/` and `SOURCE.json` belong to the baseline's encoder. Keep,
 change or drop them as your encoder needs.
+
+## Parameter sets are yours to choose
+
+You may declare any set of the pinned prover's Z128 family in `plan.json` `set` (RULES §2.3): rate,
+queries, PoW bits per site (at most 28), Merkle cap, fold arity and final-polynomial length, within the
+ranges of `benchmark.json` `declaredSets`. Write the canonical name: `Z128+cap=<c>`, then only the keys
+that differ from the defaults, in the order `lb, lf, arity, q, qpow, cpow, bpow`. For example
+`Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28` (rate 2^-12, 18 queries). The scorer tells you the
+canonical form if yours is not.
+
+- On first use the scorer runs the prover's `vk` and the calculator. Below 128 bits the run stops there
+  with a G-security failure, in a second. Otherwise it proves the 24 public statements (a rate-2^-12
+  proof takes about 10 s and 9 GB) and caches them in `.cache/stark/sets/`. `--fast` then works without
+  the prover. `pnpm stark:vectors --declared '<set>'` does the same step alone.
+- Your script must be built for the set: its parameters are constants of the verifier. The layout-a′
+  generator in bch-zk-verifiers (`stark/plonky3-batch/onchain/gena.mjs`) reads them from a vk file; the
+  vk of a declared set is `.cache/stark/sets/<hash>/<set>/vk/<set>.json`. Branch `wip/exp-params`
+  has runs of it at rate 2^-10 and 2^-12.
+- A set changes what your `ARGUMENT.md` must cover (batching margin, PoW argument, bound argument).
+  That is checked at review.
 
 ## Where the baseline's bytes are
 
@@ -77,7 +97,7 @@ is at most 100,000 B. The proof itself is 73,520 to 77,104 B and its format is f
 | G-opcost | an input passes its op-cost budget or hash-iteration limit |
 | G-chain | a dropped, added or swapped input, or a part taken from another run, is accepted |
 | G-reject | a tampered proof, statement, output or unlocking bit is accepted; the encoder refuses a well-formed proof or hides a changed value |
-| G-security | the security calculator gives fewer than 128 bits for your parameter set |
+| G-security | the security calculator gives fewer than 128 bits for your parameter set, or does not show every round term |
 
 ## What the gates do not check, and what you must not do
 
@@ -92,3 +112,4 @@ is at most 100,000 B. The proof itself is 73,520 to 77,104 B and its format is f
 - Do not tune `plan.json` to pick fresh statements. Before a row is reviewed, 100 more statements are
   drawn with a later block hash.
 - Padding is counted. All-zero pushes are reported.
+- Do not add `score.json` or `fail.json` to a pull request. The maintainer scores every entry again.

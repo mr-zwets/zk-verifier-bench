@@ -112,6 +112,96 @@
    ]
   },
   {
+   "id": "chain-input-can-be-added",
+   "gate": "chain",
+   "match": "add-input is not rejected",
+   "why": "One input locked by OP_1: the script does not fix the number of inputs, so a coin can be added.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-p1-Z128_cap5"
+   ]
+  },
+  {
+   "id": "chain-inputs-can-be-swapped",
+   "gate": "chain",
+   "match": "swap-inputs is not rejected",
+   "why": "Two coins with different scripts that each require exactly two inputs (drop and add are rejected) but not their own position.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-p1-Z128_cap5"
+   ]
+  },
+  {
+   "id": "chain-unlocking-from-another-run",
+   "gate": "chain",
+   "match": "mix-unlocking is not rejected",
+   "why": "One input whose unlocking is a digest of the proof that the script drops; the script fixes the input count, so only the unlocking of another run is accepted in its place.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-p1-Z128_cap5"
+   ]
+  },
+  {
+   "id": "chain-output-shape-differs",
+   "gate": "chain",
+   "match": "only token commitments and values may differ between runs",
+   "why": "Transaction 0 creates an output locked by OP_1 and 10 OP_NOP for a statement with one output and by OP_1 and 11 OP_NOP for one with two (RULES §3: only token commitments and values may differ between runs).",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-p1-Z128_cap5"
+   ]
+  },
+  {
+   "id": "standard-unlocking-not-push-only",
+   "gate": "standard",
+   "match": "is not push-only",
+   "why": "The unlocking is OP_1 OP_DROP: not push-only.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "standard-dust-funding",
+   "gate": "standard",
+   "match": "spends funding:0: 100 sat is dust",
+   "why": "A funding output of 100 sat: the funding transaction is the harness's, so G-standard checks its outputs for dust.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "reject-outputs-unbound",
+   "gate": "reject",
+   "match": "tamper r\\d+/outputs/\\S+ is accepted by every transaction",
+   "why": "The baked script without the output checks: a changed verdict output is accepted.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "reject-nf-unbound",
+   "gate": "reject",
+   "match": "tamper r\\d+/statement/nf#\\d+ is accepted by every transaction",
+   "why": "The encoder pushes NF and a hash of the proof alone; the script checks the hash and drops NF, so a changed NF is accepted.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "reject-proof-tail-unchecked",
+   "gate": "reject",
+   "match": "tamper r\\d+/proof/\\S+ is accepted by every transaction",
+   "why": "The encoder pushes a hash of the proof up to input.random.siblings (with the public values) and a hash of the rest; the script checks the first and drops the second, so a changed value after that point is accepted.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
    "id": "baked-ok",
    "gate": null,
    "match": null,

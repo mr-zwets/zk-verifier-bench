@@ -289,15 +289,17 @@ export const reviewStatusOf = (impl: Pick<Implementation, 'id' | 'reviewStatus'>
   impl.reviewStatus ?? REVIEW_STATUS[impl.id] ?? DEFAULT_REVIEW_STATUS;
 
 // STARK leaderboard rows (stark/RULES.md §8), keyed `<board id>/<entry id>`, read by `pnpm stark:export`
-// (src/stark/export.ts). Only 'reviewed', 'unreviewed' and 'withdrawn' apply there. A scored entry that
+// (src/stark/export.ts). Only 'reviewed', 'unreviewed', 'withdrawn' and 'declined' apply there. A scored entry that
 // is not listed is 'unreviewed'. Only the maintainer edits this table: an entry never sets its own status.
 // `accepted` (YYYY-MM-DD) is the date the entry's PR was accepted, the last tie-break of RULES §4; rows
 // without it sort after rows with it, then by id.
 // `entrySha256` (required for 'reviewed') pins the files that were reviewed: the `files.entrySha256` that
 // `pnpm stark:export --check` prints for the row. If the entry's files change, the export shows the row
 // as 'unreviewed' (RULES §8: any change returns the row to unreviewed).
-export type StarkReviewStatus = ReviewStatus & { accepted?: string; entrySha256?: string };
-export const STARK_STATUSES: ReadonlySet<ReviewStatus['status']> = new Set(['reviewed', 'unreviewed', 'withdrawn']);
+// 'declined' (STARK only, RULES §8): the maintainer declined to review the row, for example because it
+// has no owner table. Never ranked; the reason is shown. A new version of the entry starts unreviewed.
+export type StarkReviewStatus = Omit<ReviewStatus, 'status'> & { status: ReviewStatus['status'] | 'declined'; accepted?: string; entrySha256?: string };
+export const STARK_STATUSES: ReadonlySet<StarkReviewStatus['status']> = new Set(['reviewed', 'unreviewed', 'withdrawn', 'declined']);
 
 export const STARK_REVIEW_STATUS: Record<string, StarkReviewStatus> = {
   // the baseline (HARNESS-CHANGES task 12): layout a' exported from bch-zk-verifiers stark/plonky3-batch
@@ -310,7 +312,7 @@ export const STARK_REVIEW_STATUS: Record<string, StarkReviewStatus> = {
 
 export const starkReviewStatusOf = (board: string, id: string, table: Record<string, StarkReviewStatus> = STARK_REVIEW_STATUS): StarkReviewStatus => {
   const s = table[`${board}/${id}`] ?? DEFAULT_REVIEW_STATUS;
-  if (!STARK_STATUSES.has(s.status)) throw new Error(`STARK_REVIEW_STATUS ${board}/${id}: status "${s.status}" does not apply to STARK rows (reviewed, unreviewed or withdrawn)`);
+  if (!STARK_STATUSES.has(s.status)) throw new Error(`STARK_REVIEW_STATUS ${board}/${id}: status "${s.status}" does not apply to STARK rows (reviewed, unreviewed, withdrawn or declined)`);
   if (s.entrySha256 !== undefined && !/^[0-9a-f]{64}$/.test(s.entrySha256)) throw new Error(`STARK_REVIEW_STATUS ${board}/${id}: entrySha256 is not 64 lowercase hex digits`);
   if (s.accepted !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(s.accepted)) throw new Error(`STARK_REVIEW_STATUS ${board}/${id}: accepted "${s.accepted}" is not YYYY-MM-DD`);
   return s;

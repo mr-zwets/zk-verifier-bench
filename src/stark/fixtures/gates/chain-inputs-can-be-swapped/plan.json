@@ -1,0 +1,44 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "chain-inputs-can-be-swapped",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "A",
+   "file": "code/A.hex",
+   "sha256": "b6896845fb286e37ee8a8b5082ef7e97d0a76c922bfbef270d92b5087318c4e1"
+  },
+  {
+   "name": "B",
+   "file": "code/B.hex",
+   "sha256": "59f7f1728f7e23889d5762dc752b306c88503aa4ee7d079e7bd9fa1a9b331cf2"
+  }
+ ],
+ "funding": [
+  {
+   "code": "A",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  },
+  {
+   "code": "B",
+   "wrap": "p2s",
+   "valueSats": "2000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    },
+    {
+     "from": "funding:1"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

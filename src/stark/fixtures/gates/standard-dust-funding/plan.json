@@ -1,0 +1,39 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "standard-dust-funding",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "T",
+   "file": "code/T.hex",
+   "sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260"
+  }
+ ],
+ "funding": [
+  {
+   "code": "T",
+   "wrap": "p2s",
+   "valueSats": "100"
+  },
+  {
+   "code": "T",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    },
+    {
+     "from": "funding:1"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

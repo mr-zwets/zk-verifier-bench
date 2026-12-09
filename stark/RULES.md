@@ -2,12 +2,14 @@
 
 **Goal: the smallest sound STARK verifier on Bitcoin Cash.**
 
-Status of this text. It merges two drafts and was checked against the existing harness
-(`zk-verifier-bench/src/harness/types.ts`, `gates.ts`, `vm.ts`, `CONTRIBUTING.md`). Nothing was built
-or run for it. Figures are quoted from `pq-stark-batch/onchain/results/grade-a.txt`, the on-chain
-README, `REPORT.md` §T8 and `design-t8/asbuilt8-output.txt`. Figures marked *estimate* are arithmetic,
-not measurements. The scorer, the schemas and every threshold are proposals until the harness work in
-`HARNESS-CHANGES.md` exists.
+Status of this text. A draft. The scorer exists (`src/stark/`, `pnpm stark:score`) and the baseline
+entry passes it. Where the code differs from this text or had to fill a gap: `DEVIATIONS.md`. Figures
+marked *estimate* are arithmetic, not measurements. Every threshold is a proposal until the rules leave
+draft.
+
+**Who checks a rule.** Most rules are checked by the scorer. A rule marked *(review)* is checked by the
+maintainer at review or when a PR comes in, because no machine check exists for it yet. A row that
+breaks such a rule is declined or withdrawn (§8), whatever its score.
 
 Words used below. A **run** is one statement, one proof and the transactions an entry builds for it.
 The **verdict transaction** is the one whose outputs the statement binds. **Rejected** always means
@@ -52,12 +54,16 @@ Only boards with at least one entry are shown. At opening that is
 - **Outputs.** The verdict transaction's outputs are exactly the statement's outputs. Statements cycle
   through four output profiles (one payment; two payments; payment plus P2SH32; payment plus a token
   output), so the CTX code must handle the general serialization.
-- **Public set:** 24 statements with proofs, committed with a SHA-256 manifest.
+- **Public set:** 24 statements with proofs, committed with a SHA-256 manifest (for a declared set, §2.3, made by the scorer with the pinned prover and cached with a manifest).
 - **Fresh set:** 16 statements generated locally by the pinned prover from
   `seed = SHA-256("stark-fresh-v1" ‖ rules version ‖ SHA-256(plan.json) ‖ sorted code hashes)`.
   Changing the code changes the seed, so an entry cannot contain its own fresh proofs.
+  Any free change (a space in `plan.json`, one sat of fee, an equivalent opcode) also re-draws them, at
+  the cost of 16 proofs. So an entrant can pick among draws. The fresh set stops baked proofs; it does
+  not stop picking.
 - **Promotion set:** before `reviewed`, the maintainer runs 100 more statements. Their seed also
-  contains a BCH block hash mined after the entry was recorded.
+  contains a BCH block hash mined after the entry was recorded, which the entrant cannot pick
+  *(review: `--salt`; the block hash is chosen by hand)*.
 
 The normative text (AIR-SPEC §3, FORMAT.md, the T0 definition) is copied into
 `stark/statements/private-spend/` at a pinned commit.
@@ -71,19 +77,42 @@ approved the statement and vectors plus a calculator run exist. M2 stays a cover
 
 ### 2.3 Fixed-proof parameter sets
 
-A fixed-proof entry names one set from `benchmark.json`. The harness reads every parameter from the
-set's verifying-key data. The entrant types none.
+A fixed-proof entry names one parameter set in `plan.json` `set`. The harness reads every parameter
+from the set's verifying-key data, which the pinned prover writes. The entrant types no figure.
 
-- At opening: **Z128** (Plonky3 `0d80373`, p3b-v1, 24 queries, rate 2^-9, SHA-256, 32 B digests) with
-  Merkle cap 0, 3, 5 or 7. λ_IOP is 128.06 (calculated; `asbuilt8-output.txt`).
-- A new set is added by a rules PR that carries the calculator output and a measured prover time.
-  Parameter-only ideas (one query traded for PoW, another rate) enter this way.
-- The 100-bit boards have no M1 set yet.
+**Registered sets** have their vectors committed in the statement package: **Z128** (Plonky3
+`0d80373`, p3b-v1, 24 queries, rate 2^-9, SHA-256, 32 B digests) with Merkle cap 0, 3, 5 or 7. λ_IOP is
+128.06 (calculated).
+
+**Declared sets are automatic.** An entry may declare any parameter set of the pinned prover's family
+(`benchmark.json` `declaredSets`): rate, number of queries, PoW bits per site, Merkle cap and fold
+schedule (fold arity, final-polynomial length), each within the family's range. The range of the fold
+schedule is what the reviewed generator family (layout a′, `gen.mjs`) has been run on. The entry is
+rankable, with no rules change, when both hold:
+1. the pinned calculator gives at least the board's floor (128 bits), with every round term shown
+   (bits and theorem per round), and
+2. the vectors regenerate with the pinned prover: the scorer makes the set's vk and its 24 public
+   proofs itself, once, and caches them (`<cache>/sets/`). Each proof must pass the reference verifier.
+
+- The name is canonical: `Z128+cap=<c>`, then only the keys that differ from Z128's defaults, in the
+  order `lb, lf, arity, q, qpow, cpow, bpow`. Example: `Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28`.
+  The scorer refuses any other spelling and prints the canonical one.
+- Ranges: PoW at most 28 bits per site (§7); rate at most 2^-12, because a 2^-12 proof needs about
+  9 GB and the prover ceiling of §7 is 16 GB; cap 0 to 8; fold arity 2^1 to 2^4; final polynomial
+  2^3 to 2^9; 1 to 64 queries. Zero knowledge, random codewords, salt, OOD and lookup PoW are fixed.
+- A set below the floor fails G-security before any proof is made. A wider range, another prover or
+  another hash is a rules PR.
+- The calculator's figures are "calculated, not proved". A declared set changes what the written
+  argument must cover (batching margin, PoW argument, bound argument). That is checked at review (§8),
+  as for any entry.
+- The 100-bit boards have no M1 set or family yet.
 
 ## 3. Entry
 
 One directory, `stark/submission/<category>.<tier>.<regime>.<floor>/<id>/`. At most 64 files and 8 MB.
-No symlinks. A PR may touch only its own entry directory.
+No symlinks. A PR may touch only its own entry directory *(review; CI check planned, HARNESS-CHANGES
+task 16)*. A PR must not add `score.json` or `fail.json`: only a maintainer run writes them, and the
+export checks that a score describes the files, not who wrote it *(review)*.
 
 | file | content |
 |---|---|
@@ -115,7 +144,8 @@ The total of a run = serialized bytes of every plan transaction + serialized byt
 output the plan spends (value, token prefix, locking).
 
 - Nothing is declared. Bytes come from serialization and op-cost from execution.
-- Padding is allowed and counted. All-zero pushes are reported as dead weight.
+- Padding is allowed and counted. All-zero pushes are reported (column "all-zero pushes"; a PoW
+  witness that happens to be 0 is counted there too).
 - Tie-break: fewer inputs, then fewer transactions, then lower worst-input op-cost %, then earlier
   acceptance.
 - Today's baseline (layout a′, 1 transaction, 12 inputs) is 98,690 B of transaction (measured,
@@ -130,7 +160,12 @@ pnpm stark:score --fast stark/submission/<board>/<id>   # public set, light tamp
 ```
 
 - Pinned toolchain: Node, libauth (with the harness's OP_DEFINE patch), the prover build, the
-  calculator. Offline. `nice`, at most 8 threads, 16 GB, 60 minutes.
+  calculator. Offline. `nice`, at most 8 threads, 16 GB, 60 minutes. The scorer enforces the prover's
+  source hash, the calculator version, `nice`, the thread cap and the time limit. The Node version is
+  recorded, not checked; the 16 GB limit and "offline" outside the encoder sandbox are *(review)*: the
+  maintainer scores on the reference machine.
+- Strangers' entries are scored in the strict sandbox (bubblewrap), in a disposable VM or CI runner
+  *(review)*: the sandbox has no seccomp filter and polls memory instead of capping it.
 - `score.json` is written only if every gate passes. It holds the score, per-run bytes, per-input
   op-cost and hash iterations, dead weight, the calculator output, the fresh seed, and the rules,
   harness and vector-manifest versions.
@@ -165,7 +200,8 @@ the limit-free consensus VM, so it is a failed check and not an exceeded limit.
   Listed bytes are a public column.
 
 **G-standard.** Every transaction passes default relay policy: size, standard output types, push-only
-unlockings, dust, and a fee of at least 1 sat/B.
+unlockings, dust, and a fee of at least 1 sat/B. Dust is checked on the outputs of plan transactions
+and on the plan's funding outputs.
 
 **G-opcost.** Per input, op-cost ≤ budget and hash iterations ≤ limit, taking the larger of the
 standard and consensus figures. Accounting is BCHN's, which charges OP_DEFINE bodies. No headroom is
@@ -174,9 +210,11 @@ required.
 **G-security.** §7.
 
 **What the gates do not show.** A mutated proof changes the Fiat–Shamir challenges, so it is rejected
-even by a script that skips an algebraic check. An encoder written to deceive can also defeat the
-tamper tests. The gates catch mistakes and baked proofs. They do not establish soundness. That is why
-§8 keeps the record for reviewed rows.
+even by a script that skips an algebraic check. Removing a check can therefore pass every gate. An
+encoder written to deceive (for example one that verifies the proof itself and emits a rejecting
+encoding for anything else) can also defeat the tamper tests. The gates catch mistakes and baked
+proofs. They do not establish soundness. Whether the script, not the encoder, checks every value is
+*(review)*: that is why §8 keeps the record for reviewed rows.
 
 ## 7. Security calculator
 
@@ -191,13 +229,17 @@ version is recorded in `score.json`. Every figure is labelled **"calculated, not
   Cor. 5. Regime per row: Johnson or unique decoding.
 - **In-repo lemma.** Rows that need `BATCHING-PROOF.md` are rankable. They carry a mandatory "rests
   on" column: "powers batching, internally reviewed only". Every current Plonky3 row is one.
-- **Preprints** (DKT26, BCHKS25) are computed as a labelled sensitivity column and never ranked.
+- **Preprints** are a labelled sensitivity column and never ranked. DKT26 is computed. BCHKS25 is not
+  computed yet; the column says so.
+- **Every round term is shown**: bits and theorem per round, the decoding regime, the PoW bits per
+  site and the FRI parameters go into `score.json` and the exported row. A report without them fails
+  G-security.
 - **Bits.** λ = min(λ_IOP, 4h). λ_IOP is the minimum over rounds. The 128 board needs h ≥ 32 and the
   100 board h ≥ 25. Shorter digests are refused. Shown columns: the strict digest figure (127.21 for
   h = 32) and generic quantum collision search (about 85 bits for SHA-256).
-- **Grinding.** Bits count only in the round whose challenge follows the PoW, at most 28 per site.
-  The nonce must be hashed with the full transcript state and checked in Script. A written argument
-  must say the PoW does not amortize across proofs or sites.
+- **Grinding.** Bits count only in the round whose challenge follows the PoW, at most 28 per site
+  (the calculator refuses more). The nonce must be hashed with the full transcript state and checked in
+  Script, and a written argument must say the PoW does not amortize across proofs or sites *(review)*.
 - **Prover ceiling.** 10 minutes, 16 GB and 8 threads per proof on the reference machine.
 - **Zero knowledge.** Declared as `yes`, `no` or `not at this pin`. The calculator checks the hiding
   budget (random codewords against openings) and salt ≥ 128 bits. No bits are credited. Label: "by
@@ -215,6 +257,14 @@ The values are the harness's existing `ReviewStatus`.
 | `unreviewed` | All gates pass. Fixed-proof rows are listed in score order with this label. Open-system rows are listed as claimed and unranked, because nothing automatic ties declared parameters to the Script. |
 | `reviewed` | The requirements below are met. Only a reviewed row can hold a board's record and enter its history. |
 | `withdrawn` | By the entrant, or by the maintainer with a public reason (an open finding, or an honest proof that does not fit). Never ranked. The row stays. |
+| `declined` | The maintainer declined to review the row, with a public reason (for example no owner table, or a removed check without an owner). Never ranked. The row stays. A changed entry starts again as `unreviewed`. |
+
+A reviewed status pins the SHA-256 of the entry's files. When they change the row shows as
+`unreviewed` again.
+
+The site's headline shows the board's record (the best reviewed row), not the smallest unreviewed row.
+Unreviewed rows are labelled as not checked for soundness. *Open for the maintainer:* whether
+unreviewed fixed-proof rows keep a rank at all, or are listed as unranked candidates.
 
 `reviewed` needs all of:
 1. Code hashes pinned, and an annotated disassembly or a byte-identical rebuild given to the reviewer.
@@ -230,7 +280,9 @@ The values are the harness's existing `ReviewStatus`.
 6. One reviewer independent of the building pipeline. Constructive only: no exploits are built or
    searched for.
 7. The promotion set passes, and a stock BCHN run (`testmempoolaccept` and block connect) agrees
-   exactly with libauth on verdicts, bytes and op-cost. This runs on the maintainer's machine.
+   with libauth on verdicts and bytes. This runs on the maintainer's machine. *(review)*: the BCHN run
+   is not automated yet (task 15), BCHN reports no per-input op-cost, so op-cost agrees by acceptance
+   only, and the maintainer picks the block hash of the promotion salt by hand.
 
 Any change to code, parameters or premises returns the row to `unreviewed`.
 
@@ -243,14 +295,17 @@ Bounding the work:
 ## 9. Publication and operations
 
 - Entry by PR. CI runs the scorer in a sandbox before a human looks. Setup scripts from entries are
-  never run. A candidate failure closes the PR. At most 3 open PRs per account per board.
+  never run. A candidate failure closes the PR. At most 3 open PRs per account per board. *(review
+  until the CI of task 16 exists.)*
 - Only maintainer runs write `results.json`. The site renders it. The five hard-coded rows go: the
   M1 row becomes the baseline entry, and the four Track 5 test rows become unranked reference rows.
-- Columns: board, bytes, transactions, inputs, worst-input op-cost %, hash iterations, dead weight,
-  malleable bytes, bits, regime, rests-on, strict digest, preprint sensitivity, quantum figure, zero
-  knowledge, status, set, vector manifest, rules version.
-- Failed runs and history are public. Accepted code, encoders and arguments are MIT-licensed and
-  become the next baseline.
+- Columns: board, bytes, transactions, inputs, worst-input op-cost %, hash iterations, all-zero pushes,
+  malleable bytes, bits, round terms, regime, rests-on, strict digest, preprint sensitivity, quantum
+  figure, zero knowledge, status, set (registered or declared), vector manifest, rules version, and
+  warnings (for example "the size depends on the proof": the score is then the largest of the sampled
+  runs, not a bound).
+- Failed runs and history are public *(not exported yet; the maintainer publishes them by hand)*.
+  Accepted code, encoders and arguments are MIT-licensed and become the next baseline.
 - Layout: `stark/RULES.md`, `AGENTS.md`, `benchmark.json`, `statements/`, `calc/`, `submission/`.
 
 ## 10. Scope: what this board does not show
@@ -261,14 +316,12 @@ Bounding the work:
 - M1 is not a pool. Replay is not prevented. Applications are out of scope.
 - Groth16 rows remain size benchmarks, with curve strength as a separate column.
 
-## 11. Open before opening
+## 11. Open
 
-1. T0 does not exist. Today each statement has its own ROOT, so the baseline is one program per
-   statement. One ROOT needs a prover change, new vectors and a rebuilt baseline.
-2. Only 3 of the 24 transaction-bound statements are committed. The rest were kept in a cache.
-3. The scorer, the encoder sandbox, the tamper generator and the packaged prover do not exist.
-4. The baseline has not been run against the output profiles, the bit-flip sweep or the funding-output
-   accounting.
-5. G1 needs the maintainer's approval before any vector work.
-6. Cap 3 and cap 7 have no proofs or calculator run yet. Prover determinism across thread counts is
-   assumed, not checked.
+1. The BCHN run of the baseline (task 15) and CI triage (task 16) are not built.
+2. No row is reviewed. The baseline lacks an independent reviewer, the promotion set, a BCHN run and
+   a bound on per-input op-cost (measured 90.40 to 91.02 % of the budget).
+3. G1 needs the maintainer's approval before any vector work.
+4. Prover determinism is checked at 1, 3, 4 and 6 threads on one machine and one compiler, not across
+   compilers.
+5. Whether unreviewed fixed-proof rows keep a rank (§8).

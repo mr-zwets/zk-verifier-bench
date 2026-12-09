@@ -20,7 +20,8 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `vectors.ts` | (3) | `stark-vector-v1` reader, CTX serialization of the statement outputs |
 | `statements.ts` | 3, 9 | statements from a seed, the fresh seed, the strict vector reader, the statement package and its manifest (`loadPublicSet`) |
 | `prover.ts` | 3, 9 | finds the pinned prover binary, checks its source hash, runs `stmt`, `tree`, `vk` |
-| `vectors-gen.ts` | 3 | `pnpm stark:vectors`: write, regenerate or check `stark/statements/private-spend/` |
+| `vectors-gen.ts` | 3 | `pnpm stark:vectors`: write, regenerate or check `stark/statements/private-spend/`; `--declared <set>` makes a declared set's files |
+| `declared.ts` | RULES §2.3 | `ensureDeclaredSet`: vk, calculator and the 24 + 1 public proofs of a declared parameter set, made once by the pinned prover into `<cache>/sets/` |
 | `fresh.ts`, `fresh-cli.ts` | 9 | `freshStatements`: the 16 statements that depend on the entry's code, proved and cached; `pnpm stark:fresh` |
 | `calc.ts` | 10 | runs `stark/calc/stark_bits.py` and returns the calculator columns of `score.json` |
 | `run.ts` | 6 | `buildRun`, `evaluateRun`: funding outputs, chained transactions, both VMs, bytes and op-cost |
@@ -35,7 +36,7 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `fixtures/layout-a/` | 6 | S7 vectors: three statements, five more for the tree of vector 0, the set's verifying-key data. Statements for the gate fixtures; not of tree T0 |
 | `fixtures/layout-a-s7/` | 6 | the baseline's code for the ROOT of S7 statements 0 to 2 and `grade-a.json`'s per-input figures: the exact op-cost test in `run.test.ts` |
 | `fixtures/layout-a-2tx/` | 12 | layout a′ in two transactions for T0, exported by the verifier repo: the chained-transaction test |
-| `fixtures/gates/` | 7, 8 | sixteen small entries, each failing at one gate (`EXPECTED.json`) |
+| `fixtures/gates/` | 7, 8 | twenty-five small entries, each failing at one gate or passing (`EXPECTED.json`) |
 | `full/` | 11, 12 | `pnpm test:stark:full`: the full scoring run on the baseline against the committed `score.json` |
 
 The baseline entry is `stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5`
@@ -101,10 +102,16 @@ pnpm stark:vectors --verify                       # the statement package agains
 STARK_PROVER=/abs/pq-stark-batch-prover pnpm stark:vectors --check    # prove the package again and compare, about 3 min
 pnpm stark:fresh <entry-dir> --list               # the entry's fresh seed and statements, no prover
 python3 stark/calc/stark_bits.py --vk 'stark/statements/private-spend/vk/Z128+cap=5.json' --text
+pnpm stark:vectors --declared 'Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28'   # a declared set (RULES §2.3) into the cache; --check proves it again and compares
 ```
+
+A declared set (RULES §2.3) is any set of a family in `benchmark.json` `declaredSets`, named in its
+canonical form (`types.ts` `parseDeclaredSet` says the canonical form when a name is not). The scorer
+makes its vk and public vectors on first use (`declared.ts`), runs the calculator before any proof, and
+reads the result through `loadPublicSet` like the package. `score.json` records `setKind` and the
+calculator's round terms.
 
 The tests that need the prover are in `prover.test.ts` and are skipped without it.
 
-Not built: export to `results.json` and the site (tasks 13, 14), the BCHN run (15), CI triage (16),
-fresh statements for open-system entries. An entry with baked proofs (`fixtures/gates/baked-ok`) passes
+Not built: the BCHN run (task 15), CI triage (16), fresh statements for open-system entries. An entry with baked proofs (`fixtures/gates/baked-ok`) passes
 every gate on the statements it was built for and fails G-accept on its fresh statements.

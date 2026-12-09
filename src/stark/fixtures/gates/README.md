@@ -8,7 +8,10 @@ and `score.test.ts` for the scorer's exit code and `fail.json`.
 All files here except this one and `build.mjs` are written by `node src/stark/fixtures/gates/build.mjs`.
 The output is deterministic.
 
-None of these entries verifies a proof. Their scripts are a few opcodes. They use two statements of
+None of these entries verifies a proof. Their scripts are a few opcodes. The three `reject-*-unbound`
+and `reject-proof-tail-unchecked` entries have honest encoders and scripts that leave one value
+unchecked: they show that G-reject fails when Script, not the encoder, accepts a tamper. They are
+toy scripts, not verifiers, and the tampers are the harness's ordinary blind edits. They use two statements of
 `fixtures/layout-a/vectors` as input.
 
 | entry | must fail at | what is wrong |
@@ -24,6 +27,15 @@ None of these entries verifies a proof. Their scripts are a few opcodes. They us
 | `opcost-hash-iterations` | G-opcost | 25 hash iterations where the relay limit is 20 |
 | `chain-removable-input` | G-chain | two inputs locked by `OP_1`: either can be dropped |
 | `chain-independent-second-tx` | G-chain | transaction 1 never looks at what transaction 0 did |
+| `chain-input-can-be-added` | G-chain | one input locked by `OP_1`: a coin can be added |
+| `chain-inputs-can-be-swapped` | G-chain | two coins that each require two inputs but not their own position |
+| `chain-unlocking-from-another-run` | G-chain | the unlocking is a dropped digest of the proof: another run's is accepted |
+| `chain-output-shape-differs` | G-chain | a non-verdict output's locking depends on the statement (RULES §3) |
+| `standard-unlocking-not-push-only` | G-standard | the unlocking is `OP_1 OP_DROP` |
+| `standard-dust-funding` | G-standard | a funding output of 100 sat |
+| `reject-outputs-unbound` | G-reject | the baked script without its output checks: a changed output is accepted by Script |
+| `reject-nf-unbound` | G-reject | NF is pushed and dropped, the proof hash leaves it out: a changed NF is accepted by Script |
+| `reject-proof-tail-unchecked` | G-reject | the script checks a hash of the proof up to `input.random.siblings` only: a later change is accepted by Script |
 | `reject-encoder-refuses` | G-reject | the encoder throws for a proof it does not know |
 | `reject-encoder-ignores-field` | G-reject | the encoder drops the query PoW witness |
 | `reject-undeclared-push` | G-reject | a push the script drops unread, not listed in `claims.json` |

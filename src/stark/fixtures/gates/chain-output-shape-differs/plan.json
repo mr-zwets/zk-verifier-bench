@@ -1,0 +1,56 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "chain-output-shape-differs",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "T",
+   "file": "code/T.hex",
+   "sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260"
+  },
+  {
+   "name": "L",
+   "file": "code/L.hex",
+   "sha256": "f2bc9f7fc5f95c6c38f8c270da0cfcc819fc1c52f7990bd707b2321f58dcc155"
+  },
+  {
+   "name": "M",
+   "file": "code/M.hex",
+   "sha256": "b0a73afb8a267675258cc2c9b1a1efafc97c00f1582b9d420e4d42e38a72da23"
+  }
+ ],
+ "funding": [
+  {
+   "code": "T",
+   "wrap": "p2s",
+   "valueSats": "2000"
+  },
+  {
+   "code": "T",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    }
+   ]
+  },
+  {
+   "inputs": [
+    {
+     "from": "tx:0:0"
+    },
+    {
+     "from": "funding:1"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

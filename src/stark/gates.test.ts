@@ -156,8 +156,11 @@ test('G-standard: a non-push unlocking, a P2SH20 output and a long bare output o
 
   const ops = evaluated(synthetic({ D: '7551' }, [{ code: 'D', wrap: 'p2s', valueSats: 3000 }], ONE), { txs: [{ unlockings: ['517675' + '51'] }] });
   assert.ok(gateStandard(ops).some((f) => /not push-only/.test(f.detail)));
-  // consensus refuses it as well, on any VM: the script-level cause is G-accept's
-  assert.equal(gateAccept(ops, gateStandard(ops)).length, 1);
+  // every VM refuses it, the limit-free one too, but the cause is the unlocking's bytes, which G-standard
+  // owns (one cause, one gate): G-accept has no finding of its own
+  assert.equal(gateAccept(ops, gateStandard(ops)).length, 0);
+  // without G-standard's finding the rejection would be G-accept's (nothing explains it)
+  assert.equal(gateAccept(ops, []).length, 1);
 });
 
 test('G-standard: the fee is measured per transaction', () => {
