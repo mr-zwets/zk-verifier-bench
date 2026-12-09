@@ -4764,7 +4764,7 @@
   "seed": "db17226cfaa3843294db0defbffc76cc8352ccebfdce835a001670718018f1d6",
   "count": 16
  },
- "entrySha256": "c429994e561f279973d3ad80b111fdd5eb1e083c7f3aa2abbedea1ae6c6f8962",
+ "entrySha256": "75c7d6dcd6c59a8a97b9467db05e1792fd07858f3c69528d1fe68a24c17958fb",
  "statements": {
   "public": 24,
   "fresh": 16,
@@ -4772,11 +4772,11 @@
  },
  "versions": {
   "rules": "draft-v2-2026-12-09",
-  "harnessCommit": "8d5ffc309b43e45585093d6b233e9a83d35c07f7",
-  "vectorManifest": "14ccec9f54a2e8d6d06aa6877d86c49e4f5ac400c5a27fb48e053f5760569eb7",
+  "harnessCommit": "8f3fe5f0a4acae7b2180b29b0c7a1927b90e274a",
+  "vectorManifest": "dc6a5d8046928a638126d6456f1a698bb65cf3750f7d46fac659dc2c01f7f05f",
   "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
   "node": "v24.24.0",
-  "prover": "pq-stark-batch-prover 0.1.0 src 4682cae807bac8b62f025139575a176ffa9643f58bb00482046175134e9a752e",
+  "prover": "pq-stark-batch-prover 0.1.0 src 9e720645174d7923081ff1377f7bd27c183ae0e31119125c287a21acd2a5ecf3",
   "calc": "calc/stark_bits.py 1.0.0",
   "sandbox": "bwrap+node-permission"
  }
