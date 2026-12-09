@@ -1,0 +1,31 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "standard-p2sh20-locking",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "H",
+   "file": "code/H.hex",
+   "sha256": "b05f31858e91adaa96b1f494133663e95272ee437342dcb9b898a2851708130a"
+  }
+ ],
+ "funding": [
+  {
+   "code": "H",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

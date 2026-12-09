@@ -32,7 +32,8 @@
     "txv5": "tsx --max-old-space-size=8192 src/harness/txv5-report.ts",
     "typecheck": "tsc --noEmit",
     "test:scenario-contract": "tsx --test src/harness/scenario-contract.test.ts src/harness/entry.test.ts src/harness/define-cost.test.ts",
-    "test:stark": "tsx --test src/stark/*.test.ts src/harness/define-cost.test.ts"
+    "test:stark": "tsx --test src/stark/*.test.ts src/harness/define-cost.test.ts",
+    "stark:sweep": "tsx src/stark/sweep.ts"
   },
   "keywords": [],
   "author": "",

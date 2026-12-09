@@ -1,0 +1,111 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "standard-tx-over-100000",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "D",
+   "file": "code/D.hex",
+   "sha256": "f786191b137fda9907fcaa13d402eb7ecda3f30ea4c9712cc9f1d21255a65759"
+  }
+ ],
+ "funding": [
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1100000"
+  },
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1000"
+  },
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1000"
+  },
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1000"
+  },
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1000"
+  },
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1000"
+  },
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1000"
+  },
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1000"
+  },
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1000"
+  },
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1000"
+  },
+  {
+   "code": "D",
+   "wrap": "p2s",
+   "valueSats": "1000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    },
+    {
+     "from": "funding:1"
+    },
+    {
+     "from": "funding:2"
+    },
+    {
+     "from": "funding:3"
+    },
+    {
+     "from": "funding:4"
+    },
+    {
+     "from": "funding:5"
+    },
+    {
+     "from": "funding:6"
+    },
+    {
+     "from": "funding:7"
+    },
+    {
+     "from": "funding:8"
+    },
+    {
+     "from": "funding:9"
+    },
+    {
+     "from": "funding:10"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

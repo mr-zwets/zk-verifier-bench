@@ -1,0 +1,31 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "opcost-over-budget",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "M",
+   "file": "code/M.hex",
+   "sha256": "5dfa8bbd90ccf18fa0a73cd60838767362f61396e3d5f88983d2d1b5779ce010"
+  }
+ ],
+ "funding": [
+  {
+   "code": "M",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

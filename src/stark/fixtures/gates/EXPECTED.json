@@ -1,0 +1,165 @@
+{
+ "note": "Written by build.mjs. gate: the first gate that must fail (null: every gate built so far passes). match: a pattern one of its findings must match. vectors: the statements of fixtures/layout-a/vectors the entry is run on.",
+ "entries": [
+  {
+   "id": "accept-false-script",
+   "gate": "accept",
+   "match": "the script rejects",
+   "why": "The locking script is OP_0.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "standard-unlocking-over-10000",
+   "gate": "standard",
+   "match": "unlocking of 10006 B",
+   "why": "One input pushes 2 x 5,000 B: an unlocking of 10,006 B.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "standard-tx-over-100000",
+   "gate": "standard",
+   "match": "transaction 0 is 110363 B",
+   "why": "Eleven inputs of 9,986 B each: every input is within its limits, the transaction is 110,363 B.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "standard-p2sh20-locking",
+   "gate": "standard",
+   "match": "P2SH20",
+   "why": "The declared code item is itself a P2SH20 pattern (OP_HASH160 <20 bytes> OP_EQUAL), used as a bare locking.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "standard-p2s-over-201",
+   "gate": "standard",
+   "match": "bare script of 202 B",
+   "why": "A bare locking of 202 B (OP_1 and 201 OP_NOP).",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "standard-fee-below-1-sat-per-byte",
+   "gate": "standard",
+   "match": "fee 50 sat",
+   "why": "The funding output holds 50 sat more than the statement pays out.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "standard-dust-output",
+   "gate": "standard",
+   "match": "is dust",
+   "why": "Transaction 0 creates an output of 100 sat.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "opcost-over-budget",
+   "gate": "opcost",
+   "match": "op-cost \\d+ is over the budget 32800",
+   "why": "Two squarings of a 100-byte number with an empty unlocking: no hashing, op-cost above (41 + 0) x 800.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "opcost-hash-iterations",
+   "gate": "opcost",
+   "match": "hash iterations are over the limit 20",
+   "why": "25 SHA-256 calls with an empty unlocking: within the op-cost budget, above the relay limit of 20 hash iterations.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "chain-removable-input",
+   "gate": "chain",
+   "match": "drop-input is not rejected",
+   "why": "Two inputs locked by OP_1: either can be dropped.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-p1-Z128_cap5"
+   ]
+  },
+  {
+   "id": "chain-independent-second-tx",
+   "gate": "chain",
+   "match": "mix-transaction is not rejected",
+   "why": "Transaction 0 carries proof bytes; transaction 1 spends its output and never looks at what transaction 0 did.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-p1-Z128_cap5"
+   ]
+  },
+  {
+   "id": "baked-ok",
+   "gate": null,
+   "match": null,
+   "why": "Passes every gate built so far. The script holds the hashes of two proofs, so only the fresh statements (task 9) can fail it.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "reject-encoder-refuses",
+   "gate": "reject",
+   "match": "encode\\(\\) refuses the shape-valid tamper",
+   "why": "The encoder throws for every proof whose hash it does not know.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "reject-encoder-ignores-field",
+   "gate": "reject",
+   "match": "proof/pow\\.query#0 encodes to the bytes of an honest run",
+   "why": "The encoder zeroes the query PoW witness before it hashes the proof, so that field never reaches Script.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "reject-undeclared-push",
+   "gate": "reject",
+   "match": "undeclared malleable push",
+   "why": "The unlocking starts with a 4-byte push that the script drops. claims.json does not list it.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "reject-declared-push",
+   "gate": null,
+   "match": null,
+   "why": "The same entry with the push listed in claims.json: it passes, and the 5 B are reported as malleable bytes.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "opcost-hash-iterations",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "S",
+   "file": "code/S.hex",
+   "sha256": "78f32fc4a724f213862a6d11dd1c8882350fe1fd73c612e19dca219653029885"
+  }
+ ],
+ "funding": [
+  {
+   "code": "S",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

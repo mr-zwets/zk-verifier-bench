@@ -1,0 +1,15 @@
+{
+ "schema": "stark-claims-v1",
+ "zeroKnowledge": "yes",
+ "malleablePushes": [
+  {
+   "tx": 0,
+   "input": 0,
+   "push": 0,
+   "reason": "Fixture: a padding item the script drops unread."
+  }
+ ],
+ "deploymentPremises": [
+  "Gate fixture of the harness. Not a verifier: zero knowledge is declared only because the category requires the field."
+ ]
+}
