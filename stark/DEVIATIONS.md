@@ -7,6 +7,9 @@ here is approved: each item is a proposal for the next rules revision.
 Code: `src/stark/` (`types.ts`, `entry.ts`, `sandbox.ts`, `sandbox-child.mjs`, `vectors.ts`, `run.ts`).
 Tests: `pnpm test:stark`.
 
+Sections 6 to 8 were added with tasks 7 and 8 (`gates.ts`, `tamper.ts`, `tamper-worker.ts`,
+`reference.ts`, `pipeline.ts`, `sweep.ts`).
+
 ## 1. Entry format
 
 **1.1 Encoder interface (gap).** RULES §3 says `encode.mjs` is a pure function from (proof bytes,
@@ -125,7 +128,7 @@ consensus limit is seven times higher.
 
 **3.5 Output lockings.** An output of a non-verdict transaction is accepted if its locking is a
 declared code item under either wrap (P2S or P2SH32). "Only token commitments and values may differ
-between runs" compares runs and is not checked by the runner. It belongs to a gate.
+between runs" compares runs and is not checked by the runner. G-chain checks it (§6.6).
 
 **3.6 Whole-transaction verification** is libauth's `verify` on both VMs. It re-evaluates every input,
 so one run costs four evaluations per input (about 1.3 s for layout a′ on one core, measured).
@@ -157,7 +160,160 @@ They are the products category × tier × regime × floor.
 - Each entry carries byte-identical copies of the encoder model files of bch-zk-verifiers
   (`SOURCE.json` lists commit and hashes).
 
-## 6. Observations for the rules (not deviations)
+## 6. Gates G-accept, G-standard, G-opcost, G-chain
+
+**6.1 Order of the gates (gap).** RULES §6 lists the gates without an order of evaluation. The code
+uses accept, standard, opcost (per run, from the runner's measurements), then chain, then reject, then
+security, and reports the first one with a finding. A gate later in that order is not run after a
+failure.
+
+**6.2 One cause, one gate (deviation from the text of G-accept).** By the text, G-accept needs every
+input true on the regime's VMs. Those VMs also reject an input that is too long or over its op-cost
+budget, so such a run would always fail G-accept and never G-standard or G-opcost. HARNESS-CHANGES
+task 7 wants each fixture to fail at its own gate. The code names the cause:
+- G-standard owns size, locking type, push-only, dust and fee. It reads bytes and runs no VM.
+- G-opcost owns the op-cost budget and the hash-iteration limit.
+- G-accept owns the rest. An input that a regime VM rejects is run once more on the limit-free VM. If
+  it fails there, the script says no, and that is G-accept whatever the other gates found. If it passes
+  there, the rejection belongs to G-standard or G-opcost when one of them has a finding for that input
+  about a rule the VM enforces (unlocking size, push-only, op-cost, hash iterations). If neither has
+  one, it is G-accept again, with the VM's error (test: a 12,800 B stack item). A failed
+  whole-transaction check is treated the same way with the rules that check enforces (sizes,
+  bare-script length, dust). The fee and the P2SH20 rule are enforced by G-standard alone, so they
+  explain no rejection.
+
+A run passes only when all three gates have no finding, so the rule decides the name of a failure and
+never whether there is one.
+
+**6.3 What G-standard checks itself.** Transaction size, unlocking size, push-only, the type of every
+spent locking and of every output of a non-verdict transaction (P2SH32, or bare script up to 201 B;
+P2SH20 refused), dust on those outputs, and the fee of each transaction (not of the run). The verdict
+transaction's outputs belong to the statement and are not type-checked. libauth's whole-transaction
+check still sees them, and a failure there that no gate explains is a G-accept finding.
+- A plan cannot name a P2SH20 wrap. A P2SH20 locking is still possible: a declared code item that is
+  itself the P2SH20 pattern, used bare. The fixture does that.
+
+**6.4 G-chain cases (gap).** The rules say dropping, adding or swapping an input and mixing must be
+rejected. They do not say which inputs. The code tries, per transaction:
+- drop: every input, when the transaction has at least two;
+- add: one more input locked by `OP_1` (a coin the harness makes up) at the end and at the front, and
+  at the end a second coin like an input's own with that input's unlocking;
+- swap: two inputs change places, and (when their coins differ) only their unlockings do. A pair with
+  the same unlocking, locking and token is skipped: only the values would move;
+- mixing: each input's unlocking, and each whole non-verdict transaction, taken from the next run.
+
+The first two runs try every pair and a copy of every input. The others try neighbouring pairs and
+copies of the first and last input. An edit that yields exactly another honest run is not a tamper and
+is skipped. That happens when two runs prove the same statement.
+
+**6.5 "Rejected" is judged input by input.** RULES says rejected always means rejected by Script. The
+code evaluates each input on the limit-free VM and does not call libauth's whole-transaction check
+for tampers. A tamper is therefore never counted as rejected because output value exceeds input value
+or because a token rule fails. An attacker could fund the transaction differently.
+
+**6.6 "Only token commitments and values may differ between runs" (RULES §3).** Checked in G-chain:
+the outputs of a non-verdict transaction must have the same count, lockings, token categories and
+capabilities in every run. Satoshi values, commitments and token amounts may differ.
+
+**6.7 Partial-check transactions.** Listed, not a failure: a transaction that a tamper changed, whose
+inputs all evaluated true, before a later transaction rejected the run. For the 2-transaction layout
+a′ plan this lists transaction 0 for the mixing case (transaction 0 of another run is a valid
+transaction 0).
+
+## 7. Tamper generator and G-reject
+
+**7.1 Units.** The generator places its edits by the vector's `sections` and `unit` and knows nothing
+else about p3b-v1.
+- `lane` and `ext`: every 8-byte lane is one case, so an extension element gets three. The lane
+  becomes v + d mod p, with d cycling through 1, p − 1, 2^32 and 2^63 mod p.
+- `pow`: the witness plus 1. `digest`: one bit, at a position that moves with the unit index.
+- `count`: no case. A changed sibling count is a container malformed by length (RULES §6).
+- For vector 0 this gives 5,313 cases: 1,452 digests, 1,554 extension lanes, 2,304 base lanes and 3 PoW
+  witnesses. A test derives the same element map from the wire format alone (the reference parser and
+  the verifying key) and compares.
+
+**7.2 Non-canonical lanes (stricter than the text).** RULES asks for value-changing mutations. The
+code also sets the first and last lane of every lane section to 2^64 − 1, which is not below p. The
+format says such a proof must be rejected, and the reference verifier does. 25 cases per run.
+
+**7.3 Reference verifier.** `src/stark/reference/p3b-v1/verify-batch.mjs` is a byte-identical copy of
+the verifier repo's file (hash pinned, tested). Every proof-level tamper and every changed NF is
+checked against it before it goes to the entry. If the reference accepts one, the run stops as
+`infrastructure`. It reads verifying-key data from a file the caller names
+(`fixtures/layout-a/vk/Z128+cap=5.json` today, `stark/statements/…/vk/` after task 3).
+
+**7.4 Encoder rule.** A tampered proof is encoded once (honest statements are encoded three times,
+§2.4). The answer must differ from the honest run's answer, and from both honest answers for "proof A
+with statement B". An answer that does not fit the plan counts as a refusal.
+- A proof under another parameter set may be refused: it has other lengths, so it is not shape-valid
+  for this set. If the encoder does encode it, Script must reject it.
+- ROOT and CTX lanes of the public values are not mutated. ROOT is a script constant and CTX is
+  computed from the outputs, so an encoder may ignore both. CTX is covered by the output cases.
+- "Proof A with statement B" needs two runs with different statements. Two proofs of one statement
+  are skipped: that combination is a valid run.
+
+**7.5 Bit flips in unlocking pushes (gap: how many).** "Bit flips in every unlocking push" does not
+say how many. Every bit of 98 KB would be 780,000 cases per run. The code flips:
+- full sweep (two runs): pushes up to 8 B, the lowest and highest bit of every byte; up to 64 B, one
+  bit of every byte; longer, one bit of every 7th byte plus the highest bit of the last byte. Stride 7
+  walks through all eight byte positions of a lane and all eight bits.
+- light sweep (the other runs): three bits per push.
+
+The flipped item is pushed again in its minimal encoding, so a flip is never rejected for a
+non-minimal push. An empty item becomes `0x01`.
+
+**7.6 Malleable pushes.** A push is named by (transaction, input, instruction index), the same in
+every run. An accepted flip in a push that `claims.json` does not list fails the gate. A listed push
+that no run has fails it too. `malleableBytes` is the encoded size of the listed pushes.
+
+**7.7 Threads.** Cases run on worker threads, at most `limits.scorerThreads` (8). The measurements
+below used 6. A worker starts one encoder sandbox process per batch of 24 cases, so at most one core
+per worker is busy. The sandbox processes run at nice 10. The worker threads have the priority of the
+command: start it under `nice`. When one worker reports a failure the others are stopped at once. An
+encoder process they had started is not killed: it ends with its batch, or with the scorer process.
+
+**7.8 What the sweep does not show.** Everything in RULES §6 "What the gates do not show" holds. In
+addition: `fixtures/gates/baked-ok` is an entry whose script compares a hash of the proof with a
+constant. It passes every gate built so far. Only the fresh statements (task 9) fail it.
+
+## 8. Measured on the baseline (2026-12-09)
+
+`pnpm stark:sweep` on the layout a′ fixture, 6 worker threads, strict sandbox, under `nice`, other
+agents active on the machine. Four statements of one tree: vector 0, a second proof of it, and output
+profiles 1 and 2. Two runs with the full sweep, two with the light one. Foreign proofs: two for other
+trees, one under Z128 cap 0.
+
+| | 1 transaction (12 inputs) | 2 transactions (11 + 5 inputs) |
+|---|--:|--:|
+| G-accept, G-standard, G-opcost | passed | passed |
+| G-chain cases, all rejected | 310 | 378 |
+| G-chain time | 1.3 s | 1.5 s |
+| G-reject cases | 39,621 | 49,145 |
+| proof level (of these, non-canonical lanes) | 10,772 (100) | 10,772 (100) |
+| statement level | 23 | 23 |
+| verdict outputs | 38 | 38 |
+| bit flips in unlocking pushes | 28,784 | 38,308 |
+| tampers accepted | 0 | 0 |
+| encoder refusals, same-bytes answers | 0 | 0 |
+| accepted bit flips (malleable pushes) | 0 | 0 |
+| checked against the reference verifier, accepted by it | 10,788, 0 | 10,788, 0 |
+| G-reject time on 6 threads | 174 s | 179 s |
+| the same, summed over threads: encoder, reference, VM | 214 s, 114 s, 664 s | 221 s, 118 s, 661 s |
+| whole command | 180 s | 185 s |
+| partial-check transactions | none | transaction 0, for the 4 mixed-transaction cases |
+
+- One full-sweep run of the 1-transaction plan (vector 0) has 5,338 proof-level cases and 14,206 bit flips.
+- Averaged over all cases, one case costs 25 ms of one core. The encoder takes 20 ms per encoded
+  case, the reference verifier 11 ms per checked case, and the VM 17 ms per case on average.
+  HARNESS-CHANGES estimated 0.15 s per case.
+- An earlier run of the same sweep, before the non-canonical cases were added, took 199 s for G-reject
+  (39,521 cases). The machine was shared, so times vary by about 15 %.
+- The light sweep alone (`--full-runs 0`), 2-transaction plan, four runs: 1,117 G-reject cases in
+  5.5 s. Measured before the non-canonical cases were added (25 per run).
+- Not measured: the full public set (24 runs, 22 of them light) and the fresh set. A light run has
+  about 270 cases, so 22 more runs would add about half a minute. This is an estimate.
+
+## 9. Observations for the rules (not deviations)
 
 - **Dead weight counts a real witness.** RULES §4 reports all-zero pushes as dead weight. In S7 vector 1
   the commit-phase PoW witness is 0, so its 8-byte push (9 B with the opcode) is reported as dead
@@ -166,5 +322,17 @@ They are the products category × tier × regime × floor.
 - **Baseline score.** Layout a′ in one transaction scores 100,214 B for profile 0 (98,690 B of
   transaction plus 12 funding outputs of 127 B). RULES §4 had this as an estimate. It is now measured
   by the runner, for the three S7 statements only.
+- **Output profile 3 (a token output) has no source for the token.** RULES §2.1 has a statement that
+  pays a token. G-accept needs whole-transaction verification, which includes the token rules, and
+  nothing says which input brings the token. Measured with a profile-3 statement: every input of the
+  1-transaction layout a′ accepts it on both VMs (98,766 B), and the transaction fails token validation.
+  The 2-transaction layout rejects it in Script: its verdict transaction requires that no output
+  carries a token (the NFT thread). The rules need a funding rule for statement tokens, or profile 3
+  has to go.
+- **Output profiles change the size.** Layout a′ in one transaction: 98,690 B for profile 0, 98,724 B
+  for profile 1 and 98,734 B for profile 2 (measured, one statement each). The score is the largest
+  run, so the baseline's score depends on the public set's largest output profile.
+- **Two notes of one tree.** The prover gives a new ROOT for every leaf of `m1@LEAF@WSEED`, so the
+  fixture's extra statements share NF. A second note under the same ROOT needs T0 (task 1).
 - **Sandbox trust.** The harness now executes entry code. `sandbox.ts` and `sandbox-child.mjs` have
   had no independent review. HARNESS-CHANGES asks for one.
