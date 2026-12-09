@@ -1,0 +1,7 @@
+{
+ "repo": "bch-zk-verifiers",
+ "commit": "3f2c8c6",
+ "file": "stark/plonky3-batch/verifier/verify-batch.mjs",
+ "sha256": "8ee88dbc4f7a1689044358aca3f02e2543103f8a456860631220575466124bb7",
+ "note": "Byte-identical copy. The JS reference verifier for p3b-v1 proofs (Plonky3 batch-stark, pin 0d80373). It imports node:crypto and node:fs only."
+}
