@@ -176,6 +176,24 @@ export function validateClaims(x: unknown): StarkClaims {
   return claims;
 }
 
+/** Files the scorer writes into an entry directory. They are results, not part of the entry. */
+export const RESULT_FILES: ReadonlySet<string> = new Set(['score.json', 'fail.json']);
+
+/**
+ * SHA-256 over every file of the entry except the result files: one line `<sha256 of the file>  <path>`
+ * per file, sorted by path. It pins what was scored (score.json `entrySha256`) and what was reviewed
+ * (`STARK_REVIEW_STATUS`), including the files the fresh seed leaves out (encode.mjs, claims.json,
+ * ARGUMENT.md).
+ */
+export function entryFilesSha256(entry: Pick<LoadedEntry, 'dir' | 'files'>): string {
+  const lines = entry.files
+    .filter((f) => !RESULT_FILES.has(f.path))
+    .map((f) => f.path)
+    .sort()
+    .map((path) => `${sha256Hex(readFileSync(join(entry.dir, path)))}  ${path}\n`);
+  return createHash('sha256').update(lines.join('')).digest('hex');
+}
+
 /** Lowercase hex with at most one trailing newline: one canonical file per script. */
 function readCodeHex(dir: string, file: string): Uint8Array {
   const text = readFileSync(join(dir, file), 'utf8');

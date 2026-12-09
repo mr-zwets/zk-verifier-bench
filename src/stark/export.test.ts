@@ -10,7 +10,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { starkReviewStatusOf, type StarkReviewStatus } from '../harness/review-status.js';
-import { buildBoard, buildSection, collect, compareRows, mergeStark, readReferences, readScore, withoutStark, type StarkRow } from './export.js';
+import { buildBoard, buildSection, collect, compareRows, effectiveStatus, mergeStark, readReferences, readScore, withoutStark, type StarkRow } from './export.js';
 import { loadBenchmark, parseBoard, STARK_DIR } from './types.js';
 
 const b = loadBenchmark();
@@ -130,11 +130,54 @@ test('a score.json that no longer describes the entry stops the export', () => {
   writeFileSync(join(dir, 'score.json'), score.replace(`"rules": "${b.rulesVersion}"`, '"rules": "draft-v0"'));
   assert.match(collect(b, { starkDir: stark }).stale.join('\n'), /rules draft-v0/);
 
+  writeFileSync(join(dir, 'score.json'), score);
+
+  // a file outside the fresh seed changed after scoring (encode.mjs): the entry's files no longer match
+  const enc = readFileSync(join(dir, 'encode.mjs'), 'utf8');
+  writeFileSync(join(dir, 'encode.mjs'), enc + '\n// changed after scoring\n');
+  assert.match(collect(b, { starkDir: stark }).stale.join('\n'), /entry files .*changed after scoring/);
+  writeFileSync(join(dir, 'encode.mjs'), enc);
+  assert.deepEqual(collect(b, { starkDir: stark }).stale, []);
+
+  // a score from the weak sandbox, from a dirty harness, or from a scorer that did not pin the files
+  for (const [from, to, why] of [
+    ['"sandbox": "bwrap+node-permission"', '"sandbox": "node-permission"', /strict sandbox/],
+    [/"harnessCommit": "([0-9a-f]{40})"/, '"harnessCommit": "$1+dirty"', /clean, committed harness/],
+    [/\n "entrySha256": "[0-9a-f]{64}",/, '', /does not pin the entry's files/],
+  ] as const) {
+    const changed = score.replace(from as string, to);
+    assert.notEqual(changed, score, String(from));
+    writeFileSync(join(dir, 'score.json'), changed);
+    assert.match(collect(b, { starkDir: stark }).stale.join('\n'), why);
+  }
+  writeFileSync(join(dir, 'score.json'), score);
+
   // no score.json: not listed, and said so
   rmSync(join(dir, 'score.json'));
   const c3 = collect(b, { starkDir: stark });
   assert.deepEqual([c3.boards.length, c3.stale.length], [0, 0]);
   assert.match(c3.unscored.join('\n'), /no score\.json/);
+});
+
+test('a reviewed status pins the entry\'s files: a change returns the row to unreviewed (RULES §8)', () => {
+  const now = baselineRow().files.entrySha256;
+  assert.match(now, /^[0-9a-f]{64}$/);
+  const reviewed: StarkReviewStatus = { status: 'reviewed', reason: 'independent review', entrySha256: now };
+  assert.deepEqual(effectiveStatus(reviewed, now), reviewed);
+  const other = 'ab'.repeat(32);
+  const after = effectiveStatus(reviewed, other);
+  assert.equal(after.status, 'unreviewed');
+  assert.match(after.reason!, /Changed since review/);
+  assert.throws(() => effectiveStatus({ status: 'reviewed' }, now), /must pin entrySha256/);
+  // statuses other than reviewed need no pin
+  assert.deepEqual(effectiveStatus({ status: 'withdrawn', reason: 'x' }, now), { status: 'withdrawn', reason: 'x' });
+  // through collect: a reviewed pin that no longer matches gives no record
+  const table = { [`${BOARD}/${ID}`]: { ...reviewed, entrySha256: other } };
+  const board = collect(b, { statuses: table }).boards[0]!;
+  assert.equal(board.record, null);
+  assert.equal(board.entries[0]!.status.status, 'unreviewed');
+  assert.deepEqual(collect(b, { statuses: { [`${BOARD}/${ID}`]: reviewed } }).boards[0]!.record, { id: ID, score: 100_340 });
+  assert.throws(() => starkReviewStatusOf(BOARD, ID, { [`${BOARD}/${ID}`]: { status: 'reviewed', entrySha256: 'xyz' } }), /64 lowercase hex/);
 });
 
 test('a score.json with a failed gate is an error, not a row', () => {

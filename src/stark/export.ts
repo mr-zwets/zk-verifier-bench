@@ -20,11 +20,11 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { starkReviewStatusOf, type StarkReviewStatus } from '../harness/review-status.js';
-import { loadEntry } from './entry.js';
+import { entryFilesSha256, loadEntry } from './entry.js';
 import { freshPlan } from './fresh.js';
 import type { ScoreJson } from './score.js';
 import { checkManifest, packageDir } from './statements.js';
-import { arr, bool, int, isObj, loadBenchmark, obj, parseBoard, SchemaError, STARK_DIR, str, type Benchmark, type Board } from './types.js';
+import { arr, bool, hexStr, int, isObj, loadBenchmark, obj, parseBoard, SchemaError, STARK_DIR, str, type Benchmark, type Board } from './types.js';
 
 export const STARK_SECTION_SCHEMA = 'stark-results-v1';
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -73,7 +73,8 @@ export interface StarkRow {
   partialCheckTransactions: number;
   versions: { rules: string; vectorManifest: string; harnessCommit: string; prover: string | null; node: string; libauth: string };
   /** repository paths, relative to the zk-verifier-bench root */
-  files: { entry: string; score: string; scoreSha256: string; argument: string | null };
+  /** `entrySha256`: the entry's files now (entry.ts `entryFilesSha256`); a `reviewed` status pins it */
+  files: { entry: string; score: string; scoreSha256: string; argument: string | null; entrySha256: string };
 }
 
 export interface StarkBoard {
@@ -144,7 +145,7 @@ const num = (x: unknown, path: string): number => {
 /** The fields of score.json the export reads, checked. A wrong file is an error, not a skipped row. */
 export function readScore(x: unknown, path: string): ScoreJson {
   const s = obj(x, path, ['schema', 'id', 'board', 'set', 'score', 'transactions', 'inputs', 'worstInputOpCostPct', 'maxHashIterations', 'deadWeightBytes', 'malleableBytes', 'sizeConstant', 'gates', 'partialCheckTransactions', 'calc', 'fresh', 'statements', 'versions'],
-    ['scoreRun', 'runs', 'promotion']);
+    ['scoreRun', 'runs', 'promotion', 'entrySha256']);
   if (s.schema !== 'stark-score-v1') throw new Error(`${path}.schema: expected "stark-score-v1", got ${JSON.stringify(s.schema)}`);
   str(s.id, `${path}.id`);
   str(s.board, `${path}.board`);
@@ -160,6 +161,7 @@ export function readScore(x: unknown, path: string): ScoreJson {
   obj(s.fresh, `${path}.fresh`, ['seed', 'count']);
   obj(s.statements, `${path}.statements`, ['public', 'fresh', 'promotion']);
   obj(s.versions, `${path}.versions`, ['rules', 'harnessCommit', 'vectorManifest', 'libauth', 'node', 'prover', 'calc', 'sandbox']);
+  if (s.entrySha256 !== undefined) hexStr(s.entrySha256, `${path}.entrySha256`, 32);
   return x as ScoreJson;
 }
 
@@ -223,6 +225,19 @@ export function rowOf(s: ScoreJson, status: StarkReviewStatus, board: Board, fil
 // ---------------------------------------------------------------------------------------------
 // ranking and the record (pure)
 // ---------------------------------------------------------------------------------------------
+
+/**
+ * RULES §8: "Any change to code, parameters or premises returns the row to unreviewed." A `reviewed`
+ * status pins the entry's files (`entrySha256`). When they differ now, the row is exported as
+ * `unreviewed` with the reason. A `reviewed` status without a pin is an error in the table.
+ */
+export function effectiveStatus(status: StarkReviewStatus, entrySha256: string): StarkReviewStatus {
+  if (status.status !== 'reviewed') return status;
+  if (status.entrySha256 === undefined) throw new Error('STARK_REVIEW_STATUS: a reviewed row must pin entrySha256 (the files that were reviewed)');
+  if (status.entrySha256 === entrySha256) return status;
+  const { entrySha256: pinned, ...rest } = status;
+  return { ...rest, status: 'unreviewed', reason: `Changed since review: the entry's files are ${entrySha256.slice(0, 16)}…, the review pinned ${pinned.slice(0, 16)}… (RULES §8). Earlier: ${status.reason ?? 'reviewed'}` };
+}
 
 /** Why a row is not ranked, or undefined when it is (RULES §8). */
 export function unrankedReason(row: Pick<StarkRow, 'tier' | 'status'>, b: Benchmark): string | undefined {
@@ -308,15 +323,23 @@ export function collect(benchmark: Benchmark, opts: { starkDir?: string; statuse
       if (s.versions.vectorManifest !== manifest) why.push(`vector manifest ${s.versions.vectorManifest}, now ${manifest}`);
       const off = pkg.changed.length + pkg.missing.length + pkg.unlisted.length;
       if (off > 0) why.push(`${off} file(s) of the statement package differ from its MANIFEST.sha256`);
-      const seed = freshPlan(loadEntry(dir, benchmark), benchmark, { count: s.fresh.count }).seedHex;
+      const loaded = loadEntry(dir, benchmark);
+      const seed = freshPlan(loaded, benchmark, { count: s.fresh.count }).seedHex;
       if (s.fresh.seed !== seed) why.push(`fresh seed ${s.fresh.seed.slice(0, 16)}…, now ${seed.slice(0, 16)}… (plan.json or code changed)`);
+      const entrySha256 = entryFilesSha256(loaded);
+      if (s.entrySha256 === undefined) why.push('score.json does not pin the entry\'s files (entrySha256): it was written by an older scorer');
+      else if (s.entrySha256 !== entrySha256) why.push(`entry files ${s.entrySha256.slice(0, 16)}…, now ${entrySha256.slice(0, 16)}… (a file changed after scoring, e.g. encode.mjs or claims.json)`);
+      // a row comes from a maintainer run: the strict sandbox, on a committed harness
+      if (s.versions.sandbox !== 'bwrap+node-permission') why.push(`encoder sandbox "${s.versions.sandbox}": a listed score needs the strict sandbox (bubblewrap)`);
+      if (!/^[0-9a-f]{40}$/.test(s.versions.harnessCommit)) why.push(`harness commit "${s.versions.harnessCommit}": a listed score needs a clean, committed harness`);
       if (why.length > 0) { stale.push(`${where}: ${why.join('; ')}`); continue; }
       const rel = (p: string) => relative(REPO_ROOT, p).split('\\').join('/');
-      rows.push(rowOf(s, starkReviewStatusOf(boardId, id, opts.statuses), board, {
+      rows.push(rowOf(s, effectiveStatus(starkReviewStatusOf(boardId, id, opts.statuses), entrySha256), board, {
         entry: rel(dir),
         score: rel(scoreFile),
         scoreSha256: sha256Hex(text),
         argument: existsSync(join(dir, 'ARGUMENT.md')) ? rel(join(dir, 'ARGUMENT.md')) : null,
+        entrySha256,
       }));
     }
     if (rows.length > 0) boards.push(buildBoard(benchmark, board, rows));

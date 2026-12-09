@@ -27,7 +27,7 @@ import { availableParallelism, getPriority, setPriority } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runCalculator, type CalcColumns } from './calc.js';
-import { loadEntry, type LoadedEntry } from './entry.js';
+import { entryFilesSha256, loadEntry, type LoadedEntry } from './entry.js';
 import { freshStatements } from './fresh.js';
 import type { ChainReport, GateReport } from './gates.js';
 import { evaluateEntry, type PipelineResult } from './pipeline.js';
@@ -96,6 +96,8 @@ export interface ScoreJson {
   partialCheckTransactions: PartialCheck[];
   calc: CalcColumns;
   fresh: { seed: string; count: number };
+  /** SHA-256 of the entry's files as scored, score.json and fail.json left out (entry.ts `entryFilesSha256`) */
+  entrySha256: string;
   /** only in a promotion run */
   promotion?: { seed: string; salt: string; count: number };
   statements: { public: number; fresh: number; promotion: number };
@@ -240,6 +242,8 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
     if (fast && opts.promotion) throw infrastructure('benchmark', '--fast runs no fresh statements: it cannot be a promotion run');
 
     entry = loadEntry(resolve(opts.entryDir), benchmark, { requireBoardDir: opts.fixture !== true });
+    // taken when the entry is read: what the run below measures
+    const entrySha256 = entryFilesSha256(entry);
     const { plan, claims } = entry;
     if (plan.set === null) throw infrastructure('benchmark', 'open-system entries cannot be scored yet: fresh statements need the entry\'s own prover, which is not built');
     const set = plan.set;
@@ -343,6 +347,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         partialCheckTransactions: [...chain.partialCheckTransactions, ...reject.partialCheckTransactions],
         calc: calc.columns,
         fresh: freshInfo,
+        entrySha256,
         ...(promotion ? { promotion } : {}),
         statements: counts,
         versions,
