@@ -1,0 +1,89 @@
+{
+  "schema": "stark-benchmark-v1",
+  "rulesVersion": "draft-v1-2026-12-09",
+  "note": "Machine-readable form of stark/RULES.md §1, §2 and §5. The rules text wins where they disagree. Every figure is a proposal until the rules leave draft.",
+
+  "categories": {
+    "private-spend": { "statement": "private-spend/M1", "open": true, "zeroKnowledgeRequired": true, "publicValues": 12 },
+    "general-program": { "statement": "general-program/G1", "open": false, "zeroKnowledgeRequired": false, "publicValues": null }
+  },
+
+  "tiers": {
+    "fixed-proof": { "needsSet": true, "ownProver": false },
+    "open-system": { "needsSet": false, "ownProver": true }
+  },
+
+  "regimes": {
+    "bch-2026": {
+      "ranked": true,
+      "nodeCheckable": true,
+      "vm": "bch-2026",
+      "maxUnlockingBytes": 10000,
+      "maxTransactionBytes": 100000,
+      "maxP2sLockingBytes": 201,
+      "opCost": { "baseBytes": 41, "perByte": 800 },
+      "hashIterations": { "baseBytes": 41, "per2Bytes": 1 },
+      "minFeeSatsPerByte": 1
+    },
+    "txv5": {
+      "ranked": false,
+      "nodeCheckable": false,
+      "vm": "txv5",
+      "maxUnlockingBytes": 100000,
+      "maxUnlockingBytesIsAssumed": true,
+      "maxTransactionBytes": 100000,
+      "maxP2sLockingBytes": 201,
+      "opCost": { "baseBytes": 41, "perByte": 800 },
+      "hashIterations": { "baseBytes": 41, "per2Bytes": 1 },
+      "minFeeSatsPerByte": 1
+    }
+  },
+
+  "floors": {
+    "128": { "ranked": true, "minDigestBytes": 32 },
+    "100": { "ranked": false, "minDigestBytes": 25 }
+  },
+
+  "sets": {
+    "Z128+cap=0": { "category": "private-spend", "floor": 128, "format": "p3b-v1", "capHeight": 0, "vk": "statements/private-spend/vk/Z128+cap=0.json" },
+    "Z128+cap=3": { "category": "private-spend", "floor": 128, "format": "p3b-v1", "capHeight": 3, "vk": "statements/private-spend/vk/Z128+cap=3.json" },
+    "Z128+cap=5": { "category": "private-spend", "floor": 128, "format": "p3b-v1", "capHeight": 5, "vk": "statements/private-spend/vk/Z128+cap=5.json" },
+    "Z128+cap=7": { "category": "private-spend", "floor": 128, "format": "p3b-v1", "capHeight": 7, "vk": "statements/private-spend/vk/Z128+cap=7.json" }
+  },
+  "setFamilies": {
+    "Z128": {
+      "note": "Informative. The harness reads parameters from the set's vk file, not from here.",
+      "plonky3": "0d803737b681774186cd283b1fd2d8e493655c82",
+      "queries": 24, "logBlowup": 9, "hash": "sha256", "digestBytes": 32,
+      "lambdaIop": 128.06, "lambdaIopStatus": "calculated, not proved"
+    }
+  },
+
+  "counts": { "public": 24, "fresh": 16, "promotion": 100 },
+
+  "limits": {
+    "entryFiles": 64,
+    "entryBytes": 8000000,
+    "scorerThreads": 8,
+    "scorerMemoryGb": 16,
+    "scorerMinutes": 60,
+    "proverMinutes": 10,
+    "openPrsPerAccountPerBoard": 3,
+    "encoder": {
+      "note": "Not in RULES.md: limits of one encoder sandbox process (HARNESS-CHANGES task 5). See stark/DEVIATIONS.md.",
+      "startupMs": 20000,
+      "perCallMs": 20000,
+      "memoryMb": 2048,
+      "outputBytes": 67108864
+    }
+  },
+
+  "powCapBitsPerSite": 28,
+
+  "transaction": {
+    "note": "Fields the plan runner fixes for every plan transaction. See stark/DEVIATIONS.md.",
+    "version": 2,
+    "locktime": 0,
+    "sequenceNumber": 0
+  }
+}

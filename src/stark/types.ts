@@ -1,0 +1,447 @@
+// STARK leaderboard: shared types, the benchmark registry (stark/benchmark.json) and its schema checks.
+// Rules: stark/RULES.md. Task list: stark/HARNESS-CHANGES.md (this file is part of task 4).
+// Nothing here touches the Groth16 harness (src/harness).
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// ---------------------------------------------------------------------------------------------
+// failures
+// ---------------------------------------------------------------------------------------------
+
+/** `candidate`: the entry is at fault. `infrastructure`: the harness or the machine is. */
+export type FailClass = 'candidate' | 'infrastructure';
+/** Where a run stopped. `entry`, `encoder` and `plan` come before the gates of RULES §6. */
+export type FailGate = 'benchmark' | 'entry' | 'encoder' | 'plan' | 'accept' | 'chain' | 'reject' | 'standard' | 'opcost' | 'security';
+
+export class StarkFailure extends Error {
+  readonly failClass: FailClass;
+  readonly gate: FailGate;
+  constructor(failClass: FailClass, gate: FailGate, detail: string) {
+    super(detail);
+    this.name = 'StarkFailure';
+    this.failClass = failClass;
+    this.gate = gate;
+  }
+}
+export const candidate = (gate: FailGate, detail: string) => new StarkFailure('candidate', gate, detail);
+export const infrastructure = (gate: FailGate, detail: string) => new StarkFailure('infrastructure', gate, detail);
+
+/** A JSON document does not match its schema. The caller decides whose fault that is. */
+export class SchemaError extends Error {
+  constructor(path: string, message: string) {
+    super(`${path}: ${message}`);
+    this.name = 'SchemaError';
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// small JSON checks (no schema library: the harness has two runtime dependencies and keeps it so)
+// ---------------------------------------------------------------------------------------------
+
+export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
+type Obj = Record<string, unknown>;
+
+export const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** An object with exactly the allowed keys (unknown keys are refused: a typo must not pass silently). */
+export function obj(x: unknown, path: string, required: readonly string[], optional: readonly string[] = []): Obj {
+  if (!isObj(x)) throw new SchemaError(path, 'expected an object');
+  for (const k of required) if (!(k in x)) throw new SchemaError(path, `missing "${k}"`);
+  for (const k of Object.keys(x)) if (!required.includes(k) && !optional.includes(k)) throw new SchemaError(path, `unknown key "${k}"`);
+  return x;
+}
+/** The entries of an object with free keys. */
+export function record(x: unknown, path: string): [string, unknown][] {
+  if (!isObj(x)) throw new SchemaError(path, 'expected an object');
+  return Object.entries(x);
+}
+export function str(x: unknown, path: string): string {
+  if (typeof x !== 'string') throw new SchemaError(path, 'expected a string');
+  return x;
+}
+export function oneOf<T extends string>(x: unknown, path: string, values: readonly T[]): T {
+  if (typeof x !== 'string' || !values.includes(x as T)) throw new SchemaError(path, `expected one of ${values.join(', ')}`);
+  return x as T;
+}
+export function int(x: unknown, path: string, min = 0, max = Number.MAX_SAFE_INTEGER): number {
+  if (typeof x !== 'number' || !Number.isSafeInteger(x) || x < min || x > max) throw new SchemaError(path, `expected an integer in [${min}, ${max}]`);
+  return x;
+}
+export function bool(x: unknown, path: string): boolean {
+  if (typeof x !== 'boolean') throw new SchemaError(path, 'expected true or false');
+  return x;
+}
+export function arr(x: unknown, path: string): unknown[] {
+  if (!Array.isArray(x)) throw new SchemaError(path, 'expected an array');
+  return x;
+}
+/** Lowercase hex, an even number of digits. `bytes`: exact length. */
+export function hexStr(x: unknown, path: string, bytes?: number): string {
+  if (typeof x !== 'string' || !/^([0-9a-f]{2})*$/.test(x)) throw new SchemaError(path, 'expected lowercase hex');
+  if (bytes !== undefined && x.length !== 2 * bytes) throw new SchemaError(path, `expected ${bytes} bytes of hex`);
+  return x;
+}
+/** A non-negative integer as a decimal string without leading zeros, or as a JSON integer. */
+export function uintBig(x: unknown, path: string, max?: bigint): bigint {
+  let v: bigint;
+  if (typeof x === 'number' && Number.isSafeInteger(x) && x >= 0) v = BigInt(x);
+  else if (typeof x === 'string' && /^(0|[1-9][0-9]*)$/.test(x)) v = BigInt(x);
+  else throw new SchemaError(path, 'expected a non-negative integer (JSON integer or decimal string)');
+  if (max !== undefined && v > max) throw new SchemaError(path, `larger than ${max}`);
+  return v;
+}
+
+export const hexToBytes = (h: string): Uint8Array => Uint8Array.from(Buffer.from(h, 'hex'));
+export const bytesToHex = (b: Uint8Array): string => Buffer.from(b).toString('hex');
+
+// ---------------------------------------------------------------------------------------------
+// benchmark.json
+// ---------------------------------------------------------------------------------------------
+
+export const TIERS = ['fixed-proof', 'open-system'] as const;
+export type Tier = (typeof TIERS)[number];
+export const VM_PROFILES = ['bch-2026', 'txv5'] as const;
+/** Which VM pair of src/harness/vm.ts a regime is evaluated on. */
+export type VmProfile = (typeof VM_PROFILES)[number];
+
+export interface Category {
+  statement: string;
+  open: boolean;
+  zeroKnowledgeRequired: boolean;
+  publicValues: number | null;
+}
+export interface Regime {
+  ranked: boolean;
+  nodeCheckable: boolean;
+  vm: VmProfile;
+  /** standard unlocking bytecode limit per input */
+  maxUnlockingBytes: number;
+  maxUnlockingBytesIsAssumed: boolean;
+  maxTransactionBytes: number;
+  /** longest pay-to-script locking that relay policy accepts */
+  maxP2sLockingBytes: number;
+  /** op-cost budget of an input = (baseBytes + unlocking length) * perByte */
+  opCost: { baseBytes: number; perByte: number };
+  /** hash iteration limit of an input = floor((baseBytes + unlocking length) * per2Bytes / 2) */
+  hashIterations: { baseBytes: number; per2Bytes: number };
+  minFeeSatsPerByte: number;
+}
+export interface Floor {
+  ranked: boolean;
+  minDigestBytes: number;
+}
+export interface ParameterSet {
+  category: string;
+  floor: number;
+  format: string;
+  capHeight: number;
+  /** path of the verifying-key file, relative to stark/ */
+  vk: string;
+}
+export interface Benchmark {
+  schema: 'stark-benchmark-v1';
+  rulesVersion: string;
+  categories: Record<string, Category>;
+  tiers: Record<Tier, { needsSet: boolean; ownProver: boolean }>;
+  regimes: Record<string, Regime>;
+  floors: Record<string, Floor>;
+  sets: Record<string, ParameterSet>;
+  counts: { public: number; fresh: number; promotion: number };
+  limits: {
+    entryFiles: number;
+    entryBytes: number;
+    scorerThreads: number;
+    scorerMemoryGb: number;
+    scorerMinutes: number;
+    proverMinutes: number;
+    openPrsPerAccountPerBoard: number;
+    encoder: { startupMs: number; perCallMs: number; memoryMb: number; outputBytes: number };
+  };
+  powCapBitsPerSite: number;
+  transaction: { version: number; locktime: number; sequenceNumber: number };
+}
+
+export function validateBenchmark(x: unknown): Benchmark {
+  const p = 'benchmark.json';
+  const top = obj(x, p, ['schema', 'rulesVersion', 'categories', 'tiers', 'regimes', 'floors', 'sets', 'counts', 'limits', 'powCapBitsPerSite', 'transaction'], ['note', 'setFamilies']);
+  if (top.schema !== 'stark-benchmark-v1') throw new SchemaError(`${p}.schema`, 'expected "stark-benchmark-v1"');
+  const rulesVersion = str(top.rulesVersion, `${p}.rulesVersion`);
+
+  const categories: Record<string, Category> = {};
+  for (const [k, v] of record(top.categories, `${p}.categories`)) {
+    const q = `${p}.categories.${k}`;
+    const c = obj(v, q, ['statement', 'open', 'zeroKnowledgeRequired', 'publicValues']);
+    categories[k] = { statement: str(c.statement, `${q}.statement`), open: bool(c.open, `${q}.open`), zeroKnowledgeRequired: bool(c.zeroKnowledgeRequired, `${q}.zeroKnowledgeRequired`),
+      publicValues: c.publicValues === null ? null : int(c.publicValues, `${q}.publicValues`, 0, 1 << 16) };
+  }
+
+  const tiersIn = obj(top.tiers, `${p}.tiers`, TIERS);
+  const tiers = {} as Benchmark['tiers'];
+  for (const t of TIERS) {
+    const q = `${p}.tiers.${t}`;
+    const o = obj(tiersIn[t], q, ['needsSet', 'ownProver']);
+    tiers[t] = { needsSet: bool(o.needsSet, `${q}.needsSet`), ownProver: bool(o.ownProver, `${q}.ownProver`) };
+  }
+
+  const regimes: Record<string, Regime> = {};
+  for (const [k, v] of record(top.regimes, `${p}.regimes`)) {
+    const q = `${p}.regimes.${k}`;
+    const r = obj(v, q, ['ranked', 'nodeCheckable', 'vm', 'maxUnlockingBytes', 'maxTransactionBytes', 'maxP2sLockingBytes', 'opCost', 'hashIterations', 'minFeeSatsPerByte'], ['maxUnlockingBytesIsAssumed']);
+    const oc = obj(r.opCost, `${q}.opCost`, ['baseBytes', 'perByte']);
+    const hi = obj(r.hashIterations, `${q}.hashIterations`, ['baseBytes', 'per2Bytes']);
+    regimes[k] = {
+      ranked: bool(r.ranked, `${q}.ranked`), nodeCheckable: bool(r.nodeCheckable, `${q}.nodeCheckable`), vm: oneOf(r.vm, `${q}.vm`, VM_PROFILES),
+      maxUnlockingBytes: int(r.maxUnlockingBytes, `${q}.maxUnlockingBytes`, 1), maxUnlockingBytesIsAssumed: r.maxUnlockingBytesIsAssumed === undefined ? false : bool(r.maxUnlockingBytesIsAssumed, `${q}.maxUnlockingBytesIsAssumed`),
+      maxTransactionBytes: int(r.maxTransactionBytes, `${q}.maxTransactionBytes`, 1), maxP2sLockingBytes: int(r.maxP2sLockingBytes, `${q}.maxP2sLockingBytes`, 1),
+      opCost: { baseBytes: int(oc.baseBytes, `${q}.opCost.baseBytes`), perByte: int(oc.perByte, `${q}.opCost.perByte`, 1) },
+      hashIterations: { baseBytes: int(hi.baseBytes, `${q}.hashIterations.baseBytes`), per2Bytes: int(hi.per2Bytes, `${q}.hashIterations.per2Bytes`, 1) },
+      minFeeSatsPerByte: int(r.minFeeSatsPerByte, `${q}.minFeeSatsPerByte`),
+    };
+  }
+
+  const floors: Record<string, Floor> = {};
+  for (const [k, v] of record(top.floors, `${p}.floors`)) {
+    const q = `${p}.floors.${k}`;
+    if (!/^[1-9][0-9]*$/.test(k)) throw new SchemaError(q, 'a floor is a number of bits');
+    const f = obj(v, q, ['ranked', 'minDigestBytes']);
+    floors[k] = { ranked: bool(f.ranked, `${q}.ranked`), minDigestBytes: int(f.minDigestBytes, `${q}.minDigestBytes`, 1, 64) };
+  }
+
+  const sets: Record<string, ParameterSet> = {};
+  for (const [k, v] of record(top.sets, `${p}.sets`)) {
+    const q = `${p}.sets.${k}`;
+    const s = obj(v, q, ['category', 'floor', 'format', 'capHeight', 'vk']);
+    const set: ParameterSet = { category: str(s.category, `${q}.category`), floor: int(s.floor, `${q}.floor`, 1), format: str(s.format, `${q}.format`), capHeight: int(s.capHeight, `${q}.capHeight`, 0, 32), vk: str(s.vk, `${q}.vk`) };
+    if (!(set.category in categories)) throw new SchemaError(`${q}.category`, `unknown category "${set.category}"`);
+    if (!(String(set.floor) in floors)) throw new SchemaError(`${q}.floor`, `unknown floor ${set.floor}`);
+    sets[k] = set;
+  }
+
+  const c = obj(top.counts, `${p}.counts`, ['public', 'fresh', 'promotion']);
+  const l = obj(top.limits, `${p}.limits`, ['entryFiles', 'entryBytes', 'scorerThreads', 'scorerMemoryGb', 'scorerMinutes', 'proverMinutes', 'openPrsPerAccountPerBoard', 'encoder']);
+  const e = obj(l.encoder, `${p}.limits.encoder`, ['startupMs', 'perCallMs', 'memoryMb', 'outputBytes'], ['note']);
+  const t = obj(top.transaction, `${p}.transaction`, ['version', 'locktime', 'sequenceNumber'], ['note']);
+  return {
+    schema: 'stark-benchmark-v1', rulesVersion, categories, tiers, regimes, floors, sets,
+    counts: { public: int(c.public, `${p}.counts.public`, 1), fresh: int(c.fresh, `${p}.counts.fresh`), promotion: int(c.promotion, `${p}.counts.promotion`) },
+    limits: {
+      entryFiles: int(l.entryFiles, `${p}.limits.entryFiles`, 1), entryBytes: int(l.entryBytes, `${p}.limits.entryBytes`, 1),
+      scorerThreads: int(l.scorerThreads, `${p}.limits.scorerThreads`, 1), scorerMemoryGb: int(l.scorerMemoryGb, `${p}.limits.scorerMemoryGb`, 1),
+      scorerMinutes: int(l.scorerMinutes, `${p}.limits.scorerMinutes`, 1), proverMinutes: int(l.proverMinutes, `${p}.limits.proverMinutes`, 1),
+      openPrsPerAccountPerBoard: int(l.openPrsPerAccountPerBoard, `${p}.limits.openPrsPerAccountPerBoard`, 1),
+      encoder: { startupMs: int(e.startupMs, `${p}.limits.encoder.startupMs`, 1), perCallMs: int(e.perCallMs, `${p}.limits.encoder.perCallMs`, 1), memoryMb: int(e.memoryMb, `${p}.limits.encoder.memoryMb`, 16), outputBytes: int(e.outputBytes, `${p}.limits.encoder.outputBytes`, 1) },
+    },
+    powCapBitsPerSite: int(top.powCapBitsPerSite, `${p}.powCapBitsPerSite`, 0, 64),
+    transaction: { version: int(t.version, `${p}.transaction.version`, 1, 2), locktime: int(t.locktime, `${p}.transaction.locktime`, 0, 0xffffffff), sequenceNumber: int(t.sequenceNumber, `${p}.transaction.sequenceNumber`, 0, 0xffffffff) },
+  };
+}
+
+export const BENCHMARK_PATH = fileURLToPath(new URL('../../stark/benchmark.json', import.meta.url));
+
+/** Read and check stark/benchmark.json. A broken registry is the harness's fault. */
+export function loadBenchmark(path: string = BENCHMARK_PATH): Benchmark {
+  try {
+    return validateBenchmark(JSON.parse(readFileSync(path, 'utf8')));
+  } catch (e) {
+    throw infrastructure('benchmark', `${path}: ${(e as Error).message}`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// boards and sets
+// ---------------------------------------------------------------------------------------------
+
+export interface Board {
+  /** `<category>.<tier>.<regime>.<floor>`, also the directory name under stark/submission/ */
+  id: string;
+  category: string;
+  tier: Tier;
+  regime: string;
+  floor: number;
+  /** only a ranked regime with a ranked floor is ranked (RULES §1) */
+  ranked: boolean;
+}
+
+/** Parse a board id against the registry. Unknown parts and closed categories are refused. */
+export function parseBoard(b: Benchmark, id: unknown, path = 'board'): Board {
+  const s = str(id, path);
+  const parts = s.split('.');
+  if (parts.length !== 4) throw new SchemaError(path, `"${s}" is not <category>.<tier>.<regime>.<floor>`);
+  const [category, tier, regime, floor] = parts as [string, string, string, string];
+  if (!Object.hasOwn(b.categories, category)) throw new SchemaError(path, `unknown category "${category}"`);
+  if (!(TIERS as readonly string[]).includes(tier)) throw new SchemaError(path, `unknown tier "${tier}"`);
+  if (!Object.hasOwn(b.regimes, regime)) throw new SchemaError(path, `unknown regime "${regime}"`);
+  if (!Object.hasOwn(b.floors, floor)) throw new SchemaError(path, `unknown floor "${floor}"`);
+  if (!b.categories[category]!.open) throw new SchemaError(path, `category "${category}" is closed (RULES §2.2)`);
+  return { id: s, category, tier: tier as Tier, regime, floor: Number(floor), ranked: b.regimes[regime]!.ranked && b.floors[floor]!.ranked };
+}
+
+/** The parameter set an entry names. Fixed-proof boards need one that is registered for the board's
+ * category and floor; open-system entries name none (`null`). */
+export function resolveSet(b: Benchmark, board: Board, set: unknown, path = 'set'): { name: string; set: ParameterSet } | null {
+  if (!b.tiers[board.tier].needsSet) {
+    if (set !== null && set !== undefined) throw new SchemaError(path, `a ${board.tier} entry names no parameter set`);
+    return null;
+  }
+  const name = str(set, path);
+  if (!Object.hasOwn(b.sets, name)) throw new SchemaError(path, `unknown parameter set "${name}"`);
+  const ps = b.sets[name]!;
+  if (ps.category !== board.category) throw new SchemaError(path, `set "${name}" is for category "${ps.category}", not "${board.category}"`);
+  if (ps.floor !== board.floor) throw new SchemaError(path, `set "${name}" is for the ${ps.floor}-bit floor, not ${board.floor}`);
+  return { name, set: ps };
+}
+
+/** Op-cost budget of one input. */
+export const opCostBudget = (r: Regime, unlockingBytes: number): number => (r.opCost.baseBytes + unlockingBytes) * r.opCost.perByte;
+/** Hash iteration limit of one input (standard relay figure). */
+export const hashIterationLimit = (r: Regime, unlockingBytes: number): number => Math.floor(((r.hashIterations.baseBytes + unlockingBytes) * r.hashIterations.per2Bytes) / 2);
+
+// ---------------------------------------------------------------------------------------------
+// outputs and tokens (JSON form, shared by plans, vectors and the encoder interface)
+// ---------------------------------------------------------------------------------------------
+
+export const CAPABILITIES = ['none', 'mutable', 'minting'] as const;
+export type Capability = (typeof CAPABILITIES)[number];
+
+/** A CashToken prefix in JSON. `category` is 32 bytes of hex in the order a transaction id is written
+ * (libauth's order; Script sees the reverse). A token with `capability` carries an NFT. */
+export interface TokenJson {
+  category: string;
+  capability?: Capability;
+  commitment?: string;
+  amount?: string;
+}
+export interface OutputJson {
+  lockingBytecode: string;
+  valueSatoshis: string;
+  token?: TokenJson;
+}
+
+const MAX_MONEY = 2_100_000_000_000_000n;
+const MAX_TOKEN_AMOUNT = 9223372036854775807n;
+
+export function tokenJson(x: unknown, path: string): TokenJson {
+  const t = obj(x, path, ['category'], ['capability', 'commitment', 'amount']);
+  const out: TokenJson = { category: hexStr(t.category, `${path}.category`, 32) };
+  if (t.capability !== undefined) out.capability = oneOf(t.capability, `${path}.capability`, CAPABILITIES);
+  if (t.commitment !== undefined) {
+    out.commitment = hexStr(t.commitment, `${path}.commitment`);
+    if (out.capability === undefined && out.commitment !== '') throw new SchemaError(`${path}.commitment`, 'a commitment needs a capability (an NFT)');
+  }
+  const amount = t.amount === undefined ? 0n : uintBig(t.amount, `${path}.amount`, MAX_TOKEN_AMOUNT);
+  if (amount > 0n) out.amount = amount.toString();
+  if (out.capability === undefined && amount === 0n) throw new SchemaError(path, 'a token needs an NFT capability or a positive amount');
+  return out;
+}
+export function outputJson(x: unknown, path: string): OutputJson {
+  const o = obj(x, path, ['lockingBytecode', 'valueSatoshis'], ['token']);
+  const out: OutputJson = { lockingBytecode: hexStr(o.lockingBytecode, `${path}.lockingBytecode`), valueSatoshis: uintBig(o.valueSatoshis, `${path}.valueSatoshis`, MAX_MONEY).toString() };
+  if (o.token !== undefined) out.token = tokenJson(o.token, `${path}.token`);
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// plan.json and claims.json (RULES §3)
+// ---------------------------------------------------------------------------------------------
+
+export const WRAPS = ['p2s', 'p2sh32'] as const;
+export type Wrap = (typeof WRAPS)[number];
+
+export interface PlanCode {
+  name: string;
+  /** path inside the entry directory, `code/<name>.hex` */
+  file: string;
+  /** SHA-256 of the script bytes (the decoded hex), 64 hex digits */
+  sha256: string;
+}
+export interface PlanFunding {
+  code: string;
+  wrap: Wrap;
+  valueSats: bigint;
+  token?: TokenJson;
+}
+/** An input's source: funding output `index`, or output `vout` of plan transaction `tx`. */
+export type PlanSource = { kind: 'funding'; index: number } | { kind: 'tx'; tx: number; vout: number };
+export interface PlanTx {
+  inputs: PlanSource[];
+  verdict: boolean;
+}
+export interface StarkPlan {
+  schema: 'stark-plan-v1';
+  id: string;
+  board: Board;
+  /** `null` for open-system entries */
+  set: string | null;
+  licence: 'MIT';
+  code: PlanCode[];
+  funding: PlanFunding[];
+  txs: PlanTx[];
+}
+
+export const ZK_CLAIMS = ['yes', 'no', 'not at this pin'] as const;
+export interface StarkClaims {
+  schema: 'stark-claims-v1';
+  zeroKnowledge: (typeof ZK_CLAIMS)[number];
+  /** pushes the entry declares unchecked (RULES §6 G-reject), each with a reason */
+  malleablePushes: { tx: number; input: number; push: number; reason: string }[];
+  deploymentPremises: string[];
+  /** a reviewed entry this one is a change of, and the files that differ (RULES §8) */
+  baseline?: { id: string; changedFiles: string[] };
+  /** open-system declarations; kept as given, read by the calculator task */
+  system?: Json;
+}
+
+// ---------------------------------------------------------------------------------------------
+// vectors (HARNESS-CHANGES §B) and the encoder interface
+// ---------------------------------------------------------------------------------------------
+
+export const SECTION_UNITS = ['lane', 'ext', 'digest', 'pow', 'count', 'bytes'] as const;
+export interface VectorSection {
+  name: string;
+  at: number;
+  len: number;
+  unit: (typeof SECTION_UNITS)[number];
+}
+export interface StarkVector {
+  schema: 'stark-vector-v1';
+  statement: string;
+  set: string;
+  index: number;
+  format: string;
+  prover: Json;
+  gen: Json;
+  /** decimal strings, each below 2^64 */
+  publicValues: string[];
+  outputs: OutputJson[];
+  /** SHA-256 of the outputs' CTX serialization, 64 hex digits */
+  ctx: string;
+  proofHex: string;
+  proofSha256: string;
+  sections: VectorSection[];
+}
+
+/** What the harness hands to `encode` (JSON form; the sandbox turns hex and decimals into
+ * Uint8Array and bigint before the call). */
+export interface EncodeRequest {
+  proofHex: string;
+  publicValues: string[];
+  outputs: OutputJson[];
+}
+/** What `encode` returns, per plan transaction in plan order: the complete unlocking bytecode of every
+ * input, and the outputs of a transaction that is not the verdict. */
+export interface EncodeResponse {
+  txs: { unlockings: string[]; outputs?: OutputJson[] }[];
+}
+
+export function validateEncodeResponse(x: unknown, path = 'encode()'): EncodeResponse {
+  const top = obj(x, path, ['txs']);
+  return {
+    txs: arr(top.txs, `${path}.txs`).map((t, i) => {
+      const q = `${path}.txs[${i}]`;
+      const o = obj(t, q, ['unlockings'], ['outputs']);
+      const tx: EncodeResponse['txs'][number] = { unlockings: arr(o.unlockings, `${q}.unlockings`).map((u, j) => hexStr(u, `${q}.unlockings[${j}]`)) };
+      if (o.outputs !== undefined) tx.outputs = arr(o.outputs, `${q}.outputs`).map((u, j) => outputJson(u, `${q}.outputs[${j}]`));
+      return tx;
+    }),
+  };
+}
