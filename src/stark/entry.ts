@@ -176,8 +176,9 @@ export function validateClaims(x: unknown): StarkClaims {
   return claims;
 }
 
-/** Files the scorer writes into an entry directory. They are results, not part of the entry. */
-export const RESULT_FILES: ReadonlySet<string> = new Set(['score.json', 'fail.json']);
+/** Files the scorer (score.json, fail.json) and the node check (node-check.json) write into an entry
+ * directory. They are results, not part of the entry. */
+export const RESULT_FILES: ReadonlySet<string> = new Set(['score.json', 'fail.json', 'node-check.json']);
 
 /**
  * SHA-256 over every file of the entry except the result files: one line `<sha256 of the file>  <path>`

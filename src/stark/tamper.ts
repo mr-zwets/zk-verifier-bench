@@ -554,13 +554,29 @@ export interface BatchResult {
 }
 const zeroTiming = (): Timing => ({ encodeMs: 0, referenceMs: 0, vmMs: 0, sandboxes: 0 });
 
+/**
+ * What the encoder is asked for a proof-level or statement-level case: the honest request with the
+ * changed proof bytes, or the proof of one request with the statement of another. The processor below
+ * and the node check (node-check.ts) both take a case's request from here.
+ */
+export function tamperRequest(c: Extract<TamperCase, { kind: 'proof' | 'request' }>, runs: HonestRun[], foreign: ForeignProof[]): EncodeRequest {
+  const requestOf = (ref: Ref): EncodeRequest => ('run' in ref ? runs[ref.run]!.request : foreign[ref.foreign]!.request);
+  if (c.kind === 'proof') {
+    const r = runs[c.run]!.request;
+    const proof = hexToBytes(r.proofHex);
+    proof.set(hexToBytes(c.hex), c.at);
+    return { ...r, proofHex: bytesToHex(proof) };
+  }
+  const statement = requestOf(c.statement);
+  return { proofHex: requestOf(c.proof).proofHex, publicValues: c.publicValues ?? statement.publicValues, outputs: statement.outputs };
+}
+
 export function createProcessor(ctx: ProcessorContext): (cases: TamperCase[]) => Promise<BatchResult> {
   const { entry, benchmark, runs, foreign } = ctx;
   const vm = freeVm();
   const honest = runs.map((r) => buildRun(entry, benchmark, r.request.outputs, r.encoded));
   const honestAnswer = runs.map((r) => JSON.stringify(r.encoded));
   let reference: Promise<Reference> | undefined;
-  const requestOf = (ref: Ref): EncodeRequest => ('run' in ref ? runs[ref.run]!.request : foreign[ref.foreign]!.request);
   const equalsAnHonestRun = (t: BuiltRun) => honest.some((h) => h.txs.length === t.txs.length && h.txs.every((x, k) => sameBytes(x.encoded, t.txs[k]!.encoded)));
 
   return async (cases) => {
@@ -576,16 +592,7 @@ export function createProcessor(ctx: ProcessorContext): (cases: TamperCase[]) =>
 
     // ---- cases that go through the encoder: one sandbox process for all of them ----
     const encoding = cases.filter((c): c is Extract<TamperCase, { kind: 'proof' | 'request' }> => c.kind === 'proof' || c.kind === 'request');
-    const requests: EncodeRequest[] = encoding.map((c) => {
-      if (c.kind === 'proof') {
-        const r = runs[c.run]!.request;
-        const proof = hexToBytes(r.proofHex);
-        proof.set(hexToBytes(c.hex), c.at);
-        return { ...r, proofHex: bytesToHex(proof) };
-      }
-      const statement = requestOf(c.statement);
-      return { proofHex: requestOf(c.proof).proofHex, publicValues: c.publicValues ?? statement.publicValues, outputs: statement.outputs };
-    });
+    const requests: EncodeRequest[] = encoding.map((c) => tamperRequest(c, runs, foreign));
     // the reference first: a tamper it accepts is not sent to the entry at all
     const refAccepts = new Set<number>();
     if (ctx.reference) {
