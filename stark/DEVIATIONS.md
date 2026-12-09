@@ -76,7 +76,7 @@ to fail at its gate "and at no earlier one". The runner reports the figures the 
 
 **2.1 Linux and bubblewrap.** Node 24's permission model can deny file reads outside a directory,
 file writes, child processes, worker threads, native addons, WASI and `process.binding`. It has no
-network permission. The network is therefore cut by a network namespace (`bwrap --unshare-all`).
+network permission. Worker threads are allowed (`--allow-worker`), see 2.3. The network is therefore cut by a network namespace (`bwrap --unshare-all`).
 - `strict` mode (default) needs a working `bwrap`. Without it the run fails as `infrastructure`.
 - `weak` mode (`STARK_SANDBOX=weak`) uses the permission model alone. The operating system does not
   block the network then. In-process guards record and refuse network calls, but entry code runs in
@@ -93,8 +93,32 @@ start. Entry code cannot read them through Node's file API.
 sandbox process: 20 s to start, 20 s per call, 2,048 MB of V8 heap, resident memory of the process
 tree at most heap limit + 512 MB (polled every 100 ms, Linux only), 64 MB of output. They are in
 `benchmark.json` under `limits.encoder`. There is no cgroup, so the memory limit is not a hard one:
-a fast allocation can overshoot between two polls. CPU threads are not limited (worker threads are
-denied, so entry JavaScript runs on one thread). The process runs at nice 10.
+a fast allocation can overshoot between two polls. The process runs at nice 10.
+
+The heap limit is the limit of one thread. The sandbox process runs entry code on a worker thread
+with `resourceLimits` (old generation 2,048 MB, young generation 48 MB, stack 4 MB). At the limit
+Node stops the thread, and the run fails as `candidate` with "out of memory (heap limit N MB)". The
+process does not crash. Before, the limit was the process's `--max-old-space-size`: V8 called
+`abort()` at the limit, and each such run left a SIGABRT core dump. The main thread of the sandbox
+process runs no entry code and is the only writer of protocol lines.
+- *No heap flag for the process.* V8 applies `--max-old-space-size` to every thread, over a worker's
+  `resourceLimits` (measured on Node 24: a worker with a 64 MB limit grew to the flag's 4,096 MB).
+  The main thread therefore has V8's default limit. Its memory is inside the resident-memory limit.
+- *Not covered.* V8 gives a thread at its limit a small allowance. One allocation larger than that
+  (seen at a 64 MB limit: `new Array(1 << 24).fill(1.5)`) still ends in `abort()`. That run fails as
+  `candidate` too, with the same "out of memory" text. To keep it from being recorded as a crash,
+  Node is started through `prlimit --core=1:1` where `/usr/bin/prlimit` exists: with a core-file
+  limit of 1 byte the kernel does not pass the dump to a handler such as systemd-coredump (a limit
+  of 0 does not have that effect). Without `prlimit` (macOS, Windows, some Linux systems) this case
+  leaves a core dump as before.
+- *Worker threads of entry code.* Node's permission model has to allow worker threads for the
+  harness's own. Entry code is kept from starting more by an in-process guard only (2.5), and entry
+  code can undo guards. A thread started that way has the same permissions and namespaces, its
+  memory counts in the resident-memory limit and the time limits end the whole process. So CPU
+  threads are not limited by a barrier, only by that guard.
+- *Messages.* Entry code can post messages to the main thread. The main thread accepts one `loaded`
+  and one answer per request, in order, and nothing else, so a forged message can only be the
+  entry's own answer. The nonce of the protocol never reaches the worker.
 
 **2.4 Purity check.** Every request is encoded twice in one process and once in a second process. All
 three answers must be byte-identical. This catches use of time, randomness, call order and leftover

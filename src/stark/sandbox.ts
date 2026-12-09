@@ -4,11 +4,31 @@
 //   bubblewrap   new user, pid, ipc, uts, cgroup and network namespaces (no network device but a down
 //                loopback), a read-only root that holds the Node binary, the system libraries and the
 //                entry directory at /entry, an empty environment
-//   node --permission --allow-fs-read=/entry
-//                no file read outside the entry directory, no file write, no child process, no worker
-//                thread, no native addon, no WASI, no inspector, no process.binding
-//   limits       V8 heap (--max-old-space-size), resident memory of the process tree (polled, Linux),
-//                time to start, time per call, bytes of output
+//   node --permission --allow-fs-read=/entry --allow-worker
+//                no file read outside the entry directory, no file write, no child process, no native
+//                addon, no WASI, no inspector, no process.binding
+//   limits       V8 heap of the thread that runs entry code, resident memory of the process tree
+//                (polled, Linux), time to start, time per call, bytes of output
+//
+// Heap limit. Entry code runs on a worker thread that sandbox-child.mjs starts with `resourceLimits`
+// (old generation: limits.memoryMb). At the limit Node stops that thread, the child reports `oom` and
+// exits normally. The limit used to be the process's own (--max-old-space-size): V8 then calls abort(),
+// and every run of the `heap` fixture left a SIGABRT core dump on the machine.
+//  - The process gets NO heap flag. V8 applies --max-old-space-size to every thread, over the worker's
+//    `resourceLimits` (measured, Node 24: a worker with a 64 MB limit grew to the flag's 4,096 MB).
+//    The main thread, which runs no entry code, has V8's default limit. Its memory is inside the
+//    resident-memory limit like everything else.
+//  - Not covered by the worker: V8 gives a thread at its limit a small allowance to unwind. One
+//    allocation larger than the allowance (seen at a 64 MB limit: `new Array(1 << 24).fill(1.5)`) still
+//    ends in abort(). The run fails as `candidate` with the same message, as before.
+//  - For that case the process is started with a core-file limit of 1 byte where `prlimit` exists
+//    (Linux). The kernel then does not hand the dump to a pipe handler such as systemd-coredump, so
+//    no crash is recorded. A limit of 0 does not have that effect.
+//
+// Worker threads. The permission model must allow them for the harness's own worker. Entry code is
+// kept from starting more by a guard only (reported as a violation), and guards can be undone. A
+// worker of entry code would have the same permissions and namespaces; its memory is inside the
+// resident-memory limit and the time limits end the whole process. What it would gain is more threads.
 //
 // Two modes. `strict` (default) needs bubblewrap and fails as `infrastructure` without it. `weak` (option,
 // or STARK_SANDBOX=weak) uses Node's permission model alone: the operating system then does NOT block
@@ -69,6 +89,10 @@ export function bwrapArgs(node: string, entryDir: string): string[] {
   return a;
 }
 
+// util-linux `prlimit`, to start Node with a core-file limit of 1 byte (see the header). Only under
+// /usr: bwrapArgs binds that directory, so the same path exists inside the sandbox.
+const PRLIMIT = process.platform === 'linux' && !lstatSync('/usr').isSymbolicLink() ? ['/usr/bin/prlimit', '/usr/sbin/prlimit'].find((p) => existsSync(p)) : undefined;
+
 const PAGE = 4096;
 /** Resident bytes of a process and its descendants (Linux /proc). 0 if it cannot be read. */
 function treeRssBytes(pid: number, depth = 0): number {
@@ -108,8 +132,11 @@ export function runEncoder(entryDir: string, requests: EncodeRequest[], opts: Sa
     }
     const strict = mode === 'strict';
     const inside = strict ? '/entry' : dir;
-    const nodeArgs = ['--permission', `--allow-fs-read=${inside}`, `--max-old-space-size=${limits.memoryMb}`, '--input-type=module', '-e', CHILD_SOURCE];
-    const [cmd, args] = strict ? [opts.bwrapPath ?? 'bwrap', [...bwrapArgs(node, dir), '/node', ...nodeArgs]] : [node, nodeArgs];
+    // no --max-old-space-size: it would replace the worker's limit (see the header). The warning that
+    // is switched off is the one Node prints for --allow-worker, once per thread, on stderr.
+    const nodeArgs = ['--permission', `--allow-fs-read=${inside}`, '--allow-worker', '--disable-warning=SecurityWarning', '--input-type=module', '-e', CHILD_SOURCE];
+    const noCore = PRLIMIT ? [PRLIMIT, '--core=1:1'] : [];
+    const [cmd, ...args] = strict ? [opts.bwrapPath ?? 'bwrap', ...bwrapArgs(node, dir), ...noCore, '/node', ...nodeArgs] : [...noCore, node, ...nodeArgs];
     const nonce = randomBytes(16).toString('hex');
     const mark = '@@' + nonce + ' ';
     const started = Date.now();
@@ -121,7 +148,7 @@ export function runEncoder(entryDir: string, requests: EncodeRequest[], opts: Sa
       // the process is already gone; reported at close
     }
     const st = {
-      ready: false, loaded: false, done: false,
+      ready: false, loaded: false, done: false, oom: false,
       fatal: undefined as undefined | { phase: string; message: string; code?: string },
       violations: [] as { what: string; detail: string }[],
       raw: new Map<number, unknown>(),
@@ -171,6 +198,7 @@ export function runEncoder(entryDir: string, requests: EncodeRequest[], opts: Sa
       else if (type === 'error' && Number.isInteger(payload?.i)) { st.errors.set(payload.i, { message: String(payload.message), ...(typeof payload.code === 'string' ? { code: payload.code } : {}) }); restart(); }
       else if (type === 'violation') st.violations.push({ what: String(payload?.what), detail: String(payload?.detail ?? '') });
       else if (type === 'fatal') st.fatal = { phase: String(payload?.phase), message: String(payload?.message), ...(typeof payload?.code === 'string' ? { code: payload.code } : {}) };
+      else if (type === 'oom') st.oom = true;
       else if (type === 'done') st.done = true;
     };
     let buf = '';
@@ -188,7 +216,7 @@ export function runEncoder(entryDir: string, requests: EncodeRequest[], opts: Sa
     child.stderr.on('data', (d: string) => { st.stderr = (st.stderr + d).slice(-4000); });
     child.on('error', (e) => { st.spawnError = e; });
     child.stdin.on('error', () => { /* the child ended before it read its input; reported at close */ });
-    child.stdin.end(JSON.stringify({ nonce, url: strict ? 'file:///entry/encode.mjs' : pathToFileURL(dir + '/encode.mjs').href, requests }));
+    child.stdin.end(JSON.stringify({ nonce, memoryMb: limits.memoryMb, url: strict ? 'file:///entry/encode.mjs' : pathToFileURL(dir + '/encode.mjs').href, requests }));
 
     child.on('close', (code, signal) => {
       clearTimeout(timer);
@@ -210,6 +238,7 @@ export function runEncoder(entryDir: string, requests: EncodeRequest[], opts: Sa
       }
       if (st.fatal) return fail(candidate('encoder', `encode.mjs could not be loaded: ${st.fatal.message}${st.fatal.code ? ` [${st.fatal.code}]` : ''}`));
       if (st.killed) return fail(candidate('encoder', `encoder stopped by the harness: ${st.killed}`));
+      if (st.oom) return fail(candidate('encoder', `encoder stopped ${st.loaded ? `during call ${st.raw.size + st.errors.size}` : 'while encode.mjs was loading'}: out of memory (heap limit ${limits.memoryMb} MB)`));
       if (!st.loaded) return fail(candidate('encoder', `encode.mjs ended the process while loading (${how}); stderr: ${tail(st.stderr) || '(empty)'}`));
       const outcomes: EncodeOutcome[] = [];
       for (let i = 0; i < requests.length; i++) {

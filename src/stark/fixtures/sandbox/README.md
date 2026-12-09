@@ -15,9 +15,9 @@ well-behaved encoder. Every other one breaks one rule and must fail as `candidat
 | `random` | uses `Math.random` |
 | `clock` | uses the clock, so two processes disagree |
 | `loop` | never returns |
-| `heap` | allocates JavaScript objects without end |
+| `heap` | allocates JavaScript objects without end (stopped at the heap limit of its thread, without a crash of the process) |
 | `rss` | allocates memory outside the JavaScript heap without end |
-| `exit` | ends the process during a call |
+| `exit` | calls `process.exit` during a call (that ends the worker thread it runs on; the sandbox process then ends too) |
 | `bad-output` | returns something that is not an encoding |
 | `no-export` | exports no `encode` |
 | `throws` | throws for every request (a refusal) |
