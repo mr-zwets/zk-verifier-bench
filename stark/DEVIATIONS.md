@@ -1159,9 +1159,9 @@ Families in bold are new (21.2). What follows from the table:
   evaluation; fold and DEEP arithmetic (when the paths stay); NF lane < p, challenge sample < p,
   hint < p; ζ outside the trace domain; the arithmetic on lanes that are not reduced
   (SOUNDNESS-T8 §9.1); that the DAG in the blobs is the AIR of M1.
-- The encoder rule and the bit flips do hold one thing that matters: every byte of the proof must reach
-  Script and change the verdict, or be listed as malleable in a public column. A script cannot drop the
-  Merkle paths and keep its score.
+- With an encoder that does not look at validity, the encoder rule and the bit flips do hold one thing
+  that matters: a proof byte that the encoder drops, or that Script never looks at, is found, or is
+  listed as malleable in a public column. An honest entrant cannot drop the Merkle paths by accident.
 
 **21.2 Rejection families added, and one that cannot be.**
 - `tx:push-length`: every pushed item one byte shorter and one byte longer. Counted per push like a bit
@@ -1184,7 +1184,7 @@ Families in bold are new (21.2). What follows from the table:
   `reject-push-length-unchecked`, `reject-pushes-can-be-swapped`. Toy scripts, as the others.
 - Measured on the baseline: 1,850 G-chain and 58,230 G-reject cases, all rejected (before: 1,750 and
   49,258). Of the new ones: 100 foreign coins, 4,960 lengths, 480 depths, 3,372 swaps, 160 NF lanes.
-  The run takes about 20 s longer.
+  The run takes about 20 s longer. The candidate: 21.5.
 - **Not possible: a case for the PoW checks.** Tried: a valid proof of the same statement under the
   set with one PoW bit less at one site, which has the same layout. Measured with the reference
   verifier only, under the entry's verifying key: for the batch site it fails at "batch PoW"; for the
@@ -1305,6 +1305,31 @@ sandbox inside it. The sandbox is a second barrier, not the first.
   302 s and 338 s on 6 threads): the two `score.json` files are byte-identical.
 - *Against the earlier files.* At `59b49b6`, before any change of this review: the baseline's
   `score.json` equals the committed one except `harnessCommit` (282 s).
+- *Final files.* Both entries scored again at `868418a`, the last commit that changes code (6 threads,
+  strict sandbox, under `nice`, machine shared):
+
+| | candidate `b28-p1-1tx-cap5` | baseline `layout-a-1tx-cap5` |
+|---|--:|--:|
+| score (public statement 3) | 83,932 B | 100,340 B |
+| honest runs accepted | 40 of 40 | 40 of 40 |
+| tampers rejected (G-chain + G-reject) | 1,560 + 48,888, all | 1,850 + 58,230, all |
+| of them: foreign coins, lengths, depths, swaps, NF lanes out of range | 96, 4,080, 400, 2,400, 160 | 100, 4,960, 480, 3,372, 160 |
+| checked by the reference verifier first | 11,864 | 13,416 |
+| stopped at a limit of the limit-free VM | 0 | 0 |
+| worst input | 90.58 % | 91.02 % |
+| whole command | 235 s | 289 s |
+
+  Against the files of §20.4 only `gates` (the new families) and `versions.harnessCommit` differ: the
+  run sizes, the calculator columns, the fresh seed and the entry hash are the same. The baseline's
+  file equals the one made at `29509fe` except the commit, so the limits of the limit-free VM and the
+  read-only sandbox changed no outcome. `results.json` exported again: only the `stark` key changes;
+  rows now carry `candidate`.
+- `pnpm typecheck` passes. `pnpm test:stark` with the prover: 248 of 248 pass, none skipped (227
+  before). `pnpm test:scenario-contract` (Groth16): 23 of 23. `pnpm test:stark:full` was not run: it
+  scores the baseline and compares with the committed file, which the run above did.
+- One core dump was recorded during this review, by a probe of the reviewer outside the harness (Node
+  started by hand under a 512 MB data limit, without the core-file limit the sandbox sets). The count
+  of `coredumpctl list` did not change over any test or scoring run.
 
 **21.6 The maintainer's decision on unreviewed rows.** RULES §8 and §11 still called it open; §8 now
 states the decision. The export gives every listed row `candidate` (true when it is not reviewed); the

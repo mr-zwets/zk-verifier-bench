@@ -3668,7 +3668,7 @@
   },
   "chain": {
    "passed": true,
-   "cases": 1504,
+   "cases": 1600,
    "byFamily": {
     "chain:add-input": {
      "cases": 176,
@@ -3681,6 +3681,14 @@
     "chain:drop-input": {
      "cases": 400,
      "rejected": 400,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "chain:foreign-coin": {
+     "cases": 96,
+     "rejected": 96,
      "accepted": 0,
      "refused": 0,
      "sameBytes": 0,
@@ -3722,7 +3730,7 @@
   },
   "reject": {
    "passed": true,
-   "cases": 41888,
+   "cases": 48928,
    "byFamily": {
     "honest": {
      "cases": 40,
@@ -3924,6 +3932,14 @@
      "sameBytes": 0,
      "skipped": 0
     },
+    "statement:nf-out-of-range": {
+     "cases": 160,
+     "rejected": 160,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
     "statement:other-set": {
      "cases": 1,
      "rejected": 1,
@@ -3956,6 +3972,30 @@
      "sameBytes": 0,
      "skipped": 0
     },
+    "tx:push-length": {
+     "cases": 4080,
+     "rejected": 4080,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "tx:push-swap": {
+     "cases": 2400,
+     "rejected": 2400,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "tx:stack-depth": {
+     "cases": 400,
+     "rejected": 400,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
     "tx:verdict-outputs": {
      "cases": 480,
      "rejected": 480,
@@ -3969,7 +4009,7 @@
     "public/00",
     "fresh/000"
    ],
-   "referenceChecked": 11704,
+   "referenceChecked": 11864,
    "malleablePushes": []
   },
   "security": {
@@ -4043,7 +4083,7 @@
  },
  "versions": {
   "rules": "draft-v1-2026-12-09",
-  "harnessCommit": "51c31a74498711904525c7ef5720e60f37e78444",
+  "harnessCommit": "868418afcf42e1a597f96d66c98e796f6ce0747d",
   "vectorManifest": "1e386cb2f37d3e7d3c8d39df37539a18aacfcefaeabde43482db4ab561e235f1",
   "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
   "node": "v24.24.0",
