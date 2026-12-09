@@ -19,6 +19,9 @@ entries of §5 are gone, and §14 answers the open point about output profile 3.
 
 Section 17 was added with task 13 (`export.ts`, the `stark` section of `results.json`).
 
+Section 18 is the rules-and-gates review. Section 19 is the fix phase after it, with the declared
+parameter sets of RULES §2.3 (`declared.ts`).
+
 ## 1. Entry format
 
 **1.1 Encoder interface (gap).** RULES §3 says `encode.mjs` is a pure function from (proof bytes,
@@ -860,3 +863,83 @@ this narrows re-drawing but a code byte still re-draws, so the promotion set sta
 §9 dead weight (proposed: name the column "all-zero pushes"); §12.4 (BCHKS25 named in RULES §7 but not
 computed: implement it or drop it from the rules). The funding transaction (§3.2) does not check dust
 on funding outputs; it changes no byte of the score.
+
+## 19. Fix phase after the two reviews, and declared parameter sets (2026-12-09)
+
+Two reviews of the scorer (a measurement review, §15.5 and §16; the rules-and-gates review, §18) and one
+rules change of the maintainer: **parameter sets are automatic in the fixed-proof tier** (RULES §2.3).
+
+**19.1 Declared sets, as built.**
+- `benchmark.json` `declaredSets.families.Z128`: the keys an entry may set (`cap`, `lb`, `lf`, `arity`,
+  `q`, `qpow`, `cpow`, `bpow`), each with the prover's field, its default and its range. Zero knowledge,
+  random codewords, salt, OOD and lookup PoW are not keys, so they stay at Z128's values.
+- Ranges (gap: the rules name the kinds of parameter, not their bounds). PoW 0 to 28 per site (the cap
+  of RULES §7). Rate 2^-8 to 2^-12: 2^-12 needs about 9 GB per proof, 2^-13 would pass the 16 GB prover
+  ceiling. Cap 0 to 8. Fold arity 2^1 to 2^4 and final polynomial 2^3 to 2^9: the shapes the exp-params
+  sweep ran the layout-a′ generator family on. Queries 1 to 64. The calculator decides the rest: it
+  refuses a vk whose shape is not the one its model gives.
+- One name per set (`types.ts` `parseDeclaredSet`): `Z128+cap=<c>`, then the keys that differ from the
+  default, in the fixed order. Another spelling is a `candidate` failure at the entry and the message
+  gives the canonical name. A registered name is also canonical; the registry entry wins.
+- `declared.ts` `ensureDeclaredSet`, called by the scorer before anything else: copies `tree.json` and
+  `other-tree.json` from the package, runs the prover's `vk`, checks that the vk's parameters are the
+  ones the name asks for, runs the calculator, and only then proves the 24 public statements and the
+  other-tree statement (each accepted by the reference verifier). Written to a temporary directory and
+  renamed, with a `MANIFEST.sha256`, under `<cache>/sets/<prover source hash, 16 hex>/<set>/`.
+- A refusal, a failure, a figure below the floor or a missing round term is a `candidate` failure at
+  G-security, raised before any proof is made (tested: `Z128+cap=5+q=20`, one `vk` call, nothing kept).
+- `loadPublicSet` reads a declared set from that directory with the same checks as the package, and
+  requires its trees to be the package's. The "proof for another set" tamper uses vector 0 of the first
+  registered set.
+- `score.json` gains `setKind` (`registered` or `declared`); `versions.vectorManifest` is the hash of
+  the declared directory's manifest. The export checks it against the cache of the machine that
+  exports, and refuses the row (stale, with the command to make the files) when the cache does not have
+  it.
+- `pnpm stark:vectors --declared <set> [--check]` makes the files, or makes them again in a scratch
+  directory and compares.
+- `--fast` needs the prover once for a declared set that is not cached.
+
+**19.2 Every round term shown.** `calc.ts` now returns, and `score.json` and the exported row carry, the
+bits and theorem of every round, the decoding regime, m, the PoW bits per site and the FRI parameters.
+G-security fails when a round has no figure or no theorem (`missingRoundTerms`). The export treats a
+`score.json` without round terms as stale (written by an older scorer).
+
+**19.3 Findings fixed.**
+- *Owner but no fixture* (§18.1): fixtures now fail at G-chain for add-input, swap-inputs,
+  mix-unlocking and the output-shape rule; at G-standard for push-only and for a dust funding output;
+  at G-reject for three cases judged by Script (verdict outputs unchecked, NF unchecked, the proof
+  checked only up to `input.random.siblings`); and at G-security through the scorer (a declared set
+  below the floor). The G-reject fixtures are toy scripts with honest encoders, not verifiers; the
+  tampers are the generator's ordinary blind edits. Still without a fixture: the token-carrier move
+  (unit test only; a fixture needs profile-3 vectors in `fixtures/layout-a`) and the
+  "proof-A-statement-B" and other-tree/other-set cases judged by Script.
+- *Push-only belonged to G-accept.* Every VM, the limit-free one too, refuses a non-push unlocking, so a
+  push-only fixture failed at G-accept although the file head says G-standard owns the rule. A rejection
+  on an input that G-standard found not push-only is now G-standard's alone (unit test changed).
+- *Funding outputs were not checked for dust* (§18.5): G-standard checks them.
+- *A declined review had no status* (§18.3): `declined` (STARK rows only): listed with the reason,
+  never ranked.
+- *The site hero showed the smallest unreviewed row as "Smallest entry"* (§18.3): it now shows the
+  record (reviewed only, "None yet" today) and, separately, the smallest candidate labelled "not checked
+  for soundness". Rows carry warnings: not reviewed; size depends on the proof; declared set.
+- *"Dead weight"* is labelled "all-zero pushes" on the site and in RULES (the `score.json` field keeps
+  its name).
+- *The git-history test of `export.test.ts`* is skipped outside a git checkout that has `cd511b2`.
+- *Rules no machine checks* are marked *(review)* in RULES.md: one directory per PR, no `score.json` or
+  `fail.json` in a PR, 3 open PRs, 16 GB, offline outside the sandbox, the Node version, strangers'
+  entries in a disposable VM, the PoW argument, an encoder that deceives the tampers, the BCHN run, the
+  promotion block hash, failed runs and history. BCHKS25: RULES now says it is not computed.
+
+**19.4 Findings not changed, and why.**
+- *Rank of unreviewed rows* (§18.3): a rules decision for the maintainer. Ranking, record and hero are
+  now separate: the record and the headline need `reviewed`; unreviewed fixed-proof rows keep a
+  candidate rank, labelled. RULES §8 and §11 list the decision as open.
+- *Canonical `plan.json` hashing* (§11.2, §18.5): not done. A funding value (one sat of fee) or an
+  equivalent opcode re-draws the fresh statements at no cost in bytes, so a canonical plan would only
+  move the knob. RULES §2.1 now says that picking among draws is possible and that the promotion set,
+  with a block hash the entrant cannot know, is the answer.
+- *Proof-dependent op-cost, no bound* (§16): a property of the entry, not of the scorer. RULES §8 item 5
+  is the requirement; the row warns when sizes differ between runs.
+- *BCHN agreement* (task 15) and *CI* (task 16): not this phase.
+- *Sandbox residuals* (§18.2): no seccomp filter, memory polled, kernel release readable, error text in
+  `fail.json`. Not fixable cheaply; RULES §5 says strangers' entries run in a disposable VM.
