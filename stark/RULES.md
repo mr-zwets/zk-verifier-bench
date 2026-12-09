@@ -117,8 +117,8 @@ no rules change, when both hold:
 
 One directory, `stark/submission/<category>.<tier>.<regime>.<floor>/<id>/`. At most 64 files and 8 MB.
 No symlinks. A PR may touch only its own entry directory *(review; CI check planned, HARNESS-CHANGES
-task 16)*. A PR must not add `score.json` or `fail.json`: only a maintainer run writes them, and the
-export checks that a score describes the files, not who wrote it *(review)*.
+task 16)*. A PR must not add `score.json`, `fail.json` or `node-check.json`: only a maintainer run
+writes them, and the export checks that a score describes the files, not who wrote it *(review)*.
 
 | file | content |
 |---|---|
@@ -319,8 +319,10 @@ row.
    searched for.
 7. The promotion set passes, and a stock BCHN run (`testmempoolaccept` and block connect) agrees
    with libauth on verdicts and bytes. This runs on the maintainer's machine. *(review)*: the BCHN run
-   is not automated yet (task 15), BCHN reports no per-input op-cost, so op-cost agrees by acceptance
-   only, and the maintainer picks the block hash of the promotion salt by hand.
+   is `pnpm stark:node-check` (`DEVIATIONS.md` §22). BCHN reports no per-input op-cost, so op-cost
+   agrees by acceptance only. A statement that pays a token runs on the node with the rig's token
+   category and a proof of its own, so its sizes are compared and its op-cost is not. The maintainer
+   picks the block hash of the promotion salt by hand.
 
 Any change to code, parameters or premises returns the row to `unreviewed`.
 
@@ -356,9 +358,11 @@ Bounding the work:
 
 ## 11. Open
 
-1. The BCHN run of the baseline (task 15) and CI triage (task 16) are not built.
-2. No row is reviewed. The baseline lacks an independent reviewer, the promotion set, a BCHN run and
-   a bound on per-input op-cost (measured 90.40 to 91.02 % of the budget).
+1. CI triage (task 16) is not built. The BCHN run (task 15) is built for plans of one transaction
+   without a baked token category; its result is not in the export or on the site yet.
+2. No row is reviewed. The baseline lacks an independent reviewer, the promotion set and a bound on
+   per-input op-cost (measured 90.40 to 91.02 % of the budget). Its BCHN run agrees on the 40 runs of
+   its score (`DEVIATIONS.md` §22); the promotion set, once it exists, needs the run again.
 3. G1 needs the maintainer's approval before any vector work.
 4. Prover determinism is checked at 1, 3, 4 and 6 threads on one machine and one compiler, not across
    compilers.

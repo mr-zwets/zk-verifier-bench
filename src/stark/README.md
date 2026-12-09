@@ -9,6 +9,7 @@ about 5 minutes).
 pnpm stark:score --fast stark/submission/<board>/<id>     # public set, light tampers, no prover, writes nothing
 STARK_PROVER=/abs/pq-stark-batch-prover pnpm stark:score stark/submission/<board>/<id>   # writes score.json or fail.json
 pnpm stark:export                                         # maintainer: the stark section of results.json
+pnpm stark:node-check stark/submission/<board>/<id>       # a scored entry on a stock BCHN node; writes node-check.json
 ``` The Groth16 harness (`src/harness`) is separate;
 this module only imports its VM constructors (`src/harness/vm.ts`).
 
@@ -31,13 +32,15 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `pipeline.ts` | 7, 8 | `evaluateEntry`: one entry through G-accept to G-reject, stops at the first gate that fails |
 | `score.ts` | 11 | `pnpm stark:score`, `scoreEntry`: public and fresh statements, the pipeline, G-security, `score.json` or `fail.json`, exit codes 0 / 1 / 2 |
 | `export.ts` | 13 | `pnpm stark:export [outfile] [--check]`: the `stark` section of `results.json` from every `score.json`, the status table (`harness/review-status.ts`) and `stark/references.json`. Changes no other key |
+| `bchn.ts` | 15 | a local BCHN regtest node for the node check: finds the stock binary (`BCHN_BIN`, never downloaded or built), starts a fresh node with default relay policy, builds blocks, funds coins from one rig key, stops the node |
+| `node-check.ts` | 15 | `pnpm stark:node-check`, `nodeCheck`: every run of `score.json` through the node's relay policy and by block connect, a sample of the tamper generator's cases that the node must refuse, the comparison with `score.json`; `node-check.json`, exit codes 0 / 1 / 2 |
 | `sweep.ts` | 8 | `pnpm stark:sweep`: runs `evaluateEntry` on named vectors and prints counts and times. A measuring tool; it writes no score |
 | `fixtures/sandbox/` | 5 | encoders that break one sandbox rule each |
 | `fixtures/layout-a/` | 6 | S7 vectors: three statements, five more for the tree of vector 0, the set's verifying-key data. Statements for the gate fixtures; not of tree T0 |
 | `fixtures/layout-a-s7/` | 6 | the baseline's code for the ROOT of S7 statements 0 to 2 and `grade-a.json`'s per-input figures: the exact op-cost test in `run.test.ts` |
 | `fixtures/layout-a-2tx/` | 12 | layout a′ in two transactions for T0, exported by the verifier repo: the chained-transaction test |
 | `fixtures/gates/` | 7, 8 | twenty-nine small entries, each failing at one gate or passing (`EXPECTED.json`) |
-| `full/` | 11, 12 | `pnpm test:stark:full`: the full scoring run on the baseline against the committed `score.json` |
+| `full/` | 11, 12, 15 | `pnpm test:stark:full`: the full scoring run on the baseline against the committed `score.json` (needs the prover); the node check on one run of the baseline (needs the BCHN binary) |
 
 The baseline entry is `stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5`
 (written by bch-zk-verifiers `stark/plonky3-batch/onchain/export-entry.mjs`). The tests use it as
@@ -118,5 +121,23 @@ calculator's round terms.
 
 The tests that need the prover are in `prover.test.ts` and are skipped without it.
 
-Not built: the BCHN run (task 15), CI triage (16), fresh statements for open-system entries. An entry with baked proofs (`fixtures/gates/baked-ok`) passes
+The node check (task 15, `stark/DEVIATIONS.md` §22). It needs a scored entry and stock Bitcoin Cash Node
+(`BCHN_BIN=<its bin directory>`; default `~/BCH-infra/bitcoin-cash-node-29.1.0/bin`). The run starts
+its own regtest node and stops it.
+
+```sh
+STARK_PROVER=/abs/pq-stark-batch-prover pnpm stark:node-check stark/submission/<board>/<id>   # every run of score.json, about 2 to 4 minutes
+pnpm stark:node-check stark/submission/<board>/<id> --runs public/00 --per-family 1           # one run and a few tampers, 10 s, writes nothing
+```
+
+- A statement that pays a token (output profile 3, a quarter of the runs and the score run) cannot
+  exist on a node: its token category is a hash, and a node's category is the id of a real
+  transaction. It runs as its *token twin*: the same statement with the rig's category, proved by the
+  pinned prover and cached. Without the prover those runs are left out and the result says "partly run".
+- BCHN reports a verdict, not an op-cost. Sizes, op-cost and hash iterations are compared between
+  `score.json` and libauth on the bytes the node got; the node adds that it accepts them.
+- Not built: plans of more than one transaction, and plans with a baked token category.
+- `node-check.json` is a result file like `score.json`. Nothing reads it yet: the export has no BCHN column.
+
+Not built: CI triage (16), fresh statements for open-system entries. An entry with baked proofs (`fixtures/gates/baked-ok`) passes
 every gate on the statements it was built for and fails G-accept on its fresh statements.

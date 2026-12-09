@@ -35,6 +35,12 @@ failed (`infrastructure`), for example no prover. `fail.json` names the gate and
 are derived from your code hashes, so they exist only after your last edit. `--threads <n>` (at most
 8) sets worker and prover threads.
 
+Optional, if you have stock Bitcoin Cash Node (`BCHN_BIN=<its bin directory>`): after a score,
+`pnpm stark:node-check $B/my-entry` replays your runs on a local regtest node that the command starts
+and stops, through relay policy and in a block, and sends it a sample of tampered runs that it must
+refuse. It checks that the node runs your transactions as the scorer does. It says nothing about
+soundness. Plans of one transaction only, for now.
+
 The site shows a row after the maintainer scores it again and runs `pnpm stark:export`. A new row is
 `unreviewed`. Only the maintainer changes a status (RULES §8).
 
@@ -132,4 +138,5 @@ count or an item size from a pushed value without checking it first.
 - Do not tune `plan.json` to pick fresh statements. Before a row is reviewed, 100 more statements are
   drawn with a later block hash.
 - Padding is counted. All-zero pushes are reported.
-- Do not add `score.json` or `fail.json` to a pull request. The maintainer scores every entry again.
+- Do not add `score.json`, `fail.json` or `node-check.json` to a pull request. The maintainer scores
+  every entry again.

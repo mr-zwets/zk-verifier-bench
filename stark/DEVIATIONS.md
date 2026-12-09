@@ -21,7 +21,8 @@ Section 17 was added with task 13 (`export.ts`, the `stark` section of `results.
 
 Section 18 is the rules-and-gates review. Section 19 is the fix phase after it, with the declared
 parameter sets of RULES §2.3 (`declared.ts`). Section 20 is the integration of the sandbox worker and
-the candidate entry. Section 21 is the independent review before the merge.
+the candidate entry. Section 21 is the independent review before the merge. Section 22 is the BCHN
+run of task 15 (`node-check.ts`, `bchn.ts`).
 
 ## 1. Entry format
 
@@ -1348,3 +1349,142 @@ another command (§20.3).
 6. *§18.1 says 18 sandbox fixtures;* there are 23 now. Left as the record of that review.
 7. *BCHN agreement* (task 15), the promotion run and the op-cost bound of the baseline: as in RULES §11.
 
+## 22. BCHN agreement: `pnpm stark:node-check` (task 15, 2026-12-09)
+
+RULES §8 item 7 asks that "a stock BCHN run (`testmempoolaccept` and block connect) agrees with libauth
+on verdicts and bytes". HARNESS-CHANGES task 15 asks for a command that replays an entry's public runs
+and compares verdicts, bytes and op-cost with `score.json`. The command is `pnpm stark:node-check
+<entry-dir>` (`src/stark/node-check.ts`; the node and the rig in `src/stark/bchn.ts`). It was run on
+both entries. No accepting input was built or looked for: the honest runs are the scorer's, and every
+rejection case is one of the tamper generator's blind edits that the scorer already rejects.
+
+**22.1 What it does.** One fresh regtest node of stock BCHN (found at `BCHN_BIN`, never downloaded or
+built; without it the command stops with exit code 2), started and stopped by the run, reachable from
+this machine only, relay policy at its defaults with `acceptnonstdtxn=0`.
+- *Honest runs.* For every run of `score.json`:
+  - relay policy: the transaction that creates the plan's coins and then the plan's transaction go
+    through `testmempoolaccept` and `sendrawtransaction`; the node assembles each block from its own
+    mempool (`generatetoaddress`);
+  - block connect: a second set of coins, the same transaction on them, in a block that never saw the
+    mempool: `validateblocktemplate`, then `submitblock`. The node's script and signature caches are
+    off.
+  - the bytes the node got go through libauth as in the scorer, and sizes, op-cost and hash iterations
+    are compared with the run's line in `score.json`.
+- *Rejections.* Two cases of every tamper family (and every changed-output case), spread evenly over
+  the generator's cases for two honest runs. Each is built by the generator's code (`tamper.ts`
+  `tamperRequest` and `editSpec`, `gates.ts` `chainCases`), given real coins, and must be refused by
+  `testmempoolaccept`, by `sendrawtransaction` and as a block.
+- *Result.* `node-check.json` next to `score.json`: `agreement`, a line for the board's column, the
+  counts, every run, every difference. It holds nothing that changes from run to run; times are printed.
+  It names the entry hash and the score it checked. Exit code 0: no difference; 1: a difference; 2:
+  the harness or the machine.
+
+**22.2 Where it differs from the rule and the task, or fills a gap.**
+1. *Token statements run as twins.* A statement of output profile 3 pays a token whose category is
+   `H("cat", 1)` of the seed. On a node a category is the id of a transaction, so that statement cannot
+   exist there, and CTX binds the outputs, so the proof cannot be reused with another category. Such a
+   run is replayed as its **token twin**: the same note, values, capability, commitment and amount,
+   with the rig's category (the id of the rig's first coinbase, fixed), proved by the pinned prover and
+   cached under `<cache>/node-check/`. A category has 32 bytes either way, so every size must equal
+   `score.json`'s, and does. The twin is another proof: its op-cost is not compared with `score.json`.
+   This covers 10 of the 40 runs of each entry, and **the score run itself** (public/03) is one of
+   them: the bytes that give the score are checked on the node by size and by a twin's acceptance, not
+   byte for byte. Without the prover (and without cached twins) those runs are left out, named, and
+   the result says "partly run".
+2. *Outpoints.* The scorer funds a run from an outpoint it makes up (`FUNDING_BASE_OUTPOINT`). On the
+   node the coins come from a real transaction of the rig, so the 32-byte transaction id inside every
+   outpoint differs. Nothing else does (`rebaseRun`, tested). For both entries op-cost and hash
+   iterations of all 30 scored proofs are equal on the scorer's outpoints and on two different sets of
+   coins on the node: these scripts do not depend on where their coins come from.
+3. *The token's origin.* The scorer mints a statement's token in the funding transaction by a genesis.
+   On the node it is cut from the rig's minting NFT and fungible supply. The coin the plan spends is
+   the same either way.
+4. *Op-cost is agreed by acceptance.* BCHN reports a verdict and no op-cost. The node adds one fact to
+   the scorer's figures: every input is accepted under standard flags (mempool) and under consensus
+   flags (block). The worst inputs are at 91.02 % and 90.58 % of their budget, so this does not test
+   the budget's edge. The only edge measurement is the OP_DEFINE probe of the earlier node check
+   (`research/node-check/README.md`: BCHN equals the patched libauth to within one unlocking byte), on
+   other verifiers.
+5. *The rejections are a sample.* 91 cases per entry, of about 60,000 (baseline) and 50,000
+   (candidate) that the scorer runs.
+   5 sampled cases per entry were not sent: they put a token of another category in an output or a
+   coin, which cannot exist on the node. One case per entry is refused by the node before any script
+   runs (an input dropped that carries the value: `bad-txns-in-belowout`), so it says nothing about
+   the script; it is counted apart ("by a failed script").
+6. *Fresh runs are included,* though the task says "public runs": the proofs are in the cache of the
+   scoring run. `--public` leaves them out. Promotion runs of a promotion score are replayed as well
+   (§22.3, tested on a small one).
+7. *What the node's settings change.* `upgrade12activationheight=0` puts the May 2026 rules on the
+   regtest chain from its first block. `acceptnonstdtxn=0` gives regtest the standardness rules that
+   mainnet has by default; the run checks it by probe (a bare locking of 201 B is allowed, of 202 B
+   refused). `par=1`, caches off, `debug=bench`: for the timing line and so that a block always runs
+   its scripts. Fee, dust and size policy are untouched (relay fee floor read back: 1,000 sat per
+   1,000 B, G-standard's figure).
+8. *Not built.* Plans of more than one transaction (the earlier Track 8 node check did a two-transaction
+   plan by hand). Plans that bake a token category into a funding output: the task's "rebuild for the
+   rig's category, supplied by the entrant". Both stop with exit code 2 and say so.
+9. *Nothing reads `node-check.json` yet.* The export has no BCHN column and the site shows none. The
+   file is a result file like `score.json` (`entry.ts` `RESULT_FILES`): it is not part of the entry
+   hash and does not belong in a pull request. A reader must check its `score.entrySha256` against the
+   entry before showing it.
+10. *One change to reviewed gate code.* `tamper.ts`: the eight lines that turn a proof-level or
+    statement-level case into the encoder's request moved out of `createProcessor` into the exported
+    `tamperRequest`, unchanged, so that the node check sends the generator's cases and not a copy of
+    them. `score.json` of both entries was not made again for this (`harnessCommit` 868418a stays); the
+    test suite passes.
+
+**22.3 Measured** (harness `1c2ca66`, BCHN v29.1.0-b31ed10b4, 6 prover threads, under `nice`, machine
+shared, load average 2 to 3).
+
+| | baseline `layout-a-1tx-cap5` | candidate `b28-p1-1tx-cap5` |
+|---|--:|--:|
+| score checked | 100,340 B | 83,932 B |
+| runs replayed (scored proof + token twin) | 40 of 40 (30 + 10) | 40 of 40 (30 + 10) |
+| accepted by relay policy, mined by the node | 40, 40 | 40, 40 |
+| accepted by block connect | 40 | 40 |
+| the funding transaction (12 or 10 bare lockings of 118 B) allowed by relay policy | 40 | 40 |
+| sizes equal `score.json` | 40 | 40 |
+| op-cost and hash iterations equal `score.json` | 30 of 30 scored proofs | 30 of 30 scored proofs |
+| worst input (libauth) | 91.02 % | 90.58 % |
+| tampered transactions sent, 39 families | 91 | 91 |
+| refused by relay policy (by a failed script) | 91 (89) | 91 (90) |
+| refused as a block (by a failed script) | 91 (90) | 91 (90) |
+| differences between libauth and BCHN | 0 | 0 |
+| node script-check time per transaction | 15.9 ms (15.6 to 16.7) | 14.4 ms (14.1 to 15.0) |
+| whole command, twins in the cache | 98 s | 85 s |
+| the 10 twin proofs, once | 10 s | 110 s |
+
+- The times are the node's own "Verify" line for a block with one transaction, one script thread,
+  median of 5 `validateblocktemplate` calls, no core pinned: indicative. The baseline's figure fits the
+  earlier pinned measurement (16.6 to 17.0 ms, Track 8).
+- The baseline's second policy refusal that is not a script's: a copied input makes the transaction
+  107,135 B, over the relay limit (`tx-size`); as a block its script refuses it.
+- Each entry was run three times, each on a fresh node (harness `acae7cf`, `b02c2b4`, `1c2ca66`). The
+  three `node-check.json` files of an entry differ in the harness commit and nothing else. The
+  committed files and `research/node-check/raw/stark-*.jsonl` are those of the last run.
+- *Promotion runs.* A scratch copy of the baseline was scored with `--salt 00 --fresh 4` (307 s) and
+  checked: 44 of 44 runs agree (33 scored proofs and 11 twins; of the 4 promotion runs, 3 and 1), with
+  one tamper per family (55 sent, all refused). Not committed: a salt of `00` is not a promotion.
+- `pnpm typecheck` passes. `pnpm test:stark` with the prover: 259 of 259 pass, none skipped (248
+  before). `pnpm test:scenario-contract`: 23 of 23. The node itself is tested in
+  `src/stark/full/node-check.test.ts` (one run and a tamper per family, 10 s; skipped without the
+  BCHN binary).
+- After every run: no `bitcoind` process, no node directory left.
+
+**22.4 What the board's "BCHN agreement" column may say.** For both entries, from their
+`node-check.json`:
+
+> agrees: BCHN v29.1.0, 40 of 40 runs accepted by relay policy and by block connect (10 as token
+> twins), 91 tampered transactions refused; op-cost by acceptance only
+
+- It is a statement about execution: the node runs these transactions as libauth does. It is not a
+  statement about soundness, and for the candidate it does not change "unreviewed": RULES §8 item 7 is
+  one of seven.
+- "Token twins" must stay in the cell or in its note, because the score run is one of them.
+- A local regtest node, not mainnet and not relay between nodes.
+
+**22.5 Open.**
+1. The export and the site do not show the result (22.2 item 9).
+2. Plans of two or more transactions and baked token categories (22.2 item 8).
+3. No edge test of the op-cost budget on the node for these scripts (22.2 item 4).
+4. A promotion score needs the node check again: `node-check.json` names the score it checked.

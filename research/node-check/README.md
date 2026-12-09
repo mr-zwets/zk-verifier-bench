@@ -433,3 +433,66 @@ Reproduce: `npx tsx nc.ts category` gives CAT. Make a bch-zk-verifiers worktree 
 diff and add grade-lim.mjs (G16). Then run
 `G16=<it> node export-t10opt.mjs --cat CAT --out <data> --cases <g2>/cases0 --rej 0 <g2>/vec0/*.json`, then
 `DATA=<data> run-t10opt.sh NAME 9 7 11`.
+
+## STARK board entries: `pnpm stark:node-check` (2026-12-09)
+
+Branch `wip/stark-integrated`. HARNESS-CHANGES task 15: the node check as a command of the STARK harness, for a
+scored entry of the board. Code: `src/stark/node-check.ts` and `src/stark/bchn.ts`. Full account, with what differs
+from the task text: `stark/DEVIATIONS.md` §22. The files of this directory (`nc.ts`, `node.sh`, the exporters) are
+not used by it and are unchanged.
+
+What is the same as above: stock BCHN v29.1.0 from `~/BCH-infra/bitcoin-cash-node-29.1.0/bin` (or `BCHN_BIN`), local
+regtest, this machine only, one policy node (`acceptnonstdtxn=0`), blocks built by the driver, script and signature
+caches off, `validateblocktemplate` for the timing line.
+
+What is new:
+- **One command, one node.** `pnpm stark:node-check <entry-dir>` starts a fresh node in a directory of its own under
+  `.cache/stark/node-check/nodes/`, runs, stops the node and removes the directory. No exporter and no workload file:
+  the transactions come from the scorer's own code (`run.ts`, `tamper.ts`).
+- **The rig's coins are P2PKH** of one fixed key, so the transaction that creates an entry's coins is standard and
+  goes through `testmempoolaccept` and `sendrawtransaction` too. The earlier runs mined their funding directly.
+- **The node mines.** After `sendrawtransaction`, `generatetoaddress` builds the block from the node's mempool. Block
+  connect is tested apart, on a second set of coins, in a block that never saw the mempool.
+- **Token statements run as twins**: a statement that pays a token gets the rig's category and a proof of its own.
+- **A probe of the policy mode**: a bare locking of 201 B is allowed by `testmempoolaccept`, one of 202 B is refused
+  (`scriptpubkey`).
+
+Runs (harness `1c2ca66`, 6 prover threads, under `nice`, load average 2 to 3). Raw data, one JSON line per
+transaction sent: `raw/stark-layout-a-1tx-cap5.jsonl`, `raw/stark-b28-p1-1tx-cap5.jsonl`. Result files:
+`node-check.json` in each entry directory.
+
+| | baseline `layout-a-1tx-cap5` | candidate `b28-p1-1tx-cap5` |
+|---|--:|--:|
+| runs of `score.json` replayed | 40 of 40 | 40 of 40 |
+| with the scored proof / as token twins | 30 / 10 | 30 / 10 |
+| funding transaction allowed and sent | 40 | 40 |
+| `testmempoolaccept` allowed, `sendrawtransaction` accepted | 40 | 40 |
+| in the block the node assembled | 40 | 40 |
+| `validateblocktemplate` and `submitblock` on other coins | 40 | 40 |
+| transaction bytes, profiles 0 to 3 | 98,690 / 98,724 / 98,734 / 98,770 | 82,536 / 82,570 / 82,580 / 82,616 |
+| sizes equal `score.json` | 40 of 40 | 40 of 40 |
+| op-cost and hash iterations equal `score.json` (scored proofs) | 30 of 30 | 30 of 30 |
+| worst input, libauth | 91.02 % | 90.58 % |
+| fee rate as built | 8.7 to 10.3 sat/B | 10.4 to 12.2 sat/B |
+| tampered transactions sent | 91 | 91 |
+| refused by relay policy / of them by a failed script | 91 / 89 | 91 / 90 |
+| refused as a block / of them by a failed script | 91 / 90 | 91 / 90 |
+| libauth against BCHN, verdicts | no difference | no difference |
+| BCHN Verify per transaction, median of 5 (range over 40 runs) | 15.88 ms (15.62 to 16.65) | 14.39 ms (14.11 to 14.98) |
+| ns per op-cost unit | 0.248 | 0.269 |
+| whole command, twins in the cache | 98 s | 85 s |
+| the 10 twin proofs, once | 10 s | 110 s |
+
+- The baseline's Verify time is that of Track 8 above (16.64 to 17.00 ms on a pinned core, K copies per block). Here
+  it is one transaction per block, one script thread, no core pinned, a machine that was not quiet: read it as about
+  16 ms and about 14 ms, not as a benchmark.
+- The tampered transactions not refused by a script: an input dropped that carries nearly all the value
+  (`bad-txns-in-belowout`, both modes, both entries), and for the baseline an added input that makes the transaction
+  107,135 B (`tx-size` in relay policy; the block is refused by the script).
+- Each entry was run three times on fresh nodes (harness `acae7cf`, `b02c2b4`, `1c2ca66`): the `node-check.json`
+  files differ in the harness commit only. The times above are those of the last run.
+
+Not covered: plans of more than one transaction; plans with a baked token category; relay between nodes (the node
+has no peers); a boundary test of the op-cost budget (the node reports no op-cost: the DEFINE probes above are the
+only boundary measurement, on other verifiers); the full tamper sweeps (91 cases
+of the 50,000 to 60,000 the scorer runs per entry).
