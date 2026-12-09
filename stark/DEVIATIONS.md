@@ -943,3 +943,17 @@ G-security fails when a round has no figure or no theorem (`missingRoundTerms`).
 - *BCHN agreement* (task 15) and *CI* (task 16): not this phase.
 - *Sandbox residuals* (§18.2): no seccomp filter, memory polled, kernel release readable, error text in
   `fail.json`. Not fixable cheaply; RULES §5 says strangers' entries run in a disposable VM.
+
+**19.5 Measured after the changes** (6 threads, strict sandbox, under `nice`, machine shared).
+- Full score of the baseline at harness commit `0059148`: 100,340 B (public/03), 40 of 40 honest runs,
+  1,750 G-chain and 49,258 G-reject tampers (honest runs not counted), all rejected; worst input
+  91.02 %; 272 s. `score.json` differs from the previous one only in `setKind`, the new calculator
+  fields and `versions.harnessCommit`. `results.json` exported again.
+- `pnpm test:stark` with the prover: 220 of 220 pass. `pnpm test:stark:full`: 1 of 1. Groth16 suites
+  (scenario-contract, entry, define-cost): 23 of 23. `tsc` passes.
+- Declared set `Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28` (B28 of `wip/exp-params`):
+  `pnpm stark:vectors --declared` made its vk and 25 proofs in 334 s (6 threads, about 9 GB per proof,
+  one prover job at a time). Calculator: λ_IOP 128.52 (query binding), λ 128; rounds ali 171.94,
+  deep 149.17, batch 133.83, fold1 128.56, query 128.52; PoW query/commit/batch 23/13/28. The same
+  figures as exp-params RESULTS.md. Public proofs 65,408 to 68,608 B. No entry for this set is scored:
+  none has been exported for tree T0.

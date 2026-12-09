@@ -3,6 +3,7 @@
  "id": "layout-a-1tx-cap5",
  "board": "private-spend.fixed-proof.bch-2026.128",
  "set": "Z128+cap=5",
+ "setKind": "registered",
  "score": 100340,
  "scoreRun": "public/03",
  "transactions": 1,
@@ -4627,7 +4628,48 @@
   "restsOn": "powers batching, internally reviewed only",
   "preprint": 131.29,
   "quantum": 85.33,
-  "zk": "yes; by construction; FRI-layer hiding open"
+  "zk": "yes; by construction; FRI-layer hiding open",
+  "rounds": {
+   "ali": {
+    "bits": 174.94,
+    "theorem": "[ADK] Thm 2 item 1"
+   },
+   "batch": {
+    "bits": 136.33,
+    "theorem": "[BCIKS20] Thm 7.2 (powers batching, BATCHING-PROOF.md)"
+   },
+   "deep": {
+    "bits": 155.17,
+    "theorem": "[ADK] Thm 2 item 2"
+   },
+   "fold1": {
+    "bits": 128.06,
+    "theorem": "[BCIKS20] Lemma 8.2 with Thm 7.2/7.4 ([ADK] Thm 2 item 4)"
+   },
+   "query": {
+    "bits": 128.7,
+    "theorem": "[ADK] Thm 2 item 5"
+   }
+  },
+  "regime": "Johnson (list decoding)",
+  "m": 5,
+  "powBitsPerSite": {
+   "batch": 20,
+   "commit": 2,
+   "lookup": 0,
+   "ood": 0,
+   "query": 24
+  },
+  "params": {
+   "logBlowup": 9,
+   "queries": 24,
+   "capHeight": 5,
+   "foldLogArities": [
+    3
+   ],
+   "logFinalPolyLen": 8,
+   "digestBytes": 32
+  }
  },
  "fresh": {
   "seed": "348b137b7d26b97ff0ae9f1c846d21f46423295564652c4709158f4c5f6aff10",
@@ -4641,7 +4683,7 @@
  },
  "versions": {
   "rules": "draft-v1-2026-12-09",
-  "harnessCommit": "f02b8ad60d69208e716f2acaa7e80844db81fbb1",
+  "harnessCommit": "0059148d29b70e2ac358afc55611e05a546acf97",
   "vectorManifest": "8646ae14ababc33046eb589b7decfe44a33b1aa5cb19d326a6ec2fcbdf7e1ab6",
   "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
   "node": "v24.24.0",

@@ -8669,7 +8669,7 @@
   ],
   "stark": {
     "schema": "stark-results-v1",
-    "generatedAt": "2026-12-09T16:07:32.526Z",
+    "generatedAt": "2026-12-09T16:47:13.937Z",
     "rulesVersion": "draft-v1-2026-12-09",
     "scope": [
       "Security figures are calculated from published theorems and one in-repo lemma (powers batching, internally reviewed only). They are not machine-proved.",
@@ -8693,6 +8693,7 @@
             "id": "layout-a-1tx-cap5",
             "board": "private-spend.fixed-proof.bch-2026.128",
             "set": "Z128+cap=5",
+            "setKind": "registered",
             "tier": "fixed-proof",
             "regime": "bch-2026",
             "status": {
@@ -8719,8 +8720,50 @@
               "quantum": 85.33,
               "restsOn": "powers batching, internally reviewed only",
               "bindingRound": "fold1",
-              "calculator": "stark_bits 1.0.0"
+              "calculator": "stark_bits 1.0.0",
+              "rounds": {
+                "ali": {
+                  "bits": 174.94,
+                  "theorem": "[ADK] Thm 2 item 1"
+                },
+                "batch": {
+                  "bits": 136.33,
+                  "theorem": "[BCIKS20] Thm 7.2 (powers batching, BATCHING-PROOF.md)"
+                },
+                "deep": {
+                  "bits": 155.17,
+                  "theorem": "[ADK] Thm 2 item 2"
+                },
+                "fold1": {
+                  "bits": 128.06,
+                  "theorem": "[BCIKS20] Lemma 8.2 with Thm 7.2/7.4 ([ADK] Thm 2 item 4)"
+                },
+                "query": {
+                  "bits": 128.7,
+                  "theorem": "[ADK] Thm 2 item 5"
+                }
+              },
+              "params": {
+                "logBlowup": 9,
+                "queries": 24,
+                "capHeight": 5,
+                "foldLogArities": [
+                  3
+                ],
+                "logFinalPolyLen": 8,
+                "digestBytes": 32,
+                "powBitsPerSite": {
+                  "batch": 20,
+                  "commit": 2,
+                  "lookup": 0,
+                  "ood": 0,
+                  "query": 24
+                }
+              }
             },
+            "warnings": [
+              "Not reviewed: the gates do not show soundness. Removing a check can pass every gate (RULES §6)."
+            ],
             "zk": "yes; by construction; FRI-layer hiding open",
             "runs": {
               "public": 24,
@@ -8736,7 +8779,7 @@
             "versions": {
               "rules": "draft-v1-2026-12-09",
               "vectorManifest": "8646ae14ababc33046eb589b7decfe44a33b1aa5cb19d326a6ec2fcbdf7e1ab6",
-              "harnessCommit": "f02b8ad60d69208e716f2acaa7e80844db81fbb1",
+              "harnessCommit": "0059148d29b70e2ac358afc55611e05a546acf97",
               "prover": "pq-stark-batch-prover 0.1.0 src 365def0228d5d585afb05db486381cd639d3c3a8953c632f523a8fb0305dab35",
               "node": "v24.24.0",
               "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93"
@@ -8744,7 +8787,7 @@
             "files": {
               "entry": "stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5",
               "score": "stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5/score.json",
-              "scoreSha256": "099bc83d239b504b685869dce275488b1087939de94b0f5cbd80546d39fa0c14",
+              "scoreSha256": "eadac3301ed95ab7d7fd1b58a60e8b127a54f8fbe219c71033690880db1dd003",
               "argument": "stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5/ARGUMENT.md",
               "entrySha256": "3cbd721100a42609bcbe2aac7cc75ca9bc1827bf3bd2ee36bc30da8f7e557c4a"
             },
