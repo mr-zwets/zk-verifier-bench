@@ -305,6 +305,9 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
   const wall = () => Math.round((Date.now() - started) / 100) / 10;
   const verifyMs: NodeCheckOutcome['verifyMs'] = [];
   let node: BchnNode | null = null;
+  // taken before this run writes anything: a raw file or a result file inside the checkout must not make it "dirty"
+  const commit = harnessCommit();
+  if (opts.raw) { mkdirSync(dirname(opts.raw), { recursive: true }); writeFileSync(opts.raw, ''); }
   const raw = (o: Record<string, unknown>) => { if (opts.raw) appendFileSync(opts.raw, JSON.stringify(o, (_, v) => (typeof v === 'bigint' ? v.toString() : v instanceof Uint8Array ? bytesToHex(v) : v)) + '\n'); };
   try {
     const benchmark = loadBenchmark();
@@ -637,7 +640,7 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
       notReplayed,
       rejections: { from, perFamily, cases, policyRefused: sum('policyRefused'), blockRefused: sum('blockRefused'), policyByScript: sum('policyByScript'), blockByScript: sum('blockByScript'), byFamily: Object.fromEntries(Object.entries(byFamily).sort(([a], [b]) => (a < b ? -1 : 1))), notSent },
       disagreements,
-      versions: { rules: benchmark.rulesVersion, harnessCommit: harnessCommit(), libauth: score.versions.libauth, node: process.version, rigCategory: RIG_CATEGORY_HEX },
+      versions: { rules: benchmark.rulesVersion, harnessCommit: commit, libauth: score.versions.libauth, node: process.version, rigCategory: RIG_CATEGORY_HEX },
     };
     let written: string | null = null;
     if (!wanted) {
@@ -740,7 +743,6 @@ async function main(): Promise<number> {
   }
   // like the scorer: under nice. The node and the prover are started later and inherit it.
   try { if (getPriority() < 10) setPriority(10); } catch { /* not permitted */ }
-  if (opts.raw) { mkdirSync(dirname(opts.raw), { recursive: true }); writeFileSync(opts.raw, ''); }
   const o = await nodeCheck({ ...opts, log: (line) => console.error(line) });
   for (const line of summaryLines(o)) console.log(line);
   return o.exitCode;
