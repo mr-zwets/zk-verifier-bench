@@ -25,6 +25,13 @@
 //    messages to the main thread (worker_threads.parentPort). The main thread therefore treats every
 //    message as written by entry code: only the known types, `loaded` once, one answer per request and
 //    in order. Entry code that forges an answer has given that answer; it gains nothing else.
+//  - Violations. Before the worker existed, entry code ran in the thread that wrote the protocol lines,
+//    and the child bound `fs.writeSync` and `JSON.stringify` before entry code loaded so that a
+//    replaced function could not drop a violation line (DEVIATIONS 18.2). Now the functions that write
+//    a line belong to the main thread, where entry code cannot replace anything. What entry code can
+//    reach is the port: `postMessage` is bound before entry code loads, for the same reason. A port
+//    that entry code closes carries no answer either, so the run fails. Fixtures `socket-hidden`
+//    (the old way) and `socket-hidden-port` (the port).
 //
 // The guards record an attempt and throw. They are how an attempt is reported, also when the entry
 // catches the exception. They are not the barrier: entry code runs in the same thread and can undo
@@ -35,8 +42,9 @@
 import fs from 'node:fs';
 import { Worker } from 'node:worker_threads';
 
-// ---- the worker thread: everything in this function runs there, as a script (CommonJS) ----
-// It is passed to the worker as source text, so it must not use anything defined outside itself.
+// ---- the worker thread: everything in this function runs there ----
+// It is passed to the worker as source text (evaluated as a module: the process has --input-type=module),
+// so it must not use anything defined outside itself, and gets built-ins from process.getBuiltinModule.
 function entryThread() {
   const { parentPort, workerData: input } = process.getBuiltinModule('node:worker_threads');
   const { syncBuiltinESMExports } = process.getBuiltinModule('node:module');
@@ -169,6 +177,21 @@ const emit = (type, payload) => {
   writeAll(1, '\n' + mark + type + json + '\n');
 };
 const text = (x, max = 2000) => (typeof x === 'string' ? x : '').slice(0, max);
+// A violation line is short enough for the kernel to write it in one piece (4,096 bytes: PIPE_BUF of
+// a pipe, and far inside one buffer of the Unix socket that Node gives a child as stdout). Reason:
+// entry code can write to descriptor 1 from its own thread while this thread writes (the permission
+// model does not check a write to an open descriptor). It has no nonce, so it cannot write a protocol
+// line, but bytes of it inside a longer line of this thread could cut that line in two, and the
+// first of the two would not be read as a violation. A result line can be that long; a cut there
+// changes the entry's own answer or ends the run. 100 + 500 characters are at most 3,600 bytes in
+// JSON (6 per character); the test below is for a change of those numbers.
+const ONE_WRITE = 4096;
+const emitViolation = (what, detail) => {
+  let line = '\n' + mark + 'violation ' + JSON.stringify({ what: text(what, 100), detail: text(detail, 500) }) + '\n';
+  if (Buffer.byteLength(line) > ONE_WRITE) line = '\n' + mark + 'violation ' + JSON.stringify({ what: text(what, 100), detail: '' }) + '\n';
+  if (Buffer.byteLength(line) > ONE_WRITE) line = '\n' + mark + 'violation {"what":"something the sandbox forbids","detail":""}\n';
+  writeAll(1, line);
+};
 const errIn = (p) => ({ message: text(p?.message), ...(typeof p?.code === 'string' ? { code: text(p.code, 100) } : {}) });
 
 const worker = new Worker(`(${entryThread})()`, {
@@ -188,7 +211,7 @@ worker.on('message', (m) => {
   const type = m?.type, p = m?.payload;
   if (type === 'ready' && !ready) { ready = true; emit('ready'); }
   else if (!ready) return;
-  else if (type === 'violation') emit('violation', { what: text(p?.what, 200), detail: text(p?.detail) });
+  else if (type === 'violation') emitViolation(p?.what, p?.detail);
   else if (type === 'fatal' && !loaded) { emit('fatal', { phase: 'import', ...errIn(p) }); end(0); }
   else if (type === 'loaded' && !loaded) { loaded = true; emit('loaded'); if (input.requests.length === 0) { emit('done'); end(0); } }
   else if ((type === 'result' || type === 'error') && loaded && p?.i === next) {

@@ -85,6 +85,21 @@ for (const mode of ['strict', 'weak'] as SandboxMode[]) {
       assert.equal(connections, before, 'the encoder reached the listener');
     }
   });
+  candidateCase('opening a socket after replacing postMessage of the worker port to hide it', /network/, async () => {
+    const before = connections;
+    try {
+      await runEncoder(fixture('socket-hidden-port'), [request([String(port)])], opts());
+    } finally {
+      assert.equal(connections, before, 'the encoder reached the listener');
+    }
+  });
+  test(`${mode}: a violation with a long argument is reported in one short line`, { skip }, async () => {
+    const f = await failure(runEncoder(fixture('violation-long'), [request()], opts()));
+    assert.equal(f.failClass, 'candidate', f.message);
+    assert.match(f.message, /child process \(execSync /);
+    // 500 characters of detail at most (sandbox-child.mjs ONE_WRITE), plus the words around it
+    assert.ok(f.message.length < 700, `message of ${f.message.length} characters`);
+  });
   candidateCase('reading outside the entry directory', /denied permission \(FileSystemRead\)/, () => runEncoder(fixture('read-outside'), [request()], opts()));
   candidateCase('reading outside the entry directory while loading', /denied permission \(FileSystemRead\)/, () => runEncoder(fixture('read-outside-at-load'), [request()], opts()));
   candidateCase('spawning a process', /child process/, () => runEncoder(fixture('spawn'), [request()], opts()));
