@@ -106,6 +106,11 @@ is at most 100,000 B. The proof itself is 73,520 to 77,104 B and its format is f
 | G-reject | a tampered proof, statement, output or unlocking bit is accepted; a pushed item one byte shorter or longer is accepted; two pushed items of the same length can change places; the encoder refuses a well-formed proof or hides a changed value |
 | G-security | the security calculator gives fewer than 128 bits for your parameter set, or does not show every round term |
 
+A tamper counts as rejected only when a check of your script fails. The harness judges tampers on a VM
+whose limits are 100 times the chain's. If a changed input makes your script loop or grow until that
+VM stops it, the tamper was not rejected by a check and G-reject (or G-chain) fails: do not take a loop
+count or an item size from a pushed value without checking it first.
+
 ## What the gates do not check, and what you must not do
 
 - **The gates do not show soundness.** A changed proof changes every challenge, so it is rejected even

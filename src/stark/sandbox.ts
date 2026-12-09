@@ -237,10 +237,14 @@ export function runEncoder(entryDir: string, requests: EncodeRequest[], opts: Sa
         kill('a protocol line that is not JSON');
         return;
       }
+      // `loaded` once, then one answer per request, in order: the child's main thread sends nothing
+      // else, and a line that is out of turn is dropped here as well. So the clock of a call can be
+      // restarted once per request and no more, whoever wrote the line.
+      const next = st.raw.size + st.errors.size;
       if (type === 'ready') st.ready = true;
-      else if (type === 'loaded') { st.loaded = true; restart(); }
-      else if (type === 'result' && Number.isInteger(payload?.i)) { st.raw.set(payload.i, payload.value); restart(); }
-      else if (type === 'error' && Number.isInteger(payload?.i)) { st.errors.set(payload.i, { message: String(payload.message), ...(typeof payload.code === 'string' ? { code: payload.code } : {}) }); restart(); }
+      else if (type === 'loaded') { if (!st.loaded) { st.loaded = true; restart(); } }
+      else if (type === 'result') { if (st.loaded && payload?.i === next && next < requests.length) { st.raw.set(next, payload.value); restart(); } }
+      else if (type === 'error') { if (st.loaded && payload?.i === next && next < requests.length) { st.errors.set(next, { message: String(payload.message), ...(typeof payload.code === 'string' ? { code: payload.code } : {}) }); restart(); } }
       else if (type === 'violation') st.violations.push({ what: String(payload?.what), detail: String(payload?.detail ?? '') });
       else if (type === 'fatal') st.fatal = { phase: String(payload?.phase), message: String(payload?.message), ...(typeof payload?.code === 'string' ? { code: payload.code } : {}) };
       else if (type === 'oom') st.oom = true;

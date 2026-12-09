@@ -1220,6 +1220,11 @@ Changed here:
   that code which got past the JavaScript engine could reach.
 - *All output of one process* is limited to 64 MB + 2 MB per request. Before, only one line was, and
   80 answers of 60 MB each would have been held by the scorer.
+- *The scorer takes protocol lines in order only:* `loaded` once, then one answer per request. The
+  child's main thread already sends nothing else. Before, any `result` line restarted the clock of a
+  call, so the time limit rested on the nonce staying secret. It is not known to leak; the worker
+  thread shares a process with the thread that holds it, and Node hands out uninitialised memory
+  (`Buffer.allocUnsafe`), which was not examined further.
 - **The limit-free VM had no limit at all, outside the sandbox.** The entry's scripts are evaluated
   inside the scorer on tampered inputs. A script whose loop count or item size comes from a pushed
   value could run without end, or double a stack item until memory is gone: measured on a coin of the
