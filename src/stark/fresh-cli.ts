@@ -1,5 +1,5 @@
 // pnpm stark:fresh: show, and with a prover prove, the fresh statements of an entry (HARNESS-CHANGES
-// task 9). The scorer (`stark:score`, task 11) will call `freshStatements` itself; this command is
+// task 9). The scorer (`stark:score`) calls `freshStatements` itself; this command is
 // for looking at the seed and for filling the cache.
 //
 //   pnpm stark:fresh <entry-dir> [--list] [--count 16] [--salt <hex>] [--threads 6] [--cache <dir>]

@@ -33,6 +33,8 @@
     "typecheck": "tsc --noEmit",
     "test:scenario-contract": "tsx --test src/harness/scenario-contract.test.ts src/harness/entry.test.ts src/harness/define-cost.test.ts",
     "test:stark": "tsx --test src/stark/*.test.ts src/harness/define-cost.test.ts",
+    "test:stark:full": "tsx --test src/stark/full/*.test.ts",
+    "stark:score": "tsx src/stark/score.ts",
     "stark:sweep": "tsx src/stark/sweep.ts",
     "stark:vectors": "tsx src/stark/vectors-gen.ts",
     "stark:fresh": "tsx src/stark/fresh-cli.ts"

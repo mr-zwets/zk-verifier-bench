@@ -1,7 +1,7 @@
-// One entry through the gates built so far, in `GATE_ORDER`: encode every statement (with the purity
-// check), build and measure every run, G-accept, G-standard, G-opcost, then G-chain, then G-reject.
-// It stops at the first gate that fails. The scorer (HARNESS-CHANGES task 11) adds the fresh
-// statements, the calculator and score.json / fail.json around this.
+// One entry through the gates, in `GATE_ORDER`: encode every statement (with the purity check), build
+// and measure every run, G-accept, G-standard, G-opcost, then G-chain, then G-reject. It stops at the
+// first gate that fails. The scorer (score.ts) adds the fresh statements, the calculator with
+// G-security, and score.json / fail.json around this.
 import type { LoadedEntry } from './entry.js';
 import { firstFailure, gateChain, perRunGates, type ChainReport, type EvaluatedRun, type GateReport } from './gates.js';
 import type { ReferenceConfig } from './reference.js';
@@ -21,6 +21,8 @@ export interface PipelineOptions {
   /** runs that get the full sweeps of G-chain and G-reject. Default 2. 0 is the `--fast` setting. */
   fullRuns?: number;
   pushStride?: number;
+  /** run names, one per vector. Default `<set>#<index>`, which repeats when public and fresh statements are mixed. */
+  names?: string[];
   /** stop before this gate (it and the later ones are not run) */
   stopBefore?: FailGate;
   onProgress?: (gate: FailGate, done: number, total: number) => void;
@@ -51,7 +53,8 @@ export async function evaluateEntry(entry: LoadedEntry, benchmark: Benchmark, ve
   }
   const encoded = await encodeChecked(entry.dir, vectors.map(requestOf), opts.sandbox);
   const answers = expectEncodings(encoded.outcomes);
-  const honest: HonestRun[] = vectors.map((v, i) => ({ name: `${v.set}#${v.index}`, request: requestOf(v), encoded: answers[i]! }));
+  if (opts.names && (opts.names.length !== vectors.length || new Set(opts.names).size !== vectors.length)) throw infrastructure('benchmark', 'one distinct run name per vector');
+  const honest: HonestRun[] = vectors.map((v, i) => ({ name: opts.names?.[i] ?? `${v.set}#${v.index}`, request: requestOf(v), encoded: answers[i]! }));
   const evaluated: EvaluatedRun[] = honest.map((r) => ({ name: r.name, ...runPlan(entry, benchmark, r.request.outputs, r.encoded) }));
 
   const reports: PipelineResult['reports'] = [];

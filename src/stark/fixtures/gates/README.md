@@ -2,7 +2,8 @@
 
 Small entries that each break one rule (HARNESS-CHANGES tasks 7 and 8). `EXPECTED.json` lists them with
 the first gate that must fail. `pnpm test:stark` runs every one through loader, sandbox, plan runner and
-gates: `gates.test.ts` for G-accept, G-standard, G-opcost and G-chain, `tamper.test.ts` for G-reject.
+gates: `gates.test.ts` for G-accept, G-standard, G-opcost and G-chain, `tamper.test.ts` for G-reject,
+and `score.test.ts` for the scorer's exit code and `fail.json`.
 
 All files here except this one and `build.mjs` are written by `node src/stark/fixtures/gates/build.mjs`.
 The output is deterministic.

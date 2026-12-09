@@ -1,7 +1,7 @@
 // pnpm stark:sweep: run one entry through the gates built so far and print what each gate found and
-// how long the tamper sweeps took. A measuring tool for tasks 7 and 8. The scorer (`stark:score`,
-// HARNESS-CHANGES task 11) will replace it: this command takes its statements from the command line,
-// has no fresh statements and no calculator, and writes no score.json.
+// how long the tamper sweeps took. A measuring tool for tasks 7 and 8. The scorer is `stark:score`
+// (score.ts). This command takes its statements from the command line, has no fresh statements and
+// no calculator, and writes no score.json.
 //
 //   pnpm stark:sweep <entry-dir> --vectors a.json,b.json [--other-tree c.json] [--other-set d.json]
 //        [--vk vk.json] [--full-runs 2] [--stride 7] [--threads 6] [--fixture] [--json out.json]
