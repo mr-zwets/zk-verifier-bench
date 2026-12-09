@@ -201,6 +201,8 @@ test('chain cases: drop, add, swap and mixing, and what is left out', () => {
   assert.deepEqual(ids, [
     'drop-input/t0.i0', 'drop-input/t0.i1', 'drop-input/t0.i2',
     'add-input/t0.harness-coin-last', 'add-input/t0.harness-coin-first', 'add-input/t0.copy-of-i0', 'add-input/t0.copy-of-i1', 'add-input/t0.copy-of-i2',
+    // a coin of the harness in the place of each input's own
+    'foreign-coin/t0.i0', 'foreign-coin/t0.i1', 'foreign-coin/t0.i2',
     // inputs 0 and 1: same unlocking, same locking: swapping them moves nothing but the value. Left out.
     'swap-inputs/t0.i0.i2', 'swap-unlockings/t0.i0.i2', 'swap-inputs/t0.i1.i2', 'swap-unlockings/t0.i1.i2',
     // only input 2 differs between the runs
@@ -209,7 +211,8 @@ test('chain cases: drop, add, swap and mixing, and what is left out', () => {
   // beyond the full runs: neighbouring pairs, copies of the first and the last input
   const light = chainCases([a, c], 0).filter((x) => x.id.startsWith('r0/')).map((x) => x.id.replace('r0/chain/', ''));
   assert.deepEqual(light.filter((x) => /^(swap|add)/.test(x)), ['add-input/t0.harness-coin-last', 'add-input/t0.harness-coin-first', 'add-input/t0.copy-of-i0', 'add-input/t0.copy-of-i2', 'swap-inputs/t0.i1.i2', 'swap-unlockings/t0.i1.i2']);
-  // one run: no mixing; one input: nothing to drop or swap
+  assert.deepEqual(light.filter((x) => x.startsWith('foreign')), ['foreign-coin/t0.i0', 'foreign-coin/t0.i2']);
+  // one run: no mixing; one input: nothing to drop or swap, and no foreign coin (no input of the entry would be left)
   const single = synthetic({ T: '51' }, [{ code: 'T', wrap: 'p2s', valueSats: 5000 }], ONE);
   assert.deepEqual(chainCases([buildRun(single, b, P2PKH, { txs: [{ unlockings: [''] }] })], 2).map((x) => x.family), ['chain:add-input', 'chain:add-input', 'chain:add-input']);
 });
@@ -247,6 +250,9 @@ test('the baseline passes G-accept, G-standard, G-opcost and G-chain on the four
   // run 0 in full: 12 drops, 14 adds, 66 pairs (11 of them with the larger coin: unlockings swapped too), 12 mixes.
   // runs 1 to 3: 12 drops, 4 adds, 11 neighbouring pairs (1 with the larger coin), 12 mixes.
   assert.deepEqual(['chain:drop-input', 'chain:add-input', 'chain:swap-inputs', 'chain:swap-unlockings', 'chain:mix-unlocking'].map((f) => chain.byFamily[f]!.cases), [48, 14 + 3 * 4, 66 + 3 * 11, 11 + 3, 48]);
+  // a foreign coin at every input of run 0, at the first and the last input of runs 1 to 3: the last code
+  // blob requires every input's locking to be R, so every other input rejects
+  assert.equal(chain.byFamily['chain:foreign-coin']!.cases, 12 + 3 * 2);
   for (const [family, count] of Object.entries(chain.byFamily)) {
     if (family === 'honest') assert.equal(count.accepted, 4);
     else assert.equal(count.rejected, count.cases, `${family}: every case must be rejected`);

@@ -1,0 +1,44 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "chain-foreign-coin-accepted",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "A",
+   "file": "code/A.hex",
+   "sha256": "cda2caef2edea304f18317557fcdff8a34a096f838cc9a8c2406b657a3693406"
+  },
+  {
+   "name": "B",
+   "file": "code/B.hex",
+   "sha256": "ff34d5f46cad18eb4836ca526ca15bdc8cce02a7d07c6fb717000548b3404db8"
+  }
+ ],
+ "funding": [
+  {
+   "code": "A",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  },
+  {
+   "code": "B",
+   "wrap": "p2s",
+   "valueSats": "2000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    },
+    {
+     "from": "funding:1"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

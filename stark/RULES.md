@@ -86,9 +86,12 @@ from the set's verifying-key data, which the pinned prover writes. The entrant t
 
 **Declared sets are automatic.** An entry may declare any parameter set of the pinned prover's family
 (`benchmark.json` `declaredSets`): rate, number of queries, PoW bits per site, Merkle cap and fold
-schedule (fold arity, final-polynomial length), each within the family's range. The range of the fold
-schedule is what the reviewed generator family (layout a′, `gen.mjs`) has been run on. The entry is
-rankable, with no rules change, when both hold:
+schedule (fold arity, final-polynomial length), each within the family's range. The calculator covers
+every shape of the range and agrees with the research calculator on it (checked on eleven sets,
+`DEVIATIONS.md` §21.4). The layout-a′ generator has been run on one shape only: one arity-8 fold with
+a final polynomial of 2^8, at rates 2^-9, 2^-10 and 2^-12 (one arity-16 run did not fit the op-cost
+budget). For any other shape the entrant brings the script and its argument. The entry is listed, with
+no rules change, when both hold:
 1. the pinned calculator gives at least the board's floor (128 bits), with every round term shown
    (bits and theorem per round), and
 2. the vectors regenerate with the pinned prover: the scorer makes the set's vk and its 24 public
@@ -105,6 +108,9 @@ rankable, with no rules change, when both hold:
 - The calculator's figures are "calculated, not proved". A declared set changes what the written
   argument must cover (batching margin, PoW argument, bound argument). That is checked at review (§8),
   as for any entry.
+- The calculator counts the PoW bits of the set. That the Script checks them is *(review)*: no gate can
+  test it (§6, "What the gates do not show"). In a set such as the example above, 23 to 28 of the 128
+  bits of the query and batch rounds are PoW.
 - The 100-bit boards have no M1 set or family yet.
 
 ## 3. Entry
@@ -150,7 +156,8 @@ output the plan spends (value, token prefix, locking).
   acceptance.
 - Today's baseline (layout a′, 1 transaction, 12 inputs) is 98,690 B of transaction (measured,
   `grade-a.txt`). With its 12 funding outputs of 127 B it scores about 100,214 B (*estimate*). The
-  100,000 B limit applies to each transaction, not to the score.
+  100,000 B limit applies to each transaction, not to the score. Measured by the scorer: 100,340 B for
+  the largest output profile (`DEVIATIONS.md` §16).
 
 ## 5. One command
 
@@ -165,7 +172,8 @@ pnpm stark:score --fast stark/submission/<board>/<id>   # public set, light tamp
   recorded, not checked; the 16 GB limit and "offline" outside the encoder sandbox are *(review)*: the
   maintainer scores on the reference machine.
 - Strangers' entries are scored in the strict sandbox (bubblewrap), in a disposable VM or CI runner
-  *(review)*: the sandbox has no seccomp filter and polls memory instead of capping it.
+  *(review)*: the sandbox has no seccomp filter, and the JavaScript engine that runs the entry's code
+  is the only barrier in front of the kernel (`DEVIATIONS.md` §21.3).
 - `score.json` is written only if every gate passes. It holds the score, per-run bytes, per-input
   op-cost and hash iterations, dead weight, the calculator output, the fresh seed, and the rules,
   harness and vector-manifest versions.
@@ -180,6 +188,8 @@ standard VM and consensus VM, and whole-transaction verification passes.
 **G-chain.** The harness builds real transactions with real txids.
 - Every input spends a declared funding output or an output of an earlier plan transaction.
 - Dropping, adding or swapping an input must be rejected.
+- In a transaction with two or more inputs, an input that spends a foreign coin (the same value, token
+  and unlocking, a locking that is not the plan's) must be rejected by the other inputs.
 - Mixing: replacing one input's unlocking, or one whole non-verdict transaction, with the same part
   of another run must be rejected at or before the verdict transaction.
 - Tampers accepted by an earlier transaction are listed as "partial-check transactions" for review.
@@ -189,15 +199,18 @@ the limit-free consensus VM, so it is a failed check and not an exceeded limit.
 - *Proof level:* one value-changing mutation per p3b-v1 field instance (every opened value, salt,
   sibling, cap digest, final-polynomial coefficient and PoW witness, for every query). Lane mutations
   change the residue mod p. Full sweep on two runs; first and last unit of every section on the rest.
-- *Statement level:* NF changed; a valid proof for another tree; a valid proof for another set or cap;
-  proof A with statement B.
+- *Statement level:* NF changed; an NF lane that is not below p; a valid proof for another tree; a
+  valid proof for another set or cap; proof A with statement B.
 - *Transaction level:* verdict outputs changed (value, recipient, extra output, token); bit flips in
-  every unlocking push.
+  every unlocking push; every pushed item one byte shorter and one byte longer; one more item under
+  each input's stack; two pushed items of the same length exchanged (inside one input, and between two
+  inputs at the same position).
 - **Encoder rule.** The encoder must encode every shape-valid proof. A refusal, or a tamper that
   encodes to the same bytes as the valid run, fails the gate. Containers that are malformed by length
   are not shape-valid and are not in the tamper set.
-- **Accepted bit flips** fail the gate unless `claims.json` lists the push as malleable with a reason.
-  Listed bytes are a public column.
+- **Accepted bit flips and length changes** fail the gate unless `claims.json` lists the push as
+  malleable with a reason. An accepted exchange of two items fails it unless both are listed. Listed
+  bytes are a public column.
 
 **G-standard.** Every transaction passes default relay policy: size, standard output types, push-only
 unlockings, dust, and a fee of at least 1 sat/B. Dust is checked on the outputs of plan transactions
@@ -215,6 +228,20 @@ encoder written to deceive (for example one that verifies the proof itself and e
 encoding for anything else) can also defeat the tamper tests. The gates catch mistakes and baked
 proofs. They do not establish soundness. Whether the script, not the encoder, checks every value is
 *(review)*: that is why §8 keeps the record for reviewed rows.
+
+Concretely (the table per check is `DEVIATIONS.md` §21.1). Every tamper is a blind edit of a valid
+proof. A script that keeps the transcript, the Merkle paths, the binding of the outputs (CTX) and the
+pin of its inputs rejects every one of them. No tamper is rejected only by:
+- the constraint check at ζ (the AIR identity, the quotient recomposition);
+- a PoW check, at any site (the PoW bit counts are in the transcript's domain separators, so a valid
+  proof ground to fewer bits is rejected by the transcript, not by the PoW check: measured);
+- the evaluation of the final polynomial and its comparison with the folded value, and the fold and
+  DEEP arithmetic of a query, as long as the openings are still authenticated;
+- a range check (NF lane < p, challenge sample < p, inverse hints), or a check that ζ is outside the
+  trace domain.
+A script without these is not a verifier and passes every gate. For the baseline it would be about
+19 kB smaller (*estimate*: the two CODE inputs; nothing of the kind was built). Such a row is a
+candidate until it is reviewed, and a row without an owner table is declined (§8).
 
 ## 7. Security calculator
 
@@ -263,8 +290,11 @@ A reviewed status pins the SHA-256 of the entry's files. When they change the ro
 `unreviewed` again.
 
 The site's headline shows the board's record (the best reviewed row), not the smallest unreviewed row.
-Unreviewed rows are labelled as not checked for soundness. *Open for the maintainer:* whether
-unreviewed fixed-proof rows keep a rank at all, or are listed as unranked candidates.
+**Decided by the maintainer (2026-12-09):** unreviewed fixed-proof rows may be listed and ordered, as
+**candidates**. Only a reviewed row can hold a board's record. No page and no export may present an
+unreviewed row as the record or as sound. In the export a candidate has `candidate: true`; its `rank`
+is its place in the order of listed rows and nothing more; the board's `record` is null or a reviewed
+row.
 
 `reviewed` needs all of:
 1. Code hashes pinned, and an annotated disassembly or a byte-identical rebuild given to the reviewer.
@@ -324,4 +354,7 @@ Bounding the work:
 3. G1 needs the maintainer's approval before any vector work.
 4. Prover determinism is checked at 1, 3, 4 and 6 threads on one machine and one compiler, not across
    compilers.
-5. Whether unreviewed fixed-proof rows keep a rank (§8).
+5. No vector exists that only one algebraic check rejects (§6, "What the gates do not show"). The
+   pinned prover could make such vectors (a witness that does not satisfy the relation; a PoW witness
+   that is not ground). That is a prover change and a decision for the maintainer: such a vector is
+   accepted by exactly the scripts that lack the check (`DEVIATIONS.md` §21.2).

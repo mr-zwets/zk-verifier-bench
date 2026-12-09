@@ -18,7 +18,7 @@ import { loadReference } from './reference.js';
 import { assembleRun, buildRun, freeVm } from './run.js';
 import { encodeChecked, expectEncodings } from './sandbox.js';
 import {
-  decodePushes, editSpec, flipPositions, FORMATS, honestRun, judge, outputCases, proofCases, pushCases, pushOfCase, runCases, statementCases, TAMPER_CATEGORY,
+  ANY_UNLOCKING, decodePushes, editSpec, flipPositions, FORMATS, honestRun, judge, outputCases, proofCases, pushCases, pushesOfSwap, pushOfCase, runCases, shapeCases, statementCases, swapCases, TAMPER_CATEGORY,
   type ForeignProof, type HonestRun, type ProcessorContext, type RejectReport, type TamperCase,
 } from './tamper.js';
 import { bytesToHex, hexToBytes, loadBenchmark, StarkFailure, type OutputJson, type StarkVector, type VectorSection } from './types.js';
@@ -252,10 +252,80 @@ test('statement cases: NF changed, proof A with statement B only where the state
   // runs 0 and 1 are two proofs of one statement: proof 0 with statement 1 would be a valid run, so each
   // is paired with run 2, and run 2 with run 0
   assert.deepEqual(cases.filter((c) => c.family === 'statement:proof-A-statement-B').map((c) => c.id), ['r0/statement/with-statement-of-r2', 'r1/statement/with-statement-of-r2', 'r2/statement/with-statement-of-r0']);
+  // an NF lane that is not below p: every bit set, one case per lane and run; an encoder may refuse it
+  const high = cases.filter((c) => c.family === 'statement:nf-out-of-range');
+  assert.equal(high.length, 12);
+  for (const c of high) {
+    assert.ok(c.kind === 'request' && c.mayRefuse && c.reference);
+    if (c.kind !== 'request') continue;
+    const base = [a, a2, p1]['run' in c.proof ? c.proof.run : -1]!.publicValues;
+    const changed = c.publicValues!.map((x, i) => (x === base[i] ? -1 : i)).filter((i) => i >= 0);
+    assert.deepEqual([changed.length, changed[0]! >= 4 && changed[0]! < 8, c.publicValues![changed[0]!]], [1, true, (2n ** 64n - 1n).toString()]);
+  }
   const f = cases.filter((c) => c.id.startsWith('foreign/'));
   assert.deepEqual(f.map((c) => [c.family, c.kind === 'request' && c.mayRefuse]), [['statement:other-tree', false], ['statement:other-set', true]]);
   // no statement layout: no NF case, the rest stays
   assert.equal(statementCases('general-program/G1', a.format, [run(a)], []).length, 0);
+});
+
+test('length, depth and swap cases: placed by the pushes of the unlockings', () => {
+  // input 0: items of 2, 2, 1 and 0 bytes. input 1: 2, 3 and 1 bytes. input 2: 2 bytes.
+  const encoded = { txs: [{ unlockings: ['02aaaa' + '02bbbb' + '0177' + '00', '02cccc' + '03dddddd' + '0177', '02aaaa'] }] };
+  const shape = shapeCases(0, encoded);
+  assert.deepEqual(shape.filter((c) => c.id.includes('.i0.')).map((c) => [c.id.replace('r0/shape/t0.i0.', ''), c.kind === 'edit' && c.edits[0]!.op === 'item' && c.edits[0]!.hex]),
+    [['p0/shorter', 'aa'], ['p0/longer', 'aaaa00'], ['p1/shorter', 'bb'], ['p1/longer', 'bbbb00'], ['p2/shorter', ''], ['p2/longer', '7700'], ['p3/longer', '00']]);
+  assert.deepEqual(shape.filter((c) => c.family === 'tx:stack-depth').map((c) => c.id), ['r0/depth/t0.i0/item-under', 'r0/depth/t0.i1/item-under', 'r0/depth/t0.i2/item-under']);
+  assert.equal(shape.filter((c) => c.family === 'tx:push-length').length, 7 + 6 + 2);
+  for (const c of shape) assert.deepEqual(c.family === 'tx:push-length' ? pushOfCase(c.id) !== null : pushOfCase(c.id) === null, true, c.id);
+  // swaps: equal length and different bytes only. Inside input 0: items 0 and 1. Between inputs, at the
+  // same index: i0.p0~i1.p0 (aaaa, cccc); i0.p1 and i1.p1 differ in length; i0.p2 and i1.p2 are equal bytes;
+  // i0.p0~i2.p0 are equal bytes; i1.p0~i2.p0 (cccc, aaaa).
+  const ids = (mode: 'full' | 'light') => swapCases(0, encoded, mode).map((c) => c.id.replace('r0/swap/t0.', ''));
+  assert.deepEqual(ids('full'), ['i0.p0~i0.p1', 'i0.p0~i1.p0', 'i1.p0~i2.p0']);
+  assert.deepEqual(ids('light'), ['i0.p0~i0.p1', 'i0.p0~i1.p0', 'i1.p0~i2.p0']);
+  const far = { txs: [{ unlockings: ['02aaaa', '02aaaa', '02bbbb'] }] };
+  assert.deepEqual([swapCases(0, far, 'full').map((c) => c.id), swapCases(0, far, 'light').map((c) => c.id)], [['r0/swap/t0.i0.p0~i2.p0', 'r0/swap/t0.i1.p0~i2.p0'], ['r0/swap/t0.i1.p0~i2.p0']]);
+  assert.deepEqual(pushesOfSwap('r0/swap/t0.i1.p0~i2.p3'), [{ tx: 0, input: 1, push: 0 }, { tx: 0, input: 2, push: 3 }]);
+  assert.equal(pushesOfSwap('r0/flip/t0.i1.p0/b0.0'), null);
+});
+
+test('the harness coin of the foreign-coin tamper accepts every push-only unlocking', () => {
+  const vm = freeVm();
+  const { entry, runs } = tiny();
+  const base = buildRun(entry, b, runs[0]!.request.outputs, runs[0]!.encoded).spec;
+  // nothing, an empty item, small numbers, several items, a 10,000-byte item, 300 items
+  for (const unlocking of ['', '00', '51', '4f', '0000', '02aaaa' + '00' + '51', '4d1027' + 'ab'.repeat(10_000) + '0177', Array.from({ length: 300 }, () => '0177').join('')]) {
+    const spec = { ...base, txs: [{ verdict: true, outputs: base.txs[0]!.outputs, inputs: [{ source: { kind: 'extra' as const, outpointIndex: 1, output: { lockingBytecode: ANY_UNLOCKING, valueSatoshis: 5000n } }, unlocking: hexToBytes(unlocking) }] }] };
+    assert.deepEqual(judge(vm, null, assembleRun(spec)), { outcome: 'accepted', partial: [0] }, `unlocking ${unlocking.slice(0, 20)}`);
+  }
+});
+
+test('edits: an item under the stack, and a coin of the harness in the place of an input\'s own', () => {
+  const { entry, runs } = tiny();
+  const honest = runs.map((r) => buildRun(entry, b, r.request.outputs, r.encoded));
+  const under = assembleRun(editSpec(honest, 0, [{ op: 'under', tx: 0, input: 1, hex: '' }])).txs[0]!;
+  assert.deepEqual(under.transaction.inputs.map((i) => bytesToHex(i.unlockingBytecode)), ['011102abcd', '00' + '011202abcd']);
+  const foreignCoin = assembleRun(editSpec(honest, 0, [{ op: 'foreignCoin', tx: 0, input: 1 }])).txs[0]!;
+  // the unlocking and the value stay; the locking and the outpoint are the harness's
+  assert.deepEqual(foreignCoin.transaction.inputs.map((i) => bytesToHex(i.unlockingBytecode)), ['011102abcd', '011202abcd']);
+  assert.deepEqual(foreignCoin.sourceOutputs[1], { ...honest[0]!.txs[0]!.sourceOutputs[1]!, lockingBytecode: ANY_UNLOCKING });
+  assert.deepEqual(foreignCoin.sourceOutputs[0], honest[0]!.txs[0]!.sourceOutputs[0]);
+  assert.notDeepEqual(foreignCoin.transaction.inputs[1]!.outpointTransactionHash, honest[0]!.txs[0]!.transaction.inputs[1]!.outpointTransactionHash);
+  assert.equal(foreignCoin.sources[1]!.code, '(harness)');
+  assert.throws(() => editSpec(honest, 0, [{ op: 'foreignCoin', tx: 0, input: 2 }]), RangeError);
+});
+
+test('a script that does not check the size of an item, and one that does not bind two items to their places', async () => {
+  const length = rejectReport(await fixtureRun('reject-push-length-unchecked'));
+  // the 32-byte hash, two runs: one byte longer is accepted, one byte shorter and every bit flip are rejected
+  assert.deepEqual(length.malleablePushes, [{ tx: 0, input: 0, push: 0, declared: false, acceptedFlips: 0, triedFlips: 6, acceptedLengths: 2, triedLengths: 4, bytes: 33 }]);
+  assert.deepEqual(length.byFamily['tx:push-length'], { cases: 4, rejected: 2, accepted: 2, refused: 0, sameBytes: 0, skipped: 0 });
+  assert.equal(length.findings.length, 1);
+  const swap = rejectReport(await fixtureRun('reject-pushes-can-be-swapped'));
+  assert.deepEqual(swap.byFamily['tx:push-swap'], { cases: 2, rejected: 0, accepted: 2, refused: 0, sameBytes: 0, skipped: 0 });
+  assert.deepEqual(swap.findings.map((f) => f.detail), ['tamper r0/swap/t0.i0.p0~i0.p1 is accepted by every transaction', 'tamper r1/swap/t0.i0.p0~i0.p1 is accepted by every transaction']);
+  for (const f of ['tx:push-bit-flip', 'tx:push-length', 'tx:stack-depth']) assert.equal(swap.byFamily[f]!.rejected, swap.byFamily[f]!.cases, f);
+  assert.deepEqual(swap.malleablePushes, []);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -374,13 +444,15 @@ test('an encoder that ignores a field: exactly the tampers of that field are fin
   assert.deepEqual(rep.byFamily['proof:pow.query'], { cases: 2, rejected: 0, accepted: 0, refused: 0, sameBytes: 2, skipped: 0 });
   assert.equal(rep.byFamily['proof:non-canonical-lane']!.sameBytes, 2);
   // the reference verifier rejected these four as well: they are invalid proofs that never reached Script
-  assert.equal(rep.referenceChecked, 2 * LIGHT + 8);
+  // (checked by it: the proof-level cases, 4 changed NF lanes and 4 NF lanes out of range per run)
+  assert.equal(rep.referenceChecked, 2 * LIGHT + 8 + 8);
 });
 
 test('an unchecked push: a finding unless claims.json lists it, and then its bytes are reported', async () => {
   const undeclared = rejectReport(await fixtureRun('reject-undeclared-push'));
   assert.equal(undeclared.findings.length, 1);
-  assert.deepEqual(undeclared.malleablePushes, [{ tx: 0, input: 0, push: 0, declared: false, acceptedFlips: 6, triedFlips: 6, bytes: 5 }]);
+  // the 4-byte item, two runs: three bit flips each, and the item one byte shorter and one byte longer
+  assert.deepEqual(undeclared.malleablePushes, [{ tx: 0, input: 0, push: 0, declared: false, acceptedFlips: 6, triedFlips: 6, acceptedLengths: 4, triedLengths: 4, bytes: 5 }]);
   assert.equal(undeclared.malleableBytes, 0);
   // the hash push next to it is checked: all of its flips are rejected
   assert.equal(undeclared.byFamily['tx:push-bit-flip']!.rejected, 2 * 3);
@@ -388,7 +460,7 @@ test('an unchecked push: a finding unless claims.json lists it, and then its byt
   const declared = await fixtureRun('reject-declared-push');
   assert.equal(declared.failure, null);
   const rep = rejectReport(declared);
-  assert.deepEqual(rep.malleablePushes, [{ tx: 0, input: 0, push: 0, declared: true, reason: 'Fixture: a padding item the script drops unread.', acceptedFlips: 6, triedFlips: 6, bytes: 5 }]);
+  assert.deepEqual(rep.malleablePushes, [{ tx: 0, input: 0, push: 0, declared: true, reason: 'Fixture: a padding item the script drops unread.', acceptedFlips: 6, triedFlips: 6, acceptedLengths: 4, triedLengths: 4, bytes: 5 }]);
   assert.equal(rep.malleableBytes, 5);
 });
 
@@ -480,10 +552,20 @@ test('the baseline passes the light sweep on three public statements', async () 
   // proof-level cases per run, and 4 NF lanes per run
   assert.equal(Object.entries(rep.byFamily).filter(([f]) => f.startsWith('proof:')).reduce((a, [, c]) => a + c.cases, 0), 3 * LIGHT);
   assert.equal(rep.byFamily['proof:non-canonical-lane']!.cases, 3 * 25);
-  assert.equal(rep.referenceChecked, 3 * LIGHT + 3 * 4);
+  assert.equal(rep.referenceChecked, 3 * LIGHT + 3 * 4 + 3 * 4);
   assert.deepEqual(['statement:nf-changed', 'statement:proof-A-statement-B', 'statement:other-tree', 'statement:other-set'].map((f) => rep.byFamily[f]!.cases), [12, 3, 1, 1]);
+  // an NF lane of 2^64 - 1: the baseline's encoder encodes it, HEAD checks each NF lane < p
+  assert.deepEqual(rep.byFamily['statement:nf-out-of-range'], { cases: 12, rejected: 12, accepted: 0, refused: 0, sameBytes: 0, skipped: 0 });
   // 62 pushes per run, three flips each; 6 output cases for one output, 13 for two
   assert.equal(rep.byFamily['tx:push-bit-flip']!.cases, 3 * 62 * 3);
+  // every item one byte shorter and one longer; one item under the stack of each of the 12 inputs
+  assert.equal(rep.byFamily['tx:push-length']!.cases, 3 * 62 * 2);
+  assert.equal(rep.byFamily['tx:stack-depth']!.cases, 3 * 12);
+  // items of one length exchanged. Inside an input: HEAD's three 8-byte items (2 pairs) and two 32-byte
+  // items (1), and in each of the 8 QRY inputs the blobs and the paths of queries 0-1 and 1-2 (4).
+  // Between neighbouring inputs: the 24-byte partial sums of the two CODE inputs, and the 6 items of each
+  // of the 7 QRY pairs.
+  assert.equal(rep.byFamily['tx:push-swap']!.cases, 3 * (3 + 8 * 4 + 1 + 7 * 6));
   assert.equal(rep.byFamily['tx:verdict-outputs']!.cases, 6 + 6 + 13);
   assert.deepEqual(rep.malleablePushes, []);
   assert.equal(rep.malleableBytes, 0);

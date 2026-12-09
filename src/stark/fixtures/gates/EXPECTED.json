@@ -132,6 +132,16 @@
    ]
   },
   {
+   "id": "chain-foreign-coin-accepted",
+   "gate": "chain",
+   "match": "foreign-coin is not rejected",
+   "why": "Two coins that each require exactly two inputs and their own position (drop, add and swap are rejected) but not the locking of the other input: a coin of the harness is accepted in the other place.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-p1-Z128_cap5"
+   ]
+  },
+  {
    "id": "chain-unlocking-from-another-run",
    "gate": "chain",
    "match": "mix-unlocking is not rejected",
@@ -196,6 +206,26 @@
    "gate": "reject",
    "match": "tamper r\\d+/proof/\\S+ is accepted by every transaction",
    "why": "The encoder pushes a hash of the proof up to input.random.siblings (with the public values) and a hash of the rest; the script checks the first and drops the second, so a changed value after that point is accepted.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "reject-push-length-unchecked",
+   "gate": "reject",
+   "match": "undeclared malleable push: 0 bit flip\\(s\\) and \\d+ length change\\(s\\)",
+   "why": "The baked script takes the first 32 bytes of the pushed hash and drops the rest without a size check: the item one byte longer is accepted, every bit flip is rejected.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
+   "id": "reject-pushes-can-be-swapped",
+   "gate": "reject",
+   "match": "tamper r\\d+/swap/\\S+ is accepted by every transaction",
+   "why": "The encoder pushes the proof hash H and SHA-256(H); the script checks only their XOR, so every bit flip and length change is rejected and the two items exchanged are accepted.",
    "vectors": [
     "m1-s7-0-Z128_cap5",
     "m1-x0-seed2-Z128_cap5"

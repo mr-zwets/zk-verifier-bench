@@ -199,11 +199,16 @@ const tokenKey = (t: BuiltRun['txs'][number]['sourceOutputs'][number]['token']) 
  *                     locking and token: that swap moves nothing a script could be asked to check
  *                     except which coin carries which value.
  *   swap-unlockings   only the unlockings change places (when the coins differ, else it is swap-inputs)
+ *   foreign-coin      one input spends a coin of the harness instead of its own: same value and token,
+ *                     the same unlocking, a locking that accepts anything (tamper.ts `ANY_UNLOCKING`).
+ *                     Only for a transaction with at least two inputs: the others must notice that the
+ *                     coin beside them is not the plan's (RULES §6: "every input spends a declared
+ *                     funding output or an output of an earlier plan transaction").
  *   mix-unlocking     one input's unlocking taken from the next run
  *   mix-transaction   one whole non-verdict transaction (unlockings and outputs) taken from the next run
  *
- * The first `fullRuns` runs try every pair of inputs and a copy of every input. The others try
- * neighbouring pairs and copies of the first and the last input.
+ * The first `fullRuns` runs try every pair of inputs, a copy of every input and a foreign coin at every
+ * input. The others try neighbouring pairs, and copies of and foreign coins at the first and the last input.
  */
 export function chainCases(honest: BuiltRun[], fullRuns: number): TamperCase[] {
   const cases: TamperCase[] = [];
@@ -221,6 +226,8 @@ export function chainCases(honest: BuiltRun[], fullRuns: number): TamperCase[] {
       edit('add-input', 'harness-coin-last', { op: 'add', tx: k, at: 'last' });
       edit('add-input', 'harness-coin-first', { op: 'add', tx: k, at: 'first' });
       for (const i of full ? Array.from({ length: n }, (_, x) => x) : [...new Set([0, n - 1])]) edit('add-input', `copy-of-i${i}`, { op: 'add', tx: k, at: 'last', copyOf: i });
+
+      if (n >= 2) for (const i of full ? Array.from({ length: n }, (_, x) => x) : [...new Set([0, n - 1])]) edit('foreign-coin', `i${i}`, { op: 'foreignCoin', tx: k, input: i });
 
       for (let a = 0; a < n; a++) {
         for (let b = a + 1; b < (full ? n : Math.min(n, a + 2)); b++) {

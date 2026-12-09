@@ -20,6 +20,7 @@ well-behaved encoder. Every other one breaks one rule and must fail as `candidat
 | `loop` | never returns |
 | `heap` | allocates JavaScript objects without end (stopped at the heap limit of its thread, without a crash of the process) |
 | `rss` | allocates memory outside the JavaScript heap without end |
+| `big-output` | returns 3.5 MB of hex for every request: each line is within the line limit, all of them together are not |
 | `exit` | calls `process.exit` during a call (that ends the worker thread it runs on; the sandbox process then ends too) |
 | `bad-output` | returns something that is not an encoding |
 | `no-export` | exports no `encode` |

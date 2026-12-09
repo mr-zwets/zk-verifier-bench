@@ -36,7 +36,7 @@ const rowById = (id: string, c = collect(b)): StarkRow => {
   assert.ok(row, `no row ${id}`);
   return row;
 };
-const baselineRow = (): Omit<StarkRow, 'rank' | 'unranked'> => rowById(ID);
+const baselineRow = (): Omit<StarkRow, 'rank' | 'unranked' | 'candidate'> => { const { rank: _r, unranked: _u, candidate: _c, ...row } = rowById(ID); return row; };
 const variant = (id: string, score: number, status: StarkReviewStatus, tier = 'fixed-proof') => ({ ...baselineRow(), id, score, status, tier });
 
 test('the baseline entry: one board, an unreviewed row, no record', () => {
@@ -65,7 +65,7 @@ test('the candidate entry: smaller, a declared set, unreviewed; it is first in t
   const { boards, stale } = collect(b);
   assert.deepEqual(stale, []);
   const board = boards[0]!;
-  assert.deepEqual(board.entries.map((e) => [e.id, e.rank, e.status.status]), [[CANDIDATE, 1, 'unreviewed'], [ID, 2, 'unreviewed']]);
+  assert.deepEqual(board.entries.map((e) => [e.id, e.rank, e.status.status, e.candidate]), [[CANDIDATE, 1, 'unreviewed', true], [ID, 2, 'unreviewed', true]]);
   assert.equal(board.record, null);
   const row = board.entries[0]!;
   assert.equal(row.score, 83_932);
@@ -85,7 +85,7 @@ test('the candidate entry: smaller, a declared set, unreviewed; it is first in t
   const reviewed: StarkReviewStatus = { status: 'reviewed', reason: 'test', entrySha256: rowById(ID).files.entrySha256 };
   const after = collect(b, { statuses: { [`${BOARD}/${ID}`]: reviewed } }).boards[0]!;
   assert.deepEqual(after.record, { id: ID, score: 100_340 });
-  assert.deepEqual(after.entries.map((e) => [e.id, e.rank]), [[CANDIDATE, 1], [ID, 2]]);
+  assert.deepEqual(after.entries.map((e) => [e.id, e.rank, e.candidate]), [[CANDIDATE, 1, true], [ID, 2, false]]);
 });
 
 test('an unreviewed row smaller than the reviewed one does not become the record', () => {
@@ -95,9 +95,15 @@ test('an unreviewed row smaller than the reviewed one does not become the record
     variant('small-unreviewed', 90_000, { status: 'unreviewed' }),
   ]);
   assert.deepEqual(out.record, { id: 'big-reviewed', score: 100_000 });
-  assert.deepEqual(out.entries.map((e) => [e.id, e.rank]), [['small-unreviewed', 1], ['big-reviewed', 2]]);
+  // maintainer decision on RULES §8: the unreviewed row is listed and ordered, marked as a candidate
+  assert.deepEqual(out.entries.map((e) => [e.id, e.rank, e.candidate]), [['small-unreviewed', 1, true], ['big-reviewed', 2, false]]);
   // no reviewed row: no record at all
   assert.equal(buildBoard(b, board, [variant('only', 90_000, { status: 'unreviewed' })]).record, null);
+  // every row of every status: a candidate is exactly a listed row that is not reviewed, and the record is never one
+  const all = buildBoard(b, board, (['reviewed', 'unreviewed', 'withdrawn', 'declined'] as const).map((status, i) => variant(`row-${status}`, 90_000 - i, { status })));
+  assert.deepEqual(all.entries.map((e) => [e.id, e.rank, e.candidate]), [['row-unreviewed', 1, true], ['row-reviewed', 2, false], ['row-declined', null, false], ['row-withdrawn', null, false]]);
+  assert.deepEqual(all.record, { id: 'row-reviewed', score: 90_000 });
+  for (const e of all.entries) if (e.candidate) assert.ok(e.warnings !== undefined && all.record!.id !== e.id);
 });
 
 test('withdrawn rows and unreviewed open-system rows are listed but not ranked', () => {

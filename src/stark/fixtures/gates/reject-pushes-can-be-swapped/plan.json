@@ -1,0 +1,31 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "reject-pushes-can-be-swapped",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "B",
+   "file": "code/B.hex",
+   "sha256": "e6b2be64e0f4c2e5b715748d1d3344276f827fa4c26522f0959285d6df451657"
+  }
+ ],
+ "funding": [
+  {
+   "code": "B",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

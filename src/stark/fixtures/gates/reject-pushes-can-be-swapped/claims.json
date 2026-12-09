@@ -1,0 +1,8 @@
+{
+ "schema": "stark-claims-v1",
+ "zeroKnowledge": "yes",
+ "malleablePushes": [],
+ "deploymentPremises": [
+  "Gate fixture of the harness. Not a verifier: zero knowledge is declared only because the category requires the field."
+ ]
+}

@@ -6,9 +6,12 @@
 //                      vector's `sections` and their `unit` (lane: another residue mod p; digest: one
 //                      bit; PoW witness: incremented). The tampered proof goes through the entry's
 //                      encoder.
-//   statement level    NF changed; a valid proof for another tree; a valid proof for another parameter
-//                      set; proof A with statement B. Also through the encoder.
-//   transaction level  the verdict transaction's outputs changed; one bit flipped in an unlocking push.
+//   statement level    NF changed; an NF lane that is not below p; a valid proof for another tree; a
+//                      valid proof for another parameter set; proof A with statement B. Also through
+//                      the encoder.
+//   transaction level  the verdict transaction's outputs changed; one bit flipped in an unlocking push;
+//                      a pushed item one byte shorter or longer, an extra item under the stack; two
+//                      pushed items of the same length exchanged (inside one input, or between two).
 //                      No encoder: the honest transactions are edited.
 //   chain (G-chain)    an input dropped, added or swapped; a part of another run mixed in. The cases are
 //                      built in gates.ts and judged here.
@@ -82,7 +85,12 @@ export type Edit =
   /** the unlocking of the same input of another run */
   | { op: 'unlockingFrom'; tx: number; input: number; run: number }
   /** the unlockings and outputs of the same transaction of another run */
-  | { op: 'txFrom'; tx: number; run: number };
+  | { op: 'txFrom'; tx: number; run: number }
+  /** one more item under every item of the unlocking (pushed first) */
+  | { op: 'under'; tx: number; input: number; hex: string }
+  /** the input spends a coin of the harness instead: same value and token, a locking that accepts any
+   * unlocking (`ANY_UNLOCKING`). The unlocking stays, so the other inputs can still read it. */
+  | { op: 'foreignCoin'; tx: number; input: number };
 
 type Ref = { run: number } | { foreign: number };
 export type TamperCase =
@@ -112,6 +120,8 @@ export interface CaseResult {
   /** transactions the tamper changed and that were fully accepted before the rejection ("partial-check") */
   partial?: number[];
 }
+
+const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && Buffer.compare(a, b) === 0;
 
 // ---- proof level ----
 
@@ -193,6 +203,16 @@ export function statementCases(statement: string, format: string, runs: HonestRu
         const publicValues = r.request.publicValues.slice();
         publicValues[k] = ((BigInt(publicValues[k]!) + 1n) % f.modulus).toString();
         cases.push({ kind: 'request', id: `r${i}/statement/nf#${k - layout.nf[0]}`, family: 'statement:nf-changed', proof: { run: i }, statement: { run: i }, publicValues, differFrom: [i], mayRefuse: false, reference: true });
+      }
+      // an NF lane that is not a residue: every bit set. The statement says "each lane < p" (RULES §2.1),
+      // so Script must reject it. An encoder may refuse it: it is not a statement of the format.
+      const top = (1n << BigInt(8 * f.laneBytes)) - 1n;
+      if (top >= f.modulus) {
+        for (let k = layout.nf[0]; k < layout.nf[1]; k++) {
+          const publicValues = r.request.publicValues.slice();
+          publicValues[k] = top.toString();
+          cases.push({ kind: 'request', id: `r${i}/statement/nf#${k - layout.nf[0]}/out-of-range`, family: 'statement:nf-out-of-range', proof: { run: i }, statement: { run: i }, publicValues, differFrom: [i], mayRefuse: true, reference: true });
+        }
       }
     });
   }
@@ -319,17 +339,82 @@ export function pushCases(run: number, encoded: EncodeResponse, mode: 'full' | '
   }));
   return cases;
 }
-/** `r<run>/flip/t<tx>.i<input>.p<push>/...` -> the push a bit-flip case belongs to */
+/** `r<run>/flip/t<tx>.i<input>.p<push>/...` or `r<run>/shape/t<tx>.i<input>.p<push>/...` -> the push a
+ * bit-flip or length case belongs to */
 export const pushOfCase = (id: string): { tx: number; input: number; push: number } | null => {
-  const m = /\/flip\/t(\d+)\.i(\d+)\.p(\d+)\//.exec(id);
+  const m = /\/(?:flip|shape)\/t(\d+)\.i(\d+)\.p(\d+)\//.exec(id);
   return m ? { tx: Number(m[1]), input: Number(m[2]), push: Number(m[3]) } : null;
+};
+
+// ---- transaction level: the length of every pushed item, and the depth of the stack ----
+
+/**
+ * Every pushed item one byte shorter (its last byte removed) and one byte longer (a zero byte added):
+ * a script that splits an item at fixed offsets, or reads it as a number, without checking its size
+ * accepts these. And one empty item under each input's stack. A length case belongs to its push like a
+ * bit flip does: accepted on a push that claims.json lists as malleable it is counted there, on any
+ * other push it fails the gate.
+ */
+export function shapeCases(run: number, encoded: EncodeResponse): TamperCase[] {
+  const cases: TamperCase[] = [];
+  encoded.txs.forEach((tx, k) => tx.unlockings.forEach((hex, i) => {
+    for (const item of decodePushes(hexToBytes(hex))) {
+      const where = `r${run}/shape/t${k}.i${i}.p${item.index}`;
+      const data = bytesToHex(item.data);
+      if (item.data.length > 0) cases.push({ kind: 'edit', id: `${where}/shorter`, family: 'tx:push-length', run, edits: [{ op: 'item', tx: k, input: i, push: item.index, hex: data.slice(0, -2) }] });
+      cases.push({ kind: 'edit', id: `${where}/longer`, family: 'tx:push-length', run, edits: [{ op: 'item', tx: k, input: i, push: item.index, hex: data + '00' }] });
+    }
+    cases.push({ kind: 'edit', id: `r${run}/depth/t${k}.i${i}/item-under`, family: 'tx:stack-depth', run, edits: [{ op: 'under', tx: k, input: i, hex: '' }] });
+  }));
+  return cases;
+}
+
+// ---- transaction level: two pushed items of the same length exchanged ----
+
+/**
+ * Values that are valid in one place, moved to another: two pushed items of the same length and
+ * different bytes change places. A bit flip gives a value that is valid nowhere; this gives one that
+ * some check of the same run accepts (the opening of another query, the partial sum of another
+ * range, another PoW witness), so only a check that binds the value to its place rejects it.
+ *   inside one input   every item with the next later item of the same length
+ *   between two inputs the items at the same instruction index. `full`: every pair of inputs.
+ *                      `light`: neighbouring inputs.
+ */
+export function swapCases(run: number, encoded: EncodeResponse, mode: 'full' | 'light'): TamperCase[] {
+  const cases: TamperCase[] = [];
+  encoded.txs.forEach((tx, k) => {
+    const items = tx.unlockings.map((hex) => decodePushes(hexToBytes(hex)));
+    const add = (a: number, p: PushItem, b: number, q: PushItem) => {
+      if (p.data.length !== q.data.length || sameBytes(p.data, q.data)) return;
+      cases.push({ kind: 'edit', id: `r${run}/swap/t${k}.i${a}.p${p.index}~i${b}.p${q.index}`, family: 'tx:push-swap', run, edits: [
+        { op: 'item', tx: k, input: a, push: p.index, hex: bytesToHex(q.data) },
+        { op: 'item', tx: k, input: b, push: q.index, hex: bytesToHex(p.data) },
+      ] });
+    };
+    items.forEach((list, a) => list.forEach((p, n) => {
+      const q = list.slice(n + 1).find((x) => x.data.length === p.data.length && x.data.length > 0);
+      if (q) add(a, p, a, q);
+    }));
+    for (let a = 0; a < items.length; a++) {
+      for (let b = a + 1; b < (mode === 'full' ? items.length : Math.min(items.length, a + 2)); b++) {
+        for (const p of items[a]!) {
+          const q = items[b]!.find((x) => x.index === p.index);
+          if (q && p.data.length > 0) add(a, p, b, q);
+        }
+      }
+    }
+  });
+  return cases;
+}
+/** `r<run>/swap/t<tx>.i<a>.p<p>~i<b>.p<q>` -> the two pushes of a swap case */
+export const pushesOfSwap = (id: string): { tx: number; input: number; push: number }[] | null => {
+  const m = /\/swap\/t(\d+)\.i(\d+)\.p(\d+)~i(\d+)\.p(\d+)$/.exec(id);
+  return m ? [{ tx: Number(m[1]), input: Number(m[2]), push: Number(m[3]) }, { tx: Number(m[1]), input: Number(m[4]), push: Number(m[5]) }] : null;
 };
 
 // ---------------------------------------------------------------------------------------------
 // judging one case
 // ---------------------------------------------------------------------------------------------
-
-const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && Buffer.compare(a, b) === 0;
 
 export type Judgement = { outcome: 'rejected'; tx: number; input: number; error: string; partial: number[] } | { outcome: 'accepted'; partial: number[] };
 /**
@@ -367,6 +452,14 @@ export function judge(vm: Vm, honest: BuiltRun | null, tampered: BuiltRun): Judg
 /** A copy of a spec whose transactions can be edited without touching the original. */
 const cloneSpec = (spec: RunSpec): RunSpec => ({ ...spec, txs: spec.txs.map((t) => ({ verdict: t.verdict, inputs: t.inputs.slice(), outputs: t.outputs.slice() })) });
 const HARNESS_COIN: Output = { lockingBytecode: Uint8Array.of(0x51), valueSatoshis: 1000n };
+/**
+ * A locking of the harness that accepts every push-only unlocking, whatever it pushes: it drops every
+ * item and leaves one true item.
+ *   OP_DEPTH OP_BEGIN OP_DUP OP_0NOTEQUAL OP_IF OP_NIP OP_1SUB OP_ENDIF OP_DUP OP_NOT OP_UNTIL OP_DROP OP_1
+ * Used for the foreign-coin tamper of G-chain: an input keeps its unlocking and spends this coin
+ * instead of the entry's.
+ */
+export const ANY_UNLOCKING = hexToBytes('7465769263778c6876916675' + '51');
 
 /** Apply edits to a copy of an honest run's spec. Throws RangeError for an edit that names nothing. */
 export function editSpec(honest: BuiltRun[], run: number, edits: Edit[]): RunSpec {
@@ -406,6 +499,15 @@ export function editSpec(honest: BuiltRun[], run: number, edits: Edit[]): RunSpe
         : { source: { kind: 'extra' as const, outpointIndex: extras, output: base.txs[e.tx]!.sourceOutputs[e.copyOf]! }, unlocking: base.spec.txs[e.tx]!.inputs[e.copyOf]!.unlocking };
       if (!input.source.output) throw new RangeError(`transaction ${e.tx} has no input ${e.copyOf}`);
       if (e.at === 'first') tx.inputs.unshift(input); else tx.inputs.push(input);
+    } else if (e.op === 'under') {
+      const input = inputOf(e.tx, e.input);
+      tx.inputs[e.input] = { source: input.source, unlocking: Uint8Array.from([...encodeDataPush(hexToBytes(e.hex)), ...input.unlocking]) };
+    } else if (e.op === 'foreignCoin') {
+      const input = inputOf(e.tx, e.input);
+      const coin = base.txs[e.tx]?.sourceOutputs[e.input];
+      if (!coin) throw new RangeError(`transaction ${e.tx} has no input ${e.input}`);
+      extras += 1;
+      tx.inputs[e.input] = { source: { kind: 'extra', outpointIndex: extras, output: { ...coin, lockingBytecode: ANY_UNLOCKING } }, unlocking: input.unlocking };
     } else if (e.op === 'unlockingFrom') {
       const other = honest[e.run]?.spec.txs[e.tx]?.inputs[e.input];
       if (!other) throw new RangeError(`run ${e.run} has no transaction ${e.tx} input ${e.input}`);
@@ -528,8 +630,13 @@ export function createProcessor(ctx: ProcessorContext): (cases: TamperCase[]) =>
           results.push({ id: c.id, family: c.family, outcome: 'not-buildable', error: (e as Error).message });
           continue;
         }
-        if (equalsAnHonestRun(tampered)) results.push({ id: c.id, family: c.family, outcome: 'identical' });
-        else results.push(judged(c, honest[c.run]!, tampered));
+        if (equalsAnHonestRun(tampered)) { results.push({ id: c.id, family: c.family, outcome: 'identical' }); continue; }
+        const r = judged(c, honest[c.run]!, tampered);
+        // the harness's own coin must accept its input, or the case would say nothing about the entry
+        for (const e of c.edits) {
+          if (e.op === 'foreignCoin' && r.outcome === 'rejected' && r.tx === e.tx && r.input === e.input) throw infrastructure('chain', `tamper ${c.id}: the harness coin did not accept the unlocking of transaction ${e.tx} input ${e.input} (${r.error})`);
+        }
+        results.push(r);
       }
     }
     return { results, timing };
@@ -659,6 +766,9 @@ export interface MalleablePush {
   /** bit flips that were accepted, over all runs, and how many were tried */
   acceptedFlips: number;
   triedFlips: number;
+  /** length changes (the item one byte shorter, one byte longer) that were accepted, and how many were tried */
+  acceptedLengths: number;
+  triedLengths: number;
   /** the largest encoded size of the push over the runs (opcode, length and data) */
   bytes: number;
 }
@@ -741,6 +851,8 @@ export async function gateReject(entry: LoadedEntry, benchmark: Benchmark, runs:
     for (const s of p.skipped) skippedSections.push({ run: r.name, ...s });
     cases.push(...outputCases(i, verdictTx, r.request.outputs));
     cases.push(...pushCases(i, r.encoded, mode, stride));
+    cases.push(...shapeCases(i, r.encoded));
+    cases.push(...swapCases(i, r.encoded, mode));
   });
   cases.push(...statementCases(opts.statement, opts.format, runs, foreign));
 
@@ -756,24 +868,30 @@ export async function gateReject(entry: LoadedEntry, benchmark: Benchmark, runs:
   const findings: Finding[] = [];
   const find = (id: string, detail: string, where: { tx?: number; input?: number } = {}) => { const run = runName(id); findings.push({ gate: 'reject', ...(run ? { run } : {}), ...where, detail }); };
   const pushes = new Map<string, MalleablePush>();
-  const tried = new Map<string, number>();
+  const tried = new Map<string, { flips: number; lengths: number }>();
   const sizes = runs.map((r) => r.encoded.txs.map((t) => t.unlockings.map((u) => decodePushes(hexToBytes(u)))));
   const pushBytes = (tx: number, input: number, push: number) => Math.max(0, ...sizes.map((s) => { const p = s[tx]?.[input]?.find((x) => x.index === push); return p ? p.end - p.start : 0; }));
   for (const m of entry.claims.malleablePushes) {
     const bytes = pushBytes(m.tx, m.input, m.push);
     if (bytes === 0) findings.push({ gate: 'reject', tx: m.tx, input: m.input, detail: `claims.json lists push ${m.push} of transaction ${m.tx} input ${m.input} as malleable, but no run has that push` });
-    else pushes.set(`${m.tx}.${m.input}.${m.push}`, { tx: m.tx, input: m.input, push: m.push, declared: true, reason: m.reason, acceptedFlips: 0, triedFlips: 0, bytes });
+    else pushes.set(`${m.tx}.${m.input}.${m.push}`, { tx: m.tx, input: m.input, push: m.push, declared: true, reason: m.reason, acceptedFlips: 0, triedFlips: 0, acceptedLengths: 0, triedLengths: 0, bytes });
   }
 
+  const listed = (p: { tx: number; input: number; push: number }) => pushes.get(`${p.tx}.${p.input}.${p.push}`)?.declared === true;
   for (const r of results) {
-    const push = r.family === 'tx:push-bit-flip' ? pushOfCase(r.id) : null;
+    // a bit flip or a length change of one pushed item belongs to that push (RULES §6, malleable pushes)
+    const push = r.family === 'tx:push-bit-flip' || r.family === 'tx:push-length' ? pushOfCase(r.id) : null;
+    // two items exchanged: accepted is a finding unless claims.json lists both as malleable
+    if (r.family === 'tx:push-swap' && r.outcome === 'accepted' && pushesOfSwap(r.id)?.every(listed)) continue;
     if (push) {
-      const key = `${push.tx}.${push.input}.${push.push}`;
-      tried.set(key, (tried.get(key) ?? 0) + 1);
+      const key = `${push.tx}.${push.input}.${push.push}`, length = r.family === 'tx:push-length';
+      const t = tried.get(key) ?? { flips: 0, lengths: 0 };
+      if (length) t.lengths += 1; else t.flips += 1;
+      tried.set(key, t);
       if (r.outcome !== 'accepted') continue;
       let p = pushes.get(key);
-      if (!p) { p = { ...push, declared: false, acceptedFlips: 0, triedFlips: 0, bytes: pushBytes(push.tx, push.input, push.push) }; pushes.set(key, p); }
-      p.acceptedFlips += 1;
+      if (!p) { p = { ...push, declared: false, acceptedFlips: 0, triedFlips: 0, acceptedLengths: 0, triedLengths: 0, bytes: pushBytes(push.tx, push.input, push.push) }; pushes.set(key, p); }
+      if (length) p.acceptedLengths += 1; else p.acceptedFlips += 1;
       continue;
     }
     if (r.family === 'honest') {
@@ -784,9 +902,9 @@ export async function gateReject(entry: LoadedEntry, benchmark: Benchmark, runs:
     else if (r.outcome === 'not-buildable') throw infrastructure('reject', `tamper ${r.id} could not be built (${r.error}): the generator made a case for something the run does not have`);
   }
   const malleablePushes = [...pushes.values()].sort((a, b) => a.tx - b.tx || a.input - b.input || a.push - b.push);
-  for (const p of malleablePushes) p.triedFlips = tried.get(`${p.tx}.${p.input}.${p.push}`) ?? 0;
+  for (const p of malleablePushes) { const t = tried.get(`${p.tx}.${p.input}.${p.push}`); p.triedFlips = t?.flips ?? 0; p.triedLengths = t?.lengths ?? 0; }
   for (const p of malleablePushes) {
-    if (!p.declared) findings.push({ gate: 'reject', tx: p.tx, input: p.input, detail: `undeclared malleable push: ${p.acceptedFlips} bit flip(s) in push ${p.push} of transaction ${p.tx} input ${p.input} (${p.bytes} B) are accepted, and claims.json does not list the push (RULES §6)` });
+    if (!p.declared) findings.push({ gate: 'reject', tx: p.tx, input: p.input, detail: `undeclared malleable push: ${p.acceptedFlips} bit flip(s) and ${p.acceptedLengths} length change(s) in push ${p.push} of transaction ${p.tx} input ${p.input} (${p.bytes} B) are accepted, and claims.json does not list the push (RULES §6)` });
   }
 
   return {
@@ -797,7 +915,7 @@ export async function gateReject(entry: LoadedEntry, benchmark: Benchmark, runs:
     cases: results.length,
     byFamily: countFamilies(results),
     fullRuns: runs.slice(0, fullRuns).map((r) => r.name),
-    referenceChecked: opts.reference ? results.filter((r) => r.family.startsWith('proof:') || r.family === 'statement:nf-changed').length : 0,
+    referenceChecked: opts.reference ? results.filter((r) => r.family.startsWith('proof:') || r.family === 'statement:nf-changed' || r.family === 'statement:nf-out-of-range').length : 0,
     malleablePushes,
     malleableBytes: malleablePushes.filter((p) => p.declared).reduce((a, p) => a + p.bytes, 0),
     partialCheckTransactions: partialChecks(results),

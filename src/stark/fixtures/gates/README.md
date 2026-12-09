@@ -29,6 +29,7 @@ toy scripts, not verifiers, and the tampers are the harness's ordinary blind edi
 | `chain-independent-second-tx` | G-chain | transaction 1 never looks at what transaction 0 did |
 | `chain-input-can-be-added` | G-chain | one input locked by `OP_1`: a coin can be added |
 | `chain-inputs-can-be-swapped` | G-chain | two coins that each require two inputs but not their own position |
+| `chain-foreign-coin-accepted` | G-chain | two coins that each require two inputs and their own position, but not the other input's locking: a coin of the harness is accepted beside them |
 | `chain-unlocking-from-another-run` | G-chain | the unlocking is a dropped digest of the proof: another run's is accepted |
 | `chain-output-shape-differs` | G-chain | a non-verdict output's locking depends on the statement (RULES §3) |
 | `standard-unlocking-not-push-only` | G-standard | the unlocking is `OP_1 OP_DROP` |
@@ -36,6 +37,8 @@ toy scripts, not verifiers, and the tampers are the harness's ordinary blind edi
 | `reject-outputs-unbound` | G-reject | the baked script without its output checks: a changed output is accepted by Script |
 | `reject-nf-unbound` | G-reject | NF is pushed and dropped, the proof hash leaves it out: a changed NF is accepted by Script |
 | `reject-proof-tail-unchecked` | G-reject | the script checks a hash of the proof up to `input.random.siblings` only: a later change is accepted by Script |
+| `reject-push-length-unchecked` | G-reject | the baked script takes the first 32 bytes of its item and drops the rest: the item one byte longer is accepted |
+| `reject-pushes-can-be-swapped` | G-reject | two 32-byte items of which the script checks only the XOR: exchanged, they are accepted |
 | `reject-encoder-refuses` | G-reject | the encoder throws for a proof it does not know |
 | `reject-encoder-ignores-field` | G-reject | the encoder drops the query PoW witness |
 | `reject-undeclared-push` | G-reject | a push the script drops unread, not listed in `claims.json` |
@@ -44,7 +47,7 @@ toy scripts, not verifiers, and the tampers are the harness's ordinary blind edi
 
 ## The baked entries
 
-`baked-ok` and the four `reject-*` entries lock one coin with a script that compares SHA-256(proof ‖
+`baked-ok` and the `reject-*` entries lock one coin with a script that compares SHA-256(proof ‖
 public values) with two constants, and the transaction's single output with the statement's. That
 rejects every tamper of the two proofs it was built for, so it passes G-reject. It verifies nothing.
 

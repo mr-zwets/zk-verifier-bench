@@ -46,8 +46,12 @@ export interface StarkRow {
   regime: string;
   /** RULES §8 status, from the maintainer's table */
   status: StarkReviewStatus;
-  /** place in the board's ranking, 1 = smallest; null when the row is not ranked */
+  /** place in the board's order of listed rows, 1 = smallest; null when the row is not listed in that
+   * order. A place is not the record: see `candidate` and the board's `record`. */
   rank: number | null;
+  /** RULES §8: true for a row that is listed and ordered but not reviewed. A candidate has not been
+   * checked for soundness and can never be the board's record, whatever its `rank`. */
+  candidate: boolean;
   /** why the row is not ranked; absent when it is */
   unranked?: string;
   /** RULES §4: the largest run total, bytes */
@@ -198,7 +202,7 @@ export function warningsOf(s: ScoreJson, status: StarkReviewStatus): string[] {
   return w;
 }
 
-export function rowOf(s: ScoreJson, status: StarkReviewStatus, board: Board, files: StarkRow['files']): Omit<StarkRow, 'rank' | 'unranked'> {
+export function rowOf(s: ScoreJson, status: StarkReviewStatus, board: Board, files: StarkRow['files']): Omit<StarkRow, 'rank' | 'unranked' | 'candidate'> {
   const n = counts(s);
   return {
     id: s.id,
@@ -278,16 +282,16 @@ export function compareRows(a: Pick<StarkRow, 'score' | 'inputs' | 'transactions
     || acc(a).localeCompare(acc(b)) || a.id.localeCompare(b.id);
 }
 
-export function buildBoard(benchmark: Benchmark, board: Board, rows: Omit<StarkRow, 'rank' | 'unranked'>[]): StarkBoard {
+export function buildBoard(benchmark: Benchmark, board: Board, rows: Omit<StarkRow, 'rank' | 'unranked' | 'candidate'>[]): StarkBoard {
   const withReason = rows.map((r) => ({ r, why: unrankedReason(r, benchmark) }));
   const ranked = withReason.filter((x) => x.why === undefined).map((x) => x.r).sort(compareRows);
   const unranked = withReason.filter((x) => x.why !== undefined).sort((x, y) => compareRows(x.r, y.r));
   const entries: StarkRow[] = [
-    ...ranked.map((r, i): StarkRow => ({ ...r, rank: i + 1 })),
-    ...unranked.map(({ r, why }): StarkRow => ({ ...r, rank: null, unranked: why })),
+    ...ranked.map((r, i): StarkRow => ({ ...r, rank: i + 1, candidate: r.status.status !== 'reviewed' })),
+    ...unranked.map(({ r, why }): StarkRow => ({ ...r, rank: null, candidate: false, unranked: why })),
   ];
-  // only a reviewed, ranked row holds the record: a smaller unreviewed row does not take it
-  const best = entries.find((e) => e.rank !== null && e.status.status === 'reviewed');
+  // only a reviewed, ranked row holds the record: a smaller unreviewed row (a candidate) does not take it
+  const best = entries.find((e) => e.rank !== null && !e.candidate && e.status.status === 'reviewed');
   return {
     id: board.id,
     category: board.category,
@@ -331,7 +335,7 @@ export function collect(benchmark: Benchmark, opts: { starkDir?: string; statuse
   const dirs = (d: string) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
   for (const boardId of dirs(root)) {
     const board = parseBoard(benchmark, boardId, `stark/submission/${boardId}`);
-    const rows: Omit<StarkRow, 'rank' | 'unranked'>[] = [];
+    const rows: Omit<StarkRow, 'rank' | 'unranked' | 'candidate'>[] = [];
     for (const id of dirs(join(root, boardId))) {
       const dir = join(root, boardId, id);
       const where = `${boardId}/${id}`;
@@ -420,14 +424,14 @@ async function main(argv: string[]): Promise<number> {
   const { boards, stale, unscored } = collect(benchmark);
   for (const u of unscored) console.error(`  not listed  ${u}`);
   if (stale.length > 0) {
-    console.error(`stark:export FAILED, ${outfile} left unchanged: score.json no longer describes the entry (run pnpm stark:score again):\n  ${stale.join('\n  ')}`);
+    console.error(`stark:export FAILED, ${outfile} left unchanged: a score.json could not be checked against the entry and its statements. Each line says why; score the entry again unless the line names another command:\n  ${stale.join('\n  ')}`);
     return 1;
   }
   const references = readReferences(JSON.parse(readFileSync(join(STARK_DIR, 'references.json'), 'utf8')));
 
   for (const b of boards) {
     console.error(`${b.id}: ${b.entries.length} row(s), record ${b.record === null ? 'none (no reviewed row)' : `${b.record.id} ${b.record.score} B`}`);
-    for (const e of b.entries) console.error(`  ${String(e.rank ?? '-').padStart(2)}  ${e.id}  ${e.score} B  ${e.status.status}${e.unranked ? ` (${e.unranked})` : ''}`);
+    for (const e of b.entries) console.error(`  ${String(e.rank ?? '-').padStart(2)}  ${e.id}  ${e.score} B  ${e.status.status}${e.candidate ? ' (candidate: not checked for soundness, cannot be the record)' : ''}${e.unranked ? ` (${e.unranked})` : ''}`);
   }
   if (check) {
     console.log(serialize(buildSection(benchmark, boards, references, 'check')));

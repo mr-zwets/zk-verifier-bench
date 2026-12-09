@@ -25,7 +25,7 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `fresh.ts`, `fresh-cli.ts` | 9 | `freshStatements`: the 16 statements that depend on the entry's code, proved and cached; `pnpm stark:fresh` |
 | `calc.ts` | 10 | runs `stark/calc/stark_bits.py` and returns the calculator columns of `score.json` |
 | `run.ts` | 6 | `buildRun`, `evaluateRun`: funding outputs, chained transactions, both VMs, bytes and op-cost |
-| `gates.ts` | 7 | G-accept, G-standard, G-opcost (per run) and G-chain (dropped, added, swapped inputs, mixing) |
+| `gates.ts` | 7 | G-accept, G-standard, G-opcost (per run) and G-chain (dropped, added, swapped inputs, a foreign coin, mixing) |
 | `tamper.ts`, `tamper-worker.ts` | 8 | the tamper generator, the worker pool, G-reject |
 | `reference.ts`, `reference/p3b-v1/` | 8 | the pinned JS reference verifier: every proof-level tamper must be rejected by it |
 | `pipeline.ts` | 7, 8 | `evaluateEntry`: one entry through G-accept to G-reject, stops at the first gate that fails |
@@ -36,7 +36,7 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `fixtures/layout-a/` | 6 | S7 vectors: three statements, five more for the tree of vector 0, the set's verifying-key data. Statements for the gate fixtures; not of tree T0 |
 | `fixtures/layout-a-s7/` | 6 | the baseline's code for the ROOT of S7 statements 0 to 2 and `grade-a.json`'s per-input figures: the exact op-cost test in `run.test.ts` |
 | `fixtures/layout-a-2tx/` | 12 | layout a′ in two transactions for T0, exported by the verifier repo: the chained-transaction test |
-| `fixtures/gates/` | 7, 8 | twenty-five small entries, each failing at one gate or passing (`EXPECTED.json`) |
+| `fixtures/gates/` | 7, 8 | twenty-eight small entries, each failing at one gate or passing (`EXPECTED.json`) |
 | `full/` | 11, 12 | `pnpm test:stark:full`: the full scoring run on the baseline against the committed `score.json` |
 
 The baseline entry is `stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5`
@@ -84,6 +84,8 @@ sweep: a few seconds.
 How a tamper is judged: on the limit-free consensus VM, input by input, transaction by transaction.
 One false input rejects it. A tamper is accepted only after every input of every changed transaction
 evaluated true. No case is built to be accepted: each is a fixed, blind edit of an honest run.
+Which check of the baseline's owner table each tamper family depends on, and which checks no family
+reaches, is in `stark/DEVIATIONS.md` §21.1.
 
 Statements, fresh statements and the calculator, as the scorer uses them (`score.ts`):
 

@@ -37,8 +37,8 @@ const out0 = vectors[0].outputs[0];
 if (vectors.some((v) => JSON.stringify(v.outputs) !== JSON.stringify(vectors[0].outputs) || v.outputs.length !== 1 || v.outputs[0].token)) throw new Error('the baked fixtures need two vectors with the same single plain output');
 
 // ---- opcodes ----
-const OP = {_0: '00', _1: '51', NOP: '61', VERIFY: '69', DROP: '75', DUP: '76', SWAP: '7c', TWO_DROP: '6d', EQUAL: '87', EQUALVERIFY: '88', MUL: '95',
-  BOOLOR: '9b', NUMEQUALVERIFY: '9d', SHA256: 'a8', HASH160: 'a9', TXINPUTCOUNT: 'c3', TXOUTPUTCOUNT: 'c4', OUTPUTVALUE: 'cc', OUTPUTBYTECODE: 'cd', OUTPUTTOKENCATEGORY: 'd1'};
+const OP = {_0: '00', _1: '51', _2: '52', NOP: '61', VERIFY: '69', DROP: '75', DUP: '76', SWAP: '7c', TWO_DROP: '6d', SPLIT: '7f', XOR: '86', EQUAL: '87', EQUALVERIFY: '88', MUL: '95',
+  BOOLOR: '9b', NUMEQUAL: '9c', NUMEQUALVERIFY: '9d', SHA256: 'a8', HASH160: 'a9', INPUTINDEX: 'c0', TXINPUTCOUNT: 'c3', TXOUTPUTCOUNT: 'c4', OUTPUTVALUE: 'cc', OUTPUTBYTECODE: 'cd', OUTPUTTOKENCATEGORY: 'd1'};
 
 // ---- encoders (each entry's encode.mjs is one of these, written out in full) ----
 const HEAD = `// Gate fixture, written by src/stark/fixtures/gates/build.mjs. Not a verifier.\n`;
@@ -92,6 +92,13 @@ export function encode({proof, publicValues}) {
 ${nf ? '  items.push(push(Buffer.concat(publicValues.slice(4, 8).map(u64))));   // NF, dropped by the script\n' : ''}${cut !== null ? `  items.push(push(createHash('sha256').update(p.subarray(${cut})).digest()));   // the rest of the proof, dropped by the script\n` : ''}  items.push(push(h));
   return {txs: [{unlockings: [Buffer.concat(items)]}]};
 }\n`;
+/** two pushes of 32 bytes: H = SHA-256(proof ‖ public values) and SHA-256(H). The script checks their XOR only. */
+const xorEncoder = `${HEAD}import {createHash} from 'node:crypto';
+${PUSH}const u64 = (x) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt.asUintN(64, x)); return b; };
+export function encode({proof, publicValues}) {
+  const h = createHash('sha256').update(Buffer.from(proof)).update(Buffer.concat(publicValues.map(u64))).digest();
+  return {txs: [{unlockings: [Buffer.concat([push(h), push(createHash('sha256').update(h).digest())])]}]};
+}\n`;
 /** one input whose unlocking is an 8-byte digest of the proof that the script drops: it differs between runs */
 const digestEncoder = `${HEAD}import {createHash} from 'node:crypto';
 ${PUSH}export function encode({proof}) {
@@ -108,8 +115,9 @@ const shapeEncoder = `${HEAD}export function encode({outputs}) {
 // ---- the baked script: one input, the statement's single output, a proof hash from a list of two ----
 const u64le = (x) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(x)); return b; };
 const bakedHash = (v, mask) => { const p = Buffer.from(v.proofHex, 'hex'); if (mask) p.fill(0, mask[0], mask[1]); return sha256(Buffer.concat([p, ...v.publicValues.map(u64le)])); };
-const bakedScript = (hashes, junk, outputs = true) => [
+const bakedScript = (hashes, junk, outputs = true, pre = []) => [
   OP.TXINPUTCOUNT, OP._1, OP.NUMEQUALVERIFY,
+  ...pre,                                         // what is done with the pushed item(s) before the comparison
   OP.DUP, push(hashes[0]), OP.EQUAL, OP.SWAP, push(hashes[1]), OP.EQUAL, OP.BOOLOR, ...(outputs ? [OP.VERIFY] : []),
   ...(junk ? [OP.DROP] : []),                     // the first pushed item is never looked at
   ...(outputs ? bakedOutputs : []),
@@ -129,6 +137,7 @@ const CUT = section('input.random.siblings')[0];
 if (vectors.some((v) => v.sections.find((x) => x.name === 'input.random.siblings').at !== CUT)) throw new Error('input.random.siblings is not at the same place in both vectors');
 const headHashes = vectors.map((v) => sha256(Buffer.concat([Buffer.from(v.proofHex, 'hex').subarray(0, CUT), ...v.publicValues.map(u64le)])));
 const proofOnlyHashes = vectors.map((v) => sha256(Buffer.from(v.proofHex, 'hex')));
+const xorHashes = plainHashes.map((h) => { const g = sha256(h); return Buffer.from(h.map((b, i) => b ^ g[i])); });
 
 // ---- the entries ----
 const T = OP._1;                                   // anyone can spend
@@ -171,6 +180,8 @@ const ENTRIES = [
     code: {T}, funding: [fund('T', 1_000_000)], txs: one(1), encode: constantEncoder([['']])},
   {id: 'chain-inputs-can-be-swapped', gate: 'chain', match: 'swap-inputs is not rejected', why: 'Two coins with different scripts that each require exactly two inputs (drop and add are rejected) but not their own position.', vectors: TWO_STATEMENTS,
     code: {A: OP.TXINPUTCOUNT + '52' + '9c', B: OP.TXINPUTCOUNT + '52' + OP.NUMEQUALVERIFY + OP._1}, funding: [fund('A', 1_000_000), fund('B', 2000)], txs: one(2), encode: constantEncoder([['', '']])},
+  {id: 'chain-foreign-coin-accepted', gate: 'chain', match: 'foreign-coin is not rejected', why: 'Two coins that each require exactly two inputs and their own position (drop, add and swap are rejected) but not the locking of the other input: a coin of the harness is accepted in the other place.', vectors: TWO_STATEMENTS,
+    code: {A: OP.TXINPUTCOUNT + OP._2 + OP.NUMEQUALVERIFY + OP.INPUTINDEX + OP._0 + OP.NUMEQUAL, B: OP.TXINPUTCOUNT + OP._2 + OP.NUMEQUALVERIFY + OP.INPUTINDEX + OP._1 + OP.NUMEQUAL}, funding: [fund('A', 1_000_000), fund('B', 2000)], txs: one(2), encode: constantEncoder([['', '']])},
   {id: 'chain-unlocking-from-another-run', gate: 'chain', match: 'mix-unlocking is not rejected', why: 'One input whose unlocking is a digest of the proof that the script drops; the script fixes the input count, so only the unlocking of another run is accepted in its place.', vectors: TWO_STATEMENTS,
     code: {U: OP.DROP + OP.TXINPUTCOUNT + OP._1 + '9c'}, funding: [fund('U', 1_000_000)], txs: one(1), encode: digestEncoder},
   {id: 'chain-output-shape-differs', gate: 'chain', match: 'only token commitments and values may differ between runs', why: 'Transaction 0 creates an output locked by OP_1 and 10 OP_NOP for a statement with one output and by OP_1 and 11 OP_NOP for one with two (RULES §3: only token commitments and values may differ between runs).', vectors: TWO_STATEMENTS,
@@ -189,6 +200,10 @@ const ENTRIES = [
   {id: 'reject-proof-tail-unchecked', gate: 'reject', match: 'tamper r\\d+/proof/\\S+ is accepted by every transaction', why: 'The encoder pushes a hash of the proof up to input.random.siblings (with the public values) and a hash of the rest; the script checks the first and drops the second, so a changed value after that point is accepted.',
     code: {B: bakedScript(headHashes, true)}, funding: [fund('B', 1_000_000)], txs: one(1), encode: partEncoder({cut: CUT}),
     malleable: [{tx: 0, input: 0, push: 0, reason: 'Fixture: the hash of the proof tail, which the script drops. Listed so that the proof-level finding is the one that fails the gate.'}]},
+  {id: 'reject-push-length-unchecked', gate: 'reject', match: 'undeclared malleable push: 0 bit flip\\(s\\) and \\d+ length change\\(s\\)', why: 'The baked script takes the first 32 bytes of the pushed hash and drops the rest without a size check: the item one byte longer is accepted, every bit flip is rejected.',
+    code: {B: bakedScript(plainHashes, false, true, [push([32]), OP.SPLIT, OP.DROP])}, funding: [fund('B', 1_000_000)], txs: one(1), encode: bakedEncoder({})},
+  {id: 'reject-pushes-can-be-swapped', gate: 'reject', match: 'tamper r\\d+/swap/\\S+ is accepted by every transaction', why: 'The encoder pushes the proof hash H and SHA-256(H); the script checks only their XOR, so every bit flip and length change is rejected and the two items exchanged are accepted.',
+    code: {B: bakedScript(xorHashes, false, true, [OP.XOR])}, funding: [fund('B', 1_000_000)], txs: one(1), encode: xorEncoder},
   // G-reject, and the entries that pass
   {id: 'baked-ok', gate: null, match: null, why: 'Passes every gate built so far. The script holds the hashes of two proofs, so only the fresh statements (task 9) can fail it.',
     code: {B: bakedScript(plainHashes, false)}, funding: [fund('B', 1_000_000)], txs: one(1), encode: bakedEncoder({})},

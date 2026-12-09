@@ -8,7 +8,8 @@ import { createServer, type Server } from 'node:net';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { realpathSync } from 'node:fs';
-import { bwrapArgs, encodeChecked, expectEncodings, runEncoder, type SandboxMode, type SandboxOptions } from './sandbox.js';
+import { existsSync } from 'node:fs';
+import { bwrapArgs, canDisableUserns, dataLimitBytes, encodeChecked, expectEncodings, limitPrefix, runEncoder, type SandboxMode, type SandboxOptions } from './sandbox.js';
 import { loadBenchmark, StarkFailure, type EncodeRequest } from './types.js';
 
 const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/sandbox/${name}`, import.meta.url));
@@ -112,6 +113,8 @@ for (const mode of ['strict', 'weak'] as SandboxMode[]) {
   candidateCase('a call that never returns', /took more than 400 ms/, () => runEncoder(fixture('loop'), [request()], opts({ perCallMs: 400 })));
   candidateCase('running out of heap', /out of memory|resident memory/, () => runEncoder(fixture('heap'), [request()], opts({ memoryMb: 64 })));
   candidateCase('memory outside the heap', /resident memory above/, () => runEncoder(fixture('rss'), [request()], opts({ memoryMb: 64 })));
+  // four answers of 3.5 MB: each under the 4 MB of one line, together over 4 MB + 4 x 2 MB
+  candidateCase('more output than all requests together may have', /more than 12582912 bytes of output for 4 request\(s\)/, () => runEncoder(fixture('big-output'), [request(), request(), request(), request()], opts({ outputBytes: 4 << 20 })));
   candidateCase('ending the process', /ended during call 0/, () => runEncoder(fixture('exit'), [request()], opts()));
   candidateCase('no encode export', /does not export a function named "encode"/, () => runEncoder(fixture('no-export'), [request()], opts()));
   candidateCase('a missing encode.mjs', /could not be loaded/, () => runEncoder(fixture(''), [request()], opts()));
@@ -161,4 +164,27 @@ test('strict: the network namespace blocks a connection without any in-process g
   const r = spawnSync('bwrap', [...bwrapArgs(realpathSync(process.execPath), fixture('ok')), '/node', '-e', script], { encoding: 'utf8' });
   assert.match(r.stdout, /^ERROR E/, r.stdout + r.stderr);
   assert.equal(connections, before);
+});
+
+const PRLIMIT = ['/usr/bin/prlimit', '/usr/sbin/prlimit'].find((p) => existsSync(p));
+test('the kernel limit on writable memory: an allocation the resident-memory poll cannot see fails', { skip: process.platform === 'linux' && PRLIMIT ? false : 'needs Linux and prlimit' }, () => {
+  assert.equal(dataLimitBytes(limits), (limits.memoryMb + 512 + 2048) * 1024 * 1024);
+  assert.deepEqual(limitPrefix(limits, '/usr/bin/prlimit'), ['/usr/bin/prlimit', '--core=1:1', `--data=${dataLimitBytes(limits)}:${dataLimitBytes(limits)}`]);
+  assert.deepEqual(limitPrefix(limits, null), []);
+  // 256 MB buffers that are never written: no resident memory, so the poll would never fire. With the
+  // limit of a 64 MB encoder (2,624 MB) the allocation must fail long before 16 GB.
+  const script = `const keep = []; let mb = 0; try { while (mb < 16384) { keep.push(Buffer.allocUnsafeSlow(256 << 20)); mb += 256; } } catch (e) { console.log('FAILED ' + e.code + ' ' + mb); process.exit(0); } console.log('NO LIMIT ' + mb);`;
+  const r = spawnSync(limitPrefix({ ...limits, memoryMb: 64 }, PRLIMIT!)[0]!, [...limitPrefix({ ...limits, memoryMb: 64 }, PRLIMIT!).slice(1), process.execPath, '-e', script], { encoding: 'utf8' });
+  const m = /^FAILED ERR_MEMORY_ALLOCATION_FAILED (\d+)/.exec(r.stdout);
+  assert.ok(m, r.stdout + r.stderr);
+  assert.ok(Number(m[1]) <= 2624, `allocated ${m[1]} MB under a limit of 2,624 MB`);
+});
+
+test('strict: no user namespace can be made inside the sandbox', { skip: !bwrapWorks ? 'bubblewrap is not usable on this machine' : !existsSync('/usr/bin/unshare') ? 'no /usr/bin/unshare' : false }, (t) => {
+  const node = realpathSync(process.execPath);
+  if (!canDisableUserns('bwrap', node, fixture('ok'))) return t.skip('this bubblewrap has no --disable-userns');
+  const inside = (flag: boolean) => spawnSync('bwrap', [...bwrapArgs(node, fixture('ok'), flag), '/usr/bin/unshare', '-U', '/node', '-e', '0'], { encoding: 'utf8' }).status;
+  // without the flag the kernel lets the sandboxed process make one (that is the surface the flag removes)
+  assert.equal(inside(false), 0);
+  assert.notEqual(inside(true), 0);
 });

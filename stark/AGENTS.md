@@ -75,6 +75,10 @@ canonical form if yours is not.
   has runs of it at rate 2^-10 and 2^-12.
 - A set changes what your `ARGUMENT.md` must cover (batching margin, PoW argument, bound argument).
   That is checked at review.
+- The layout-a′ generator has been run on one fold shape only (one arity-8 fold, final polynomial 2^8).
+  The calculator accepts other shapes of the range; the generator may not.
+- The PoW bits of your set count in the calculator. Your script must check each PoW witness against
+  the set's bit count. No gate tests that; a reviewer does.
 
 ## Where the baseline's bytes are
 
@@ -98,15 +102,19 @@ is at most 100,000 B. The proof itself is 73,520 to 77,104 B and its format is f
 | G-accept | any input or transaction of any of the 40 honest runs is not accepted |
 | G-standard | a transaction is not relayable: sizes, locking types (P2SH32, or bare up to 201 B), push-only, dust, fee below 1 sat/B |
 | G-opcost | an input passes its op-cost budget or hash-iteration limit |
-| G-chain | a dropped, added or swapped input, or a part taken from another run, is accepted |
-| G-reject | a tampered proof, statement, output or unlocking bit is accepted; the encoder refuses a well-formed proof or hides a changed value |
+| G-chain | a dropped, added or swapped input, a foreign coin in the place of one of your inputs, or a part taken from another run, is accepted |
+| G-reject | a tampered proof, statement, output or unlocking bit is accepted; a pushed item one byte shorter or longer is accepted; two pushed items of the same length can change places; the encoder refuses a well-formed proof or hides a changed value |
 | G-security | the security calculator gives fewer than 128 bits for your parameter set, or does not show every round term |
 
 ## What the gates do not check, and what you must not do
 
 - **The gates do not show soundness.** A changed proof changes every challenge, so it is rejected even
   by a script that skips an algebraic check. Removing a check to save bytes can pass every gate and be
-  broken. Such an entry is not smaller, it is wrong.
+  broken. Such an entry is not smaller, it is wrong. No gate tests the constraint check at ζ, any PoW
+  check, the final-polynomial comparison, the fold and DEEP arithmetic, or a range check (RULES §6).
+  If your score drops because one of these is gone, you have not found a smaller verifier.
+- If your script accepts a pushed item in two forms (another length, or two items in either order),
+  list the pushes in `claims.json` `malleablePushes` with the reason. Unlisted, it fails G-reject.
 - Every value that can change the verdict needs an owner: the place in the script that fixes or checks
   it. If you remove or move a check, say in `ARGUMENT.md` who owns the value now. Only a reviewed row
   can hold the record, and a row without an owner table is declined.
