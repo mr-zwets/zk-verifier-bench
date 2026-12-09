@@ -13,6 +13,10 @@ Sections 6 to 8 were added with tasks 7 and 8 (`gates.ts`, `tamper.ts`, `tamper-
 Sections 10 to 13 were added with tasks 3, 9 and 10 (`statements.ts`, `prover.ts`, `vectors-gen.ts`,
 `fresh.ts`, `calc.ts`, `stark/calc/stark_bits.py`, `stark/statements/private-spend/`).
 
+Sections 14 to 16 were added with tasks 11 and 12 (`score.ts`, the baseline entry under
+`stark/submission/`, `stark/AGENTS.md`). §5, §9 and §10.4 describe the state before them: the fixture
+entries of §5 are gone, and §14 answers the open point about output profile 3.
+
 ## 1. Entry format
 
 **1.1 Encoder interface (gap).** RULES §3 says `encode.mjs` is a pure function from (proof bytes,
@@ -148,6 +152,12 @@ fixed-proof entry can load on a 100-bit board (RULES §2.3 says the same).
 They are the products category × tier × regime × floor.
 
 ## 5. The layout a′ fixture is not a valid entry under the rules
+
+**Replaced in task 12.** The fixture entries were removed. The tests now run the baseline entry
+(`stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5`) on the statement package,
+and a two-transaction export of the same layout (`src/stark/fixtures/layout-a-2tx/`). The S7 vectors
+stay under `src/stark/fixtures/layout-a/vectors/` as statements for the gate fixtures. The text below
+is what the fixture was.
 
 `src/stark/fixtures/layout-a/` is the acceptance fixture of task 6. It is temporary.
 - It is three entries, not one. ROOT is a script constant and each S7 statement has its own tree
@@ -507,3 +517,146 @@ ali 174.94, deep 155.17, batch 136.33, fold1 128.06, query 128.70.
 trees, so they reject every T0 statement. The baseline must be exported again for T0 (task 12).
 **Shown instead:** the baked-proof fixture passes on the statements it was built for and fails
 G-accept on its fresh statements (`prover.test.ts`).
+
+## 14. Statement tokens: who brings the token of output profile 3 (rule added, task 12)
+
+RULES §2.1 has a statement that pays a token. RULES §6 G-accept needs whole-transaction verification,
+which includes the token rules. Nothing said which input brings the token (§9, §10.4). Without an
+answer no entry can pass: measured on the baseline without the rule below, all 12 inputs accept the
+six public profile-3 statements and the six transactions fail token validation. That is a gap in the
+rules, not a property of the verifier.
+
+**The rule the code now has.** A plan may mark one funding output with `"statementTokens": true`.
+- When the statement's outputs carry a token, the harness puts the same token (category, capability,
+  commitment, amount) on that funding output, for that run. The funding transaction creates the
+  category, as for a declared token (§3.2).
+- The marked output declares no token of its own and must be spent by the verdict transaction.
+- Without a mark nothing changes, and a statement with a token fails G-accept as before.
+- The token prefix is part of the funding output, so it is counted in the score (46 B for profile 3).
+- A statement with more than one token output is not covered: one coin holds one token. The
+  registered statements have at most one.
+
+**Why this form.** A verifier may pin its number of inputs (the baseline does), so the harness cannot
+add an input of its own. A real deployment would hold the token on a coin of the contract; the mark
+says which coin. The entry still has to bind the token output: CTX covers it, and the tamper sweep
+removes the token and changes its category, capability, commitment and amount (5 cases per profile-3 run).
+
+**What it does not test.** That the entry's code looks at the token on its input. The baseline does
+not: the token is bound through the outputs only. An entry whose verdict transaction forbids token
+outputs (the two-transaction layout a′ does, because of its NFT thread) still cannot pass profile 3.
+That is a property of such a plan and stays a G-accept failure.
+
+`plan.json` is hashed into the fresh seed as stored, so adding the mark changes the fresh statements.
+
+## 15. Scorer `pnpm stark:score` (task 11)
+
+`src/stark/score.ts`. It loads the entry, the public set and the fresh statements, runs the calculator,
+calls `evaluateEntry`, adds G-security and writes `score.json` or `fail.json`.
+
+**15.1 Flags (gaps in HARNESS-CHANGES §C).**
+- `--fresh <n>` belongs to a promotion run and needs `--salt`. Alone it is refused: a scoring run with
+  fewer than 16 fresh statements would be a weaker check under the same file name.
+- A promotion run is the scoring run plus n more statements (default `counts.promotion`, 100) from the
+  salted seed. `score.json` then has a `promotion` field. The score is the largest run of all three sets.
+- `--fast` takes no `--salt`, `--fresh` or `--out`.
+- Added: `--prover <binary>`, `--cache <dir>`, and `--fixture` for an entry outside
+  `stark/submission/<board>/`.
+- `--threads` defaults to `limits.scorerThreads` (8), or the machine's cores if fewer. A larger value is
+  refused. The same number goes to the prover.
+
+**15.2 Which runs get the full sweep.** RULES §6 says "full sweep on two runs". The scorer takes public
+statement 0 and fresh statement 0, so one of the two cannot be known before the code is final.
+
+**15.3 What `score.json` holds beyond §C.** `scoreRun` (the run that gives the score), `statements`
+(counts), per run `deadWeightBytes`, in `gates.reject` the runs with the full sweep, the number of
+tampers checked against the reference verifier and the malleable pushes, and in `versions` the calculator
+and the sandbox isolation. `deadWeightBytes` at the top is the largest figure over the runs.
+- **Nothing in it changes from run to run.** Wall time, threads and memory are printed, not written.
+  Two runs of one entry on one harness commit give byte-identical files (tested by
+  `pnpm test:stark:full` against the committed file, the commit id aside).
+- `sizeConstant` is true when every run has the same unlocking length on every input.
+- `versions.harnessCommit` ends in `+dirty` when tracked files differ from the commit.
+
+**15.4 `fail.json`** also holds the first findings of the failed gate (at most 50). `id` is null when the
+entry could not be loaded.
+
+**15.5 One file at a time.** Writing `score.json` removes an older `fail.json` and the reverse, so a
+directory never shows a score next to a failure.
+
+**15.6 Exit codes.** 0 pass, 1 candidate, 2 infrastructure. Also 2: a bad command line, and a candidate
+failure whose `fail.json` could not be written.
+
+**15.7 G-security (RULES §7), as built.** The calculator runs on the vk file of the entry's set with the
+board's floor, the PoW cap and the entry's zero-knowledge claim. The gate fails (candidate) when the
+calculator refuses the set, reports a failure (digest, hiding budget, salt) or computes fewer bits than
+the floor. For a fixed-proof entry all of that is decided by the set it names. The check that the
+Script enforces those parameters is not automatic (§12.7).
+
+**15.8 Limits of RULES §5.**
+- *Time:* a run that passes `limits.scorerMinutes` (60) stops with an `infrastructure` failure, because
+  the scorer cannot tell a slow entry from a slow machine. Maintainer runs on the reference machine
+  should read it as a candidate failure. The check runs between steps: a single step that blocks
+  (one proof, one honest run) is not interrupted.
+- *Threads:* worker threads and prover threads are capped as in 15.1. The honest runs are evaluated on
+  one thread.
+- *nice:* the command sets its own priority to 10 at the start. Threads and processes started after
+  that inherit it.
+- *Memory (16 GB):* not enforced. The main process peaked at 2.2 GB on the baseline.
+- *Offline:* the scorer opens no network connection. Nothing blocks one outside the encoder sandbox.
+- *Pinned Node:* the version is recorded, not checked.
+
+**15.9 Open-system entries** are refused as `infrastructure` ("not built"): there are no fresh
+statements for them (§11.6).
+
+**15.10 Tests.** `score.test.ts` sends every gate fixture and ten sandbox fixtures through the scorer
+and checks exit code, class and gate. The gate fixtures are built for two statements of their own, so
+the scorer takes them through a test-only option (`testStatements`) that replaces the public set,
+skips the fresh statements and can never write a score. The full run on the baseline is
+`pnpm test:stark:full` (needs the prover, about 5 minutes).
+
+## 16. The baseline entry (task 12), measured 2026-12-09
+
+`stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5/`, written by
+bch-zk-verifiers `stark/plonky3-batch/onchain/export-entry.mjs <bench checkout>` from the package's
+`vk/Z128+cap=5.json` and `tree.json`. `--check` rebuilds it and compares every file.
+
+**Same code as the verifier repo tested, apart from ROOT.** With the ROOT of S7 statement 0, the
+exporter's inputs give R and both blobs with the SHA-256 of the earlier fixture (`bda21d7f…`,
+`8473f3cb…`, `4f573d03…`). That fixture reproduced the recorded op-cost of `grade-a.json` exactly on the
+three S7 statements (task 6). The T0 code was not run by the verifier repo's own suites.
+
+**Result: every gate passes.** `pnpm stark:score`, 6 threads, strict sandbox, under `nice`, machine shared.
+
+| | |
+|---|--:|
+| score (largest run, public statement 3, output profile 3) | 100,340 B |
+| run totals per output profile 0, 1, 2, 3 | 100,214 / 100,248 / 100,258 / 100,340 B |
+| transaction per output profile | 98,690 / 98,724 / 98,734 / 98,770 B |
+| funding outputs | 12 × 127 B, plus 46 B of token prefix in profile 3 |
+| honest runs accepted | 40 of 40 (24 public, 16 fresh) |
+| G-chain cases, all rejected | 1,750 |
+| G-reject cases, all rejected | 49,258 (13,256 checked against the reference verifier first) |
+| encoder refusals, same-bytes answers, accepted bit flips | 0 |
+| worst input | 91.02 % of its op-cost budget (a QRY input of a fresh statement) |
+| hash iterations, at most | 688 |
+| all-zero pushes | 9 B in 6 of 40 runs (a PoW witness that is 0, §9) |
+| calculator | λ 128, λ_IOP 128.06, strict digest 127.21, "powers batching, internally reviewed only" |
+| whole command | about 280 s (16 fresh proofs 17 s, G-chain 10 s, G-reject 213 s) |
+| `--fast` | 56 s; 984 + 6,482 cases, the 24 honest runs counted in each |
+
+**What the open risks of HARNESS-CHANGES task 12 turned out to be.**
+- *The bit-flip sweep:* 35,480 flips, none accepted, no push declared malleable.
+- *The token-output profile:* the CTX code handles it. The failure was the missing funding rule (§14).
+- *The 1,310 B margin:* it is 1,230 B on the largest output profile. Unlocking lengths are the same in
+  all 40 runs, so the size does not depend on the proof. A statement with more than 1,344 B of outputs
+  would not fit in one transaction. The benchmark has no such statement.
+- *Op-cost* is the figure that moves with the proof: QRY inputs used 90.40 % to 91.02 % of their
+  budget. Nothing bounds it. `ARGUMENT.md` of the entry says so (RULES §8 item 5 is not met).
+
+**Not done.** The promotion run (100 statements with a block hash), the BCHN run (task 15), and any
+review. The row is `unreviewed`.
+
+**Found on the way.**
+- HEAD's hash iterations grow by one or two with the output profile (CTX hashes a longer string).
+- The fresh seed depends on `plan.json` as stored. Re-exporting the entry with other argument or claims
+  text keeps the seed; changing a funding value changes it.

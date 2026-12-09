@@ -1,7 +1,14 @@
 # src/stark: the STARK leaderboard harness
 
 Rules: `stark/RULES.md`. Task list: `stark/HARNESS-CHANGES.md`. Gaps and deviations:
-`stark/DEVIATIONS.md`. Tests: `pnpm test:stark`. The Groth16 harness (`src/harness`) is separate;
+`stark/DEVIATIONS.md`. For someone who wants to enter: `stark/AGENTS.md`. Tests: `pnpm test:stark`
+(about a minute), and `pnpm test:stark:full` (the full scoring run on the baseline, needs the prover,
+about 5 minutes).
+
+```sh
+pnpm stark:score --fast stark/submission/<board>/<id>     # public set, light tampers, no prover, writes nothing
+STARK_PROVER=/abs/pq-stark-batch-prover pnpm stark:score stark/submission/<board>/<id>   # writes score.json or fail.json
+``` The Groth16 harness (`src/harness`) is separate;
 this module only imports its VM constructors (`src/harness/vm.ts`).
 
 | file | task | content |
@@ -19,11 +26,18 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `gates.ts` | 7 | G-accept, G-standard, G-opcost (per run) and G-chain (dropped, added, swapped inputs, mixing) |
 | `tamper.ts`, `tamper-worker.ts` | 8 | the tamper generator, the worker pool, G-reject |
 | `reference.ts`, `reference/p3b-v1/` | 8 | the pinned JS reference verifier: every proof-level tamper must be rejected by it |
-| `pipeline.ts` | 7, 8 | `evaluateEntry`: one entry through all gates built so far, stops at the first that fails |
-| `sweep.ts` | 8 | `pnpm stark:sweep`: runs `evaluateEntry` on named vectors and prints counts and times |
+| `pipeline.ts` | 7, 8 | `evaluateEntry`: one entry through G-accept to G-reject, stops at the first gate that fails |
+| `score.ts` | 11 | `pnpm stark:score`, `scoreEntry`: public and fresh statements, the pipeline, G-security, `score.json` or `fail.json`, exit codes 0 / 1 / 2 |
+| `sweep.ts` | 8 | `pnpm stark:sweep`: runs `evaluateEntry` on named vectors and prints counts and times. A measuring tool; it writes no score |
 | `fixtures/sandbox/` | 5 | encoders that break one sandbox rule each |
-| `fixtures/layout-a/` | 6 | temporary port of layout a′: three S7 vectors, five more statements for the tree of vector 0, the set's verifying-key data |
+| `fixtures/layout-a/` | 6 | S7 vectors: three statements, five more for the tree of vector 0, the set's verifying-key data. Statements for the gate fixtures; not of tree T0 |
+| `fixtures/layout-a-2tx/` | 12 | layout a′ in two transactions for T0, exported by the verifier repo: the chained-transaction test |
 | `fixtures/gates/` | 7, 8 | sixteen small entries, each failing at one gate (`EXPECTED.json`) |
+| `full/` | 11, 12 | `pnpm test:stark:full`: the full scoring run on the baseline against the committed `score.json` |
+
+The baseline entry is `stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5`
+(written by bch-zk-verifiers `stark/plonky3-batch/onchain/export-entry.mjs`). The tests use it as
+the real verifier.
 
 One run, as the tests do it:
 
@@ -51,21 +65,22 @@ const r = await evaluateEntry(entry, benchmark, vectors, {
 ```
 
 ```sh
-V=src/stark/fixtures/layout-a/vectors
-pnpm stark:sweep src/stark/fixtures/layout-a/entries/layout-a-s7-0-1tx --fixture \
-  --vectors $V/m1-s7-0-Z128_cap5.json,$V/m1-x0-seed2-Z128_cap5.json,$V/m1-x0-p1-Z128_cap5.json,$V/m1-x0-p2-Z128_cap5.json \
-  --other-tree $V/m1-s7-1-Z128_cap5.json,$V/m1-s7-2-Z128_cap5.json --other-set $V/m1-x0-cap0-Z128_cap0.json \
-  --vk 'src/stark/fixtures/layout-a/vk/Z128+cap=5.json' --threads 6
+E=stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5
+V='stark/statements/private-spend/vectors/Z128+cap=5'
+pnpm stark:sweep $E --vectors "$V/00.json,$V/01.json,$V/02.json,$V/03.json" \
+  --other-tree "$V/other-tree.json" --other-set 'stark/statements/private-spend/vectors/Z128+cap=7/00.json' \
+  --vk 'stark/statements/private-spend/vk/Z128+cap=5.json' --threads 6
 ```
 
-That is the full sweep on the baseline fixture: about 3 minutes on 6 threads (figures in
-`stark/DEVIATIONS.md` §8). `--full-runs 0` is the light sweep: a few seconds.
+That is the full sweep on two runs of the baseline and the light one on two more: about 3 minutes on
+6 threads (figures for the earlier fixture in `stark/DEVIATIONS.md` §8). `--full-runs 0` is the light
+sweep: a few seconds.
 
 How a tamper is judged: on the limit-free consensus VM, input by input, transaction by transaction.
 One false input rejects it. A tamper is accepted only after every input of every changed transaction
 evaluated true. No case is built to be accepted: each is a fixed, blind edit of an honest run.
 
-Statements, fresh statements and the calculator, as the scorer will use them:
+Statements, fresh statements and the calculator, as the scorer uses them (`score.ts`):
 
 ```ts
 const pub = loadPublicSet(benchmark, entry.plan.set);       // 24 vectors, other-tree, other-set, vkPath, manifest hash
@@ -87,7 +102,6 @@ python3 stark/calc/stark_bits.py --vk 'stark/statements/private-spend/vk/Z128+ca
 
 The tests that need the prover are in `prover.test.ts` and are skipped without it.
 
-Not built yet: the `stark:score` command and the G-security gate (task 11). `pipeline.ts` is what the
-scorer wraps. An entry with baked proofs (`fixtures/gates/baked-ok`) passes every gate on the
-statements it was built for and fails G-accept on its fresh statements. The layout a′ fixture entries
-hold the ROOT of their own trees and reject the T0 statements: the baseline needs a new export (task 12).
+Not built: export to `results.json` and the site (tasks 13, 14), the BCHN run (15), CI triage (16),
+fresh statements for open-system entries. An entry with baked proofs (`fixtures/gates/baked-ok`) passes
+every gate on the statements it was built for and fails G-accept on its fresh statements.
