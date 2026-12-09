@@ -1,0 +1,96 @@
+{
+ "source": "bch-zk-verifiers stark/plonky3-batch/onchain/layout-x (genx.mjs, layoutx.mjs), options ptree,hpart=16:23,dagChunk=75,per,pub,compact=prof,lq=50, plan 1tx, set Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28, ROOT of tree T0",
+ "locking": "code/R.hex",
+ "blobs": [
+  "code/blob1.hex",
+  "code/blob2.hex"
+ ],
+ "opt": {
+  "ptree": true,
+  "hpart": "16:23",
+  "dagChunk": 75,
+  "per": true,
+  "pub": true,
+  "compact": "prof",
+  "lq": 50
+ },
+ "nc": 2,
+ "parts": [
+  [
+   0,
+   16
+  ],
+  [
+   16,
+   23
+  ]
+ ],
+ "allParts": [
+  [
+   0,
+   16
+  ],
+  [
+   16,
+   23
+  ],
+  [
+   23,
+   53
+  ]
+ ],
+ "txs": [
+  {
+   "qry": [
+    [
+     0,
+     3
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     12,
+     15
+    ],
+    [
+     15,
+     18
+    ]
+   ]
+  }
+ ],
+ "hItems": [
+  "ROOTS",
+  "OOD",
+  "BPOW",
+  "FROOTS",
+  "CPOW",
+  "QPOW",
+  "NF",
+  "CTXW"
+ ],
+ "pub": true,
+ "perOrder": [
+  0,
+  9,
+  10,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ]
+}
