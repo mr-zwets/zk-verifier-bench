@@ -1,0 +1,25 @@
+# Encoder sandbox fixtures
+
+Each folder holds an `encode.mjs` that `src/stark/sandbox.test.ts` runs in the sandbox. `ok` is a
+well-behaved encoder. Every other one breaks one rule and must fail as `candidate`:
+
+| folder | what it does |
+|---|---|
+| `socket` | opens a TCP connection (to a port on 127.0.0.1 that the test listens on) |
+| `socket-caught` | the same, catches the error and returns a valid answer |
+| `read-outside` | reads a file outside its directory during a call |
+| `read-outside-at-load` | reads a file outside its directory while the module loads |
+| `spawn` | starts a child process |
+| `counter` | returns a different answer on the second call in one process |
+| `random` | uses `Math.random` |
+| `clock` | uses the clock, so two processes disagree |
+| `loop` | never returns |
+| `heap` | allocates JavaScript objects without end |
+| `rss` | allocates memory outside the JavaScript heap without end |
+| `exit` | ends the process during a call |
+| `bad-output` | returns something that is not an encoding |
+| `no-export` | exports no `encode` |
+| `throws` | throws for every request (a refusal) |
+
+None of them touches anything outside the test: the socket goes to the test's own listener on
+127.0.0.1, the file read targets `/etc/hostname`, the spawned command is `true`.
