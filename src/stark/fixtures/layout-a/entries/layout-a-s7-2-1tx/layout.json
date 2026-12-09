@@ -1,0 +1,67 @@
+{
+ "source": "bch-zk-verifiers 3f2c8c6, stark/plonky3-batch/onchain (gena.mjs, layouta.mjs), plan 1tx, vector m1-s7-2-Z128_cap5",
+ "locking": "code/R.hex",
+ "blobs": [
+  "code/blob1.hex",
+  "code/blob2.hex"
+ ],
+ "nc": 2,
+ "parts": [
+  [
+   0,
+   21
+  ],
+  [
+   21,
+   53
+  ]
+ ],
+ "txs": [
+  {
+   "qry": [
+    [
+     0,
+     3
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     12,
+     15
+    ],
+    [
+     15,
+     18
+    ],
+    [
+     18,
+     21
+    ],
+    [
+     21,
+     24
+    ]
+   ]
+  }
+ ],
+ "hItems": [
+  "ROOTS",
+  "OOD",
+  "BPOW",
+  "FROOTS",
+  "CPOW",
+  "QPOW",
+  "NF",
+  "CTXW"
+ ]
+}

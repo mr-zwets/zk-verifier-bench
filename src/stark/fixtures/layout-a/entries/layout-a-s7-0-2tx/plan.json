@@ -1,0 +1,165 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "layout-a-s7-0-2tx",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "R",
+   "file": "code/R.hex",
+   "sha256": "a42561f93383c26ce104a4c9816f1ad6a04d57fc37a6b94c4c712207af8fc676"
+  },
+  {
+   "name": "blob1",
+   "file": "code/blob1.hex",
+   "sha256": "8dc669cff5ffc4a000c91233cec6b35844d165fee056292aec46a5e02188466c"
+  },
+  {
+   "name": "blob2",
+   "file": "code/blob2.hex",
+   "sha256": "6cd03028eae23fd66422bd65de148e11617d794068bfcbcccc168a74b6233148"
+  }
+ ],
+ "funding": [
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 200000,
+   "token": {
+    "category": "378a1c690f6797d87e190960ce3f53a39472d802bc05d3d657cfed39f56912a8",
+    "capability": "minting",
+    "commitment": ""
+   }
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 1000000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    },
+    {
+     "from": "funding:1"
+    },
+    {
+     "from": "funding:2"
+    },
+    {
+     "from": "funding:3"
+    },
+    {
+     "from": "funding:4"
+    },
+    {
+     "from": "funding:5"
+    },
+    {
+     "from": "funding:6"
+    },
+    {
+     "from": "funding:7"
+    },
+    {
+     "from": "funding:8"
+    },
+    {
+     "from": "funding:9"
+    },
+    {
+     "from": "funding:10"
+    }
+   ]
+  },
+  {
+   "inputs": [
+    {
+     "from": "tx:0:1"
+    },
+    {
+     "from": "funding:11"
+    },
+    {
+     "from": "funding:12"
+    },
+    {
+     "from": "funding:13"
+    },
+    {
+     "from": "funding:14"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}
