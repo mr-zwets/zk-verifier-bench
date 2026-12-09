@@ -10,6 +10,11 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `entry.ts` | 5 | `loadEntry`: reads and checks an entry directory, runs none of its code |
 | `sandbox.ts`, `sandbox-child.mjs` | 5 | `runEncoder`, `encodeChecked`: run `encode.mjs` in a sandbox process |
 | `vectors.ts` | (3) | `stark-vector-v1` reader, CTX serialization of the statement outputs |
+| `statements.ts` | 3, 9 | statements from a seed, the fresh seed, the strict vector reader, the statement package and its manifest (`loadPublicSet`) |
+| `prover.ts` | 3, 9 | finds the pinned prover binary, checks its source hash, runs `stmt`, `tree`, `vk` |
+| `vectors-gen.ts` | 3 | `pnpm stark:vectors`: write, regenerate or check `stark/statements/private-spend/` |
+| `fresh.ts`, `fresh-cli.ts` | 9 | `freshStatements`: the 16 statements that depend on the entry's code, proved and cached; `pnpm stark:fresh` |
+| `calc.ts` | 10 | runs `stark/calc/stark_bits.py` and returns the calculator columns of `score.json` |
 | `run.ts` | 6 | `buildRun`, `evaluateRun`: funding outputs, chained transactions, both VMs, bytes and op-cost |
 | `gates.ts` | 7 | G-accept, G-standard, G-opcost (per run) and G-chain (dropped, added, swapped inputs, mixing) |
 | `tamper.ts`, `tamper-worker.ts` | 8 | the tamper generator, the worker pool, G-reject |
@@ -60,6 +65,29 @@ How a tamper is judged: on the limit-free consensus VM, input by input, transact
 One false input rejects it. A tamper is accepted only after every input of every changed transaction
 evaluated true. No case is built to be accepted: each is a fixed, blind edit of an honest run.
 
-Not built yet: fresh statements (task 9), the calculator (10) and the `stark:score` command (11).
-`pipeline.ts` is what the scorer wraps. Until the fresh statements exist, an entry with baked proofs
-passes every gate here (`fixtures/gates/baked-ok`).
+Statements, fresh statements and the calculator, as the scorer will use them:
+
+```ts
+const pub = loadPublicSet(benchmark, entry.plan.set);       // 24 vectors, other-tree, other-set, vkPath, manifest hash
+const prover = openProver(benchmark, { threads: 6 });       // STARK_PROVER or .cache/stark/prover/
+const fresh = freshStatements(entry, benchmark, prover);    // 16 vectors, proved or from the cache
+const calc = runCalculator(benchmark, { vkPath: pub.vkPath, floor: entry.plan.board.floor, zk: entry.claims.zeroKnowledge });
+const r = await evaluateEntry(entry, benchmark, [...pub.vectors, ...fresh.vectors], {
+  sandbox: { limits: benchmark.limits.encoder }, threads: 6, reference: { format: 'p3b-v1', vkPath: pub.vkPath },
+  foreign: [{ vector: pub.otherTree, kind: 'other-tree' }, { vector: pub.otherSet!, kind: 'other-set' }],
+});
+```
+
+```sh
+pnpm stark:vectors --verify                       # the statement package against its manifest, no prover
+STARK_PROVER=/abs/pq-stark-batch-prover pnpm stark:vectors --check    # prove the package again and compare, about 3 min
+pnpm stark:fresh <entry-dir> --list               # the entry's fresh seed and statements, no prover
+python3 stark/calc/stark_bits.py --vk 'stark/statements/private-spend/vk/Z128+cap=5.json' --text
+```
+
+The tests that need the prover are in `prover.test.ts` and are skipped without it.
+
+Not built yet: the `stark:score` command and the G-security gate (task 11). `pipeline.ts` is what the
+scorer wraps. An entry with baked proofs (`fixtures/gates/baked-ok`) passes every gate on the
+statements it was built for and fails G-accept on its fresh statements. The layout a′ fixture entries
+hold the ROOT of their own trees and reject the T0 statements: the baseline needs a new export (task 12).

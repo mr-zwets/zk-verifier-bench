@@ -10,6 +10,9 @@ Tests: `pnpm test:stark`.
 Sections 6 to 8 were added with tasks 7 and 8 (`gates.ts`, `tamper.ts`, `tamper-worker.ts`,
 `reference.ts`, `pipeline.ts`, `sweep.ts`).
 
+Sections 10 to 13 were added with tasks 3, 9 and 10 (`statements.ts`, `prover.ts`, `vectors-gen.ts`,
+`fresh.ts`, `calc.ts`, `stark/calc/stark_bits.py`, `stark/statements/private-spend/`).
+
 ## 1. Entry format
 
 **1.1 Encoder interface (gap).** RULES §3 says `encode.mjs` is a pure function from (proof bytes,
@@ -136,7 +139,7 @@ so one run costs four evaluations per input (about 1.3 s for layout a′ on one 
 ## 4. Registry
 
 **4.1** `benchmark.json` names the verifying-key file of each set (`statements/private-spend/vk/…`).
-Those files do not exist until task 3. Nothing reads them yet.
+They exist since task 3 (§10). `loadPublicSet` gives the path to the reference verifier.
 
 **4.2** Sets are keyed by the name in the vectors (`Z128+cap=5`). The 100-bit floor has no set, so no
 fixed-proof entry can load on a 100-bit board (RULES §2.3 says the same).
@@ -333,6 +336,174 @@ trees, one under Z128 cap 0.
   for profile 1 and 98,734 B for profile 2 (measured, one statement each). The score is the largest
   run, so the baseline's score depends on the public set's largest output profile.
 - **Two notes of one tree.** The prover gives a new ROOT for every leaf of `m1@LEAF@WSEED`, so the
-  fixture's extra statements share NF. A second note under the same ROOT needs T0 (task 1).
+  fixture's extra statements share NF. A second note under the same ROOT needs T0 (task 1). Done:
+  the statement package (§10) has 24 statements of T0 with 24 notes.
 - **Sandbox trust.** The harness now executes entry code. `sandbox.ts` and `sandbox-child.mjs` have
   had no independent review. HARNESS-CHANGES asks for one.
+
+## 10. Statement package and public vectors (task 3)
+
+**10.1 All four sets are committed.** `stark/statements/private-spend/` holds 24 public vectors and
+one other-tree vector for each of cap 0, 3, 5 and 7: 100 vector files of about 153 KB, 115 files and
+16.2 MB in all, about 9 MB compressed (the repository's pack was 152 MB before). That was judged small enough. The gain: `--fast` on any
+registered set needs no prover.
+
+**10.2 Layout beyond HARNESS-CHANGES §B (gap).**
+- `spec/` holds byte-identical copies of AIR-SPEC.md, the Poseidon2 constants, FORMAT.md, TREE.md and
+  the prover's BENCH.md, with `spec/SOURCE.json`. `SPEC.md` says which parts are normative and adds
+  what no source file had: the derivation of statements from a seed.
+- `other-tree.json` (T1) and `vectors/<set>/other-tree.json`: the "valid proof for another tree" of
+  RULES §6. It is public statement 0 proved for T1.
+- The "valid proof for another set" is public vector 0 of the next registered set.
+- `statements.json`: the 24 statements without proofs.
+- The manifest covers every file of the directory, the specification included.
+
+**10.3 Statement derivation (gap).** RULES §2.1 says statements cycle through four output profiles.
+It does not say how notes and outputs are chosen. `deriveStatement(seed, k)` fixes it (SPEC.md §4):
+profile k mod 4, note and hiding seed from hashes of the seed, outputs with hashed lockings.
+- **Sizes are fixed per profile** (34, 68, 78, 114 B of outputs). Otherwise the score, which is the
+  largest run, would depend on the seed, and an entrant could search for a seed with small outputs.
+- **Values are 1,000 to 99,999 sats per output.** A plan's funding is fixed in `plan.json`, so the
+  outputs need an upper bound that a plan can fund: under 200,000 sats per statement.
+- **The public seed** is SHA-256("verifier.cash/stark/private-spend/public/v1"). The same 24
+  statements are proved under every set.
+- **Notes can repeat inside a set.** The 24 public statements happen to use 24 different notes.
+
+**10.4 Profile 3 is in the set and cannot pass (open, §9).** Six public statements and four fresh
+ones pay a token. The token category differs per statement, so a plan cannot bake it either. The
+vectors follow the rules as written. The rules must add a funding rule for statement tokens or drop
+the profile. Dropping it is a change of `PROFILE_COUNT` and one regeneration.
+
+**10.5 Vector details.**
+- `prover.rev` is left out. The prover's commit (`9dd83a6`) is on a `wip/` branch and would change
+  on a rebase. `prover.srcSha256` identifies the sources and is what the harness checks.
+- The strict reader `validateProvedVector` is used for package and fresh vectors. It checks the
+  prover identity, `gen`, the outputs and ROOT against the derived statement. The fixture vectors of
+  §5 have another `gen` and stay on the plain reader.
+- The unit `bytes` stays in the schema. The prover does not use it and the strict reader refuses it.
+
+**10.6 `vk/<set>.json`.** The prover writes `params`, `shape`, `dag`, `preprocessedCommitment` and
+`prover`. The generator adds `calc`, the calculator's report on that file, by editing the text: the
+DAG holds integers above 2^53, which a JavaScript round trip would change. `benchmark.json` gained
+`prover` (crate, version, Plonky3 pin, source hash) and `calc` (script, version).
+
+**10.7 Where the prover comes from.** The binary is not in this repository. The harness takes it from
+`STARK_PROVER` or `.cache/stark/prover/pq-stark-batch-prover` and requires the pinned `srcSha256` from
+its `version` command. The binary's own SHA-256 is recorded as the reference build and not required:
+another compiler gives another file. Nobody has checked that another compiler gives the same proofs.
+The public vectors would show a difference (`pnpm stark:vectors --check`); fresh proofs have no such
+check beyond the reference verifier accepting them.
+
+## 11. Fresh statements (task 9)
+
+**11.1 Seed bytes (gap).** RULES §2.1 gives the seed as a concatenation without separators. The code
+hashes `"stark-fresh-v1" ‖ 00 ‖ rules version ‖ 00 ‖ SHA-256(plan.json) ‖ u32le(n) ‖ n code hashes
+in ascending order ‖ u32le(|salt|) ‖ salt`, so no field can run into the next.
+
+**11.2 `plan.json` is hashed as stored.** A space added to `plan.json` gives another seed at no cost
+in bytes. An entrant can therefore try many seeds. With fixed output sizes (§10.3) this cannot lower
+the transaction overhead, but it can select 16 statements whose proofs are small, or statements that
+a faulty verifier happens to accept. The promotion set (100 statements, a later block hash in the
+salt) is the answer the rules already have. Hashing a canonical form of the plan would remove the
+free choice; a code byte would still give one. Not changed here.
+
+**11.3 What is outside the seed.** `encode.mjs` and `claims.json`. An encoder can be edited without
+moving the statements. It sees the proofs only when the harness hands them over, and Script must
+accept them, so it cannot bring a proof the code was built around.
+
+**11.4 Promotion.** `--salt <hex>` bytes go into the seed as they are. How a block hash becomes the
+salt is not coded. `counts.promotion` statements are k = 0 … 99 of that seed.
+
+**11.5 Cache.** `<cache>/fresh/<source hash, 16 hex>/<set>/<seed>/<kkk>.json`. A file is used only
+if the strict reader accepts it as the vector of the derived statement. Anything else is proved again.
+The cache is not shared between prover versions.
+
+**11.6 Not built.** Fresh statements for open-system entries (their own prover in the sandbox).
+
+**11.7 "The same 16 statements on two machines" was not tested on two machines.** What was run:
+- the statements without proofs are a pure function of the files (known-answer tests);
+- the 16 fresh proofs of `fixtures/gates/baked-ok` were made twice, at 1 thread and at 6, into two
+  caches: 16 of 16 files byte-identical;
+- the whole public package was written at 6 threads and regenerated at 3: 107 of 107 files identical.
+8 threads was not run (machine limit of 6 for this work). One machine, one compiler.
+
+## 12. Calculator (task 10)
+
+`stark/calc/stark_bits.py` 1.0.0. Standard-library Python. Every figure is calculated, not proved.
+
+**12.1 What was packaged.** The functions that `params8.py --asbuilt` uses, copied without change of
+arithmetic from `params5.py`, `bytes8.py` and `params8.py` (the file marks each block).
+`stark/calc/crosscheck.py` runs both code bases on every registered vk and requires equal round
+figures for every list-size parameter m = 3 … 24. They are equal.
+
+**12.2 Refusals (exit 3).** A digest below the floor's minimum (32 B for 128, 25 B for 100), more than
+28 PoW bits at any site, a floor without a board, a proof format other than p3b-v1, a vk whose shape
+is not the one the model gives for its parameters, or whose `params` and `shape` disagree.
+RULES §7 says PoW bits count "at most 28 per site". The code refuses a set above 28 instead of
+counting 28, as task 10 asks.
+
+**12.3 Below the floor (exit 1).** The row is computed and `failures` says why. The decision uses the
+unrounded figure. The printed ones are rounded to 0.01.
+
+**12.4 The three shown columns.**
+- strict digest: min(λ_IOP, 4h − log2(3)/2) = 127.21 for h = 32.
+- quantum: 8h/3 = 85.33 bits, generic collision search on the digest.
+- preprint: λ_IOP with the DKT26 line count in place of the BCIKS20 terms: 131.29 for M1 under Z128,
+  query round binding, at m = 24, the end of the search range. For one table it equals
+  `params5.rounds_p3` with regime `DKT` (checked). The sums for several tables are formed as in the
+  ranked rows and have no test vector. **BCHKS25 is not implemented**, although RULES §7 names it.
+
+**12.5 Zero knowledge.** With a `yes` declaration the calculator requires a hiding set, the hiding
+budget, random codewords ≥ extension degree and salt ≥ 128 bits. The salt is counted as 64 bits per
+element. Two Goldilocks elements hold 128 − 6.7·10⁻¹⁰ bits of entropy; the report says so.
+
+**12.6 Open-system input (`--system`, schema `stark-calc-input-v1`).** One module exists, `fri-deep`:
+the Plonky3 batch-stark arrangement over Goldilocks with SHA-256. The declaration gives the tables,
+the FRI parameters, the theorem of every round and the transcript order. Theorem names and order must
+be the ones the module computes; anything else is refused. LDE heights, fold arities and batched
+openings are derived from the declared tables, not declared. A system with another arrangement of the
+same components cannot be expressed yet. Example: `stark/calc/examples/m1-z128-cap5.system.json`.
+
+**12.7 What the calculator does not tie down.** It reads `params` as the prover wrote them. That the
+Script enforces these parameters is not checked by any gate. For a fixed-proof entry the tamper
+sweep and the reference verifier work on the same vk; for the rest see RULES §6 "What the gates do
+not show".
+
+**12.8 LogUp rows.** The LogUp round uses Haböck 2022/1530, which is not in the accepted list of
+RULES §7. Such a row gets a note in `restsOn`. M1 has no lookups.
+
+**12.9 Not wired.** `calc.ts` returns the columns of `score.json`. The G-security gate itself and the
+check that an entry's set is the one the row was computed for belong to task 11.
+
+## 13. Measured for tasks 3, 9 and 10 (2026-12-09)
+
+Under `nice`, machine shared with other agents.
+
+| | |
+|---|--:|
+| `pnpm stark:vectors`, 4 sets, 100 proofs, each checked by the reference verifier, 6 threads | 122 s |
+| `pnpm stark:vectors --check`, the same at 3 threads | 174 s, 0 of 107 files differ |
+| 16 fresh statements, cap 5, 1 thread | 66 s |
+| the same, 6 threads | 17 s |
+| the same, from the cache | 0.7 s |
+| reference verifier on the 100 package proofs | 4.3 s |
+| `pnpm test:stark` with the prover: 146 tests (142 and 4 skipped without it, 22 s) | 31 s |
+
+Proof sizes of the 24 public statements (they vary with the query positions):
+
+| set | smallest B | largest B | mean B |
+|---|--:|--:|--:|
+| `Z128+cap=0` | 71,984 | 75,056 | 73,337 |
+| `Z128+cap=3` | 72,752 | 75,696 | 74,298 |
+| `Z128+cap=5` | 73,520 | 77,104 | 75,813 |
+| `Z128+cap=7` | 83,120 | 84,912 | 84,197 |
+
+The 16 fresh proofs of the baked fixture were 75,184 to 76,848 B. These samples do not bound the size.
+
+Calculator, all four sets: λ_IOP 128.06 (fold1 binding, m = 5), λ 128, strict digest 127.21, rounds
+ali 174.94, deep 155.17, batch 136.33, fold1 128.06, query 128.70.
+
+**Not run:** the layout a′ baseline on the T0 vectors. The fixture entries hold the ROOT of their own
+trees, so they reject every T0 statement. The baseline must be exported again for T0 (task 12).
+**Shown instead:** the baked-proof fixture passes on the statements it was built for and fails
+G-accept on its fresh statements (`prover.test.ts`).
