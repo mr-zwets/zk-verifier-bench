@@ -9,6 +9,10 @@
 //   statement level    NF changed; an NF lane that is not below p; a valid proof for another tree; a
 //                      valid proof for another parameter set; proof A with statement B. Also through
 //                      the encoder.
+//   defective proofs   proofs of a true statement that the pinned prover made with one deviation (a
+//                      changed trace cell, a PoW witness that is not ground, a wrong folding or batching
+//                      challenge on the prover's side). Their transcript is consistent, so exactly one
+//                      check of a verifier rejects each (RULES §6, DEVIATIONS §24). Through the encoder.
 //   transaction level  the verdict transaction's outputs changed; one bit flipped in an unlocking push;
 //                      a pushed item one byte shorter or longer, an extra item under the stack; two
 //                      pushed items of the same length exchanged (inside one input, or between two).
@@ -62,12 +66,21 @@ export interface HonestRun {
   request: EncodeRequest;
   encoded: EncodeResponse;
 }
-/** A valid proof this entry must not accept: for another tree, or under another parameter set. */
+/** A proof this entry must not accept: a valid one for another tree or under another parameter set,
+ * or a defective one of a true statement of this tree and set. */
 export interface ForeignProof {
   name: string;
-  kind: 'other-tree' | 'other-set';
+  kind: 'other-tree' | 'other-set' | 'defect';
   request: EncodeRequest;
+  /** `defect` only: the prover's kind (`witness#0`, `pow-batch`, `fold`, …) and the one check that rejects it */
+  defect?: { kind: string; rejectedBy: string };
 }
+/** The defective proofs of a `stark-defects-v1` file as proofs an entry must not accept. `name` says
+ * which statement they belong to (`public/00`, `fresh/000`). */
+export const defectProofs = (name: string, d: { publicValues: string[]; outputs: OutputJson[]; defects: { kind: string; rejectedBy: string; proofHex: string }[] }): ForeignProof[] =>
+  d.defects.map((p) => ({ name, kind: 'defect', request: { proofHex: p.proofHex, publicValues: d.publicValues, outputs: d.outputs }, defect: { kind: p.kind, rejectedBy: p.rejectedBy } }));
+/** `witness#2` -> `proof:defect-witness`: one family per kind of deviation */
+export const defectFamily = (kind: string): string => `proof:defect-${kind.replace(/#\d+$/, '')}`;
 export const honestRun = (v: StarkVector, encoded: EncodeResponse): HonestRun => ({ name: `${v.set}#${v.index}`, request: { proofHex: v.proofHex, publicValues: v.publicValues, outputs: v.outputs }, encoded });
 
 /** An edit of an honest run's transactions. Indexes are those of the honest run. */
@@ -227,6 +240,13 @@ export function statementCases(statement: string, format: string, runs: HonestRu
     }
   });
   foreign.forEach((p, n) => {
+    if (p.kind === 'defect') {
+      // a defective proof of a true statement: shape-valid, so the encoder must encode it, and its
+      // encoding must differ from the honest run of the same statement. The reference must reject it.
+      const same = runs.map((r, i) => (sameStatement(r.request, p.request) ? i : -1)).filter((i) => i >= 0);
+      cases.push({ kind: 'request', id: `defect/${p.name}/${p.defect!.kind}`, family: defectFamily(p.defect!.kind), proof: { foreign: n }, statement: { foreign: n }, differFrom: same, mayRefuse: false, reference: true });
+      return;
+    }
     cases.push({ kind: 'request', id: `foreign/${p.kind}/${p.name}`, family: `statement:${p.kind}`, proof: { foreign: n }, statement: { foreign: n }, differFrom: [], mayRefuse: p.kind === 'other-set', reference: false });
   });
   return cases;
@@ -804,6 +824,8 @@ export interface RejectReport {
   /** runs that got the full sweep */
   fullRuns: string[];
   referenceChecked: number;
+  /** defective proofs of true statements that were tried (0: none were given, as in a run without them) */
+  defectiveProofs: number;
   malleablePushes: MalleablePush[];
   /** RULES §6: "Listed bytes are a public column": the encoded bytes of the pushes claims.json lists */
   malleableBytes: number;
@@ -916,6 +938,9 @@ export async function gateReject(entry: LoadedEntry, benchmark: Benchmark, runs:
     }
     if (r.family === 'honest') {
       if (r.outcome !== 'accepted') find(r.id, `the unchanged run is rejected on the limit-free VM (${r.error}): a script that needs a limit to pass cannot be judged`, { ...(r.tx !== undefined ? { tx: r.tx } : {}), ...(r.input !== undefined ? { input: r.input } : {}) });
+    } else if (r.outcome === 'accepted' && r.family.startsWith('proof:defect-')) {
+      const d = foreign.find((p) => p.kind === 'defect' && r.id === `defect/${p.name}/${p.defect!.kind}`)?.defect;
+      find(r.id, `the defective proof ${r.id} is accepted by every transaction. It is a proof of a true statement that the pinned prover made with one deviation; only ${d?.rejectedBy ?? 'one check'} rejects it, so the script does not make that check (RULES §6)`);
     } else if (r.outcome === 'accepted') find(r.id, `tamper ${r.id} is accepted by every transaction`);
     else if (r.outcome === 'refused') find(r.id, `encoder rule: encode() refuses the shape-valid tamper ${r.id}: ${r.error}`);
     else if (r.outcome === 'same-bytes') find(r.id, `encoder rule: tamper ${r.id} encodes to the bytes of an honest run, so the changed value never reaches Script`);
@@ -936,6 +961,7 @@ export async function gateReject(entry: LoadedEntry, benchmark: Benchmark, runs:
     byFamily: countFamilies(results),
     fullRuns: runs.slice(0, fullRuns).map((r) => r.name),
     referenceChecked: opts.reference ? results.filter((r) => r.family.startsWith('proof:') || r.family === 'statement:nf-changed' || r.family === 'statement:nf-out-of-range').length : 0,
+    defectiveProofs: results.filter((r) => r.family.startsWith('proof:defect-')).length,
     malleablePushes,
     malleableBytes: malleablePushes.filter((p) => p.declared).reduce((a, p) => a + p.bytes, 0),
     partialCheckTransactions: partialChecks(results),

@@ -305,7 +305,13 @@ export const STARK_REVIEW_STATUS: Record<string, StarkReviewStatus> = {
   // the baseline (HARNESS-CHANGES task 12): layout a' exported from bch-zk-verifiers stark/plonky3-batch
   'private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5': {
     status: 'unreviewed',
-    reason: 'Baseline: layout a\' of bch-zk-verifiers stark/plonky3-batch, exported for tree T0. Every gate passes. Its argument (SOUNDNESS-T8.md, with an owner table) was reviewed inside the project only. RULES §8 items not met: no independent reviewer, no promotion set, no stock BCHN run, no bound on per-input op-cost (measured only).',
+    reason: 'Baseline: layout a\' of bch-zk-verifiers stark/plonky3-batch, exported for tree T0. Every gate passes. Its argument (SOUNDNESS-T8.md, with an owner table) was reviewed inside the project only. RULES §8 items not met: no independent reviewer, no promotion set, no bound on per-input op-cost (measured only).',
+    refs: ['https://github.com/mr-zwets/bch-zk-verifiers/blob/main/stark/plonky3-batch/SOUNDNESS-T8.md'],
+  },
+  // the candidate: set B28 (a declared set) with the layout options P1, exported from bch-zk-verifiers
+  'private-spend.fixed-proof.bch-2026.128/b28-p1-1tx-cap5': {
+    status: 'unreviewed',
+    reason: 'Candidate: the baseline\'s verifier rebuilt for a declared parameter set (rate 2^-12, 18 queries, PoW 23/13/28 bits) with six layout changes. Every gate passes. Its argument (SOUNDNESS-T8.md plus addendum 1, with an owner table for every changed value) was written and reviewed inside the project only. It leans more on proof of work than the baseline: to reach 128 bits it needs 22.2 of its 28 PoW bits at the batch site (the cap) and 12.4 of 13 at the commit site, where the baseline needs 11.7 of 20 and 1.9 of 2. RULES §8 items not met: no independent reviewer, no promotion set, no bound on per-input op-cost (measured only).',
     refs: ['https://github.com/mr-zwets/bch-zk-verifiers/blob/main/stark/plonky3-batch/SOUNDNESS-T8.md'],
   },
 };

@@ -7,6 +7,7 @@
 //     statements.json          the 24 public statements as derived here (no proof)
 //     vk/<set>.json            verifying-key data of the set, plus the calculator's output
 //     vectors/<set>/<nn>.json  statement nn with a proof; vectors/<set>/other-tree.json
+//     vectors/<set>/defects.json  defective proofs of statement 00 (a true statement; RULES §6)
 //     MANIFEST.sha256          SHA-256 of every file above
 //
 // Public and fresh statements come from one function, `deriveStatement(seed, k)`. Only the seed differs.
@@ -14,11 +15,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  arr, hexStr, infrastructure, int, obj, outputJson, SchemaError, setInfo, STARK_DIR, str,
+  arr, hexStr, infrastructure, int, obj, outputJson, record, SchemaError, setInfo, STARK_DIR, str,
   type Benchmark, type OutputJson, type ParameterSet, type StarkVector,
 } from './types.js';
 import { cacheDir } from './prover.js';
-import { ctxHash, validateVector } from './vectors.js';
+import { ctxHash, validateDefects, validateVector, type StarkDefects } from './vectors.js';
 
 const sha256 = (...parts: (Uint8Array | string)[]): Buffer => {
   const h = createHash('sha256');
@@ -151,6 +152,26 @@ export function validateProvedVector(x: unknown, expect: { benchmark: Benchmark;
   return v;
 }
 
+/**
+ * A defects file as the pinned prover writes it, checked against the honest vector it belongs to: the
+ * same prover, set, statement, public values and outputs, and `honestProofSha256` is the vector's
+ * proof. So every proof in it is a proof for the vector's (true) statement, and none is the honest one.
+ */
+export function validateProvedDefects(x: unknown, expect: { benchmark: Benchmark; honest: StarkVector }, path = 'defects'): StarkDefects {
+  const d = validateDefects(x, path);
+  const { benchmark, honest } = expect;
+  const p = obj(d.prover, `${path}.prover`, ['crate', 'version', 'plonky3', 'srcSha256'], ['rev']);
+  for (const k of ['crate', 'version', 'plonky3', 'srcSha256'] as const) {
+    if (p[k] !== benchmark.prover[k]) throw new SchemaError(`${path}.prover.${k}`, `is "${String(p[k])}", the pinned prover has "${benchmark.prover[k]}"`);
+  }
+  for (const k of ['statement', 'set', 'index', 'format', 'ctx'] as const) if (d[k] !== honest[k]) throw new SchemaError(`${path}.${k}`, `is ${JSON.stringify(d[k])}, the vector has ${JSON.stringify(honest[k])}`);
+  if (JSON.stringify(d.gen) !== JSON.stringify(honest.gen)) throw new SchemaError(`${path}.gen`, 'is not the vector\'s');
+  if (JSON.stringify(d.publicValues) !== JSON.stringify(honest.publicValues)) throw new SchemaError(`${path}.publicValues`, 'are not the vector\'s: a defective proof is a proof of the same, true statement');
+  if (!sameOutputs(d.outputs, honest.outputs)) throw new SchemaError(`${path}.outputs`, 'are not the vector\'s');
+  if (d.honestProofSha256 !== honest.proofSha256) throw new SchemaError(`${path}.honestProofSha256`, 'is not the proof of the vector');
+  return d;
+}
+
 // ---------------------------------------------------------------------------------------------
 // the package on disk
 // ---------------------------------------------------------------------------------------------
@@ -183,6 +204,8 @@ export const PKG = {
   vk: (set: string) => `vk/${set}.json`,
   vector: (set: string, k: number) => `vectors/${set}/${nn(k)}.json`,
   otherTreeVector: (set: string) => `vectors/${set}/other-tree.json`,
+  /** defective proofs of public statement 0 (`stark-defects-v1`) */
+  defects: (set: string) => `vectors/${set}/defects.json`,
 };
 
 /** Every file of a directory, relative paths with `/`, sorted bytewise. */
@@ -241,11 +264,40 @@ export interface PublicSet {
   otherTree: StarkVector;
   /** a valid proof of public statement 0 under another set of the same category */
   otherSet: StarkVector | null;
+  /** defective proofs of public statement 0, which is true: each is rejected by one check only (RULES §6) */
+  defects: StarkDefects;
 }
 
 /** Where a declared set's generated files live: `<cache>/sets/<prover source hash, 16 hex>/<set>/`.
  * The layout inside is the package's (tree.json, other-tree.json, vk/, vectors/, MANIFEST.sha256). */
 export const declaredSetDir = (cacheRoot: string, proverSrcSha256: string, set: string): string => join(cacheRoot, 'sets', proverSrcSha256.slice(0, 16), set);
+
+/**
+ * `stark/declared-sets.json`: the vector manifest of the declared sets that a committed row uses, as
+ * the maintainer's scoring machine made them (`pnpm stark:vectors --declared <set> --record`). The
+ * files of a declared set are a function of the set's name and the prover's sources, so this one hash
+ * lets a machine without the set in its cache (a CI job, a site build) check that a score.json was
+ * made for those vectors. A machine that has the set checks the files themselves as well.
+ */
+export const DECLARED_SETS_FILE = 'declared-sets.json';
+export interface DeclaredSetRecord { proverSrcSha256: string; manifestSha256: string }
+export function readDeclaredSetRecords(starkDir: string = STARK_DIR): Record<string, DeclaredSetRecord> {
+  const file = join(starkDir, DECLARED_SETS_FILE);
+  if (!existsSync(file)) return {};
+  const top = obj(JSON.parse(readFileSync(file, 'utf8')), DECLARED_SETS_FILE, ['schema', 'note', 'sets']);
+  if (top.schema !== 'stark-declared-sets-v1') throw new SchemaError(`${DECLARED_SETS_FILE}.schema`, 'expected "stark-declared-sets-v1"');
+  const out: Record<string, DeclaredSetRecord> = {};
+  for (const [set, v] of record(top.sets, `${DECLARED_SETS_FILE}.sets`)) {
+    const o = obj(v, `${DECLARED_SETS_FILE}.sets.${set}`, ['proverSrcSha256', 'manifestSha256']);
+    out[set] = { proverSrcSha256: hexStr(o.proverSrcSha256, `${set}.proverSrcSha256`, 32), manifestSha256: hexStr(o.manifestSha256, `${set}.manifestSha256`, 32) };
+  }
+  return out;
+}
+export const declaredSetsText = (sets: Record<string, DeclaredSetRecord>): string => JSON.stringify({
+  schema: 'stark-declared-sets-v1',
+  note: 'Vector manifests of the declared parameter sets (RULES §2.3) that committed rows use: SHA-256 of the set\'s MANIFEST.sha256 as the pinned prover made it on the maintainer\'s machine. Written by pnpm stark:vectors --declared <set> --record. The export reads it when the set is not in the cache.',
+  sets: Object.fromEntries(Object.entries(sets).sort(([a], [b]) => (a < b ? -1 : 1))),
+}, null, 1) + '\n';
 
 /** Read and check a file against a manifest. */
 function manifestReader(dir: string): { raw: string; read: (rel: string) => string } {
@@ -274,7 +326,8 @@ function readSetFiles(benchmark: Benchmark, set: string, dir: string) {
     validateProvedVector(JSON.parse(m.read(PKG.vector(set, spec.index))), { benchmark, set, spec, seedHex, root: tree.root }, PKG.vector(set, spec.index)));
   const otherTree = validateProvedVector(JSON.parse(m.read(PKG.otherTreeVector(set))), { benchmark, set, spec: otherTreeStatement(), seedHex, root: otherTreeFile.root }, PKG.otherTreeVector(set));
   m.read(PKG.vk(set));
-  return { m, tree, seed, seedHex, vectors, otherTree };
+  const defects = validateProvedDefects(JSON.parse(m.read(PKG.defects(set))), { benchmark, honest: vectors[0]! }, PKG.defects(set));
+  return { m, tree, seed, seedHex, vectors, otherTree, defects };
 }
 
 /**
@@ -290,7 +343,7 @@ export function loadPublicSet(benchmark: Benchmark, set: string, starkDir: strin
   const pkgDir = packageDir(benchmark, reg.category, starkDir);
   const dir = reg.declared ? declaredSetDir(opts.cacheRoot ?? cacheDir(), benchmark.prover.srcSha256, set) : pkgDir;
   try {
-    const { m, tree, seed, seedHex, vectors, otherTree } = readSetFiles(benchmark, set, dir);
+    const { m, tree, seed, seedHex, vectors, otherTree, defects } = readSetFiles(benchmark, set, dir);
     const pkg = reg.declared ? manifestReader(pkgDir) : m;
     const names = Object.keys(benchmark.sets).filter((s) => benchmark.sets[s]!.category === reg.category);
     let other: string;
@@ -304,7 +357,7 @@ export function loadPublicSet(benchmark: Benchmark, set: string, starkDir: strin
     }
     const otherSet = other === set || !existsSync(join(pkgDir, PKG.vector(other, 0))) ? null
       : validateProvedVector(JSON.parse(pkg.read(PKG.vector(other, 0))), { benchmark, set: other, spec: deriveStatement(seed, 0), seedHex, root: tree.root }, PKG.vector(other, 0));
-    return { set, dir, kind: reg.declared ? 'declared' : 'registered', manifestSha256: createHash('sha256').update(m.raw).digest('hex'), tree, vkPath: join(dir, PKG.vk(set)), vectors, otherTree, otherSet };
+    return { set, dir, kind: reg.declared ? 'declared' : 'registered', manifestSha256: createHash('sha256').update(m.raw).digest('hex'), tree, vkPath: join(dir, PKG.vk(set)), vectors, otherTree, otherSet, defects };
   } catch (e) {
     throw infrastructure('benchmark', `${reg.declared ? 'declared set directory' : 'statement package'} ${dir}, set ${set}: ${(e as Error).message}`);
   }

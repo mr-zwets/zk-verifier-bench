@@ -4022,7 +4022,7 @@
   "prover": {
     "crate": "pq-stark-batch-prover",
     "plonky3": "0d803737b681774186cd283b1fd2d8e493655c82",
-    "srcSha256": "365def0228d5d585afb05db486381cd639d3c3a8953c632f523a8fb0305dab35",
+    "srcSha256": "4682cae807bac8b62f025139575a176ffa9643f58bb00482046175134e9a752e",
     "version": "0.1.0"
   },
   "schema": "stark-vk-v1",

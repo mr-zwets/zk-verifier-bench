@@ -10,9 +10,9 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { starkReviewStatusOf, type StarkReviewStatus } from '../harness/review-status.js';
-import { buildBoard, buildSection, collect, compareRows, effectiveStatus, mergeStark, readReferences, readScore, withoutStark, type StarkRow } from './export.js';
+import { buildBoard, buildSection, collect, compareRows, effectiveStatus, mergeStark, nodeCheckOf, readReferences, readScore, withoutStark, type StarkRow } from './export.js';
 import { cacheDir } from './prover.js';
-import { declaredSetDir } from './statements.js';
+import { declaredSetDir, declaredSetsText, readDeclaredSetRecords } from './statements.js';
 import { loadBenchmark, parseBoard, STARK_DIR } from './types.js';
 
 const b = loadBenchmark();
@@ -24,12 +24,14 @@ const tmp = mkdtempSync(join(tmpdir(), 'stark-export-test-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
 // the candidate entry: a declared set (RULES §2.3). Its row needs the set's vectors in this machine's
-// cache (`pnpm stark:vectors --declared`, or one scoring run); without them the export refuses the row.
+// cache (`pnpm stark:vectors --declared`, or one scoring run) or the maintainer's record of their
+// manifest (stark/declared-sets.json); without both the export refuses the row.
 const CANDIDATE = 'b28-p1-1tx-cap5';
 const CANDIDATE_SET = 'Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28';
 const candidateScored = existsSync(join(STARK_DIR, 'submission', BOARD, CANDIDATE, 'score.json'));
 const candidateCached = existsSync(join(declaredSetDir(cacheDir(), b.prover.srcSha256, CANDIDATE_SET), 'MANIFEST.sha256'));
-const needsCache = !candidateScored ? 'the candidate entry has no score.json' : candidateCached ? false : `the declared set ${CANDIDATE_SET} is not in the cache (pnpm stark:vectors --declared)`;
+const candidateRecorded = readDeclaredSetRecords()[CANDIDATE_SET]?.proverSrcSha256 === b.prover.srcSha256;
+const needsCache = !candidateScored ? 'the candidate entry has no score.json' : candidateCached || candidateRecorded ? false : `the declared set ${CANDIDATE_SET} is not in the cache (pnpm stark:vectors --declared)`;
 
 const rowById = (id: string, c = collect(b)): StarkRow => {
   const row = c.boards[0]!.entries.find((e) => e.id === id);
@@ -37,6 +39,7 @@ const rowById = (id: string, c = collect(b)): StarkRow => {
   return row;
 };
 const baselineRow = (): Omit<StarkRow, 'rank' | 'unranked' | 'candidate'> => { const { rank: _r, unranked: _u, candidate: _c, ...row } = rowById(ID); return row; };
+const readJson = (file: string): any => JSON.parse(readFileSync(file, 'utf8'));
 const variant = (id: string, score: number, status: StarkReviewStatus, tier = 'fixed-proof') => ({ ...baselineRow(), id, score, status, tier });
 
 test('the baseline entry: one board, an unreviewed row, no record', () => {
@@ -49,7 +52,7 @@ test('the baseline entry: one board, an unreviewed row, no record', () => {
   assert.equal(board.id, BOARD);
   assert.equal(board.ranked, true);
   assert.equal(board.record, null);
-  const row = rowById(ID, { boards, stale, unscored: [] });
+  const row = rowById(ID, { boards, stale, unscored: [], notes: [] });
   assert.equal(row.status.status, 'unreviewed');
   assert.equal(row.rank, needsCache ? 1 : 2);
   assert.equal(row.score, 100_340);
@@ -86,6 +89,51 @@ test('the candidate entry: smaller, a declared set, unreviewed; it is first in t
   const after = collect(b, { statuses: { [`${BOARD}/${ID}`]: reviewed } }).boards[0]!;
   assert.deepEqual(after.record, { id: ID, score: 100_340 });
   assert.deepEqual(after.entries.map((e) => [e.id, e.rank, e.candidate]), [[CANDIDATE, 1, true], [ID, 2, false]]);
+});
+
+test('a declared set that is not in the cache: the row is checked against stark/declared-sets.json, and refused without a matching record', { skip: !candidateScored ? 'the candidate entry has no score.json' : false }, () => {
+  const stark = join(tmp, 'stark-declared');
+  mkdirSync(join(stark, 'submission', BOARD), { recursive: true });
+  symlinkSync(join(STARK_DIR, 'statements'), join(stark, 'statements'));
+  cpSync(join(STARK_DIR, 'submission', BOARD, CANDIDATE), join(stark, 'submission', BOARD, CANDIDATE), { recursive: true });
+  const emptyCache = join(tmp, 'no-cache');
+  const score = readJson(join(stark, 'submission', BOARD, CANDIDATE, 'score.json')) as { versions: { vectorManifest: string } };
+  const run = () => collect(b, { starkDir: stark, cacheRoot: emptyCache });
+  // no cache and no record: refused, with the command that makes both
+  assert.match(run().stale.join('\n'), /not in the cache .* and stark\/declared-sets\.json has no record of it for the pinned prover; make them with pnpm stark:vectors --declared '.*' --record/);
+  // the record of the scoring machine: the row is listed without a prover or a cache
+  writeFileSync(join(stark, 'declared-sets.json'), declaredSetsText({ [CANDIDATE_SET]: { proverSrcSha256: b.prover.srcSha256, manifestSha256: score.versions.vectorManifest } }));
+  const ok = run();
+  assert.deepEqual(ok.stale, []);
+  assert.deepEqual(ok.boards[0]!.entries.map((e) => [e.id, e.setKind, e.candidate]), [[CANDIDATE, 'declared', true]]);
+  // a record of another manifest, or for another prover, does not pass the row
+  writeFileSync(join(stark, 'declared-sets.json'), declaredSetsText({ [CANDIDATE_SET]: { proverSrcSha256: b.prover.srcSha256, manifestSha256: 'ab'.repeat(32) } }));
+  assert.match(run().stale.join('\n'), /vector manifest .*, stark\/declared-sets\.json records abab/);
+  writeFileSync(join(stark, 'declared-sets.json'), declaredSetsText({ [CANDIDATE_SET]: { proverSrcSha256: 'cd'.repeat(32), manifestSha256: score.versions.vectorManifest } }));
+  assert.match(run().stale.join('\n'), /has no record of it for the pinned prover/);
+  // the committed record is the one the candidate's score names
+  assert.equal(readDeclaredSetRecords()[CANDIDATE_SET]?.manifestSha256, score.versions.vectorManifest);
+});
+
+test('node-check.json becomes the row\'s nodeCheck only for the files and the score it was made for', () => {
+  const s = readScore(readJson(join(ENTRY, 'score.json')), 'score.json');
+  const row = rowById(ID);
+  const file = join(ENTRY, 'node-check.json');
+  assert.deepEqual(nodeCheckOf(undefined, s, row.files.entrySha256, b.rulesVersion), { nodeCheck: null });
+  if (!existsSync(file)) return;
+  const n = readJson(file);
+  const good = nodeCheckOf(n, s, row.files.entrySha256, b.rulesVersion);
+  assert.equal(good.why, undefined);
+  assert.deepEqual(good.nodeCheck, row.nodeCheck);
+  assert.deepEqual([good.nodeCheck!.agreement, good.nodeCheck!.runs, good.nodeCheck!.column === n.column], ['agrees', 40, true]);
+  assert.match(good.nodeCheck!.column, /token twins/);
+  // made for other files, another score, other rules, or not a result file: not shown, with the reason
+  assert.match(nodeCheckOf(n, s, 'ab'.repeat(32), b.rulesVersion).why!, /other files of the entry/);
+  assert.match(nodeCheckOf({ ...n, score: { ...n.score, score: n.score.score + 1 } }, s, row.files.entrySha256, b.rulesVersion).why!, /another score\.json/);
+  assert.match(nodeCheckOf(n, s, row.files.entrySha256, 'draft-v0').why!, /made under rules/);
+  assert.match(nodeCheckOf({ schema: 'x' }, s, row.files.entrySha256, b.rulesVersion).why!, /not a stark-node-check-v1 file/);
+  assert.match(nodeCheckOf(null, s, row.files.entrySha256, b.rulesVersion).why!, /not a stark-node-check-v1 file/);
+  for (const bad of [nodeCheckOf(n, s, 'ab'.repeat(32), b.rulesVersion), nodeCheckOf(null, s, row.files.entrySha256, b.rulesVersion)]) assert.equal(bad.nodeCheck, null);
 });
 
 test('an unreviewed row smaller than the reviewed one does not become the record', () => {

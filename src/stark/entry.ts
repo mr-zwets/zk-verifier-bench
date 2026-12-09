@@ -50,6 +50,8 @@ function walk(root: string, maxFiles: number, maxBytes: number): { files: EntryF
     for (const name of readdirSync(join(root, rel)).sort()) {
       const path = rel ? `${rel}/${name}` : name;
       if (!NAME.test(name)) throw candidate('entry', `file name "${path}": only letters, digits and . _ + = @ - are allowed`);
+      // triage refuses these from git objects (triage.ts); the loader says so before a contributor opens a PR
+      if (name.startsWith('.')) throw candidate('entry', `"${path}": a hidden file or directory (a name that starts with a dot) is not part of an entry (RULES §3)`);
       const st = lstatSync(join(root, path));
       if (st.isSymbolicLink()) throw candidate('entry', `"${path}" is a symlink (RULES §3: no symlinks)`);
       if (st.isDirectory()) { visit(path); continue; }

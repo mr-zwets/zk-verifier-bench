@@ -18,7 +18,7 @@ import { loadVector } from './vectors.js';
 const b = loadBenchmark();
 const sandbox = { limits: b.limits.encoder };
 const F = (p: string) => fileURLToPath(new URL(`./fixtures/${p}`, import.meta.url));
-interface Expected { entries: { id: string; gate: string | null; match: string | null; why: string; vectors: string[] }[] }
+interface Expected { entries: { id: string; gate: string | null; match: string | null; why: string; vectors: string[]; package?: string }[] }
 const expected = JSON.parse(readFileSync(F('gates/EXPECTED.json'), 'utf8')) as Expected;
 const vector = (name: string): StarkVector => loadVector(F(`layout-a/vectors/${name}.json`));
 const statementsOf = (id: string) => expected.entries.find((e) => e.id === id)!.vectors.map(vector);

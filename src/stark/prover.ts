@@ -74,6 +74,18 @@ export function proveStatement(p: Prover, set: string, spec: StatementSpec, seed
     '--index', String(spec.index), '--profile', String(spec.profile), '--seed-hex', seedHex], out, JSON.stringify(spec.outputs));
   return readFileSync(out, 'utf8');
 }
+/** Proving runs of one `defects` call at most: the honest proof and eight deviations. */
+const DEFECT_RUNS = 9;
+/**
+ * Defective proofs of one TRUE statement (the prover's `defects` command, BENCH.md): the honest proof
+ * and one proof per deviation, about nine proving runs. Writes the `stark-defects-v1` file; the prover
+ * writes nothing unless Plonky3's verifier rejects every one of them. Returns the file's text.
+ */
+export function proveDefects(p: Prover, set: string, spec: StatementSpec, seedHex: string, out: string): string {
+  writeVia({ ...p, timeoutMs: p.timeoutMs * DEFECT_RUNS }, ['defects', '--tree', String(spec.tree), '--note', String(spec.note), '--outputs', '-', '--zk-seed', String(spec.zkSeed), '--set', set,
+    '--index', String(spec.index), '--profile', String(spec.profile), '--seed-hex', seedHex], out, JSON.stringify(spec.outputs));
+  return readFileSync(out, 'utf8');
+}
 export function writeTree(p: Prover, tree: number, out: string): void {
   writeVia(p, ['tree', '--tree', String(tree)], out);
 }

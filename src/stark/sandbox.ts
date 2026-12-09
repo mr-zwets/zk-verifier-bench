@@ -6,7 +6,7 @@
 //                entry directory at /entry (the root and /dev are remounted read-only: no file can be
 //                written anywhere), an empty environment; no further user namespace can be
 //                made inside (`--disable-userns`, where this bubblewrap has it)
-//   node --permission --allow-fs-read=/entry --allow-worker
+//   node --permission --allow-fs-read=/entry --allow-worker --zero-fill-buffers
 //                no file read outside the entry directory, no file write, no child process, no native
 //                addon, no WASI, no inspector, no process.binding
 //   limits       V8 heap of the thread that runs entry code, resident memory of the process tree
@@ -179,7 +179,9 @@ export function runEncoder(entryDir: string, requests: EncodeRequest[], opts: Sa
     const inside = strict ? '/entry' : dir;
     // no --max-old-space-size: it would replace the worker's limit (see the header). The warning that
     // is switched off is the one Node prints for --allow-worker, once per thread, on stderr.
-    const nodeArgs = ['--permission', `--allow-fs-read=${inside}`, '--allow-worker', '--disable-warning=SecurityWarning', '--input-type=module', '-e', CHILD_SOURCE];
+    // --zero-fill-buffers: Buffer.allocUnsafe gives zeroes, not memory another thread of this process
+    // freed. The thread that holds the protocol nonce shares the process with the entry's worker.
+    const nodeArgs = ['--permission', `--allow-fs-read=${inside}`, '--allow-worker', '--zero-fill-buffers', '--disable-warning=SecurityWarning', '--input-type=module', '-e', CHILD_SOURCE];
     const kernelLimits = limitPrefix(limits);
     const bwrap = opts.bwrapPath ?? 'bwrap';
     const [cmd, ...args] = strict ? [bwrap, ...bwrapArgs(node, dir, canDisableUserns(bwrap, node, dir)), ...kernelLimits, '/node', ...nodeArgs] : [...kernelLimits, node, ...nodeArgs];

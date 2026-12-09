@@ -9,9 +9,9 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadEntry } from './entry.js';
-import { freshStatements } from './fresh.js';
+import { freshDefects, freshStatements } from './fresh.js';
 import { evaluateEntry } from './pipeline.js';
-import { defaultProverPath, openProver, proveStatement } from './prover.js';
+import { defaultProverPath, openProver, proveDefects, proveStatement } from './prover.js';
 import { loadReference } from './reference.js';
 import { deriveStatement, loadPublicSet, otherTreeStatement, packageDir, PKG, publicSeed } from './statements.js';
 import { loadBenchmark, StarkFailure } from './types.js';
@@ -34,6 +34,34 @@ test('the pinned prover reproduces a public vector and the other-tree vector byt
     const o = proveStatement(prover(threads), set, otherTreeStatement(), seedHex, join(tmp, `o-${threads}.json`));
     assert.equal(o, readFileSync(join(DIR, PKG.otherTreeVector(set)), 'utf8'));
   }
+});
+
+test('the pinned prover reproduces the defective proofs of a public statement byte for byte, at two thread counts', { skip }, () => {
+  const seedHex = publicSeed().toString('hex');
+  const set = 'Z128+cap=3';
+  for (const threads of [2, 5]) {
+    const d = proveDefects(prover(threads), set, deriveStatement(publicSeed(), 0), seedHex, join(tmp, `d-${threads}.json`));
+    assert.equal(d, readFileSync(join(DIR, PKG.defects(set)), 'utf8'));
+  }
+});
+
+test('defective proofs of a fresh statement: made once, cached, and a cache file that is not theirs is replaced', { skip }, async () => {
+  const entry = loadEntry(BAKED, b, { requireBoardDir: false });
+  const cache = join(tmp, 'cache-d');
+  const reference = await loadReference({ format: 'p3b-v1', vkPath: loadPublicSet(b, 'Z128+cap=5').vkPath });
+  const fresh = freshStatements(entry, b, prover(4), { count: 2, cache, reference });
+  const a = freshDefects(fresh, b, prover(4), reference, { cache });
+  assert.equal(a.cached, false);
+  assert.deepEqual([a.defects.honestProofSha256, a.defects.publicValues, a.defects.defects.length], [fresh.vectors[0]!.proofSha256, fresh.vectors[0]!.publicValues, 8]);
+  const text = readFileSync(a.file, 'utf8');
+  const again = freshDefects(fresh, b, prover(4), reference, { cache });
+  assert.equal(again.cached, true);
+  assert.deepEqual(again.defects, a.defects);
+  // the file of another statement in its place: dropped and made again
+  writeFileSync(a.file, readFileSync(join(DIR, PKG.defects('Z128+cap=5')), 'utf8'));
+  const healed = freshDefects(fresh, b, prover(4), reference, { cache });
+  assert.equal(healed.cached, false);
+  assert.equal(readFileSync(a.file, 'utf8'), text);
 });
 
 test('fresh proofs: two caches and two thread counts give the same files; the cache is used and checked', { skip }, async () => {

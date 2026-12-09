@@ -35,7 +35,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { missingRoundTerms, runCalculator, type CalcColumns } from './calc.js';
 import { ensureDeclaredSet } from './declared.js';
 import { entryFilesSha256, loadEntry, type LoadedEntry } from './entry.js';
-import { freshStatements } from './fresh.js';
+import { freshDefects, freshStatements } from './fresh.js';
 import type { ChainReport, GateReport } from './gates.js';
 import { evaluateEntry, type PipelineResult } from './pipeline.js';
 import { openProver, type Prover } from './prover.js';
@@ -44,6 +44,7 @@ import type { Isolation } from './sandbox.js';
 import { loadPublicSet } from './statements.js';
 import { gateFailure, type FamilyCount, type MalleablePush, type PartialCheck, type RejectReport } from './tamper.js';
 import { infrastructure, loadBenchmark, setInfo, StarkFailure, type Benchmark, type FailClass, type FailGate, type Finding, type StarkVector } from './types.js';
+import type { StarkDefects } from './vectors.js';
 
 // ---------------------------------------------------------------------------------------------
 // the two result files
@@ -100,7 +101,7 @@ export interface ScoreJson {
     standard: GateSummary;
     opcost: GateSummary;
     chain: GateSummary & { cases: number; byFamily: Record<string, FamilyCount> };
-    reject: GateSummary & { cases: number; byFamily: Record<string, FamilyCount>; fullRuns: string[]; referenceChecked: number; malleablePushes: MalleablePush[] };
+    reject: GateSummary & { cases: number; byFamily: Record<string, FamilyCount>; fullRuns: string[]; referenceChecked: number; defectiveProofs: number; malleablePushes: MalleablePush[] };
     security: GateSummary & { floor: number; label: 'calculated, not proved' };
   };
   partialCheckTransactions: PartialCheck[];
@@ -153,7 +154,7 @@ export interface ScoreOptions {
    * gate fixtures are built for statements of their own. A run with it can fail like any other. It
    * can never produce a score: on a pass nothing is written.
    */
-  testStatements?: { vectors: StarkVector[]; vkPath: string; otherTree?: StarkVector; otherSet?: StarkVector; fullRuns?: number };
+  testStatements?: { vectors: StarkVector[]; vkPath: string; otherTree?: StarkVector; otherSet?: StarkVector; defects?: StarkDefects; fullRuns?: number };
 }
 export interface ScoreOutcome {
   exitCode: 0 | 1 | 2;
@@ -277,7 +278,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         const d = await ensureDeclaredSet(benchmark, set, { prover: getProver, log, ...cacheRoot });
         if (d.generated) log(`declared set ${set}: generated (vk, calculator, ${benchmark.counts.public + 1} proofs)`);
       }
-      const pub = test ? { vectors: test.vectors, vkPath: test.vkPath, otherTree: test.otherTree ?? null, otherSet: test.otherSet ?? null, manifestSha256: 'test statements, not the package', kind: 'registered' as const } : loadPublicSet(benchmark, set, undefined, cacheRoot);
+      const pub = test ? { vectors: test.vectors, vkPath: test.vkPath, otherTree: test.otherTree ?? null, otherSet: test.otherSet ?? null, defects: test.defects ?? null, manifestSha256: 'test statements, not the package', kind: 'registered' as const } : loadPublicSet(benchmark, set, undefined, cacheRoot);
       versions.vectorManifest = pub.manifestSha256;
       setKind = pub.kind;
       const vkPath = pub.vkPath;
@@ -286,6 +287,9 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
       // the calculator first: it is quick, and a broken calculator should stop the run before the sweep
       const calc = runCalculator(benchmark, { vkPath, floor: plan.board.floor, zk: claims.zeroKnowledge });
 
+      // RULES §6: defective proofs of true statements. Those of public statement 0 come with the set;
+      // a full run adds those of the first fresh statement, which no entry can know in advance.
+      const defects: { name: string; file: StarkDefects }[] = pub.defects ? [{ name: 'public/00', file: pub.defects }] : [];
       const vectors: StarkVector[] = [], names: string[] = [];
       const add = (kind: string, v: StarkVector, width: number, n: number = v.index) => { vectors.push(v); names.push(`${kind}/${String(n).padStart(width, '0')}`); };
       let freshInfo = { seed: '', count: 0 }, promotion: ScoreJson['promotion'];
@@ -300,6 +304,10 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         const fresh = freshStatements(entry!, benchmark, prover, { reference, ...cacheOpt });
         log(`fresh statements: seed ${fresh.seedHex}, ${fresh.vectors.length} statements, ${fresh.proved} proved and ${fresh.cached} from the cache, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
         freshInfo = { seed: fresh.seedHex, count: fresh.vectors.length };
+        t0 = Date.now();
+        const fd = freshDefects(fresh, benchmark, prover, reference, cacheOpt);
+        log(`defective proofs of fresh statement 0: ${fd.defects.defects.length} (${fd.defects.defects.map((d) => d.kind).join(', ')}), ${fd.cached ? 'from the cache' : `made in ${((Date.now() - t0) / 1000).toFixed(1)} s`}`);
+        defects.push({ name: 'fresh/000', file: fd.defects });
         counts.fresh = fresh.vectors.length;
         // one public and one fresh statement first: they get the full tamper sweep (RULES §6)
         add('public', pub.vectors[0]!, 2);
@@ -323,6 +331,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         sandbox: { limits: benchmark.limits.encoder }, threads, names,
         reference: referenceConfig,
         foreign: [...(pub.otherTree ? [{ vector: pub.otherTree, kind: 'other-tree' as const }] : []), ...(pub.otherSet ? [{ vector: pub.otherSet, kind: 'other-set' as const }] : [])],
+        defects,
         fullRuns: fast ? 0 : (test?.fullRuns ?? 2),
         onProgress: (gate, done, total) => { if (Date.now() - last > 15_000) { last = Date.now(); log(`  G-${gate}: ${done} / ${total} cases`); } },
       });
@@ -368,7 +377,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
           standard: { passed: true },
           opcost: { passed: true },
           chain: { passed: true, cases: chain.cases, byFamily: chain.byFamily },
-          reject: { passed: true, cases: reject.cases, byFamily: reject.byFamily, fullRuns: reject.fullRuns, referenceChecked: reject.referenceChecked, malleablePushes: reject.malleablePushes },
+          reject: { passed: true, cases: reject.cases, byFamily: reject.byFamily, fullRuns: reject.fullRuns, referenceChecked: reject.referenceChecked, defectiveProofs: reject.defectiveProofs, malleablePushes: reject.malleablePushes },
           security: { passed: true, floor: plan.board.floor, label: 'calculated, not proved' },
         },
         partialCheckTransactions: [...chain.partialCheckTransactions, ...reject.partialCheckTransactions],

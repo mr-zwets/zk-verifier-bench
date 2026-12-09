@@ -1,7 +1,7 @@
 # STARK board: one page for an agent
 
 For an AI agent, or a person, who wants a smaller sound STARK verifier on Bitcoin Cash.
-The rules are `stark/RULES.md` (draft v1). Where the harness differs from them: `stark/DEVIATIONS.md`.
+The rules are `stark/RULES.md` (draft v2). Where the harness differs from them: `stark/DEVIATIONS.md`.
 
 ## The board
 
@@ -21,7 +21,8 @@ The rules are `stark/RULES.md` (draft v1). Where the harness differs from them: 
   (bubblewrap). Without bubblewrap set `STARK_SANDBOX=weak`: fine for your own entry, not for a
   maintainer run.
 - The full score needs the pinned prover. Build it from bch-zk-verifiers `stark/plonky3-batch/prover`
-  (`BENCH.md`, "Build") and set `STARK_PROVER=/abs/path/pq-stark-batch-prover`. `--fast` needs no prover.
+  (`BENCH.md`, "Build"; the commit is `prover.commit` in `stark/benchmark.json`) and set
+  `STARK_PROVER=/abs/path/pq-stark-batch-prover`. `--fast` needs no prover.
 
 ## The loop
 
@@ -74,8 +75,9 @@ The name is canonical: `Z128+cap=<c>`, then only the keys that differ from the d
 (rate 2^-12, 18 queries). The scorer prints the canonical form if yours is not.
 
 - On first use the scorer makes the set's vk and runs the calculator. Below 128 bits the run stops
-  there, in a second. Otherwise it proves the 24 public statements once (a rate-2^-12 proof takes
-  about 10 s and 9 GB) and caches them in `.cache/stark/sets/`. `--fast` then needs no prover.
+  there, in a second. Otherwise it proves the 24 public statements and the defective proofs of
+  statement 0 once (a rate-2^-12 proof takes about 10 s and 9 GB; the whole set about 6 minutes) and
+  caches them in `.cache/stark/sets/`. `--fast` then needs no prover.
 - Your script must be built for the set: its parameters are constants of the verifier. The vk of a
   declared set is `.cache/stark/sets/<hash>/<set>/vk/<set>.json`. The baseline's generator has been
   run on one fold shape only (one arity-8 fold, final polynomial 2^8).
@@ -91,7 +93,7 @@ The name is canonical: `Z128+cap=<c>`, then only the keys that differ from the d
 | G-standard | a transaction is not relayable: sizes, locking types (P2SH32, or bare up to 201 B), push-only, dust, fee below 1 sat/B |
 | G-opcost | an input passes its op-cost budget or hash-iteration limit |
 | G-chain | a dropped, added or swapped input, a foreign coin in the place of one of your inputs, or a part taken from another run, is accepted |
-| G-reject | a tampered proof, statement, output or unlocking bit is accepted; a pushed item one byte shorter or longer is accepted; two pushed items of the same length can change places; the encoder refuses a well-formed proof or hides a changed value |
+| G-reject | a tampered proof, statement, output or unlocking bit is accepted; a defective proof of a true statement is accepted (below); a pushed item one byte shorter or longer is accepted; two pushed items of the same length can change places; the encoder refuses a well-formed proof or hides a changed value |
 | G-security | the calculator gives fewer than 128 bits for your parameter set |
 
 A tamper counts as rejected only when a check of your script fails. The harness judges tampers on a VM
@@ -101,13 +103,22 @@ checking it first. If your script accepts a pushed item in two forms, list the p
 `malleablePushes` with the reason. Unlisted, it fails G-reject. Padding is counted, and all-zero pushes
 are reported.
 
+**Defective proofs.** A changed proof changes every challenge, so a script rejects it even without
+its algebra. The scorer therefore also gives your entry proofs of a true statement that the pinned
+prover made with one deviation and an otherwise honest run: one changed trace cell (three of them), a
+PoW witness that is not ground (one per site), a wrong folding challenge, a wrong batching challenge.
+Only one check rejects each: the constraint check at ζ, that PoW check, the comparison with the final
+polynomial, the reduced opening. `--fast` uses those of public statement 0; the full run adds those of
+your first fresh statement, which depend on your code. Your encoder must encode them like any proof.
+If your script accepts one, it does not make that check.
+
 **By the maintainer** (the row is declined or withdrawn, whatever its score):
 
-- **A removed check.** The gates do not show soundness. A changed proof changes every challenge, so
-  it is rejected even by a script that skips an algebraic check. No gate tests the constraint check
-  at ζ, any PoW check, the final-polynomial comparison, the fold and DEEP arithmetic, or a range
-  check (RULES §6). If your score drops because one of these is gone, you have not found a smaller
-  verifier: the entry is wrong.
+- **A removed check.** The gates do not show soundness. The defective proofs cover the whole
+  constraint check, each PoW check, the fold comparison and the reduced opening. They do not cover a
+  range check (NF lane < p, a sample < p, an inverse hint), ζ outside the trace domain, or one
+  constraint among many (RULES §6). If your score drops because one of these is gone, you have not
+  found a smaller verifier: the entry is wrong.
 - **An encoder that decides.** The encoder may reorder, expand and precompute (Merkle paths, inverse
   hints, partial sums the script then checks). It must not check anything on the script's behalf. A
   script that trusts a value because your encoder put it there is not a verifier.
@@ -131,8 +142,9 @@ are reported.
    transaction implies the statement, and name for every acceptance-affecting value the script
    location that fixes or checks it: each proof field, each parameter, the transcript order, lane
    ranges, each link between inputs, the binding of the outputs (CTX). A declared set adds the
-   batching margin, the PoW argument (the calculator counts your PoW bits; that the script checks them
-   is seen only at review) and a bound argument. A row without an owner table is declined, not
+   batching margin, the PoW argument (the calculator counts your PoW bits; a defective proof per site
+   tests that the script checks them; why they may be counted is argued in writing) and a bound
+   argument. A row without an owner table is declined, not
    repaired. Review also needs 100 more statements and the node check, both run by the maintainer.
 
 ## Submit

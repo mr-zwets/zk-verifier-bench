@@ -15,17 +15,25 @@
 // rules version, the same vector manifest, and the same fresh seed (which binds plan.json and every
 // code hash, RULES §2.1). Otherwise the export fails (exit 1) and names the stale entry: it never
 // drops or keeps a row silently. An entry directory with no score.json is not listed.
+//
+// The vector manifest of a declared set (RULES §2.3) is checked against the set's files when this
+// machine's cache holds them, and against stark/declared-sets.json (the maintainer's record) otherwise,
+// so a machine without a prover can export a committed row.
+//
+// `node-check.json` (pnpm stark:node-check) becomes the row's `nodeCheck` only when it was made for the
+// entry's files and score as they are now; otherwise the row says that no node check applies.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { starkReviewStatusOf, type StarkReviewStatus } from '../harness/review-status.js';
 import { entryFilesSha256, loadEntry } from './entry.js';
+import type { NodeCheckJson } from './node-check.js';
 import { freshPlan } from './fresh.js';
 import type { ScoreJson } from './score.js';
 import type { CalcColumns } from './calc.js';
 import { cacheDir } from './prover.js';
-import { checkManifest, declaredSetDir, packageDir } from './statements.js';
+import { checkManifest, declaredSetDir, packageDir, readDeclaredSetRecords } from './statements.js';
 import { arr, bool, hexStr, int, isObj, loadBenchmark, obj, parseBoard, SchemaError, STARK_DIR, str, type Benchmark, type Board } from './types.js';
 
 export const STARK_SECTION_SCHEMA = 'stark-results-v1';
@@ -83,7 +91,14 @@ export interface StarkRow {
   warnings: string[];
   zk: string;
   runs: { public: number; fresh: number; promotion: number; accepted: number };
-  tampers: { cases: number; rejected: number };
+  /** `defectiveProofs`: among the cases, proofs of a true statement that only one check rejects (RULES §6) */
+  tampers: { cases: number; rejected: number; defectiveProofs: number };
+  /**
+   * The stock-node run of `pnpm stark:node-check` (RULES §8 item 7), or null when there is none for the
+   * entry's files and score as they are now. It is about execution on a local regtest node: it says
+   * nothing about soundness, and op-cost agrees by acceptance only.
+   */
+  nodeCheck: { agreement: NodeCheckJson['agreement']; column: string; node: string; runs: number; tokenTwins: number; tampersRefused: number; harnessCommit: string } | null;
   partialCheckTransactions: number;
   versions: { rules: string; vectorManifest: string; harnessCommit: string; prover: string | null; node: string; libauth: string };
   /** repository paths, relative to the zk-verifier-bench root */
@@ -181,16 +196,39 @@ export function readScore(x: unknown, path: string): ScoreJson {
 }
 
 /** honest runs accepted, and the tamper cases of G-chain and G-reject with how many were rejected */
-function counts(s: ScoreJson): { accepted: number; cases: number; rejected: number } {
-  let accepted = 0, cases = 0, rejected = 0;
+function counts(s: ScoreJson): { accepted: number; cases: number; rejected: number; defectiveProofs: number } {
+  let accepted = 0, cases = 0, rejected = 0, defectiveProofs = 0;
   for (const gate of [s.gates.chain, s.gates.reject]) {
     for (const [family, c] of Object.entries(gate.byFamily)) {
       if (family === 'honest') { accepted = Math.max(accepted, c.accepted); continue; }
       cases += c.cases - c.skipped;
       rejected += c.rejected;
+      if (family.startsWith('proof:defect-')) defectiveProofs += c.cases - c.skipped;
     }
   }
-  return { accepted, cases, rejected };
+  return { accepted, cases, rejected, defectiveProofs };
+}
+
+/**
+ * The row's `nodeCheck` from the entry's node-check.json, or null with the reason. The file counts
+ * only for the files and the score it was made for (`score.entrySha256`, `score.score`) and for the
+ * rules of today; a file for anything else is not shown.
+ */
+export function nodeCheckOf(x: unknown, s: ScoreJson, entrySha256: string, rulesVersion: string): { nodeCheck: StarkRow['nodeCheck']; why?: string } {
+  if (x === undefined) return { nodeCheck: null };
+  const n = x as NodeCheckJson;
+  if (!isObj(x) || n.schema !== 'stark-node-check-v1' || !isObj(n.score) || !isObj(n.honest) || !isObj(n.rejections) || !isObj(n.node) || !isObj(n.versions)) return { nodeCheck: null, why: 'node-check.json is not a stark-node-check-v1 file' };
+  if (n.id !== s.id || n.board !== s.board) return { nodeCheck: null, why: `node-check.json names ${String(n.board)}/${String(n.id)}` };
+  if (n.score.entrySha256 !== entrySha256) return { nodeCheck: null, why: 'node-check.json was made for other files of the entry: run pnpm stark:node-check again' };
+  if (n.score.score !== s.score || n.score.runs !== s.statements.public + s.statements.fresh + s.statements.promotion) return { nodeCheck: null, why: 'node-check.json was made for another score.json: run pnpm stark:node-check again' };
+  if (n.versions.rules !== rulesVersion) return { nodeCheck: null, why: `node-check.json was made under rules ${String(n.versions.rules)}: run pnpm stark:node-check again` };
+  if (!['agrees', 'agrees on what was replayed', 'disagrees'].includes(n.agreement) || typeof n.column !== 'string') return { nodeCheck: null, why: 'node-check.json has no verdict' };
+  return { nodeCheck: {
+    agreement: n.agreement, column: n.column, node: str(n.node.version, 'node-check.json node.version'),
+    runs: int(n.honest.replayed, 'node-check.json honest.replayed'), tokenTwins: int(n.honest.tokenTwins, 'node-check.json honest.tokenTwins'),
+    tampersRefused: Math.min(int(n.rejections.policyRefused, 'node-check.json rejections.policyRefused'), int(n.rejections.blockRefused, 'node-check.json rejections.blockRefused')),
+    harnessCommit: str(n.versions.harnessCommit, 'node-check.json versions.harnessCommit'),
+  } };
 }
 
 /** Warnings a reader of the row needs next to the score. */
@@ -202,7 +240,7 @@ export function warningsOf(s: ScoreJson, status: StarkReviewStatus): string[] {
   return w;
 }
 
-export function rowOf(s: ScoreJson, status: StarkReviewStatus, board: Board, files: StarkRow['files']): Omit<StarkRow, 'rank' | 'unranked' | 'candidate'> {
+export function rowOf(s: ScoreJson, status: StarkReviewStatus, board: Board, files: StarkRow['files'], nodeCheck: StarkRow['nodeCheck'] = null): Omit<StarkRow, 'rank' | 'unranked' | 'candidate'> {
   const n = counts(s);
   return {
     id: s.id,
@@ -236,7 +274,8 @@ export function rowOf(s: ScoreJson, status: StarkReviewStatus, board: Board, fil
     warnings: warningsOf(s, status),
     zk: s.calc.zk,
     runs: { ...s.statements, accepted: n.accepted },
-    tampers: { cases: n.cases, rejected: n.rejected },
+    tampers: { cases: n.cases, rejected: n.rejected, defectiveProofs: n.defectiveProofs },
+    nodeCheck,
     partialCheckTransactions: s.partialCheckTransactions.length,
     versions: {
       rules: s.versions.rules,
@@ -324,14 +363,16 @@ export function readReferences(x: unknown, path = 'stark/references.json'): Star
 // reading the submission tree
 // ---------------------------------------------------------------------------------------------
 
-export interface Collected { boards: StarkBoard[]; stale: string[]; unscored: string[] }
+export interface Collected { boards: StarkBoard[]; stale: string[]; unscored: string[]; /** node-check.json files that were not used, with the reason */ notes: string[] }
 
 export function collect(benchmark: Benchmark, opts: { starkDir?: string; statuses?: Parameters<typeof starkReviewStatusOf>[2]; cacheRoot?: string } = {}): Collected {
   const starkDir = opts.starkDir ?? STARK_DIR;
   const root = join(starkDir, 'submission');
   const stale: string[] = [];
   const unscored: string[] = [];
+  const notes: string[] = [];
   const boards: StarkBoard[] = [];
+  const recorded = readDeclaredSetRecords(starkDir);
   const dirs = (d: string) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
   for (const boardId of dirs(root)) {
     const board = parseBoard(benchmark, boardId, `stark/submission/${boardId}`);
@@ -351,11 +392,16 @@ export function collect(benchmark: Benchmark, opts: { starkDir?: string; statuse
       let setDir = packageDir(benchmark, board.category, starkDir);
       const declared = s.set !== null && (s.setKind === 'declared' || (!Object.hasOwn(benchmark.sets, s.set)));
       if (declared) setDir = declaredSetDir(opts.cacheRoot ?? cacheDir(), benchmark.prover.srcSha256, s.set!);
-      if (declared && !existsSync(join(setDir, 'MANIFEST.sha256'))) why.push(`declared set ${s.set}: its vectors are not in the cache (${setDir}); make them with pnpm stark:vectors --declared '${s.set}'`);
-      else {
+      // the maintainer's record of the set's manifest, for this prover: used when the cache has no files
+      const record = declared && recorded[s.set!]?.proverSrcSha256 === benchmark.prover.srcSha256 ? recorded[s.set!]! : undefined;
+      if (declared && !existsSync(join(setDir, 'MANIFEST.sha256'))) {
+        if (!record) why.push(`declared set ${s.set}: its vectors are not in the cache (${setDir}) and stark/declared-sets.json has no record of it for the pinned prover; make them with pnpm stark:vectors --declared '${s.set}' --record`);
+        else if (s.versions.vectorManifest !== record.manifestSha256) why.push(`vector manifest ${s.versions.vectorManifest}, stark/declared-sets.json records ${record.manifestSha256} for ${s.set}`);
+      } else {
         const pkg = checkManifest(setDir);
         const manifest = pkg.manifestSha256;
         if (s.versions.vectorManifest !== manifest) why.push(`vector manifest ${s.versions.vectorManifest}, now ${manifest}`);
+        if (record && record.manifestSha256 !== manifest) why.push(`declared set ${s.set}: this machine's cache has manifest ${manifest}, stark/declared-sets.json records ${record.manifestSha256}`);
         const off = pkg.changed.length + pkg.missing.length + pkg.unlisted.length;
         if (off > 0) why.push(`${off} file(s) of the ${declared ? 'declared set' : 'statement package'} differ from its MANIFEST.sha256`);
       }
@@ -371,17 +417,22 @@ export function collect(benchmark: Benchmark, opts: { starkDir?: string; statuse
       if (!/^[0-9a-f]{40}$/.test(s.versions.harnessCommit)) why.push(`harness commit "${s.versions.harnessCommit}": a listed score needs a clean, committed harness`);
       if (why.length > 0) { stale.push(`${where}: ${why.join('; ')}`); continue; }
       const rel = (p: string) => relative(REPO_ROOT, p).split('\\').join('/');
+      const nodeFile = join(dir, 'node-check.json');
+      let nodeJson: unknown;
+      try { nodeJson = existsSync(nodeFile) ? JSON.parse(readFileSync(nodeFile, 'utf8')) : undefined; } catch { nodeJson = null; }
+      const node = nodeCheckOf(nodeJson, s, entrySha256, benchmark.rulesVersion);
+      if (node.why) notes.push(`${where}: ${node.why}`);
       rows.push(rowOf(s, effectiveStatus(starkReviewStatusOf(boardId, id, opts.statuses), entrySha256), board, {
         entry: rel(dir),
         score: rel(scoreFile),
         scoreSha256: sha256Hex(text),
         argument: existsSync(join(dir, 'ARGUMENT.md')) ? rel(join(dir, 'ARGUMENT.md')) : null,
         entrySha256,
-      }));
+      }, node.nodeCheck));
     }
     if (rows.length > 0) boards.push(buildBoard(benchmark, board, rows));
   }
-  return { boards, stale, unscored };
+  return { boards, stale, unscored, notes };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -421,8 +472,9 @@ async function main(argv: string[]): Promise<number> {
   }
   const outfile = rest[0] ?? 'results.json';
   const benchmark = loadBenchmark();
-  const { boards, stale, unscored } = collect(benchmark);
+  const { boards, stale, unscored, notes } = collect(benchmark);
   for (const u of unscored) console.error(`  not listed  ${u}`);
+  for (const n of notes) console.error(`  no node check shown  ${n}`);
   if (stale.length > 0) {
     console.error(`stark:export FAILED, ${outfile} left unchanged: a score.json could not be checked against the entry and its statements. Each line says why; score the entry again unless the line names another command:\n  ${stale.join('\n  ')}`);
     return 1;
@@ -431,7 +483,7 @@ async function main(argv: string[]): Promise<number> {
 
   for (const b of boards) {
     console.error(`${b.id}: ${b.entries.length} row(s), record ${b.record === null ? 'none (no reviewed row)' : `${b.record.id} ${b.record.score} B`}`);
-    for (const e of b.entries) console.error(`  ${String(e.rank ?? '-').padStart(2)}  ${e.id}  ${e.score} B  ${e.status.status}${e.candidate ? ' (candidate: not checked for soundness, cannot be the record)' : ''}${e.unranked ? ` (${e.unranked})` : ''}`);
+    for (const e of b.entries) console.error(`  ${String(e.rank ?? '-').padStart(2)}  ${e.id}  ${e.score} B  ${e.status.status}${e.candidate ? ' (candidate: not reviewed, cannot be the record)' : ''}${e.unranked ? ` (${e.unranked})` : ''}${e.nodeCheck ? `; node check: ${e.nodeCheck.agreement}` : '; no node check'}`);
   }
   if (check) {
     console.log(serialize(buildSection(benchmark, boards, references, 'check')));

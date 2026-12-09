@@ -12,7 +12,7 @@ This page is about Groth16 entries, except for the next section.
 The STARK board has its own rules and its own scorer, and a different recipe:
 an entry is one directory, and a pull request touches nothing else.
 
-- Rules: [stark/RULES.md](stark/RULES.md) (draft v1).
+- Rules: [stark/RULES.md](stark/RULES.md) (draft v2).
 - The whole loop on one page, for a person or an AI agent:
   [stark/AGENTS.md](stark/AGENTS.md). Copy the baseline entry, edit, score with
   `pnpm stark:score --fast <entry-dir>` and then `pnpm stark:score <entry-dir>`.

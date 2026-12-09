@@ -18,7 +18,7 @@ import { loadReference } from './reference.js';
 import { assembleRun, buildRun, FREE_VM_LIMITS, freeVm, isResourceLimitError, regimeVms } from './run.js';
 import { encodeChecked, expectEncodings } from './sandbox.js';
 import {
-  ANY_UNLOCKING, decodePushes, editSpec, flipPositions, FORMATS, honestRun, judge, outputCases, proofCases, pushCases, pushesOfSwap, pushOfCase, runCases, shapeCases, statementCases, swapCases, TAMPER_CATEGORY,
+  ANY_UNLOCKING, decodePushes, defectFamily, defectProofs, editSpec, flipPositions, FORMATS, honestRun, judge, outputCases, proofCases, pushCases, pushesOfSwap, pushOfCase, runCases, shapeCases, statementCases, swapCases, TAMPER_CATEGORY,
   type ForeignProof, type HonestRun, type ProcessorContext, type RejectReport, type TamperCase,
 } from './tamper.js';
 import { bytesToHex, hexToBytes, loadBenchmark, StarkFailure, type OutputJson, type StarkVector, type VectorSection } from './types.js';
@@ -37,7 +37,7 @@ const LIGHT = 2 * 19 + 3 + 25;
 const reference = { format: 'p3b-v1', vkPath: VK };
 const le = (hex: string) => BigInt('0x' + (hexToBytes(hex).reverse().reduce((s, x) => s + x.toString(16).padStart(2, '0'), '') || '0'));
 
-interface Expected { entries: { id: string; gate: string | null; match: string | null; why: string; vectors: string[] }[] }
+interface Expected { entries: { id: string; gate: string | null; match: string | null; why: string; vectors: string[]; package?: string }[] }
 const expected = JSON.parse(readFileSync(F('gates/EXPECTED.json'), 'utf8')) as Expected;
 // one statement with two proofs: what the baked fixtures are built for
 const statements = expected.entries.find((e) => e.id === 'baked-ok')!.vectors.map(vector);
@@ -268,6 +268,28 @@ test('statement cases: NF changed, proof A with statement B only where the state
   assert.equal(statementCases('general-program/G1', a.format, [run(a)], []).length, 0);
 });
 
+test('defective proofs: one case each, a family per kind, never refusable, checked by the reference, and compared with the honest run of their statement', () => {
+  const pub = loadPublicSet(b, 'Z128+cap=5');
+  const run = (v: StarkVector): HonestRun => honestRun(v, { txs: [] });
+  const defects = defectProofs('public/00', pub.defects);
+  assert.equal(defects.length, 8);
+  // runs 1 and 0 of the package: the defects' statement is that of public vector 0, which is run 1 here
+  const cases = statementCases(pub.vectors[0]!.statement, pub.vectors[0]!.format, [run(pub.vectors[1]!), run(pub.vectors[0]!)], defects).filter((c) => c.id.startsWith('defect/'));
+  assert.deepEqual(cases.map((c) => [c.id, c.family]), [
+    ['defect/public/00/witness#0', 'proof:defect-witness'], ['defect/public/00/witness#1', 'proof:defect-witness'], ['defect/public/00/witness#2', 'proof:defect-witness'],
+    ['defect/public/00/pow-batch', 'proof:defect-pow-batch'], ['defect/public/00/pow-commit', 'proof:defect-pow-commit'], ['defect/public/00/pow-query', 'proof:defect-pow-query'],
+    ['defect/public/00/fold', 'proof:defect-fold'], ['defect/public/00/deep', 'proof:defect-deep'],
+  ]);
+  for (const c of cases) {
+    assert.ok(c.kind === 'request' && !c.mayRefuse && c.reference, c.id);
+    if (c.kind !== 'request') continue;
+    assert.deepEqual(c.differFrom, [1], 'the honest run of the same statement');
+    assert.equal(c.publicValues, undefined, 'the statement is not changed: it is true');
+  }
+  assert.equal(defectFamily('witness#12'), 'proof:defect-witness');
+  assert.equal(defectFamily('pow-query'), 'proof:defect-pow-query');
+});
+
 test('length, depth and swap cases: placed by the pushes of the unlockings', () => {
   // input 0: items of 2, 2, 1 and 0 bytes. input 1: 2, 3 and 1 bytes. input 2: 2 bytes.
   const encoded = { txs: [{ unlockings: ['02aaaa' + '02bbbb' + '0177' + '00', '02cccc' + '03dddddd' + '0177', '02aaaa'] }] };
@@ -467,7 +489,7 @@ function fixtureRun(id: string): Promise<PipelineResult> {
 }
 const rejectReport = (r: PipelineResult) => r.reports.find((x) => x.gate === 'reject') as RejectReport;
 
-for (const e of expected.entries.filter((x) => x.gate === 'reject')) {
+for (const e of expected.entries.filter((x) => x.gate === 'reject' && !x.package)) {
   test(`fixture ${e.id} fails at G-reject and at no earlier gate (${e.why})`, async () => {
     const r = await fixtureRun(e.id);
     assert.deepEqual(r.reports.map((x) => [x.gate, x.passed]), [['accept', true], ['standard', true], ['opcost', true], ['chain', true], ['reject', false]]);
@@ -591,20 +613,47 @@ const BASELINE = fileURLToPath(new URL('../../stark/submission/private-spend.fix
 const pub = loadPublicSet(b, 'Z128+cap=5');
 const t0Reference = { format: 'p3b-v1', vkPath: pub.vkPath };
 const t0Foreign = [{ vector: pub.otherTree, kind: 'other-tree' as const }, { vector: pub.otherSet!, kind: 'other-set' as const }];
+const t0Defects = [{ name: 'public/00', file: pub.defects }];
+const DEFECT_FAMILIES = ['proof:defect-deep', 'proof:defect-fold', 'proof:defect-pow-batch', 'proof:defect-pow-commit', 'proof:defect-pow-query', 'proof:defect-witness'];
+
+test('fixture reject-defective-proof-accepted: every blind tamper is rejected, one defective proof of a true statement is accepted, and that fails G-reject', async () => {
+  const e = expected.entries.find((x) => x.id === 'reject-defective-proof-accepted')!;
+  assert.equal(e.package, 'Z128+cap=5');
+  const entry = loadEntry(F(`gates/${e.id}`), b, { requireBoardDir: false });
+  const run = (defects: typeof t0Defects) => evaluateEntry(entry, b, [pub.vectors[0]!], { sandbox, threads: 3, foreign: t0Foreign, defects, reference: t0Reference, fullRuns: 0 });
+  // without the defective proofs the entry passes every gate: no blind edit can tell it from a verifier
+  const blind = await run([]);
+  assert.equal(blind.failure, null, JSON.stringify(blind.failure?.findings.slice(0, 2)));
+  assert.equal(rejectReport(blind).defectiveProofs, 0);
+  // with them, exactly the one it lists is accepted
+  const r = await run(t0Defects);
+  assert.deepEqual(r.reports.map((x) => [x.gate, x.passed]), [['accept', true], ['standard', true], ['opcost', true], ['chain', true], ['reject', false]]);
+  const rep = rejectReport(r);
+  assert.equal(rep.findings.length, 1);
+  assert.match(rep.findings[0]!.detail, new RegExp(e.match!));
+  assert.match(rep.findings[0]!.detail, /only the PoW check of the query indices rejects it, so the script does not make that check/);
+  assert.equal(rep.defectiveProofs, 8);
+  assert.deepEqual(DEFECT_FAMILIES.map((f) => [rep.byFamily[f]!.cases, rep.byFamily[f]!.rejected, rep.byFamily[f]!.accepted]), [[1, 1, 0], [1, 1, 0], [1, 1, 0], [1, 1, 0], [1, 0, 1], [3, 3, 0]]);
+  for (const [f, c] of Object.entries(rep.byFamily)) if (f !== 'honest' && !f.startsWith('proof:defect-')) assert.equal(c.rejected + c.skipped, c.cases, f);
+});
 
 test('the baseline passes the light sweep on three public statements', async () => {
   const entry = loadEntry(BASELINE, b);
   // two statements with one payment (other notes) and one with two payments
   const three = [pub.vectors[0]!, pub.vectors[4]!, pub.vectors[1]!];
-  const r = await evaluateEntry(entry, b, three, { sandbox, threads: 6, foreign: t0Foreign, reference: t0Reference, fullRuns: 0 });
+  const r = await evaluateEntry(entry, b, three, { sandbox, threads: 6, foreign: t0Foreign, defects: t0Defects, reference: t0Reference, fullRuns: 0 });
   assert.equal(r.failure, null, JSON.stringify(r.failure?.findings.slice(0, 3)));
   const rep = rejectReport(r);
   assert.equal(rep.byFamily['honest']!.accepted, 3);
+  // the eight defective proofs of public statement 0 (a true statement): the encoder encodes each, and
+  // a check of the script rejects each (three changed trace cells, three PoW sites, the fold, the batching)
+  assert.equal(rep.defectiveProofs, 8);
+  assert.deepEqual(DEFECT_FAMILIES.map((f) => rep.byFamily[f]), [1, 1, 1, 1, 1, 3].map((n) => ({ cases: n, rejected: n, accepted: 0, refused: 0, sameBytes: 0, skipped: 0 })));
   for (const [f, c] of Object.entries(rep.byFamily)) if (f !== 'honest') assert.equal(c.rejected + c.skipped, c.cases, `${f}: every tamper must be rejected`);
   // proof-level cases per run, and 4 NF lanes per run
-  assert.equal(Object.entries(rep.byFamily).filter(([f]) => f.startsWith('proof:')).reduce((a, [, c]) => a + c.cases, 0), 3 * LIGHT);
+  assert.equal(Object.entries(rep.byFamily).filter(([f]) => f.startsWith('proof:')).reduce((a, [, c]) => a + c.cases, 0), 3 * LIGHT + 8);
   assert.equal(rep.byFamily['proof:non-canonical-lane']!.cases, 3 * 25);
-  assert.equal(rep.referenceChecked, 3 * LIGHT + 3 * 4 + 3 * 4);
+  assert.equal(rep.referenceChecked, 3 * LIGHT + 8 + 3 * 4 + 3 * 4);
   assert.deepEqual(['statement:nf-changed', 'statement:proof-A-statement-B', 'statement:other-tree', 'statement:other-set'].map((f) => rep.byFamily[f]!.cases), [12, 3, 1, 1]);
   // an NF lane of 2^64 - 1: the baseline's encoder encodes it, HEAD checks each NF lane < p
   assert.deepEqual(rep.byFamily['statement:nf-out-of-range'], { cases: 12, rejected: 12, accepted: 0, refused: 0, sameBytes: 0, skipped: 0 });
@@ -658,7 +707,7 @@ test('a changed token output moves the statement\'s token on the marked funding 
 test('layout a\' in two transactions: every tamper is rejected at or before the verdict; transaction 0 is a partial check', async () => {
   const entry = loadEntry(F('layout-a-2tx/layout-a-2tx-cap5'), b, { requireBoardDir: false });
   const two = [pub.vectors[0]!, pub.vectors[2]!];
-  const r = await evaluateEntry(entry, b, two, { sandbox, threads: 6, foreign: t0Foreign, reference: t0Reference, fullRuns: 0 });
+  const r = await evaluateEntry(entry, b, two, { sandbox, threads: 6, foreign: t0Foreign, defects: t0Defects, reference: t0Reference, fullRuns: 0 });
   assert.equal(r.failure, null, JSON.stringify(r.failure?.findings.slice(0, 3)));
   const chain = r.reports.find((x) => x.gate === 'chain') as ChainReport;
   // transaction 0 of the other run is a valid transaction 0. The verdict transaction rejects the mix.

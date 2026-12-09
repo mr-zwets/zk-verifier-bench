@@ -1,4 +1,4 @@
-# STARK leaderboard rules (draft v1, 2026-12-09)
+# STARK leaderboard rules (draft v2, 2026-12-09)
 
 **Goal: the smallest sound STARK verifier on Bitcoin Cash.**
 
@@ -54,10 +54,11 @@ Only boards with at least one entry are shown. At opening that is
 - **Outputs.** The verdict transaction's outputs are exactly the statement's outputs. Statements cycle
   through four output profiles (one payment; two payments; payment plus P2SH32; payment plus a token
   output), so the CTX code must handle the general serialization.
-- **Public set:** 24 statements with proofs, committed with a SHA-256 manifest (for a declared set, §2.3, made by the scorer with the pinned prover and cached with a manifest).
+- **Public set:** 24 statements with proofs, committed with a SHA-256 manifest (for a declared set, §2.3, made by the scorer with the pinned prover and cached with a manifest). With them: eight defective proofs of statement 0 (§6).
 - **Fresh set:** 16 statements generated locally by the pinned prover from
   `seed = SHA-256("stark-fresh-v1" ‖ rules version ‖ SHA-256(plan.json) ‖ sorted code hashes)`.
-  Changing the code changes the seed, so an entry cannot contain its own fresh proofs.
+  Changing the code changes the seed, so an entry cannot contain its own fresh proofs, nor a list of
+  the defective proofs of its first fresh statement (§6).
   Any free change (a space in `plan.json`, one sat of fee, an equivalent opcode) also re-draws them, at
   the cost of 16 proofs. So an entrant can pick among draws. The fresh set stops baked proofs; it does
   not stop picking.
@@ -94,8 +95,13 @@ budget). For any other shape the entrant brings the script and its argument. The
 no rules change, when both hold:
 1. the pinned calculator gives at least the board's floor (128 bits), with every round term shown
    (bits and theorem per round), and
-2. the vectors regenerate with the pinned prover: the scorer makes the set's vk and its 24 public
-   proofs itself, once, and caches them (`<cache>/sets/`). Each proof must pass the reference verifier.
+2. the vectors regenerate with the pinned prover: the scorer makes the set's vk, its 24 public
+   proofs and the defective proofs of statement 0 itself, once, and caches them (`<cache>/sets/`).
+   Each proof must pass the reference verifier, and each defective proof must fail it.
+
+For a declared set that a committed row uses, the maintainer records the hash of the set's manifest in
+`stark/declared-sets.json` (`pnpm stark:vectors --declared <set> --record`). The export then checks a
+row on a machine that has no prover and no cache.
 
 - The name is canonical: `Z128+cap=<c>`, then only the keys that differ from Z128's defaults, in the
   order `lb, lf, arity, q, qpow, cpow, bpow`. Example: `Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28`.
@@ -108,15 +114,17 @@ no rules change, when both hold:
 - The calculator's figures are "calculated, not proved". A declared set changes what the written
   argument must cover (batching margin, PoW argument, bound argument). That is checked at review (§8),
   as for any entry.
-- The calculator counts the PoW bits of the set. That the Script checks them is *(review)*: no gate can
-  test it (§6, "What the gates do not show"). In a set such as the example above, 23 to 28 of the 128
-  bits of the query and batch rounds are PoW.
+- The calculator counts the PoW bits of the set. In a set such as the example above, 23 to 28 of the
+  128 bits of the query and batch rounds are PoW. That the Script checks each site is tested by a
+  defective proof per site (§6, a witness that is not ground); a site with 0 bits has no such case.
+  The written PoW argument stays *(review)*.
 - The 100-bit boards have no M1 set or family yet.
 
 ## 3. Entry
 
 One directory, `stark/submission/<category>.<tier>.<regime>.<floor>/<id>/`. At most 64 files and 8 MB,
-not counting the result files below. No symlinks.
+not counting the result files below. No symlinks and no hidden files (a name that starts with a dot):
+the loader and triage both refuse them.
 
 A PR may touch only its own entry directory. A PR must not add, change or remove `score.json`,
 `fail.json` or `node-check.json` (the result files): only a maintainer run writes them, and the export
@@ -209,6 +217,20 @@ tamper that is only stopped there was not rejected by a check and fails the gate
   change the residue mod p. Full sweep on two runs; first and last unit of every section on the rest.
 - *Statement level:* NF changed; an NF lane that is not below p; a valid proof for another tree; a
   valid proof for another set or cap; proof A with statement B.
+- *Defective proofs:* proofs of a **true** statement that the pinned prover makes with one deviation
+  and an otherwise honest run, so that the transcript is consistent and one check rejects each:
+
+  | kind | the prover's deviation | the check that must reject it |
+  |---|---|---|
+  | `witness` (three trace cells) | one cell of the trace + 1; the public values stay | the constraint check at ζ |
+  | `pow-batch`, `pow-commit`, `pow-query` | a PoW witness that does not meet the difficulty | the PoW check of that site |
+  | `fold` | folds with β + 1 | the folded value against the final polynomial |
+  | `deep` | batches the openings with α + 1 | the reduced opening against the committed codeword |
+
+  They are made for public statement 0 (with the set) and, in a full run, for the first fresh
+  statement. The prover writes them only if Plonky3's own verifier rejects each one; the harness uses
+  them only if the reference verifier rejects each one for the reason named. An entry that accepts one
+  fails the gate. No false statement is proved anywhere.
 - *Transaction level:* verdict outputs changed (value, recipient, extra output, token); bit flips in
   every unlocking push; every pushed item one byte shorter and one byte longer; one more item under
   each input's stack; two pushed items of the same length exchanged (inside one input, and between two
@@ -230,32 +252,34 @@ required.
 
 **G-security.** §7.
 
-**What the gates do not show.** A mutated proof changes the Fiat–Shamir challenges, so it is rejected
-even by a script that skips an algebraic check. Removing a check can therefore pass every gate. An
-encoder written to deceive (for example one that verifies the proof itself and emits a rejecting
-encoding for anything else) can also defeat the tamper tests. The gates catch mistakes and baked
-proofs. They do not establish soundness. Whether the script, not the encoder, checks every value is
-*(review)*: that is why §8 keeps the record for reviewed rows.
+**What the gates do not show.** The gates catch mistakes, baked proofs and a removed check of the
+kinds below. They do not establish soundness. Whether the script, not the encoder, checks every value
+is *(review)*: that is why §8 keeps the record for reviewed rows.
 
-Concretely (the table per check is `DEVIATIONS.md` §21.1). Every tamper is a blind edit of a valid
-proof. A script that keeps the transcript, the Merkle paths, the binding of the outputs (CTX) and the
-pin of its inputs rejects every one of them. No tamper is rejected only by:
-- the constraint check at ζ (the AIR identity, the quotient recomposition);
-- a PoW check, at any site (the PoW bit counts are in the transcript's domain separators, so a valid
-  proof ground to fewer bits is rejected by the transcript, not by the PoW check: measured);
-- the evaluation of the final polynomial and its comparison with the folded value, and the fold and
-  DEEP arithmetic of a query, as long as the openings are still authenticated;
-- a range check (NF lane < p, challenge sample < p, inverse hints), or a check that ζ is outside the
-  trace domain.
-A script without these is not a verifier and passes every gate. For the baseline it would be about
-19 kB smaller (*estimate*: the two CODE inputs; nothing of the kind was built).
+A blind edit of a valid proof changes the Fiat–Shamir challenges. A script that keeps the transcript,
+the Merkle paths, the binding of the outputs (CTX) and the pin of its inputs rejects every blind edit,
+with or without its algebra. The defective proofs are there for that: their transcript is consistent.
+What they cover and what they leave (the table per check is `DEVIATIONS.md` §24.3):
 
-The encoder is the larger hole. The encoder rule compares a tampered encoding with the honest one and
-nothing more. An entry whose encoder checks the proof itself, and whose script checks the outputs and
-one value that the encoder sets (a flag, or a tag over a constant of the script), rejects every tamper
-of every family and accepts every honest and fresh statement, at a few hundred bytes (*estimate*; not
-built). No test that only sees the entry's own encodings can tell it from a verifier. Such rows are
-candidates until they are reviewed, and a row without an owner table is declined (§8).
+| check of a verifier | a case that only this check rejects |
+|---|---|
+| the constraint check at ζ | yes: `witness`, three cells per statement |
+| each PoW check | yes: one per site that has bits |
+| the folded value against the final polynomial | yes: `fold` |
+| the reduced opening (DEEP and batching arithmetic) | yes: `deep` |
+| one constraint among many (a DAG that is not the whole AIR) | only if a changed cell violates nothing else: three cells violate 9 or 10 of the base constraints each |
+| a range check (NF lane < p, challenge sample < p, inverse hints), ζ outside the trace domain, unreduced-lane arithmetic | no |
+
+So a script that drops the whole constraint check, a PoW check or the fold comparison now fails
+G-reject. A script that drops a few constraints or a range check can still pass every gate.
+
+The encoder is the hole no gate closes. The encoder rule compares a tampered encoding with the honest
+one and nothing more. An entry whose encoder checks the proof itself, and whose script checks the
+outputs and one value that the encoder sets (a flag, or a tag over a constant of the script), rejects
+every tamper and every defective proof and accepts every honest and fresh statement, at a few hundred
+bytes (*estimate*; not built). No test that only sees the entry's own encodings can tell it from a
+verifier. Such rows are candidates until they are reviewed, and a row without an owner table is
+declined (§8).
 
 ## 7. Security calculator
 
@@ -325,8 +349,9 @@ nothing more; the board's `record` is null or a reviewed row.
    searched for.
 7. The promotion set passes, and a stock BCHN run (`testmempoolaccept` and block connect) agrees
    with libauth on verdicts and bytes. This runs on the maintainer's machine. *(review)*: the BCHN run
-   is `pnpm stark:node-check` (`DEVIATIONS.md` §22). BCHN reports no per-input op-cost, so op-cost
-   agrees by acceptance only. A statement that pays a token runs on the node with the rig's token
+   is `pnpm stark:node-check` (`DEVIATIONS.md` §22); the export shows its result in the row
+   (`nodeCheck`) only when it was made for the entry's files and score as they are. BCHN reports no
+   per-input op-cost, so op-cost agrees by acceptance only. A statement that pays a token runs on the node with the rig's token
    category and a proof of its own, so its sizes are compared and its op-cost is not. The maintainer
    picks the block hash of the promotion salt by hand.
 
@@ -356,7 +381,7 @@ Bounding the work:
   M1 row becomes the baseline entry, and the four Track 5 test rows become unranked reference rows.
 - Columns: board, bytes, transactions, inputs, worst-input op-cost %, hash iterations, all-zero pushes,
   malleable bytes, bits, round terms, regime, rests-on, strict digest, preprint sensitivity, quantum
-  figure, zero knowledge, status, set (registered or declared), vector manifest, rules version, and
+  figure, zero knowledge, status, node check, set (registered or declared), vector manifest, rules version, and
   warnings (for example "the size depends on the proof": the score is then the largest of the sampled
   runs, not a bound).
 - Failed runs and history are public *(not exported yet; the maintainer publishes them by hand)*.
@@ -375,15 +400,17 @@ Bounding the work:
 
 1. Triage (task 16) is a local command, `pnpm stark:triage`; no hosted CI is configured, so closing a
    failed PR and the per-account PR limit are done by hand. The BCHN run (task 15) is built for plans
-   of one transaction without a baked token category; its result is not in the export or on the site
-   yet.
+   of one transaction without a baked token category.
 2. No row is reviewed. The baseline lacks an independent reviewer, the promotion set and a bound on
    per-input op-cost (measured 90.40 to 91.02 % of the budget). Its BCHN run agrees on the 40 runs of
    its score (`DEVIATIONS.md` §22); the promotion set, once it exists, needs the run again.
 3. G1 needs the maintainer's approval before any vector work.
 4. Prover determinism is checked at 1, 3, 4 and 6 threads on one machine and one compiler, not across
    compilers.
-5. No vector exists that only one algebraic check rejects (§6, "What the gates do not show"). The
-   pinned prover could make such vectors (a witness that does not satisfy the relation; a PoW witness
-   that is not ground). That is a prover change and a decision for the maintainer: such a vector is
-   accepted by exactly the scripts that lack the check (`DEVIATIONS.md` §21.2).
+5. The defective proofs (§6) were added on 2026-12-09 without a maintainer decision; the earlier text
+   left them to the maintainer because such a proof is accepted by exactly the scripts that lack the
+   check. They are proofs of true statements, both verifiers the harness has reject them, and the two
+   entries reject them (`DEVIATIONS.md` §24). The maintainer should confirm them, and the two other
+   rules changes of that day: the foreign-coin case of G-chain and the rules version `draft-v2`.
+6. No case exists for a range check, for ζ inside the trace domain, or for one constraint among many
+   (§6). The encoder-side hole has no test at all.

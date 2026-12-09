@@ -1,6 +1,6 @@
 {
   "schema": "stark-benchmark-v1",
-  "rulesVersion": "draft-v1-2026-12-09",
+  "rulesVersion": "draft-v2-2026-12-09",
   "note": "Machine-readable form of stark/RULES.md §1, §2 and §5. The rules text wins where they disagree. Every figure is a proposal until the rules leave draft.",
 
   "categories": {
@@ -100,15 +100,15 @@
   "powCapBitsPerSite": 28,
 
   "prover": {
-    "note": "The pinned prover of the fixed-proof tier (HARNESS-CHANGES tasks 1-3). srcSha256 is what the harness requires of a binary (`pq-stark-batch-prover version`). The binary hash is the reference build only: another compiler gives another file. `commit` is on branch wip/stark-bench-data of bch-zk-verifiers, not on main yet.",
+    "note": "The pinned prover of the fixed-proof tier (HARNESS-CHANGES tasks 1-3). srcSha256 is what the harness requires of a binary (`pq-stark-batch-prover version`). The binary hash is the build that made the committed vectors: a plain `cargo build --release --offline --locked` (it holds local paths, so another machine or compiler gives another file; the vendored build of BENCH.md was not repeated for these sources). `commit` is on branch wip/stark-candidate of bch-zk-verifiers, not on main yet. These sources add the `defects` command (RULES §6); `stmt` writes the same proofs as the sources of commit 9dd83a6 (srcSha256 365def02…).",
     "crate": "pq-stark-batch-prover",
     "version": "0.1.0",
     "plonky3": "0d803737b681774186cd283b1fd2d8e493655c82",
-    "srcSha256": "365def0228d5d585afb05db486381cd639d3c3a8953c632f523a8fb0305dab35",
+    "srcSha256": "4682cae807bac8b62f025139575a176ffa9643f58bb00482046175134e9a752e",
     "repo": "bch-zk-verifiers",
     "path": "stark/plonky3-batch/prover",
-    "commit": "9dd83a6",
-    "referenceBinarySha256": "811e5af0ddd8e8a2171a46a66ee782652d093f372b72f85625f666e96115a60a"
+    "commit": "f9eff49",
+    "referenceBinarySha256": "7eb54c77d248ca7396547125220e9734f190e7b965ce448af84bdb06ab738c36"
   },
 
   "calc": { "script": "calc/stark_bits.py", "version": "1.0.0" },

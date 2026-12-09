@@ -65,7 +65,7 @@ import { encodeChecked, expectEncodings, runEncoder } from './sandbox.js';
 import type { ScoreJson, ScoreRun } from './score.js';
 import { deriveStatement, loadPublicSet, publicSeed, validateProvedVector, type StatementSpec } from './statements.js';
 import {
-  editSpec, judge, outputCases, proofCases, pushCases, shapeCases, statementCases, swapCases, tamperRequest,
+  defectProofs, editSpec, judge, outputCases, proofCases, pushCases, shapeCases, statementCases, swapCases, tamperRequest,
   type ForeignProof, type HonestRun, type TamperCase,
 } from './tamper.js';
 import { bytesToHex, infrastructure, loadBenchmark, setInfo, StarkFailure, type Benchmark, type EncodeRequest, type StarkVector } from './types.js';
@@ -522,6 +522,8 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
       const foreign: ForeignProof[] = [
         { name: `${pub.otherTree.set}#other-tree`, kind: 'other-tree', request: requestOf(pub.otherTree) },
         ...(pub.otherSet ? [{ name: `${pub.otherSet.set}#${pub.otherSet.index}`, kind: 'other-set' as const, request: requestOf(pub.otherSet) }] : []),
+        // the defective proofs of public statement 0 (RULES §6): the node must refuse them as the scorer does
+        ...defectProofs('public/00', pub.defects),
       ];
       const all: TamperCase[] = [];
       pick.forEach((x, r) => {

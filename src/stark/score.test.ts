@@ -21,9 +21,16 @@ const b = loadBenchmark();
 const F = (p: string) => fileURLToPath(new URL(`./fixtures/${p}`, import.meta.url));
 const BASELINE = fileURLToPath(new URL('../../stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5', import.meta.url));
 const VK = fileURLToPath(new URL('../../stark/statements/private-spend/vk/Z128+cap=5.json', import.meta.url));
-interface Expected { entries: { id: string; gate: string | null; match: string | null; why: string; vectors: string[] }[] }
+interface Expected { entries: { id: string; gate: string | null; match: string | null; why: string; vectors: string[]; package?: string }[] }
 const expected = JSON.parse(readFileSync(F('gates/EXPECTED.json'), 'utf8')) as Expected;
 const vector = (name: string): StarkVector => loadVector(F(`layout-a/vectors/${name}.json`));
+/** the statements a fixture runs on: two fixture vectors, or public statement 00 of the package with its defective proofs */
+const statementsOf = (id: string): NonNullable<ScoreOptions['testStatements']> => {
+  const e = expected.entries.find((x) => x.id === id)!;
+  if (!e.package) return { vectors: e.vectors.map(vector), vkPath: VK, fullRuns: 0 };
+  const pub = loadPublicSet(b, e.package);
+  return { vectors: [pub.vectors[0]!], vkPath: pub.vkPath, defects: pub.defects, fullRuns: 0 };
+};
 
 const tmp = mkdtempSync(join(tmpdir(), 'stark-score-test-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -33,7 +40,7 @@ const filesOf = (dir: string) => (existsSync(dir) ? readdirSync(dir).sort() : []
 const fixtureRun = (id: string, extra: Partial<ScoreOptions> = {}): ScoreOptions => ({
   entryDir: F(`gates/${id}`), fixture: true, threads: 2,
   // the light sweep, as in tamper.test.ts: it finds what every G-reject fixture does wrong
-  testStatements: { vectors: expected.entries.find((e) => e.id === id)!.vectors.map(vector), vkPath: VK, fullRuns: 0 },
+  testStatements: statementsOf(id),
   ...extra,
 });
 

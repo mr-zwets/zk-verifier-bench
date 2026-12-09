@@ -12,7 +12,9 @@
 // need. RULES §6 names this kind of entry ("baked proofs") as what the fresh statements are for.
 //
 // The output is deterministic. It depends on two vectors of fixtures/layout-a (the same statement,
-// two proofs) for the baked hashes and the statement's outputs.
+// two proofs) for the baked hashes and the statement's outputs. One entry,
+// `reject-defective-proof-accepted`, is built for public statement 00 of the statement package (set
+// Z128+cap=5) and one of its defective proofs: run `pnpm stark:vectors` first when the package changes.
 import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -34,6 +36,15 @@ const VECTORS = ['m1-s7-0-Z128_cap5', 'm1-x0-seed2-Z128_cap5'];
 const TWO_STATEMENTS = ['m1-s7-0-Z128_cap5', 'm1-x0-p1-Z128_cap5'];
 const vectors = VECTORS.map((n) => JSON.parse(readFileSync(join(here, '../layout-a/vectors', n + '.json'), 'utf8')));
 const out0 = vectors[0].outputs[0];
+// public statement 00 of the package and its defective proofs (RULES §6): a true statement, proofs
+// that the reference verifier rejects for one reason each
+const PKG_SET = 'Z128+cap=5';
+const pkgDir = join(here, '../../../../stark/statements/private-spend/vectors', PKG_SET);
+const pkg0 = JSON.parse(readFileSync(join(pkgDir, '00.json'), 'utf8'));
+const pkgDefects = JSON.parse(readFileSync(join(pkgDir, 'defects.json'), 'utf8'));
+const WEAK = 'pow-query';
+const weakProof = pkgDefects.defects.find((d) => d.kind === WEAK);
+if (pkg0.outputs.length !== 1 || pkg0.outputs[0].token || pkgDefects.honestProofSha256 !== pkg0.proofSha256 || !weakProof) throw new Error('the defect fixture needs public statement 00 with one plain output and its defects file');
 if (vectors.some((v) => JSON.stringify(v.outputs) !== JSON.stringify(vectors[0].outputs) || v.outputs.length !== 1 || v.outputs[0].token)) throw new Error('the baked fixtures need two vectors with the same single plain output');
 
 // ---- opcodes ----
@@ -122,19 +133,22 @@ const shapeEncoder = `${HEAD}export function encode({outputs}) {
 // ---- the baked script: one input, the statement's single output, a proof hash from a list of two ----
 const u64le = (x) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(x)); return b; };
 const bakedHash = (v, mask) => { const p = Buffer.from(v.proofHex, 'hex'); if (mask) p.fill(0, mask[0], mask[1]); return sha256(Buffer.concat([p, ...v.publicValues.map(u64le)])); };
-const bakedScript = (hashes, junk, outputs = true, pre = []) => [
+const bakedScript = (hashes, junk, outputs = true, pre = [], out = out0) => [
   OP.TXINPUTCOUNT, OP._1, OP.NUMEQUALVERIFY,
   ...pre,                                         // what is done with the pushed item(s) before the comparison
   OP.DUP, push(hashes[0]), OP.EQUAL, OP.SWAP, push(hashes[1]), OP.EQUAL, OP.BOOLOR, ...(outputs ? [OP.VERIFY] : []),
   ...(junk ? [OP.DROP] : []),                     // the first pushed item is never looked at
-  ...(outputs ? bakedOutputs : []),
+  ...(outputs ? bakedOutputs(out) : []),
 ].join('');
-const bakedOutputs = [
+const bakedOutputs = (out) => [
   OP.TXOUTPUTCOUNT, OP._1, OP.NUMEQUALVERIFY,
-  OP._0, OP.OUTPUTVALUE, num(out0.valueSatoshis), OP.NUMEQUALVERIFY,
+  OP._0, OP.OUTPUTVALUE, num(out.valueSatoshis), OP.NUMEQUALVERIFY,
   OP._0, OP.OUTPUTTOKENCATEGORY, OP._0, OP.EQUALVERIFY,
-  OP._0, OP.OUTPUTBYTECODE, push(Buffer.from(out0.lockingBytecode, 'hex')), OP.EQUAL,
+  OP._0, OP.OUTPUTBYTECODE, push(Buffer.from(out.lockingBytecode, 'hex')), OP.EQUAL,
 ];
+// the honest proof of public statement 00 and ONE of its defective proofs: a script that accepts both
+// stands for a verifier without the check that rejects that defective proof
+const defectHashes = [bakedHash(pkg0), bakedHash({proofHex: weakProof.proofHex, publicValues: pkgDefects.publicValues})];
 const section = (name) => { const s = vectors[0].sections.find((x) => x.name === name); return [s.at, s.at + s.len]; };
 const plainHashes = vectors.map((v) => bakedHash(v));
 const MASK = section('pow.query');
@@ -213,6 +227,9 @@ const ENTRIES = [
     code: {B: bakedScript(xorHashes, false, true, [OP.XOR])}, funding: [fund('B', 1_000_000)], txs: one(1), encode: xorEncoder},
   {id: 'reject-only-a-limit-stops-it', gate: 'reject', match: 'is not rejected by a check: transaction 0 input 0 reached a limit of the limit-free VM', why: 'The baked script with one more pushed number: unless it is 1 the script loops without end. A changed number is stopped by the limit-free VM at 100 times the regime\'s op-cost, not rejected by a check.',
     code: {B: bakedScript(plainHashes, false, true, [OP.DUP, OP._1, OP.NUMEQUAL, OP.NOTIF, OP.BEGIN, OP._0, OP.UNTIL, OP.ENDIF, OP.DROP])}, funding: [fund('B', 1_000_000)], txs: one(1), encode: countEncoder},
+  {id: 'reject-defective-proof-accepted', gate: 'reject', match: `the defective proof defect/public/00/${WEAK} is accepted by every transaction`, package: PKG_SET,
+    why: `The baked script for public statement 00 of the package, which also lists the hash of the defective proof "${WEAK}" of that statement (a true statement; the PoW witness is not ground). Every blind tamper is rejected, the defective proof is accepted: what a verifier without that PoW check does.`,
+    code: {B: bakedScript(defectHashes, false, true, [], pkg0.outputs[0])}, funding: [fund('B', BigInt(pkg0.outputs[0].valueSatoshis) + 100_000n)], txs: one(1), encode: bakedEncoder({})},
   // G-reject, and the entries that pass
   {id: 'baked-ok', gate: null, match: null, why: 'Passes every gate built so far. The script holds the hashes of two proofs, so only the fresh statements (task 9) can fail it.',
     code: {B: bakedScript(plainHashes, false)}, funding: [fund('B', 1_000_000)], txs: one(1), encode: bakedEncoder({})},
@@ -242,7 +259,7 @@ for (const e of ENTRIES) {
   writeFileSync(join(dir, 'encode.mjs'), e.encode);
 }
 writeFileSync(join(here, 'EXPECTED.json'), json({
-  note: 'Written by build.mjs. gate: the first gate that must fail (null: every gate built so far passes). match: a pattern one of its findings must match. vectors: the statements of fixtures/layout-a/vectors the entry is run on.',
-  entries: ENTRIES.map(({id, gate, match, why, vectors: v}) => ({id, gate, match, why, vectors: v ?? VECTORS})),
+  note: 'Written by build.mjs. gate: the first gate that must fail (null: every gate built so far passes). match: a pattern one of its findings must match. vectors: the statements of fixtures/layout-a/vectors the entry is run on. package: the entry runs on public statement 00 of that set of the statement package instead, with the defective proofs of that statement.',
+  entries: ENTRIES.map(({id, gate, match, why, vectors: v, package: p}) => ({id, gate, match, why, vectors: p ? [] : (v ?? VECTORS), ...(p ? {package: p} : {})})),
 }));
 console.log(`${ENTRIES.length} fixtures written`);

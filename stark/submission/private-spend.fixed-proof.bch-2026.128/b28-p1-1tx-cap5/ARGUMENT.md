@@ -10,8 +10,9 @@ owner table and was reviewed inside the project only. This entry is the baseline
 the differences listed in `stark/plonky3-batch/CANDIDATE.md` of bch-zk-verifiers (branch
 `wip/stark-candidate`). For the parts that did not change, the baseline's argument (`SOUNDNESS-T8.md`,
 internal review only) applies. Every changed part is argued in `stark/plonky3-batch/SOUNDNESS-T8-ADDENDUM-1.md`,
-which one reader who did not write it checked against the generated code (its §13, 2026-12-09). Nobody
-independent of the building pipeline has read it. Do not read a passing score as soundness. This file is
+which one reader who did not write it checked against the generated code (its §13, 2026-12-09) and a second
+reader checked again on the deployed bytes with independent tools (its §14, 2026-12-09). Nobody
+independent of the project has read it. Do not read a passing score as soundness. This file is
 written by `layout-x/export-entry-x.mjs` from `onchain/layout-x/entry/ARGUMENT.md`.
 
 ## 1. Claim
@@ -42,17 +43,27 @@ back to the uncompacted table byte for byte on every build). The constraint prog
 | change | argument | state |
 |---|---|---|
 | parameters (rate, queries, PoW bits) | addendum §2 (T8 §5 lemmas at B28's shape, numbers recomputed) | internal review |
-| proof of work, non-amortization (RULES §7) | addendum §3 (Lemma P, random-oracle model; T8 §3's grinding rule) | internal review; no published theorem read in full |
+| proof of work, non-amortization (RULES §7) | addendum §3 (Lemma P, random-oracle model; T8 §3's grinding rule) | internal review; the per-round rule is ethSTARK documentation 1.2 (ePrint 2021/582), Theorems 6 and 8, read in full; counted in oracle queries |
 | `dagChunk`, `ptree` | SOUNDNESS-T8 §7 rows V and Q7 (same bytes, same order); addendum §7 | internal review |
 | `hpart` (three ranges) | addendum §7, Lemma 9′ (replaces T8 Lemma 9 for this entry) | internal review |
-| `compact=prof` | addendum §4, Lemma C (OP_INVOKE of straight-line helpers; byte-exact inverse on every build) | internal review; libauth semantics, no BCHN run |
+| `compact=prof` | addendum §4, Lemma C (OP_INVOKE of straight-line helpers; byte-exact inverse on every build; `inline-check.mjs`: every computed-call target inlines to the same bytes with and without it) | internal review; libauth semantics. The bench's node check runs the scored transactions on stock BCHN (`node-check.json` next to this file, when it was run for this version) |
 | `per` | addendum §5, Lemma L (Lagrange identity, exact for every ζ; slot bound) | internal review |
 | `pub` (new cross-input value PER, owner CODE 1) | addendum §6, Lemma PER | internal review |
 | owner table | SOUNDNESS-T8 §7 column a′ with addendum §9 | internal review |
 
 RULES §8: item 1 (`export-entry-x.mjs --check`) done; items 2 and 3 written, internal review (above);
-item 4 not needed (one transaction); item 5 below (size closed, op-cost measured only); items 6 and 7
-missing.
+item 4 not needed (one transaction); item 5 below (size closed, op-cost measured only); item 6 (an
+independent reviewer) missing; item 7: the promotion set is missing, the stock-BCHN run of the scored
+runs is the bench's `pnpm stark:node-check`.
+
+What the bench's gates add, and what they do not. Besides blind edits, the scorer gives the entry
+defective proofs of true statements that the pinned prover makes with one deviation each (bench RULES
+§6): a changed trace cell (three cells), a PoW witness that is not ground at each of the three sites,
+a wrong folding challenge and a wrong batching challenge on the prover's side. Each has a consistent
+transcript, so only one check rejects it. This entry rejects all of them. That is evidence that the
+constraint check at ζ, the three PoW checks, the comparison with the final polynomial and the binding
+of the reduced opening are in the deployed bytes. It is not an argument: range checks and single
+constraints are not covered by these vectors, and the argument above is what review reads.
 
 ## 4. Bounds
 
@@ -67,5 +78,6 @@ missing.
 
 As in the baseline entry's ARGUMENT.md §4 and §8 (random oracle, collision resistance, powers
 batching, DEEP-ALI front end, simulation extractability, replay not prevented, proof lanes not
-range-checked). In addition: OP_INVOKE semantics on BCHN were checked on libauth only; no BCHN node
-run was made for this code.
+range-checked). In addition: OP_INVOKE semantics were argued on libauth's implementation. The bench's
+node check replays the scored runs on stock BCHN; it shows agreement on those transactions, not on
+every script, and op-cost only by acceptance.

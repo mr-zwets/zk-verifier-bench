@@ -93,6 +93,95 @@ export function validateVector(x: unknown, path = 'vector'): StarkVector {
   return v;
 }
 
+/** One defective proof of a `stark-defects-v1` file. */
+export interface DefectProof {
+  /** `witness#0`, `pow-batch`, `pow-commit`, `pow-query`, `fold`, `deep` */
+  kind: string;
+  /** the one check of a verifier that rejects it, in the prover's words */
+  rejectedBy: string;
+  /** what Plonky3's own verifier answered */
+  plonky3: string;
+  /** the first section in which the proof differs from the honest one */
+  firstDifference: string;
+  proofHex: string;
+  proofSha256: string;
+}
+/**
+ * Defective proofs of one TRUE statement, as the pinned prover's `defects` command writes them
+ * (bch-zk-verifiers prover/BENCH.md, "Defective proofs"). The statement fields are those of a
+ * `stark-vector-v1` file; `honestProofSha256` is the proof `stmt` writes for the same arguments.
+ */
+export interface StarkDefects {
+  schema: 'stark-defects-v1';
+  statement: string;
+  set: string;
+  index: number;
+  format: string;
+  prover: Json;
+  gen: Json;
+  publicValues: string[];
+  outputs: OutputJson[];
+  ctx: string;
+  honestProofSha256: string;
+  defects: DefectProof[];
+  /** kinds the set has no case for (a PoW site with 0 bits) */
+  skipped: { kind: string; reason: string }[];
+}
+/** The kinds a defects file may hold, and what the p3b-v1 reference verifier must answer for each. */
+export const DEFECT_KINDS: Record<string, RegExp> = {
+  witness: /^OOD constraint mismatch/,
+  'pow-batch': /^batch PoW$/,
+  'pow-commit': /^commit PoW$/,
+  'pow-query': /^query PoW$/,
+  fold: /^FRI final polynomial mismatch/,
+  // the reference folds before it checks the commit-phase path, so it reports the fold
+  deep: /^FRI (final polynomial mismatch|commit)/,
+};
+export const defectBase = (kind: string): string => kind.replace(/#\d+$/, '');
+
+export function validateDefects(x: unknown, path = 'defects'): StarkDefects {
+  const top = obj(x, path, ['schema', 'statement', 'set', 'index', 'format', 'prover', 'gen', 'publicValues', 'outputs', 'ctx', 'honestProofSha256', 'defects', 'skipped']);
+  if (top.schema !== 'stark-defects-v1') throw new SchemaError(`${path}.schema`, 'expected "stark-defects-v1"');
+  const seen = new Set<string>();
+  const defects = arr(top.defects, `${path}.defects`).map((d, i): DefectProof => {
+    const q = `${path}.defects[${i}]`;
+    const o = obj(d, q, ['kind', 'rejectedBy', 'plonky3', 'firstDifference', 'proofHex', 'proofSha256'], ['cell']);
+    const kind = str(o.kind, `${q}.kind`);
+    if (!Object.hasOwn(DEFECT_KINDS, defectBase(kind)) || !/^[a-z-]+(#\d+)?$/.test(kind)) throw new SchemaError(`${q}.kind`, `unknown kind "${kind}"`);
+    if (seen.has(kind)) throw new SchemaError(`${q}.kind`, `"${kind}" twice`);
+    seen.add(kind);
+    const proofHex = hexStr(o.proofHex, `${q}.proofHex`);
+    const proofSha256 = hexStr(o.proofSha256, `${q}.proofSha256`, 32);
+    if (createHash('sha256').update(hexToBytes(proofHex)).digest('hex') !== proofSha256) throw new SchemaError(`${q}.proofSha256`, 'does not match proofHex');
+    return { kind, rejectedBy: str(o.rejectedBy, `${q}.rejectedBy`), plonky3: str(o.plonky3, `${q}.plonky3`), firstDifference: str(o.firstDifference, `${q}.firstDifference`), proofHex, proofSha256 };
+  });
+  if (defects.length === 0) throw new SchemaError(`${path}.defects`, 'holds no proof');
+  const skipped = arr(top.skipped, `${path}.skipped`).map((k, i) => {
+    const o = obj(k, `${path}.skipped[${i}]`, ['kind', 'reason']);
+    return { kind: str(o.kind, `${path}.skipped[${i}].kind`), reason: str(o.reason, `${path}.skipped[${i}].reason`) };
+  });
+  const d: StarkDefects = {
+    schema: 'stark-defects-v1',
+    statement: str(top.statement, `${path}.statement`),
+    set: str(top.set, `${path}.set`),
+    index: int(top.index, `${path}.index`),
+    format: str(top.format, `${path}.format`),
+    prover: top.prover as Json,
+    gen: top.gen as Json,
+    publicValues: arr(top.publicValues, `${path}.publicValues`).map((p, i) => {
+      if (typeof p !== 'string') throw new SchemaError(`${path}.publicValues[${i}]`, 'expected a decimal string');
+      return uintBig(p, `${path}.publicValues[${i}]`, U64_MAX).toString();
+    }),
+    outputs: arr(top.outputs, `${path}.outputs`).map((o, i) => outputJson(o, `${path}.outputs[${i}]`)),
+    ctx: hexStr(top.ctx, `${path}.ctx`, 32),
+    honestProofSha256: hexStr(top.honestProofSha256, `${path}.honestProofSha256`, 32),
+    defects, skipped,
+  };
+  if (ctxHash(d.outputs) !== d.ctx) throw new SchemaError(`${path}.ctx`, 'is not the SHA-256 of the outputs\' CTX serialization');
+  for (const p of d.defects) if (p.proofSha256 === d.honestProofSha256) throw new SchemaError(`${path}.defects`, `"${p.kind}" is the honest proof`);
+  return d;
+}
+
 export function loadVector(file: string): StarkVector {
   try {
     return validateVector(JSON.parse(readFileSync(file, 'utf8')));

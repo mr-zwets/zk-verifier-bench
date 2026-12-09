@@ -179,6 +179,8 @@ Each task lists what must be true to call it done.
   `reviewed` row), unranked reference rows. Open-system rows are unranked until reviewed.
 - Done when: a Groth16-only export is byte-identical to today's apart from the new key; an
   unreviewed row that is smaller than the reviewed one does not become the record.
+- Added later: `candidate` per row (RULES §8), `nodeCheck` per row from `node-check.json`, and
+  `stark/declared-sets.json` so that a row of a declared set can be exported without its vectors.
 
 **14. Site** (`zk-verifier-competition/src/routes/stark-leaderboard.tsx`)
 - Render boards from `results.json`; drop the five hard-coded rows; show the columns of RULES §9 and
@@ -201,6 +203,16 @@ Each task lists what must be true to call it done.
 
 **17. Later: general-program** — only after the maintainer approves G1. Then repeat tasks 1–3, 10
 and 12 for it.
+
+**18. Defective proofs** (added 2026-12-09 after the review of `DEVIATIONS.md` §21; not in the first list)
+- Prover: a `defects` command that makes, for a true statement, proofs with one deviation each (a
+  changed trace cell, a PoW witness that is not ground, a wrong folding or batching challenge on the
+  prover's side). Harness: such a file for public statement 0 of every set and for the first fresh
+  statement of every scoring run; a G-reject family per kind; a fixture that accepts one.
+- Done when: Plonky3's verifier and the reference verifier reject every such proof for the reason
+  named; both entries reject them; a fixture that lists one as known fails G-reject on it and on
+  nothing else. Built (`DEVIATIONS.md` §24). Not built: a case for a range check, for ζ in the trace
+  domain, or for one constraint among many.
 
 Order: 1–4 first (they fix the data), then 5–11 (the scorer), then 12 (the first real test of the
 rules), then 13–16. Tasks 1–3 and 5–8 can run in parallel.

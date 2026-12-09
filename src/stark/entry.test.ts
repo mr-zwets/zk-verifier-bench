@@ -72,6 +72,9 @@ test('a directory that cannot be read is an infrastructure failure', () => {
 
 test('symlinks, hard links and special names are refused', () => {
   refused(copy((d) => symlinkSync('/etc/hostname', join(d, 'notes.txt'))), /symlink/);
+  // hidden files and directories: triage refuses them, so the loader does too
+  refused(copy((d) => writeFileSync(join(d, '.gitattributes'), '* text\n')), /hidden file or directory/);
+  refused(copy((d) => { mkdirSync(join(d, '.cache')); writeFileSync(join(d, '.cache', 'x.json'), '{}'); }), /hidden file or directory/);
   refused(copy((d) => symlinkSync(join(d, 'lib'), join(d, 'lib2'))), /symlink/);
   refused(copy((d) => linkSync(join(d, 'encode.mjs'), join(d, 'again.mjs'))), /hard link/);
   refused(copy((d) => writeFileSync(join(d, 'a b.txt'), 'x')), /file name/);

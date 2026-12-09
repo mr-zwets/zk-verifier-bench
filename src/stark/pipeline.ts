@@ -7,7 +7,8 @@ import { firstFailure, gateChain, perRunGates, type ChainReport, type EvaluatedR
 import type { ReferenceConfig } from './reference.js';
 import { runPlan, type RunResult } from './run.js';
 import { encodeChecked, expectEncodings, type Isolation, type SandboxOptions } from './sandbox.js';
-import { gateReject, type ForeignProof, type HonestRun, type RejectReport } from './tamper.js';
+import { defectProofs, gateReject, type ForeignProof, type HonestRun, type RejectReport } from './tamper.js';
+import type { StarkDefects } from './vectors.js';
 import { infrastructure, type Benchmark, type FailGate, type StarkVector } from './types.js';
 
 export interface PipelineOptions {
@@ -15,7 +16,9 @@ export interface PipelineOptions {
   /** worker threads for G-chain and G-reject */
   threads: number;
   /** valid proofs for another tree or another parameter set (RULES §6, statement level) */
-  foreign?: { vector: StarkVector; kind: ForeignProof['kind'] }[];
+  foreign?: { vector: StarkVector; kind: 'other-tree' | 'other-set' }[];
+  /** defective proofs of true statements of this set (RULES §6), each with the name of its statement */
+  defects?: { name: string; file: StarkDefects }[];
   /** check the proof-level tampers against the reference verifier */
   reference?: ReferenceConfig;
   /** runs that get the full sweeps of G-chain and G-reject. Default 2. 0 is the `--fast` setting. */
@@ -51,6 +54,9 @@ export async function evaluateEntry(entry: LoadedEntry, benchmark: Benchmark, ve
     if (v.statement !== first.statement || v.format !== first.format) throw infrastructure('benchmark', 'the vectors of one entry must share statement and format');
     if (entry.plan.set !== null && v.set !== entry.plan.set) throw infrastructure('benchmark', `vector ${v.index} is for set ${v.set}, the entry names ${entry.plan.set}`);
   }
+  for (const d of opts.defects ?? []) {
+    if (d.file.statement !== first.statement || d.file.format !== first.format || (entry.plan.set !== null && d.file.set !== entry.plan.set)) throw infrastructure('benchmark', `the defective proofs of ${d.name} are not for this entry's statement, format and set`);
+  }
   const encoded = await encodeChecked(entry.dir, vectors.map(requestOf), opts.sandbox);
   const answers = expectEncodings(encoded.outcomes);
   if (opts.names && (opts.names.length !== vectors.length || new Set(opts.names).size !== vectors.length)) throw infrastructure('benchmark', 'one distinct run name per vector');
@@ -80,7 +86,10 @@ export async function evaluateEntry(entry: LoadedEntry, benchmark: Benchmark, ve
   reports.push(await gateReject(entry, benchmark, honest, {
     threads: opts.threads, sandbox: opts.sandbox, statement: first.statement, format: first.format,
     sections: vectors.map((v) => v.sections),
-    foreign: (opts.foreign ?? []).map(({ vector, kind }) => ({ name: `${vector.set}#${vector.index}`, kind, request: requestOf(vector) })),
+    foreign: [
+      ...(opts.foreign ?? []).map(({ vector, kind }): ForeignProof => ({ name: `${vector.set}#${vector.index}`, kind, request: requestOf(vector) })),
+      ...(opts.defects ?? []).flatMap(({ name, file }) => defectProofs(name, file)),
+    ],
     ...(opts.reference ? { reference: opts.reference } : {}),
     ...(opts.fullRuns !== undefined ? { fullRuns: opts.fullRuns } : {}),
     ...(opts.pushStride !== undefined ? { pushStride: opts.pushStride } : {}),

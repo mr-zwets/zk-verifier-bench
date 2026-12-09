@@ -1,4 +1,4 @@
-# Benchmark interface of the prover (`tree`, `vk`, `stmt`, `version`)
+# Benchmark interface of the prover (`tree`, `vk`, `stmt`, `defects`, `version`)
 
 This is the part of `pq-stark-batch-prover` that a grading harness calls. It proves the statement
 "note i of benchmark tree T0, bound to these transaction outputs" (M1, "private spend") and writes a
@@ -19,19 +19,23 @@ VENDOR_DIR=/abs/vendor CARGO_TARGET_DIR=/abs/target JOBS=6 ./build-vendored.sh b
 
 | | |
 |---|---|
-| binary | `$CARGO_TARGET_DIR/release/pq-stark-batch-prover`, 6,894,984 B |
-| SHA-256 | `811e5af0ddd8e8a2171a46a66ee782652d093f372b72f85625f666e96115a60a` |
+| sources | `srcSha256` `4682cae807bac8b62f025139575a176ffa9643f58bb00482046175134e9a752e` (with `src/defect.rs`, "Defective proofs" below) |
 | compiler | rustc 1.97.1 (8bab26f4f 2026-07-14), host x86_64-unknown-linux-gnu, release profile, no target-cpu flag |
-| sources | `srcSha256` `365def0228d5d585afb05db486381cd639d3c3a8953c632f523a8fb0305dab35` |
-| vendor folder | `./build-vendored.sh digest` gave `36e7a3488dd8ec4493929fee3601845002f880e0f95ce86086b9a7448c5fe956` |
+| binary of these sources | not built from the vendor folder. A plain `cargo build --release --offline --locked` gave 6,873,696 B, SHA-256 `7eb54c77d248ca7396547125220e9734f190e7b965ce448af84bdb06ab738c36`; it contains local paths, so another machine gets another hash |
+| earlier sources | `srcSha256` `365def0228d5d585afb05db486381cd639d3c3a8953c632f523a8fb0305dab35` (commit `9dd83a6`): vendored binary 6,894,984 B, SHA-256 `811e5af0ddd8e8a2171a46a66ee782652d093f372b72f85625f666e96115a60a` |
+| vendor folder | `./build-vendored.sh digest` gave `36e7a3488dd8ec4493929fee3601845002f880e0f95ce86086b9a7448c5fe956` (the dependencies did not change) |
 
-- The same SHA-256 came out of a second build with the crate, the vendor folder and the target folder
-  at other paths. It was not tried with another compiler version or on another machine.
+- For the earlier sources, the same SHA-256 came out of a second build with the crate, the vendor
+  folder and the target folder at other paths. It was not tried with another compiler version or on
+  another machine. For the current sources the vendored build was not repeated (the vendor folder was
+  gone and nothing was downloaded); a harness identifies the prover by `srcSha256`, not by the binary.
+- `stmt` writes the same proofs as the earlier sources: the 100 committed vectors of the bench package
+  were regenerated with the current binary and only their `prover.srcSha256` field changed.
 - `cargo build --release --offline --locked` without the script also works when the crates are in the
   cargo cache. That binary computes the same proofs but has another SHA-256, because it contains local
   source paths.
 - `srcSha256` is compiled into the binary and printed by `version`. It is the SHA-256 of the output of
-  `sha256sum Cargo.lock Cargo.toml src/*.rs` in this folder (12 files, sorted). It changes with any
+  `sha256sum Cargo.lock Cargo.toml src/*.rs` in this folder (13 files, sorted). It changes with any
   source change and does not depend on the machine.
 - `cargo vendor` needs every crate of Cargo.lock, also those that are never compiled on Linux. One of
   them (`r-efi 6.0.0`) was not in the local cache and was downloaded from crates.io. Its SHA-256 is
@@ -45,6 +49,8 @@ pq-stark-batch-prover tree --tree 0 --out tree.json [--notes]
 pq-stark-batch-prover vk   --set Z128+cap=5 --out vk.json
 pq-stark-batch-prover stmt --tree 0 --note 17 --outputs outputs.json --zk-seed 400 --set Z128+cap=5 --out vector.json \
       [--index 0] [--profile 3] [--seed-hex <64 hex>] [--rev <git commit>] [--full-out full.json] [--vk-out vk.json]
+pq-stark-batch-prover defects --tree 0 --note 17 --outputs outputs.json --zk-seed 400 --set Z128+cap=5 --out defects.json \
+      [--index 0] [--profile 3] [--seed-hex <64 hex>] [--rev <git commit>]
 ```
 
 | command | what it does |
@@ -53,6 +59,7 @@ pq-stark-batch-prover stmt --tree 0 --note 17 --outputs outputs.json --zk-seed 4
 | `tree` | Writes the tree (`stark-tree-v1`): seed, depth, note count, ROOT, and a self-check over all 1,024 notes. `--notes` adds leaf index, nullifier and leaf per note. Exit 1 if the self-check fails. Takes 0.2 s. |
 | `vk` | Writes the verifying-key data of M1 under a set (`stark-vk-v1`): `params`, `shape`, `dag`, `preprocessedCommitment` (null for M1). No proof is made. The harness adds `calc`. |
 | `stmt` | Proves one statement and writes a `stark-vector-v1` file. |
+| `defects` | For the same statement: proofs that a verifier must reject, each for one reason (`stark-defects-v1`). See "Defective proofs". |
 
 `stmt` arguments:
 
@@ -126,6 +133,61 @@ Differences from the draft schema in `HARNESS-CHANGES.md` §B:
 - Keys are written in alphabetical order, with two-space indentation and no final newline.
 
 The file has no timings and no thread count. The same arguments give the same bytes.
+
+## Defective proofs (`defects`)
+
+A grading harness tests a verifier with changed proofs. A blind change of a valid proof also changes
+the Fiat–Shamir challenges, so the verifier's transcript check rejects it, whether or not the verifier
+makes the algebraic checks. `defects` makes the other kind of rejection vector: the prover leaves the
+protocol in one place and plays the rest honestly. The transcript of such a proof is consistent, and
+exactly one check of a verifier fails.
+
+- **Every one is a proof of a true statement.** The public values are those of the note and the
+  outputs, as in `stmt`. No false statement is proved or attempted.
+- **Every one is rejected by Plonky3's `verify_batch`.** The command checks this, checks the error
+  Plonky3 gives, and checks that the proof first differs from the honest proof in the expected
+  section. If any check fails it exits 1 and writes nothing.
+- A verifier that accepts one of them does not make the check named in `rejectedBy`.
+
+| `kind` | what the prover does | the check that fails | first section that differs | Plonky3's error |
+|---|---|---|---|---|
+| `witness#0` … `#2` | one trace cell + 1 after the witness is generated; the public values stay | the constraint check at ζ | `root.trace` | `OodEvaluationMismatch` |
+| `pow-batch` | the batch PoW witness is replaced by one that does not meet the difficulty | that PoW check | `pow.batch` | `InvalidPowWitness(Batch)` |
+| `pow-commit` | the same for the PoW of the first commit round | that PoW check | `pow.commit` | `InvalidPowWitness(CommitPhase)` |
+| `pow-query` | the same for the query PoW | that PoW check | `pow.query` | `InvalidPowWitness(Query)` |
+| `fold` | folds the first commit round with β + 1 where the transcript gives β | the folded value against the final polynomial | `final_poly` | `FinalPolyMismatch` |
+| `deep` | batches the openings with α + 1 where the transcript gives α | the reduced opening against the committed codeword | `fri.roots` | `FinalPolyMismatch` (Plonky3 folds before it checks the commit-phase path) |
+
+- The trace cell of `witness#k` is taken from a hash of the statement and `k`: a row from 1 to
+  n − 2 and a column, moved to the next column until the changed cell violates a base constraint
+  (the file gives row, column and the number of violated constraints).
+- A PoW site with 0 bits has no case; it is listed under `skipped`.
+- The weak PoW witness is the honest witness + 1, stepped on until it does not meet the difficulty.
+  The transcript then absorbs it as a verifier replays it.
+- The command runs the prover nine times: the honest proof first (it is the proof `stmt` writes;
+  its hash is `honestProofSha256`), then one run per case. Measured at 6 threads: 10 s for
+  `Z128+cap=5`, 66 s for `Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28`.
+- Sets with OOD or lookup PoW are refused: the grinding sites are counted without them.
+
+How the deviation is made (`src/defect.rs`): every config uses `DevChallenger`, a wrapper around
+Plonky3's challenger that passes every call on. Only while `defects` proves does it count the
+prover's grinding calls and base-field samples and deviate at one index. In every other command it is
+the inner challenger.
+
+What these vectors do not test: a range check (NF lane < p, sample < p, an inverse hint), ζ outside
+the trace domain, and a single constraint among many (three cells violate 9 or 10 of the base
+constraints each, not every one).
+
+```
+{ "schema": "stark-defects-v1", … the statement fields of stark-vector-v1 (no proofHex, no sections) …,
+  "honestProofSha256": "<64 hex>",
+  "defects": [ { "kind": "witness#0", "rejectedBy": "the constraint check at zeta",
+                 "plonky3": "Verification(OodEvaluationMismatch { index: Some(0) })",
+                 "firstDifference": "root.trace",
+                 "cell": { "row": 397, "column": 0, "baseConstraintsViolated": 10 },
+                 "proofHex": "…", "proofSha256": "<64 hex>" }, … ],
+  "skipped": [ { "kind": "pow-commit", "reason": "the set has 0 PoW bits at this site" } ] }
+```
 
 ## Determinism
 

@@ -1,5 +1,5 @@
 {
- "note": "Written by build.mjs. gate: the first gate that must fail (null: every gate built so far passes). match: a pattern one of its findings must match. vectors: the statements of fixtures/layout-a/vectors the entry is run on.",
+ "note": "Written by build.mjs. gate: the first gate that must fail (null: every gate built so far passes). match: a pattern one of its findings must match. vectors: the statements of fixtures/layout-a/vectors the entry is run on. package: the entry runs on public statement 00 of that set of the statement package instead, with the defective proofs of that statement.",
  "entries": [
   {
    "id": "accept-false-script",
@@ -240,6 +240,14 @@
     "m1-s7-0-Z128_cap5",
     "m1-x0-seed2-Z128_cap5"
    ]
+  },
+  {
+   "id": "reject-defective-proof-accepted",
+   "gate": "reject",
+   "match": "the defective proof defect/public/00/pow-query is accepted by every transaction",
+   "why": "The baked script for public statement 00 of the package, which also lists the hash of the defective proof \"pow-query\" of that statement (a true statement; the PoW witness is not ground). Every blind tamper is rejected, the defective proof is accepted: what a verifier without that PoW check does.",
+   "vectors": [],
+   "package": "Z128+cap=5"
   },
   {
    "id": "baked-ok",

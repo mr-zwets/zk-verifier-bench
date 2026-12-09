@@ -7,10 +7,12 @@
 //   pnpm stark:vectors [--sets a,b]          regenerate into the package and rewrite MANIFEST.sha256
 //   pnpm stark:vectors --manifest            rewrite MANIFEST.sha256 from the files as they are (after
 //                                            an edit of SPEC.md; needs no prover)
-//   pnpm stark:vectors --declared <set> [--check] [--cache <dir>]
+//   pnpm stark:vectors --declared <set> [--check] [--record] [--cache <dir>]
 //                                            a declared set (RULES §2.3): make its vk and public vectors
 //                                            in the cache, or, with --check, make them again in a scratch
-//                                            directory and compare
+//                                            directory and compare. --record writes the set's manifest
+//                                            hash into stark/declared-sets.json (for a set that a
+//                                            committed row uses: the export then needs no cache)
 //   options: --prover <binary> (or STARK_PROVER), --threads <n> (default 6)
 //
 // Generated: tree.json, other-tree.json, statements.json, vk/<set>.json, vectors/<set>/*.json.
@@ -20,13 +22,14 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { missingRoundTerms, runCalculator } from './calc.js';
-import { openProver, proveStatement, writeRawVk, writeTree, type Prover } from './prover.js';
-import { loadReference } from './reference.js';
+import { openProver, proveDefects, proveStatement, writeRawVk, writeTree, type Prover } from './prover.js';
+import { loadReference, type Reference } from './reference.js';
 import {
-  checkManifest, deriveStatements, manifestText, otherTreeStatement, packageDir, parseTree, PKG, publicSeed, statementsJson, validateProvedVector,
+  checkManifest, DECLARED_SETS_FILE, declaredSetsText, deriveStatements, manifestText, otherTreeStatement, packageDir, parseTree, PKG, publicSeed, readDeclaredSetRecords, statementsJson, validateProvedDefects, validateProvedVector,
   type StatementSpec, type TreeFile,
 } from './statements.js';
-import { infrastructure, loadBenchmark, setInfo, StarkFailure, type Benchmark } from './types.js';
+import { infrastructure, loadBenchmark, setInfo, STARK_DIR, StarkFailure, type Benchmark, type StarkVector } from './types.js';
+import { DEFECT_KINDS, defectBase, type StarkDefects } from './vectors.js';
 
 const CATEGORY = 'private-spend';
 
@@ -48,6 +51,25 @@ export interface SetContext {
   calcFailure?: (detail: string) => StarkFailure;
   /** checked on the prover's raw vk before anything is proved (declared sets: the parameters asked for) */
   checkRawVk?: (raw: string) => void;
+}
+
+/**
+ * A defects file is usable only when the reference verifier, which is not the prover's, rejects every
+ * proof in it and names the check the prover meant. One that it accepts, or rejects for another
+ * reason, is the harness's fault: the file is not used.
+ */
+export function checkDefectsWithReference(d: StarkDefects, reference: Reference, where: string): void {
+  for (const p of d.defects) {
+    const verdict = reference.verify(d.publicValues, Buffer.from(p.proofHex, 'hex'));
+    if (verdict.accept) throw infrastructure('benchmark', `${where}: the reference verifier ACCEPTS the defective proof "${p.kind}". The file is not used; report this to the maintainer`);
+    if (!DEFECT_KINDS[defectBase(p.kind)]!.test(verdict.why)) throw infrastructure('benchmark', `${where}: the reference verifier rejects "${p.kind}" with "${verdict.why}", not by the check the prover names (${p.rejectedBy})`);
+  }
+}
+/** Make the defects file of a proved statement and check it against the statement and the reference. */
+export function makeDefects(benchmark: Benchmark, prover: Prover, reference: Reference, set: string, spec: StatementSpec, seedHex: string, honest: StarkVector, file: string, where: string): StarkDefects {
+  const d = validateProvedDefects(JSON.parse(proveDefects(prover, set, spec, seedHex, file)), { benchmark, honest }, where);
+  checkDefectsWithReference(d, reference, where);
+  return d;
 }
 
 /**
@@ -84,10 +106,15 @@ export async function generateSet(benchmark: Benchmark, prover: Prover, dir: str
     const verdict = reference.verify(v.publicValues, Buffer.from(v.proofHex, 'hex'));
     if (!verdict.accept) throw infrastructure('benchmark', `${rel}: the reference verifier rejects the prover's proof: ${verdict.why}`);
     written.push(rel);
+    return v;
   };
-  for (const spec of ctx.specs) prove(spec, PKG.vector(set, spec.index), ctx.tree.root);
+  const proved = ctx.specs.map((spec) => prove(spec, PKG.vector(set, spec.index), ctx.tree.root));
   prove(otherTreeStatement(), PKG.otherTreeVector(set), ctx.other.root);
-  log(`  ${set}: vk, ${ctx.specs.length} statements, 1 proof for the other tree`);
+  // defective proofs of statement 0 (true): the prover refuses to write one that Plonky3 accepts, and
+  // the reference verifier must reject each for the reason the prover names
+  const d = makeDefects(benchmark, prover, reference, set, ctx.specs[0]!, ctx.seedHex, proved[0]!, join(dir, PKG.defects(set)), PKG.defects(set));
+  written.push(PKG.defects(set));
+  log(`  ${set}: vk, ${ctx.specs.length} statements, 1 proof for the other tree, ${d.defects.length} defective proofs of statement 0`);
   return written;
 }
 
@@ -138,6 +165,12 @@ async function main(): Promise<number> {
     const where = await ensureDeclaredSet(benchmark, declared, { prover: () => prover, log: console.log, ...(cacheRoot ? { cacheRoot } : {}) });
     if (!where.generated) console.log(`declared set ${declared}: in the cache at ${where.dir}`);
     const own = report(checkManifest(where.dir));
+    if (args.includes('--record') && own === 0) {
+      const sets = readDeclaredSetRecords();
+      sets[declared] = { proverSrcSha256: benchmark.prover.srcSha256, manifestSha256: checkManifest(where.dir).manifestSha256 };
+      writeFileSync(join(STARK_DIR, DECLARED_SETS_FILE), declaredSetsText(sets));
+      console.log(`recorded in stark/${DECLARED_SETS_FILE}: ${declared} ${sets[declared].manifestSha256}`);
+    }
     if (!args.includes('--check')) return own;
     const scratch = mkdtempSync(join(tmpdir(), 'stark-declared-'));
     try {

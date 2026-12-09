@@ -22,6 +22,7 @@ Status: draft, with the rules. The proofs were made on 2026-12-09 by the prover 
 | `vk/<set>.json` | verifying-key data of a parameter set, with the calculator's report |
 | `vectors/<set>/<nn>.json` | public statement nn with a proof under the set, nn = 00 … 23 |
 | `vectors/<set>/other-tree.json` | a valid proof for T1 under the set |
+| `vectors/<set>/defects.json` | defective proofs of public statement 00, which is true: each is rejected by one check of a verifier (§5) |
 | `MANIFEST.sha256` | SHA-256 of every other file here; `sha256sum -c MANIFEST.sha256` reads it |
 
 The files under `spec/` are byte-identical copies. A test compares them with `spec/SOURCE.json`.
@@ -131,6 +132,15 @@ k = 0 … 99.
   generator here also requires that the JS reference verifier
   (`src/stark/reference/p3b-v1/verify-batch.mjs`) accepts it.
 
+**Defective proofs.** `vectors/<set>/defects.json` is a `stark-defects-v1` file, as `spec/BENCH.md`
+"Defective proofs" describes it: for public statement 00, eight proofs that the prover made with one
+deviation each and an otherwise honest run (three changed trace cells, a PoW witness that is not
+ground at each of the three sites, a wrong folding challenge, a wrong batching challenge). The
+statement is the true one of `00.json` (same public values and outputs; `honestProofSha256` is that
+file's proof). The prover writes the file only if Plonky3's `verify_batch` rejects every proof in it;
+the generator here also requires that the JS reference verifier rejects each one for the reason the
+prover names. RULES §6 says what a scorer does with them.
+
 ## 6. Regenerate
 
 ```sh
@@ -140,8 +150,9 @@ pnpm stark:vectors              # rewrite the generated files and the manifest
 ```
 
 The prover is `pq-stark-batch-prover` 0.1.0 of bch-zk-verifiers, `stark/plonky3-batch/prover`, with
-`srcSha256` `365def0228d5d585afb05db486381cd639d3c3a8953c632f523a8fb0305dab35` (commit `9dd83a6` on
-branch `wip/stark-bench-data`; not on `main` on 2026-12-09). Build it as `spec/BENCH.md` "Build"
+`srcSha256` `4682cae807bac8b62f025139575a176ffa9643f58bb00482046175134e9a752e` (commit `f9eff49` on
+branch `wip/stark-candidate`; not on `main` on 2026-12-09). Its `stmt` command writes the same proofs
+as the earlier sources (`365def02…`, commit `9dd83a6`); the `defects` command is new. Build it as `spec/BENCH.md` "Build"
 says and point `STARK_PROVER` at the binary. M1 proofs do not depend on the thread count
 (`spec/BENCH.md` "Determinism").
 

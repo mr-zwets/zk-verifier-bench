@@ -7,7 +7,7 @@ import { bigIntToVmNumber, encodeDataPush, flattenBinArray } from '@bitauth/liba
 import { createRealVm } from '../harness/vm.js';
 import { outputFromJson } from './run.js';
 import { SchemaError, StarkFailure, type OutputJson } from './types.js';
-import { ctxHash, ctxLanes, ctxSerialization, loadVector, validateVector } from './vectors.js';
+import { ctxHash, ctxLanes, ctxSerialization, defectBase, loadVector, validateDefects, validateVector } from './vectors.js';
 
 const file = (n: number) => fileURLToPath(new URL(`./fixtures/layout-a/vectors/m1-s7-${n}-Z128_cap5.json`, import.meta.url));
 const raw = (): any => JSON.parse(readFileSync(file(0), 'utf8'));
@@ -22,6 +22,29 @@ test('the three S7 fixture vectors validate', () => {
     assert.equal(ctxHash(v.outputs), v.ctx);
     assert.deepEqual(ctxLanes(v.ctx).map(String), v.publicValues.slice(8));
     assert.equal(v.sections.reduce((a, s) => a + s.len, 0), v.proofHex.length / 2);
+  }
+});
+
+test('a defects file: the schema, and what is refused', () => {
+  const pkg = fileURLToPath(new URL('../../stark/statements/private-spend/vectors/Z128+cap=5/defects.json', import.meta.url));
+  const good = (): any => JSON.parse(readFileSync(pkg, 'utf8'));
+  const d = validateDefects(good());
+  assert.equal(d.defects.length, 8);
+  assert.deepEqual([...new Set(d.defects.map((p) => defectBase(p.kind)))], ['witness', 'pow-batch', 'pow-commit', 'pow-query', 'fold', 'deep']);
+  const cases: [string, (x: any) => void, RegExp][] = [
+    ['another schema', (x) => { x.schema = 'stark-vector-v1'; }, /stark-defects-v1/],
+    ['an unknown kind', (x) => { x.defects[0].kind = 'forgery'; }, /unknown kind/],
+    ['a kind twice', (x) => { x.defects[1].kind = x.defects[0].kind; }, /twice/],
+    ['a proof byte changed', (x) => { x.defects[2].proofHex = (x.defects[2].proofHex[0] === '0' ? '1' : '0') + x.defects[2].proofHex.slice(1); }, /proofSha256/],
+    ['no proof', (x) => { x.defects = []; }, /holds no proof/],
+    ['another output', (x) => { x.outputs[0].valueSatoshis = '1'; }, /ctx/],
+    ['an unknown key', (x) => { x.defects[0].accept = true; }, /unknown key/],
+    ['a missing reason', (x) => { delete x.defects[0].rejectedBy; }, /rejectedBy/],
+  ];
+  for (const [name, change, pattern] of cases) {
+    const x = good();
+    change(x);
+    assert.throws(() => validateDefects(x), pattern, name);
   }
 });
 

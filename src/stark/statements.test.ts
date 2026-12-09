@@ -15,8 +15,10 @@ import { loadReference } from './reference.js';
 import { outputFromJson } from './run.js';
 import {
   checkManifest, deriveStatement, deriveStatements, loadPublicSet, MIN_VALUE, otherTreeStatement, packageDir, PKG, PROFILE_OUTPUT_BYTES, publicSeed, statementsJson,
-  validateProvedVector, VALUE_RANGE, type PublicSet,
+  validateProvedDefects, validateProvedVector, VALUE_RANGE, type PublicSet,
 } from './statements.js';
+import { checkDefectsWithReference } from './vectors-gen.js';
+import { DEFECT_KINDS, defectBase } from './vectors.js';
 import { hexToBytes, loadBenchmark, SchemaError, StarkFailure } from './types.js';
 
 const b = loadBenchmark();
@@ -79,8 +81,36 @@ test('the package equals MANIFEST.sha256, and the manifest lists the expected fi
   assert.deepEqual({ changed: r.changed, missing: r.missing, unlisted: r.unlisted }, { changed: [], missing: [], unlisted: [] });
   const listed = readFileSync(join(DIR, PKG.manifest), 'utf8').trim().split('\n').map((l) => l.slice(66));
   const want = ['SPEC.md', PKG.tree, PKG.otherTree, PKG.statements, 'spec/AIR-SPEC.md', 'spec/BENCH.md', 'spec/FORMAT.md', 'spec/TREE.md', 'spec/SOURCE.json', 'spec/poseidon2-gl8-constants.json',
-    ...SETS.flatMap((s) => [PKG.vk(s), PKG.otherTreeVector(s), ...Array.from({ length: 24 }, (_, k) => PKG.vector(s, k))])];
+    ...SETS.flatMap((s) => [PKG.vk(s), PKG.otherTreeVector(s), PKG.defects(s), ...Array.from({ length: 24 }, (_, k) => PKG.vector(s, k))])];
   assert.deepEqual([...listed].sort(), [...want].sort());
+});
+
+test('defective proofs of public statement 0: a true statement, eight proofs, each rejected by the reference for the reason the prover names', async () => {
+  for (const set of SETS) {
+    const pub = publicSet(set);
+    const d = pub.defects, honest = pub.vectors[0]!;
+    // the statement is the true one of vector 0: same public values, outputs and honest proof
+    assert.deepEqual([d.publicValues, d.outputs, d.honestProofSha256, d.set, d.index], [honest.publicValues, honest.outputs, honest.proofSha256, set, 0]);
+    assert.deepEqual(d.defects.map((p) => p.kind), ['witness#0', 'witness#1', 'witness#2', 'pow-batch', 'pow-commit', 'pow-query', 'fold', 'deep'], set);
+    assert.deepEqual(d.skipped, []);
+    assert.deepEqual(d.defects.map((p) => p.firstDifference), ['root.trace', 'root.trace', 'root.trace', 'pow.batch', 'pow.commit', 'pow.query', 'final_poly', 'fri.roots']);
+    assert.equal(new Set(d.defects.map((p) => p.proofSha256)).size, 8);
+    const reference = await loadReference({ format: 'p3b-v1', vkPath: pub.vkPath });
+    assert.deepEqual(reference.verify(honest.publicValues, hexToBytes(honest.proofHex)), { accept: true });
+    for (const p of d.defects) {
+      const verdict = reference.verify(d.publicValues, hexToBytes(p.proofHex));
+      assert.ok(!verdict.accept && DEFECT_KINDS[defectBase(p.kind)]!.test(verdict.why), `${set} ${p.kind}: ${JSON.stringify(verdict)}`);
+    }
+    checkDefectsWithReference(d, reference, set);
+    // the honest proof in the place of a defective one is refused twice: by the file check and by the reference check
+    const raw = JSON.parse(readFileSync(join(DIR, PKG.defects(set)), 'utf8')) as { defects: { proofHex: string; proofSha256: string }[]; publicValues: string[] };
+    raw.defects[3]!.proofHex = honest.proofHex; raw.defects[3]!.proofSha256 = honest.proofSha256;
+    assert.throws(() => validateProvedDefects(raw, { benchmark: b, honest }), /is the honest proof/);
+    assert.throws(() => checkDefectsWithReference({ ...d, defects: [{ ...d.defects[3]!, proofHex: honest.proofHex }] }, reference, set), (e: unknown) => e instanceof StarkFailure && e.failClass === 'infrastructure' && /ACCEPTS the defective proof/.test(e.message));
+    // a file of another statement, or of another prover, is refused
+    assert.throws(() => validateProvedDefects(JSON.parse(readFileSync(join(DIR, PKG.defects(set)), 'utf8')), { benchmark: b, honest: pub.vectors[1]! }), SchemaError);
+    assert.throws(() => validateProvedDefects(JSON.parse(readFileSync(join(DIR, PKG.defects(set)), 'utf8')), { benchmark: { ...b, prover: { ...b.prover, srcSha256: '00'.repeat(32) } }, honest }), /pinned prover/);
+  }
 });
 
 test('the copies under spec/ are the files SOURCE.json names', () => {

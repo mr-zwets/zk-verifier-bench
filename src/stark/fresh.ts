@@ -16,8 +16,10 @@ import { join } from 'node:path';
 import type { LoadedEntry } from './entry.js';
 import { cacheDir, proveStatement, type Prover } from './prover.js';
 import type { Reference } from './reference.js';
-import { deriveStatements, freshSeed, packageDir, parseTree, PKG, validateProvedVector, type StatementSpec } from './statements.js';
+import { deriveStatements, freshSeed, packageDir, parseTree, PKG, validateProvedDefects, validateProvedVector, type StatementSpec } from './statements.js';
 import { hexToBytes, infrastructure, setInfo, type Benchmark, type ParameterSet, type StarkVector } from './types.js';
+import { checkDefectsWithReference, makeDefects } from './vectors-gen.js';
+import type { StarkDefects } from './vectors.js';
 
 export interface FreshPlan {
   /** 64 hex digits */
@@ -86,4 +88,28 @@ export function freshStatements(entry: Pick<LoadedEntry, 'plan' | 'planSha256' |
     opts.onProgress?.(vectors.length, plan.specs.length);
   }
   return { ...plan, vectors, proved, cached, files };
+}
+
+/**
+ * Defective proofs of the first fresh statement (RULES §6): the statement depends on the entry's code,
+ * so an entry cannot hold a list of the proofs it must refuse. Cached next to the fresh proofs as
+ * `defects-000.json`; a cached file is used only if it belongs to the statement's vector and the
+ * reference verifier still rejects every proof in it.
+ */
+export function freshDefects(fresh: FreshSet, benchmark: Benchmark, prover: Prover, reference: Reference, opts: { cache?: string } = {}): { defects: StarkDefects; cached: boolean; file: string } {
+  const spec = fresh.specs[0], honest = fresh.vectors[0];
+  if (!spec || !honest) throw infrastructure('benchmark', 'defective proofs need a fresh statement');
+  const file = join(opts.cache ?? cacheDir(), 'fresh', prover.srcSha256.slice(0, 16), fresh.set, fresh.seedHex, `defects-${String(spec.index).padStart(3, '0')}.json`);
+  if (existsSync(file)) {
+    try {
+      const d = validateProvedDefects(JSON.parse(readFileSync(file, 'utf8')), { benchmark, honest }, file);
+      checkDefectsWithReference(d, reference, file);
+      return { defects: d, cached: true, file };
+    } catch { rmSync(file, { force: true }); }
+  }
+  try {
+    return { defects: makeDefects(benchmark, prover, reference, fresh.set, spec, fresh.seedHex, honest, file, file), cached: false, file };
+  } catch (e) {
+    throw infrastructure('benchmark', `defective proofs of fresh statement ${spec.index}: ${(e as Error).message}`);
+  }
 }

@@ -4,27 +4,28 @@
 // no calculator, and writes no score.json.
 //
 //   pnpm stark:sweep <entry-dir> --vectors a.json,b.json [--other-tree c.json] [--other-set d.json]
-//        [--vk vk.json] [--full-runs 2] [--stride 7] [--threads 6] [--fixture] [--json out.json]
+//        [--defects e.json] [--vk vk.json] [--full-runs 2] [--stride 7] [--threads 6] [--fixture] [--json out.json]
 //
 //   --vectors     statements with proofs for this entry's code (stark-vector-v1), in order
 //   --other-tree  valid proofs for another tree; --other-set: under another parameter set
+//   --defects     defective proofs of true statements (stark-defects-v1 files of the pinned prover)
 //   --vk          verifying-key data: every proof-level tamper is checked against the reference verifier
 //   --full-runs   runs that get the full sweeps (default 2; 0 is the light sweep on every run)
 //   --fixture     the entry is not under stark/submission/<board>/
 // Exit code: 0 all gates passed, 1 a gate failed or the entry is at fault, 2 the harness is.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
 import { loadEntry } from './entry.js';
 import { evaluateEntry } from './pipeline.js';
 import { loadBenchmark, StarkFailure } from './types.js';
-import { loadVector } from './vectors.js';
+import { loadVector, validateDefects } from './vectors.js';
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(name);
 const opt = (name: string): string | undefined => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const list = (name: string) => (opt(name) ?? '').split(',').filter(Boolean).map((f) => loadVector(resolve(f)));
-const VALUE_FLAGS = ['--vectors', '--other-tree', '--other-set', '--vk', '--full-runs', '--stride', '--threads', '--json'];
+const VALUE_FLAGS = ['--vectors', '--other-tree', '--other-set', '--defects', '--vk', '--full-runs', '--stride', '--threads', '--json'];
 const entryDir = args.find((a, i) => !a.startsWith('--') && !VALUE_FLAGS.includes(args[i - 1] ?? ''));
 
 async function main(): Promise<number> {
@@ -42,6 +43,7 @@ async function main(): Promise<number> {
   const r = await evaluateEntry(entry, benchmark, vectors, {
     sandbox: { limits: benchmark.limits.encoder }, threads,
     foreign: [...list('--other-tree').map((vector) => ({ vector, kind: 'other-tree' as const })), ...list('--other-set').map((vector) => ({ vector, kind: 'other-set' as const }))],
+    defects: (opt('--defects') ?? '').split(',').filter(Boolean).map((f) => ({ name: f.split('/').pop()!, file: validateDefects(JSON.parse(readFileSync(resolve(f), 'utf8')), f) })),
     ...(vk ? { reference: { format: vectors[0]!.format, vkPath: resolve(vk) } } : {}),
     ...(opt('--full-runs') !== undefined ? { fullRuns: Number(opt('--full-runs')) } : {}),
     ...(opt('--stride') !== undefined ? { pushStride: Number(opt('--stride')) } : {}),

@@ -9,6 +9,8 @@ about 5 minutes).
 pnpm stark:score --fast stark/submission/<board>/<id>     # public set, light tampers, no prover, writes nothing
 STARK_PROVER=/abs/pq-stark-batch-prover pnpm stark:score stark/submission/<board>/<id>   # writes score.json or fail.json
 pnpm stark:export                                         # maintainer: the stark section of results.json
+pnpm stark:vectors [--check]                              # maintainer: the statement package, from the pinned prover
+pnpm stark:vectors --declared '<set>' --record            # maintainer: a declared set in the cache, its manifest in stark/declared-sets.json
 pnpm stark:node-check stark/submission/<board>/<id>       # a scored entry on a stock BCHN node; writes node-check.json
 pnpm stark:triage <base-ref> [--head <ref>]               # does a change touch one entry directory and nothing else?
 ```
@@ -43,16 +45,16 @@ pnpm stark:export                                     # after the merge
 | `types.ts` | 4 | types, `stark/benchmark.json` loader and schema checks, boards and sets, failure classes |
 | `entry.ts` | 5 | `loadEntry`: reads and checks an entry directory, runs none of its code |
 | `sandbox.ts`, `sandbox-child.mjs` | 5 | `runEncoder`, `encodeChecked`: run `encode.mjs` in a sandbox process |
-| `vectors.ts` | (3) | `stark-vector-v1` reader, CTX serialization of the statement outputs |
+| `vectors.ts` | (3), 18 | `stark-vector-v1` reader, CTX serialization of the statement outputs; `stark-defects-v1` reader (defective proofs of a true statement) |
 | `statements.ts` | 3, 9 | statements from a seed, the fresh seed, the strict vector reader, the statement package and its manifest (`loadPublicSet`) |
-| `prover.ts` | 3, 9 | finds the pinned prover binary, checks its source hash, runs `stmt`, `tree`, `vk` |
-| `vectors-gen.ts` | 3 | `pnpm stark:vectors`: write, regenerate or check `stark/statements/private-spend/`; `--declared <set>` makes a declared set's files |
-| `declared.ts` | RULES §2.3 | `ensureDeclaredSet`: vk, calculator and the 24 + 1 public proofs of a declared parameter set, made once by the pinned prover into `<cache>/sets/` |
-| `fresh.ts`, `fresh-cli.ts` | 9 | `freshStatements`: the 16 statements that depend on the entry's code, proved and cached; `pnpm stark:fresh` |
+| `prover.ts` | 3, 9, 18 | finds the pinned prover binary, checks its source hash, runs `stmt`, `tree`, `vk`, `defects` |
+| `vectors-gen.ts` | 3, 18 | `pnpm stark:vectors`: write, regenerate or check `stark/statements/private-spend/`; `--declared <set>` makes a declared set's files, `--record` writes its manifest hash into `stark/declared-sets.json`; makes and checks the defects file of a statement |
+| `declared.ts` | RULES §2.3 | `ensureDeclaredSet`: vk, calculator, the 24 + 1 public proofs and the defective proofs of statement 0 of a declared parameter set, made once by the pinned prover into `<cache>/sets/` |
+| `fresh.ts`, `fresh-cli.ts` | 9, 18 | `freshStatements`: the 16 statements that depend on the entry's code, proved and cached; `freshDefects`: the defective proofs of the first of them; `pnpm stark:fresh` |
 | `calc.ts` | 10 | runs `stark/calc/stark_bits.py` and returns the calculator columns of `score.json` |
 | `run.ts` | 6 | `buildRun`, `evaluateRun`: funding outputs, chained transactions, both VMs, bytes and op-cost |
 | `gates.ts` | 7 | G-accept, G-standard, G-opcost (per run) and G-chain (dropped, added, swapped inputs, a foreign coin, mixing) |
-| `tamper.ts`, `tamper-worker.ts` | 8 | the tamper generator, the worker pool, G-reject |
+| `tamper.ts`, `tamper-worker.ts` | 8, 18 | the tamper generator (blind edits, and the defective proofs as one family per kind), the worker pool, G-reject |
 | `reference.ts`, `reference/p3b-v1/` | 8 | the pinned JS reference verifier: every proof-level tamper must be rejected by it |
 | `pipeline.ts` | 7, 8 | `evaluateEntry`: one entry through G-accept to G-reject, stops at the first gate that fails |
 | `score.ts` | 11 | `pnpm stark:score`, `scoreEntry`: public and fresh statements, the pipeline, G-security, `score.json` or `fail.json`, exit codes 0 / 1 / 2 |
