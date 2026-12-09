@@ -490,6 +490,37 @@ test('the baseline passes the light sweep on three public statements', async () 
   assert.deepEqual(rep.partialCheckTransactions, []);
 });
 
+test('a changed token output moves the statement\'s token on the marked funding coin; the baseline still rejects every such case', async () => {
+  const entry = loadEntry(BASELINE, b);
+  const carrier = entry.plan.funding.findIndex((f) => f.statementTokens);
+  assert.ok(carrier >= 0, 'the baseline marks a funding output for the statement\'s token');
+  // public statement 3 pays a token (output profile 3), statement 0 does not
+  const two = [pub.vectors[3]!, pub.vectors[0]!];
+  assert.ok(two[0]!.outputs.some((o) => o.token) && !two[1]!.outputs.some((o) => o.token));
+  const answers = expectEncodings((await encodeChecked(entry.dir, two.map(requestOf), sandbox)).outcomes);
+  const honest = two.map((v, i) => buildRun(entry, b, v.outputs, answers[i]!));
+  const vm = freeVm();
+  const carried = (run: number, what: string) => {
+    const c = outputCases(run, 0, two[run]!.outputs).find((x) => x.id.endsWith(what));
+    assert.ok(c && c.kind === 'edit', what);
+    const built = assembleRun(editSpec(honest, run, c.edits));
+    // the funding transaction creates every category its outputs carry
+    const created = built.funding.transaction.inputs.slice(1).map((i) => bytesToHex(i.outpointTransactionHash));
+    assert.deepEqual(created, built.funding.outputs.flatMap((o) => (o.token ? [bytesToHex(o.token.category)] : [])), what);
+    assert.equal(judge(vm, honest[run]!, built).outcome, 'rejected', `${what}: CTX binds the token, so Script must reject`);
+    return built.funding.outputs[carrier]!.token;
+  };
+  const j = two[0]!.outputs.findIndex((o) => o.token);
+  const t = two[0]!.outputs[j]!.token!;
+  assert.equal(bytesToHex(honest[0]!.funding.outputs[carrier]!.token!.category), t.category);
+  assert.equal(carried(0, `o${j}.token-removed`), undefined);
+  assert.notEqual(bytesToHex(carried(0, `o${j}.token-category`)!.category), t.category);
+  assert.equal(carried(0, `o${j}.token-amount+1`)!.amount, BigInt(t.amount ?? '0') + 1n);
+  assert.equal(bytesToHex(carried(1, 'o0.token-added-nft')!.category), TAMPER_CATEGORY);
+  // a change that is not about tokens leaves the coin as it was
+  assert.deepEqual(carried(0, 'o0.value+1'), honest[0]!.funding.outputs[carrier]!.token);
+});
+
 test('layout a\' in two transactions: every tamper is rejected at or before the verdict; transaction 0 is a partial check', async () => {
   const entry = loadEntry(F('layout-a-2tx/layout-a-2tx-cap5'), b, { requireBoardDir: false });
   const two = [pub.vectors[0]!, pub.vectors[2]!];

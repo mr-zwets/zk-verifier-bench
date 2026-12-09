@@ -27,7 +27,7 @@ import { Worker } from 'node:worker_threads';
 import { decodeAuthenticationInstructions, authenticationInstructionIsMalformed, encodeAuthenticationInstruction, encodeDataPush, sha256, type Output } from '@bitauth/libauth';
 import type { LoadedEntry } from './entry.js';
 import { loadReference, type Reference, type ReferenceConfig } from './reference.js';
-import { assembleRun, buildRun, freeVm, outputFromJson, planSpec, type BuiltRun, type RunSpec, type Vm } from './run.js';
+import { assembleRun, buildRun, carryStatementToken, freeVm, outputFromJson, planSpec, type BuiltRun, type RunSpec, type Vm } from './run.js';
 import { runEncoder, type EncodeOutcome, type SandboxOptions } from './sandbox.js';
 import {
   bytesToHex, candidate, hexToBytes, infrastructure, StarkFailure,
@@ -391,6 +391,7 @@ export function editSpec(honest: BuiltRun[], run: number, edits: Edit[]): RunSpe
       tx.inputs[e.input] = { source: input.source, unlocking: replacePush(input.unlocking, item, data) };
     } else if (e.op === 'outputs') {
       tx.outputs = e.outputs.map(outputFromJson);
+      if (tx.verdict) carryStatementToken(spec, tx.outputs);
     } else if (e.op === 'drop') {
       inputOf(e.tx, e.input);
       tx.inputs.splice(e.input, 1);

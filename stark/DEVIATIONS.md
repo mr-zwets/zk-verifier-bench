@@ -550,6 +550,16 @@ That is a property of such a plan and stays a G-accept failure.
 
 `plan.json` is hashed into the fresh seed as stored, so adding the mark changes the fresh statements.
 
+**Output tampers move the token with them (added in the rules-and-gates review).** Before, a tamper of
+the verdict outputs (token removed, other category, capability, commitment or amount, a token added)
+left the honest token on the marked coin. A script that only compared the output's token with the
+coin's would then reject every token tamper without binding the token to the statement, although
+anyone can fund a coin with the same locking and another token. Now `editSpec` puts the token of the
+changed outputs on the marked coin (`carryStatementToken` in `run.ts`), so only the script's binding
+of the outputs (CTX) can reject these cases. Outputs with two tokens keep the honest funding. The
+baseline still rejects every case (`tamper.test.ts`, and `--fast` on the public set: 6,482 G-reject
+cases, all rejected). No gate fixture shows a script that compares tokens only.
+
 ## 15. Scorer `pnpm stark:score` (task 11)
 
 `src/stark/score.ts`. It loads the entry, the public set and the fresh statements, runs the calculator,

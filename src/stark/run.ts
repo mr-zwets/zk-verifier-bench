@@ -103,6 +103,8 @@ export interface RunSpec {
   fundingCode: { code: string; wrap: Wrap }[];
   /** token categories the funding transaction creates */
   fundingCategories: string[];
+  /** the funding output the plan marks to carry the statement's token (DEVIATIONS §14), or null */
+  statementTokenCarrier: number | null;
   /** every locking the entry may create or spend (hex) -> the code item it wraps */
   declared: Map<string, { code: string; wrap: Wrap }>;
   txs: SpecTx[];
@@ -177,9 +179,29 @@ export function planSpec(entry: LoadedEntry, benchmark: Benchmark, statementOutp
     }),
     fundingCode: plan.funding.map((f) => ({ code: f.code, wrap: f.wrap })),
     fundingCategories: [...new Set(plan.funding.flatMap((f, i) => { const token = fundingToken(f, i); return token ? [token.category] : []; }))],
+    statementTokenCarrier: carrier >= 0 ? carrier : null,
     declared,
     txs,
   };
+}
+
+/**
+ * For a tamper that changes the verdict transaction's outputs: the funding output the plan marks for
+ * the statement's token now carries the token of the changed outputs (none, or another category,
+ * capability, commitment or amount), as whoever funds the transaction would arrange. Without this a
+ * script could reject every token tamper by comparing the output's token with the coin's, which binds
+ * nothing to the statement; with it only the script's binding of the outputs (CTX) can reject them.
+ * Outputs with more than one token are left with the honest funding: one coin holds one token.
+ * Changes `spec` in place (a copy made by the caller).
+ */
+export function carryStatementToken(spec: RunSpec, outputs: Output[]): void {
+  const c = spec.statementTokenCarrier;
+  if (c === null) return;
+  const tokens = outputs.flatMap((o) => (o.token ? [o.token] : []));
+  if (tokens.length > 1) return;
+  const { token: _honest, ...bare } = spec.fundingOutputs[c]!;
+  spec.fundingOutputs = spec.fundingOutputs.map((o, i) => (i !== c ? o : tokens[0] ? { ...bare, token: tokens[0] } : bare));
+  spec.fundingCategories = [...new Set(spec.fundingOutputs.flatMap((o) => (o.token ? [bytesToHex(o.token.category)] : [])))];
 }
 
 /**
