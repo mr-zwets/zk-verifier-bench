@@ -266,9 +266,13 @@ export function main(argv: string[], out: (s: string) => void = console.log, err
   // a local run checks commits: say so when the working tree holds more than the head commit
   let dirty = false;
   if (head === undefined) {
-    try { dirty = git(repo ?? ROOT, ['status', '--porcelain', '-z', '--untracked-files=all']).length > 0; } catch { /* a bare repository has no working tree */ }
+    // result files of a local scoring run stay uncommitted on purpose: they are not counted
+    const result = /^.. stark\/submission\/[^/]+\/[^/]+\/(score|fail|node-check)\.json$/;
+    try {
+      dirty = utf8.decode(git(repo ?? ROOT, ['status', '--porcelain', '-z', '--untracked-files=all'])).split('\0').some((l) => l.length > 0 && !result.test(l));
+    } catch { /* a bare repository has no working tree */ }
   }
-  if (dirty) err('stark:triage note: the working tree has uncommitted changes. Triage checks commits only; commit first.');
+  if (dirty) err('stark:triage note: the working tree has uncommitted changes. Triage checks commits only: they are not part of this check.');
   if (json) out(JSON.stringify(report, null, 2));
   else {
     out(`stark:triage ${report.mergeBase.slice(0, 12)}..${report.head.slice(0, 12)}: ${report.changed} changed path${report.changed === 1 ? '' : 's'}`);

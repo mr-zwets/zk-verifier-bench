@@ -208,3 +208,14 @@ test('this repository: the entries of the board are inside what triage calls an 
     assert.deepEqual(r.findings, [], `${board}/${id}`);
   }
 });
+
+test('a local run: the note about uncommitted changes does not count result files of a scoring run', () => {
+  const run = () => { const errs: string[] = []; main(['main'], () => {}, (e) => errs.push(e), repo); return errs.join('\n'); };
+  assert.equal(run(), '');
+  put(`${SUB}/base-entry/fail.json`, '{}\n');
+  put(`${SUB}/base-entry/node-check.json`, '{}\n');
+  assert.equal(run(), '');
+  put(`${SUB}/base-entry/notes.txt`);
+  assert.match(run(), /uncommitted changes/);
+  for (const f of ['fail.json', 'node-check.json', 'notes.txt']) rmSync(join(repo, SUB, 'base-entry', f));
+});
