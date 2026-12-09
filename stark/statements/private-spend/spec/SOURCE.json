@@ -1,0 +1,40 @@
+{
+ "note": "Byte-identical copies. zk-verifier-bench is this repository; bch-zk-verifiers commit 9dd83a6 is on branch wip/stark-bench-data (not on main on 2026-12-09).",
+ "files": [
+  {
+   "file": "AIR-SPEC.md",
+   "repo": "zk-verifier-bench",
+   "path": "research/pq-stark/design-t8/AIR-SPEC.md",
+   "commit": "afb0c92",
+   "sha256": "a3f3d3d62f0b6a87810c1682d689eb4007018c8e03286192962cbd3669b87766"
+  },
+  {
+   "file": "poseidon2-gl8-constants.json",
+   "repo": "zk-verifier-bench",
+   "path": "research/pq-stark/design-t8/poseidon2-gl8-constants.json",
+   "commit": "b4cd81e",
+   "sha256": "7515178c0b9d66cda4dde9adb918211b7ae4851004dc9278ad89aa7b0fe400a2"
+  },
+  {
+   "file": "FORMAT.md",
+   "repo": "bch-zk-verifiers",
+   "path": "stark/plonky3-batch/prover/FORMAT.md",
+   "commit": "9dd83a6",
+   "sha256": "e4b6be36f8b9a8bdf5b8b3a550c538fe6b0b268e839d899a21586ee9eb56fe52"
+  },
+  {
+   "file": "TREE.md",
+   "repo": "bch-zk-verifiers",
+   "path": "stark/plonky3-batch/prover/TREE.md",
+   "commit": "9dd83a6",
+   "sha256": "f5dfe5d6861502a4aa157b63ad91d885f1ca46e27637699b1a18d2b1fadc9500"
+  },
+  {
+   "file": "BENCH.md",
+   "repo": "bch-zk-verifiers",
+   "path": "stark/plonky3-batch/prover/BENCH.md",
+   "commit": "9dd83a6",
+   "sha256": "86a6dd541f46bf25b23c31e5a3e0317c669111d1cdcd18cad36c48754a38bc93"
+  }
+ ]
+}

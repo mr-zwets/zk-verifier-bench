@@ -1,0 +1,451 @@
+{
+ "schema": "stark-statements-v1",
+ "statement": "private-spend/M1",
+ "seedDomain": "verifier.cash/stark/private-spend/public/v1",
+ "seedHex": "eaac115545fceec25fd372430f2690a1079ff7899be4d7fc337820e0c19c39d8",
+ "tree": 0,
+ "profiles": [
+  {
+   "profile": 0,
+   "name": "one payment",
+   "outputBytes": 34
+  },
+  {
+   "profile": 1,
+   "name": "two payments",
+   "outputBytes": 68
+  },
+  {
+   "profile": 2,
+   "name": "payment plus P2SH32",
+   "outputBytes": 78
+  },
+  {
+   "profile": 3,
+   "name": "payment plus a token output",
+   "outputBytes": 114
+  }
+ ],
+ "statements": [
+  {
+   "index": 0,
+   "note": 318,
+   "zkSeed": 146965675547963,
+   "profile": 0,
+   "ctx": "4af56fe4d9af7cc7475e4e32b4d38d482240e6565b0509f090728c5f7c63616a",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9143666a82a925bf8ed8ac5e6f48b28f8c36170db0088ac",
+     "valueSatoshis": "26390"
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "note": 959,
+   "zkSeed": 51415941046859,
+   "profile": 1,
+   "ctx": "010ca3780e06721c94059649cf0329ef60d325126f1760e5fc65840e954128ac",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9145b767fbaab7de03161501cb881f4513b8384c71288ac",
+     "valueSatoshis": "3428"
+    },
+    {
+     "lockingBytecode": "76a914623da3c6b8eded9fa17a4a1cb5440e2cd0d0d3b388ac",
+     "valueSatoshis": "72332"
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "note": 570,
+   "zkSeed": 38770665276226,
+   "profile": 2,
+   "ctx": "20ef722ec29e123d88baac0cc45c22ed11eaacef9ceaac5b180fc3b938bed704",
+   "outputs": [
+    {
+     "lockingBytecode": "76a914104ade6bc35f5173efdc493d09fef2e4c3e5e78a88ac",
+     "valueSatoshis": "75929"
+    },
+    {
+     "lockingBytecode": "aa20da9c1c85c06122a80239f4ec0601d818bc0f9dcb310c2f9e58e390209cba019787",
+     "valueSatoshis": "9822"
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "note": 77,
+   "zkSeed": 64847395003238,
+   "profile": 3,
+   "ctx": "f79815233d3ffeaa3f98d1cdf74222ea3e5b90e34701c694ad77432077836802",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9146edb05644680b5ab07264834bb470ba52ca48f4a88ac",
+     "valueSatoshis": "99175"
+    },
+    {
+     "lockingBytecode": "76a9148e1c9eb2f2aaf9b25eb3016194f4b23644ee24e988ac",
+     "valueSatoshis": "28778",
+     "token": {
+      "category": "03816bc2519ed4a88cb4c283388401bb27b2c0fe3d41f025d72fbe2adbb34460",
+      "capability": "none",
+      "commitment": "ce0b9c6aefbd7e43",
+      "amount": "46564"
+     }
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "note": 867,
+   "zkSeed": 56185002439710,
+   "profile": 0,
+   "ctx": "3a52bf878a4190becbbd9828af776f0c9da66c9f94b80f26dc51d75dd63433da",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9145999a0a656c1d4b8068ff2d522772438372513b088ac",
+     "valueSatoshis": "30720"
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "note": 705,
+   "zkSeed": 245889875473838,
+   "profile": 1,
+   "ctx": "bcc16803b8c71f3a3b39e0e9e0d26455095254cf9a84aef7da06f5255a8168b8",
+   "outputs": [
+    {
+     "lockingBytecode": "76a914359e5e0a20899a6e57dc606cf10365ad1af4dfff88ac",
+     "valueSatoshis": "71472"
+    },
+    {
+     "lockingBytecode": "76a9144f27614259bef12c9e9d6f60d2ff4152ea6c943888ac",
+     "valueSatoshis": "30933"
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "note": 744,
+   "zkSeed": 231954097035013,
+   "profile": 2,
+   "ctx": "3daa05fd524d3459d58d9aaf5864a1be2722b77b92aa3b98761df7edd946cb1c",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9144f02179f538781510138368cb6deebf7254756f288ac",
+     "valueSatoshis": "77871"
+    },
+    {
+     "lockingBytecode": "aa20ac45425b67f9c95c7348c311cbfc3bc29d1e13e75314375769670321b5222e0a87",
+     "valueSatoshis": "85138"
+    }
+   ]
+  },
+  {
+   "index": 7,
+   "note": 866,
+   "zkSeed": 161413112649056,
+   "profile": 3,
+   "ctx": "ffde38dcc396c6a3d1d40f9190eb0c4c99063250ad71f82bd98d9c1a700f03f8",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9141831e43635f9c74d5a65d347cd8193a5fcd0e53a88ac",
+     "valueSatoshis": "5456"
+    },
+    {
+     "lockingBytecode": "76a914f617781696087545d534912b72f52c0cb7767ee388ac",
+     "valueSatoshis": "59727",
+     "token": {
+      "category": "7541faf21801c158b90f1626632fb2d1843ad8460020816cbfc37358b41d0af5",
+      "capability": "none",
+      "commitment": "b9ef43ff9dd5d119",
+      "amount": "13753"
+     }
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "note": 459,
+   "zkSeed": 167425850364268,
+   "profile": 0,
+   "ctx": "c4b87b6f31a7320e7e44feb159a5988a7607ed42fa120a618a74f06798feb40e",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9142ac97800439040837100b7232169459283e02c4088ac",
+     "valueSatoshis": "71163"
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "note": 315,
+   "zkSeed": 235743883751842,
+   "profile": 1,
+   "ctx": "961583474179310cf3e3e0bc02f541b5a412c054bde0b673ac6b64be05c55af9",
+   "outputs": [
+    {
+     "lockingBytecode": "76a914788898f161423ff61687fad03d14b18193258cc588ac",
+     "valueSatoshis": "6271"
+    },
+    {
+     "lockingBytecode": "76a914cbdac53c7e9afc654da878203c1f18e6e930eda688ac",
+     "valueSatoshis": "30986"
+    }
+   ]
+  },
+  {
+   "index": 10,
+   "note": 289,
+   "zkSeed": 124006439836426,
+   "profile": 2,
+   "ctx": "84c4a235d6a9c36faa4de4349e26de6c11b402502c1f87832925deb581dc9c7c",
+   "outputs": [
+    {
+     "lockingBytecode": "76a914e049fc6048380a68677cf5fdcb0ed01b8faa180888ac",
+     "valueSatoshis": "74001"
+    },
+    {
+     "lockingBytecode": "aa200e406722527e5abcd4730a281699c5a7237f7b22af3ec7a30ae5914016bc10db87",
+     "valueSatoshis": "42059"
+    }
+   ]
+  },
+  {
+   "index": 11,
+   "note": 872,
+   "zkSeed": 157620044260244,
+   "profile": 3,
+   "ctx": "b8a468e84aba89c6a5a6c657d97b287c70c84fcdb09398d9ffc511be151bf693",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9143e93a3ce981c8346a842a018a3525bd492012b3088ac",
+     "valueSatoshis": "3224"
+    },
+    {
+     "lockingBytecode": "76a9148c9c3304225a2fe8d7721e8f2bdc36c26b03b96b88ac",
+     "valueSatoshis": "85791",
+     "token": {
+      "category": "6db3a4a74d8545553504dbc2d955b4f77b5a18d206417e17ec2e98b700d87c57",
+      "capability": "mutable",
+      "commitment": "f0b291f523b51e96",
+      "amount": "15616"
+     }
+    }
+   ]
+  },
+  {
+   "index": 12,
+   "note": 297,
+   "zkSeed": 174380417441523,
+   "profile": 0,
+   "ctx": "42b0d59f0e1b775d0459587c655f5151c4e126174e3f704251776b376ea2ddad",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9142733c60b78e2e5fd699d3f9dcb37c8f69773b12288ac",
+     "valueSatoshis": "12761"
+    }
+   ]
+  },
+  {
+   "index": 13,
+   "note": 111,
+   "zkSeed": 155972080564281,
+   "profile": 1,
+   "ctx": "1a744e4f56c4e435f69e65665d7cde9a8274790cd56d708dc10f243c6580a631",
+   "outputs": [
+    {
+     "lockingBytecode": "76a914b83c817094a4d71563735eab115a9f6df544ccb588ac",
+     "valueSatoshis": "83150"
+    },
+    {
+     "lockingBytecode": "76a9148be8d1e23483832d03aa0d0ed52c4cde1c965d6788ac",
+     "valueSatoshis": "5196"
+    }
+   ]
+  },
+  {
+   "index": 14,
+   "note": 103,
+   "zkSeed": 232171365046801,
+   "profile": 2,
+   "ctx": "33d77857e576de5ccdc8743f11718a9c5fb10e49a6f34bb1b9445d9cf38b5003",
+   "outputs": [
+    {
+     "lockingBytecode": "76a914b000cb303b23d28262d814fa48cdadcea0afc56388ac",
+     "valueSatoshis": "45469"
+    },
+    {
+     "lockingBytecode": "aa20546ee130b4fea5115b72afc1c5ce38dab59948744e49533944df1a0ab6b2ae2787",
+     "valueSatoshis": "63795"
+    }
+   ]
+  },
+  {
+   "index": 15,
+   "note": 203,
+   "zkSeed": 134990622005866,
+   "profile": 3,
+   "ctx": "47d25907f3f2d65ddeccc1eb680d1c4dca885948dde35fa1ffe81b7fdece36e7",
+   "outputs": [
+    {
+     "lockingBytecode": "76a91464aa576b3306cbcbae0ba154059b8d2c271cc85d88ac",
+     "valueSatoshis": "60730"
+    },
+    {
+     "lockingBytecode": "76a914738fb31f8cbecb74aaf8e90152aaca084ae46caf88ac",
+     "valueSatoshis": "61101",
+     "token": {
+      "category": "60523f8734aa493352d2d0b8262bb95c2164fbfae21ed41b9876d91a63559907",
+      "capability": "mutable",
+      "commitment": "470a246040d0b127",
+      "amount": "43740"
+     }
+    }
+   ]
+  },
+  {
+   "index": 16,
+   "note": 764,
+   "zkSeed": 230743777416454,
+   "profile": 0,
+   "ctx": "947854eafdfa7c519d6a512037be8c4b2649137f02a8c4e5391f754162639594",
+   "outputs": [
+    {
+     "lockingBytecode": "76a914e16fb0fc6b130065b65ec458f1cc8e8b074fe10e88ac",
+     "valueSatoshis": "48115"
+    }
+   ]
+  },
+  {
+   "index": 17,
+   "note": 274,
+   "zkSeed": 147963893126135,
+   "profile": 1,
+   "ctx": "f584c37df4afb59fb842bf48e54915807c270210cbbdcb08e418b703323b54a8",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9148c30acfd1d058b55c2b351090b4dac18da43d73688ac",
+     "valueSatoshis": "28414"
+    },
+    {
+     "lockingBytecode": "76a9143eece25b01c98ab5bbe7ab1065c3d516cdbba4fe88ac",
+     "valueSatoshis": "68475"
+    }
+   ]
+  },
+  {
+   "index": 18,
+   "note": 96,
+   "zkSeed": 67906265187447,
+   "profile": 2,
+   "ctx": "d23e95ed4992773cb7fb8a4417e587d140e82495ee4ab5848297183e9664d3e4",
+   "outputs": [
+    {
+     "lockingBytecode": "76a91418cd129ea483034741e5c8ee3b47b5c32cea6f9688ac",
+     "valueSatoshis": "21947"
+    },
+    {
+     "lockingBytecode": "aa20978864bbfdb2434d776f06398d4a29a8a54686acf74e1036ad40eab1752cabd387",
+     "valueSatoshis": "48993"
+    }
+   ]
+  },
+  {
+   "index": 19,
+   "note": 476,
+   "zkSeed": 179765604171299,
+   "profile": 3,
+   "ctx": "0b519ee7bfb000b40fee0ff783268b04295f1b1b5050293219274d0b48dc8b5d",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9147337332fda7a4fbefd2a7b2a61876932bc8eea9488ac",
+     "valueSatoshis": "98716"
+    },
+    {
+     "lockingBytecode": "76a914844525087f43a6d281057352b5fcff0d0b6e338488ac",
+     "valueSatoshis": "61854",
+     "token": {
+      "category": "c44b059e0315c6527f33c3301c3382dd0288ed2917266779c15a107a36e08cdf",
+      "capability": "minting",
+      "commitment": "66972288e7766457",
+      "amount": "58798"
+     }
+    }
+   ]
+  },
+  {
+   "index": 20,
+   "note": 93,
+   "zkSeed": 15768315089271,
+   "profile": 0,
+   "ctx": "e7a2010d07d4a8bde62691f058bb3600e6cc4eddc5390e7c88667a34d4f84d4c",
+   "outputs": [
+    {
+     "lockingBytecode": "76a914dd0b6f788b8fb7b56a4b27bba235620b5e7f467988ac",
+     "valueSatoshis": "85240"
+    }
+   ]
+  },
+  {
+   "index": 21,
+   "note": 822,
+   "zkSeed": 196689821239437,
+   "profile": 1,
+   "ctx": "01adbd08bd2ffb987e56f37585bfbb13f8fcc545ad328794e23f8c1fad106638",
+   "outputs": [
+    {
+     "lockingBytecode": "76a914ac920f2d63a7a4387248272815e61739b178a80a88ac",
+     "valueSatoshis": "35500"
+    },
+    {
+     "lockingBytecode": "76a9142dd6d9c357a27dd7f442c0e74c0eb33ea4c092e088ac",
+     "valueSatoshis": "46260"
+    }
+   ]
+  },
+  {
+   "index": 22,
+   "note": 915,
+   "zkSeed": 19079175788867,
+   "profile": 2,
+   "ctx": "dd3a49cd34707f23510c181548261ead8ab6cd4f747e85ba1f931309d8a48f35",
+   "outputs": [
+    {
+     "lockingBytecode": "76a914710f1eff752354dea46b5a90795f9e1fece2fc6188ac",
+     "valueSatoshis": "95087"
+    },
+    {
+     "lockingBytecode": "aa202dc67e3f2aa56c6cb3c845471f4be2e9b2aee2a98a28778bea6f54f79af91ee187",
+     "valueSatoshis": "49584"
+    }
+   ]
+  },
+  {
+   "index": 23,
+   "note": 771,
+   "zkSeed": 4088035474757,
+   "profile": 3,
+   "ctx": "8366488029a53b5bce9e31030a3bc7fb031bf7070529b8c74a891ac0b90c8c02",
+   "outputs": [
+    {
+     "lockingBytecode": "76a9140a5e2a3661e6eb696e57825933f0046334336c6188ac",
+     "valueSatoshis": "21292"
+    },
+    {
+     "lockingBytecode": "76a9146e96a8084a87d7471abf3ddb6c79715378c1fdcb88ac",
+     "valueSatoshis": "19153",
+     "token": {
+      "category": "e62df9bd3aaabbe880ce7f403bbfc1e7f24c7e77a86c6946ee5049348b0e9457",
+      "capability": "mutable",
+      "commitment": "b56ac8769e6ef240",
+      "amount": "26095"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -8,8 +8,10 @@
 // reference.test.ts checks the hash). It is JavaScript the harness trusts, and it runs in the harness
 // process, not in the encoder sandbox.
 //
-// The verifying key is read from a file `{set, shape, dag, preprocessed_commitment}`. Until the
-// statement package exists (task 3: `stark/statements/<category>/vk/<set>.json`) the caller names it.
+// The verifying key is read from the set's file in the statement package (`stark-vk-v1`:
+// `{params, shape, dag, preprocessedCommitment, calc, …}`, `stark/statements/<category>/vk/<set>.json`;
+// `statements.ts` `loadPublicSet` gives the path). The older fixture form
+// `{set, shape, dag, preprocessed_commitment}` is read as well.
 import { readFileSync } from 'node:fs';
 import { infrastructure } from './types.js';
 
@@ -60,7 +62,9 @@ export async function loadReference(cfg: ReferenceConfig): Promise<Reference> {
   let mod: P3bModule, vk: ReturnType<P3bModule['vkFromVector']>;
   try {
     mod = (await import(P3B_MODULE.href)) as P3bModule;
-    vk = mod.vkFromVector(JSON.parse(readFileSync(cfg.vkPath, 'utf8'), exact as never));
+    const file = JSON.parse(readFileSync(cfg.vkPath, 'utf8'), exact as never) as Record<string, unknown>;
+    // stark-vk-v1 names the set parameters `params`; the reference reads them as `set`
+    vk = mod.vkFromVector(file.schema === 'stark-vk-v1' ? { set: file.params, shape: file.shape, dag: file.dag, preprocessed_commitment: file.preprocessedCommitment } : file);
   } catch (e) {
     throw infrastructure('reject', `reference verifier: cannot load ${cfg.vkPath}: ${(e as Error).message}`);
   }

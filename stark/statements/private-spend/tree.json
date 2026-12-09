@@ -1,0 +1,27 @@
+{
+  "depth": 30,
+  "domain": "verifier.cash/stark/private-spend/tree/v1",
+  "emptyLeaf": [
+    "0",
+    "0",
+    "0",
+    "0"
+  ],
+  "noteCount": 1024,
+  "root": [
+    "3641507207672338212",
+    "14608417632614513423",
+    "15668533551871998608",
+    "13199674436785279574"
+  ],
+  "schema": "stark-tree-v1",
+  "seedHex": "406de173c730d3c65ac664a5f9d59a9ad5e69f80dacc840f009720fb9ca45395",
+  "selfCheck": {
+    "everyNoteGivesRoot": true,
+    "leafIndicesDistinct": true,
+    "notes": 1024,
+    "nullifiersDistinct": true
+  },
+  "statement": "private-spend/M1",
+  "tree": 0
+}
