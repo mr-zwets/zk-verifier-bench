@@ -34,7 +34,8 @@
     "test:scenario-contract": "tsx --test src/harness/scenario-contract.test.ts src/harness/entry.test.ts src/harness/define-cost.test.ts",
     "test:stark": "tsx --test src/stark/*.test.ts src/harness/define-cost.test.ts",
     "stark:sweep": "tsx src/stark/sweep.ts",
-    "stark:vectors": "tsx src/stark/vectors-gen.ts"
+    "stark:vectors": "tsx src/stark/vectors-gen.ts",
+    "stark:fresh": "tsx src/stark/fresh-cli.ts"
   },
   "keywords": [],
   "author": "",
