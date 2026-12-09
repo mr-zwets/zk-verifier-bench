@@ -3,7 +3,7 @@ import { compileFile } from 'cashc';
 import { hexToBin, binToHex, bigIntToVmNumber } from '@bitauth/libauth';
 import { profile, fmt } from './profiler.mjs';
 const B='/home/mrzwets/BCH-projects/verifier.cash/zk-verifier-bench/src/bch/';
-const G='/home/mrzwets/BCH-projects/verifier.cash/groth16_cashscript/singleton/bls12-381/';
+const G='/home/mrzwets/BCH-projects/verifier.cash/bch-zk-verifiers/singleton/bls12-381/';
 const which = process.argv[2] ?? 'plain';
 const file = which==='plain' ? 'groth16-bls12381-singleton-vectors.json' : 'groth16-bls12381-singleton-opcode-optimized-vectors.json';
 const v = JSON.parse(readFileSync(B+file,'utf8'));

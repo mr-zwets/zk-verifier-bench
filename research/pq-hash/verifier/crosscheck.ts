@@ -1,9 +1,9 @@
-// Independent cross-check of the pq-hash verifier (groth16_cashscript wip/pq-hash-verifier, research/pq-hash/verifier)
+// Independent cross-check of the pq-hash verifier (bch-zk-verifiers wip/pq-hash-verifier, research/pq-hash/verifier)
 // with this harness's own VM wrappers (src/harness/vm.ts). Research only: nothing here is registered.
 //   layout (b): one P2SH32 input, evaluated with evaluatePair on the bch-spec VM (standard, consensus) and on TXv5 as
 //               written (BCH 2026 + 100,000 B items, density base 41; standard, consensus);
 //   layout (a): every input of every transaction on the real BCH 2026 VM (standard, consensus).
-// usage: PQ_VERIFIER_SRC=<path to groth16_cashscript>/research/pq-hash/verifier tsx research/pq-hash/verifier/crosscheck.ts
+// usage: PQ_VERIFIER_SRC=<path to bch-zk-verifiers>/stark/deep-fri-mimc/verifier tsx research/pq-hash/verifier/crosscheck.ts
 //        (default: the sibling worktree work/pq-hash/verifier)
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -12,7 +12,7 @@ import {
   evaluatePair, isP2sh32Locking, MAX_STANDARD_TRANSACTION_SIZE, MAX_STANDARD_UNLOCKING_BYTECODE, realOpCostBudget, specOpCostBudget,
 } from '../../../src/harness/vm.js';
 
-const SRC = process.env.PQ_VERIFIER_SRC ?? resolve(import.meta.dirname, '../../../../verifier/research/pq-hash/verifier');
+const SRC = process.env.PQ_VERIFIER_SRC ?? resolve(import.meta.dirname, '../../../../verifier/stark/deep-fri-mimc/verifier');
 const VEC = resolve(SRC, '../prover/vectors');
 const sets = ['P100', 'P128', 'U100', 'C100', 'C128'];
 const vectors = sets.flatMap((s) => (s.startsWith('P') ? [0, 1, 2, 3] : [0, 1]).map((k) => `${s}-${k}.json`));

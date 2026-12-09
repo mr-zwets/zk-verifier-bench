@@ -6,7 +6,7 @@
 // the genesis input carries the whole vk_x MSM, checked against its own push 0, so the verifier is
 // kallisti's reconstructed densless (5 inputs, unmodified executors and terminal) with the dead vk_x
 // predicate sliced out of genesis and no padding anywhere. Public inputs: genesis pushes 23 (n0), 22 (n1).
-// Owning source: chunked/bn254/densless-msm-spec in groth16_cashscript.
+// Owning source: chunked/bn254/densless-msm-spec in bch-zk-verifiers.
 import { readFileSync } from 'node:fs';
 import { hexToBin } from '@bitauth/libauth';
 

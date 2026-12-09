@@ -41,7 +41,7 @@
 // setup. Relayability is demonstrated for the 14 accepting fixture families; unlike the one-tx
 // track, this covenant entry does not claim a proof-independent relay ceiling for every valid proof.
 //
-// Deployment premises (composition argument: groth16_cashscript chunked/pairing/README.md,
+// Deployment premises (composition argument: bch-zk-verifiers chunked/pairing/README.md,
 // "Covenant-residue composition"): the category genesis must create no NFT of the category other
 // than minting batons at the genesis locking, and the bench category 0xcd..cd is a placeholder
 // (a deployment regenerates the graph with its real category). The verdict is an unspendable
@@ -49,14 +49,14 @@
 // unlocking at the end of the verdict's unique one-input ancestry: push 6 is in0 (n0) and push 5
 // is in1 (n1).
 //
-// Reproduction (byte-identical; both 2026-10-27 reviews): groth16_cashscript
+// Reproduction (byte-identical; both 2026-10-27 reviews): bch-zk-verifiers
 // 35561c7a7d7f07920a6b1a3d1f3dac8906c55837 (0cff585 also reproduces it), cashc
 // compiler-optimizations-2 9fb14833713449403104c8a77cb10973130993e1, input fixtures from bench
 // 082da7c^:
 //   VERIFIER_DIR=/path/to/zk-verifier-bench pnpm vectors:covenant:torus
 // Shipped by bench 082da7c (co-2 regeneration).
 // Re-sized 2026-11-01 for BCHN OP_DEFINE accounting (bench libauth patch): regenerated from the
-// same source and compiler, with groth16_cashscript's libauth carrying the same patch
+// same source and compiler, with bch-zk-verifiers's libauth carrying the same patch
 // (branch wip/residue-std-covenant = 35561c7 + patch). Only unused padding grew; every locking
 // program, and so the locking graph hash below, is unchanged.
 //

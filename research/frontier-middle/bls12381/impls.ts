@@ -1,6 +1,6 @@
 // Track 2 (frontier middle) research designs, BLS12-381. NOT registered in the leaderboard (src/harness/benchmark.ts
 // REGISTRY is untouched); run.ts benchmarks them with the harness's own benchmark() for measurement only.
-// Sources: groth16_cashscript branch wip/frontier-middle-build-bls12381, research/frontier-middle/bls12381/.
+// Sources: bch-zk-verifiers branch wip/frontier-middle-build-bls12381, research/frontier-middle/bls12381/.
 import { readFileSync } from 'node:fs';
 import { hexToBin, encodeDataPush, hash256 } from '@bitauth/libauth';
 import type { Implementation, Step } from '../../../src/harness/types.js';

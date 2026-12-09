@@ -4,7 +4,7 @@
 // polynomial-identity checking). The Fp6/torus relations are checked at
 // SHA-256-derived challenges rather than computed exactly, so this entry sits in
 // the separate Fiat-Shamir PIT security-model category defined in
-// groth16_cashscript/verifiers.md; the residue entries remain the unconditional
+// bch-zk-verifiers/verifiers.md; the residue entries remain the unconditional
 // frontier. "qsplit tail-22" is the internal build codename.
 // Twenty-two P2SH32 inputs jointly enforce
 //
@@ -36,7 +36,7 @@
 // bound is (23*q_beta + 160*q_alpha)/2^256 + 3*N(N-1)/2^257, where q counts
 // every SHA-256 query by the adversary and the verifier, q_beta/q_alpha are the
 // challenge queries among them, and N = q plus fewer than 2^22 + 2^7 setup
-// hashes (written argument: groth16_cashscript chunked/bls12-381/README.md,
+// hashes (written argument: bch-zk-verifiers chunked/bls12-381/README.md,
 // "FS-PIT soundness argument", section 5).
 //
 // Largest supplied valid fixture:
@@ -53,14 +53,14 @@
 // classes pass with minimum universal margins 23,838 / 122,142.
 //
 // Source revision:
-//   groth16_cashscript 77ab0acdd5c1d17d34e8751a6840fbafed70cf4b (the artifact sha256 below
+//   bch-zk-verifiers 77ab0acdd5c1d17d34e8751a6840fbafed70cf4b (the artifact sha256 below
 //   is this file at that revision;
 //   the previously cited d15ed7038b541593b0e57e6d0236ab730da73208 "local candidate"
-//   is not in groth16_cashscript). Arithmetic cashc: CashScript 1c707c1d.
-//   Written soundness argument: groth16_cashscript chunked/bls12-381/README.md,
+//   is not in bch-zk-verifiers). Arithmetic cashc: CashScript 1c707c1d.
+//   Written soundness argument: bch-zk-verifiers chunked/bls12-381/README.md,
 //   "FS-PIT soundness argument".
 // Source artifact:
-//   groth16_cashscript/chunked/bls12-381/measure_d3_two_chart_binary.mjs
+//   bch-zk-verifiers/chunked/bls12-381/measure_d3_two_chart_binary.mjs
 //   sha256 83d2b28f27ead5a89e595a9a645492cb677f68f0f05c001f3a86d555d9860024
 // Resource export sha256:
 //   d8195cb000a8488770a0cc9e038656e7bd3bbb68602d429abd3f7a68caa88ade

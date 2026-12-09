@@ -30,7 +30,7 @@ libauth 3.1.0-next.8 has the same values: `maximumTransactionLengthBytes: 1_000_
 - **Raising the tx size limit up to 1 MB is a policy change.** Consensus already allows 1 MB. Such a transaction is valid today if a miner includes it directly.
 - **Raising the per-input limit above 10,000 B is a consensus change** (libauth's bch-spec VM raises it). `MAX_SCRIPT_SIZE` is enforced in the interpreter.
 
-The repo's `r100`/`r150` comments (groth16_cashscript `vm.mjs`, `vmn.mjs`, `grade-b2.mjs`) call these "relay/standardness
+The repo's `r100`/`r150` comments (bch-zk-verifiers `vm.mjs`, `vmn.mjs`, `grade-b2.mjs`) call these "relay/standardness
 limits raised". For the unlocking, bytecode and stack-item limits that is not what BCHN does: there they are consensus.
 
 ## Grid and method
@@ -54,7 +54,7 @@ rejected. For "inputs", it is what fixes the per-input packing.
 
 ### How the Track 10 cells were measured
 
-`scratch-gen/grade-lim.mjs` is a copy of groth16_cashscript `grade-a2.mjs` (db1860d), parameterised:
+`scratch-gen/grade-lim.mjs` is a copy of bch-zk-verifiers `grade-a2.mjs` (db1860d), parameterised:
 - `--unl U`: per-input limit used by the plan search and the code-blob packer (`LIMITS_UNL`).
 - `--tx X`: tx limit used by the plan search.
 - A new regime `L<U>_<X>`, in a scratch copy of `vm.mjs` only. It is BCH 2026 with U on unlocking, bytecode and stack item, and X on standard tx size.
@@ -94,7 +94,7 @@ Bytes are total transaction bytes, summed over all transactions.
 
 | U | X | layout | txs | inputs | bytes | tag | binding |
 |--:|---|---|--:|--:|--:|---|---|
-| 10,000 | 100,000 (today) | a′ | 1 | 12 | 98,690 | MEASURED\* (`pq-stark-batch/onchain/results/grade-a.json`; BCHN node-check nc4) | **tx size** (1,310 B margin); inputs: input size; QRY op-cost 91% |
+| 10,000 | 100,000 (today) | a′ | 1 | 12 | 98,690 | MEASURED\* (`stark/plonky3-batch/onchain/results/grade-a.json`; BCHN node-check nc4) | **tx size** (1,310 B margin); inputs: input size; QRY op-cost 91% |
 | 10,000 | 200k / 400k / 1 MB | a′ | 1 | 12 | 98,690 | MEASURED\* | input size, op-cost |
 | 100,000 | 100,000 | b | 1 | 1 | 91,477–95,057 | MEASURED\* (`grade-b.json`, r100) | **input size** (unlocking up to 94,968 of 100,000); op-cost only 47–49% |
 | 100,000 | 100,000 | b2 | 1 | 2 | 96,153–98,321 | MEASURED\* (`grade-b2.json`, r100) | tx size |
@@ -192,19 +192,19 @@ ordering gap. This is a fit table, not a security argument.
 
 - `table.mjs`: prints the G2 grid from `raw/g2-*.json` and the MODELLED cells. Output: `raw/table-output.md`.
 - `raw/g2-{opt,base}-u<U>-t<X>.{json,log}`: the 24 grid runs. `raw/x-*`: boundary, per-4 and second-vector runs. `raw/grid.log`, `raw/extra.log`: run logs.
-- `raw/src-*.json`: copies of the source results files that `table.mjs` reads. Both are from groth16_cashscript db1860d:
+- `raw/src-*.json`: copies of the source results files that `table.mjs` reads. Both are from bch-zk-verifiers db1860d:
   - `src-bn-native-sound-build.json` = `chunked/bn254/bn-native-sound/build.json`;
   - `src-g2-grade-b2.json` = `research/pq-wrap/onchain/results/g2/grade-b2.json`.
 - `scratch-gen/`:
   - `grade-lim.mjs` and the two run scripts;
   - `scratch-vs-groth16-db1860d.diff`, the scratch changes to `vm.mjs`, `gena.mjs` and `grade-a2.mjs`.
 
-  To rerun, copy groth16_cashscript `research/{pq-wrap,pq-stark}` at db1860d into a scratch directory, apply the diff, put
+  To rerun, copy bch-zk-verifiers `research/{pq-wrap,pq-stark}` at db1860d into a scratch directory, apply the diff, put
   `grade-lim.mjs` next to `grade-a2.mjs`, and link a `node_modules` with libauth 3.1.0-next.8.
 
 **Sources** (MEASURED\* cells):
 - this repo's `results.json` (`bch-groth16-bn254-sound-native`);
 - `research/plonk-kzg/REPORT.md` §T7.5;
-- groth16_cashscript db1860d `research/pq-stark-batch/onchain/results/{grade-a,grade-b,grade-b2}.json` and `research/pq-wrap/onchain/README.md`;
+- bch-zk-verifiers db1860d `research/pq-stark-batch/onchain/results/{grade-a,grade-b,grade-b2}.json` and `research/pq-wrap/onchain/README.md`;
 - `research/pq-wrap/REPORT.md`;
 - `research/node-check/README.md`.

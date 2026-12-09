@@ -12,7 +12,7 @@
 // The spend() interface is the reviewed minop's, so its EXISTING vectors run unchanged (with the redeem appended):
 // committed proof, multiproof extras, the dense worst case, invalidUnlocking, the range-invalid set and the multiproof
 // and worst-case invalidUnlockings (tampered public inputs).
-// Owning source: research/frontier-middle/bls12381/minop-rolled in groth16_cashscript (gen_minop_rolled.mjs ->
+// Owning source: research/frontier-middle/bls12381/minop-rolled in bch-zk-verifiers (gen_minop_rolled.mjs ->
 // groth16_minop_rolled.cash, compiled redeem sha256 d9dd1e4f...b736 = src/bch/groth16-bls12381-singleton-minop-rolled-redeem.hex).
 import { readFileSync } from 'node:fs';
 import { encodeDataPush, hash256, hexToBin } from '@bitauth/libauth';

@@ -1,6 +1,6 @@
 # Track 2: the empty middle of the Groth16 frontier
 
-Date: 2026-10-28. Status: **registered entries** (updated 2026-10-28). The four designs are now leaderboard entries as five ids (BN T2 is listed in two builds, because they are separate bytes vs op-cost Pareto points): `bch-groth16-sound-si-gls-dproj`, `bch-groth16-bls12381-sound-si-gls-dproj` (both `bch-spec`), `bch-groth16-singleton-rolled-residue`, `bch-groth16-singleton-rolled-residue-mulc` and `bch-groth16-bls12381-singleton-minop-rolled` (`bch-2026`). They have reviewStatus `reviewed` on two internal reviews per curve (soundness and measurement) plus a fix round for the minor findings; none has had an independent external review. Their sources are in groth16_cashscript under `research/frontier-middle/`.
+Date: 2026-10-28. Status: **registered entries** (updated 2026-10-28). The four designs are now leaderboard entries as five ids (BN T2 is listed in two builds, because they are separate bytes vs op-cost Pareto points): `bch-groth16-sound-si-gls-dproj`, `bch-groth16-bls12381-sound-si-gls-dproj` (both `bch-spec`), `bch-groth16-singleton-rolled-residue`, `bch-groth16-singleton-rolled-residue-mulc` and `bch-groth16-bls12381-singleton-minop-rolled` (`bch-2026`). They have reviewStatus `reviewed` on two internal reviews per curve (soundness and measurement) plus a fix round for the minor findings; none has had an independent external review. Their sources are in bch-zk-verifiers under `research/frontier-middle/`.
 
 ## 1. Question and framing
 
@@ -100,15 +100,15 @@ Targets chosen per curve:
 
 ## 4. What was built
 
-All work is in worktrees under `work/frontier-middle/`. Sources are in groth16_cashscript; measurement glue and vectors are in this repo under [bn254/](bn254/) and [bls12381/](bls12381/). Every number below comes from the harness's own `benchmark()` on the loosened VM, with the designs not registered.
+All work is in worktrees under `work/frontier-middle/`. Sources are in bch-zk-verifiers; measurement glue and vectors are in this repo under [bn254/](bn254/) and [bls12381/](bls12381/). Every number below comes from the harness's own `benchmark()` on the loosened VM, with the designs not registered.
 
 | curve | design | what it is | source branch / head |
 |---|---|---|---|
-| BN254 | **T1** sigls-dproj | reviewed SI-GLS; the 88-slope δ pile is replaced by a projective on-chain δ walk through shared doubling/addition kernels | [wip/frontier-middle-build-bn254](https://github.com/mr-zwets/groth16_cashscript/tree/wip/frontier-middle-build-bn254) @ [ed13eb4](https://github.com/mr-zwets/groth16_cashscript/commit/ed13eb4) (`research/frontier-middle/bn254/sigls-dproj`) |
+| BN254 | **T1** sigls-dproj | reviewed SI-GLS; the 88-slope δ pile is replaced by a projective on-chain δ walk through shared doubling/addition kernels | [wip/frontier-middle-build-bn254](https://github.com/mr-zwets/bch-zk-verifiers/tree/wip/frontier-middle-build-bn254) @ [ed13eb4](https://github.com/mr-zwets/bch-zk-verifiers/commit/ed13eb4) (`research/frontier-middle/bn254/sigls-dproj`) |
 | BN254 | T1 inline | same, with the δ doubling inlined (`DPROJ_SHARED=0`) | same |
 | BN254 | **T2** rolled-residue | rolled exact-identity singleton in the SI-GLS assembler: Fp12 accumulator in the SI-GLS polynomial basis, 3 projective walks, residue root folded at the 21 additions, exact class check (no FS/SZ, no Miller hints), Jacobian Straus vk_x with witnessed zInv | same (`.../bn254/rolled-residue`) |
 | BN254 | T2 mulc | squaring through the shared multiplier (byte-lean) | same |
-| BLS12-381 | **T1** sigls-dproj | reviewed BLS SI-GLS, projective δ walk, E_A = 0 (no affine B slopes) | [wip/frontier-middle-build-bls12381](https://github.com/mr-zwets/groth16_cashscript/tree/wip/frontier-middle-build-bls12381) @ [4704d69](https://github.com/mr-zwets/groth16_cashscript/commit/4704d69) (`research/frontier-middle/bls12381/sigls-dproj`) |
+| BLS12-381 | **T1** sigls-dproj | reviewed BLS SI-GLS, projective δ walk, E_A = 0 (no affine B slopes) | [wip/frontier-middle-build-bls12381](https://github.com/mr-zwets/bch-zk-verifiers/tree/wip/frontier-middle-build-bls12381) @ [4704d69](https://github.com/mr-zwets/bch-zk-verifiers/commit/4704d69) (`research/frontier-middle/bls12381/sigls-dproj`) |
 | BLS12-381 | **T2** minop-rolled | reviewed BLS minop with one rolled NAF loop and on-chain γ/δ walks instead of 828 baked coefficients | same (`.../bls12381/minop-rolled`) |
 
 Bench measurement commits: BN `4284482`, `58993fb`, `b010d20` (wip/frontier-middle-build-bn254); BLS `5bdebe9` (wip/frontier-middle-build-bls12381); model `4601c4a` (wip/frontier-middle-model). They are collected on main in `bdcb1e8`.
@@ -170,7 +170,7 @@ At k = 50 and 100 the model's best designs (a lazy or reduced residue singleton 
 
 ## 5. Review outcomes
 
-Each curve had one soundness review and one measurement-reproduction review. All four verdicts were **pass**, and there were no blockers or majors. The minor findings below were taken up in a fix round before registration (groth16_cashscript 5f2a55a, f903eed, 37e43ae); none affects soundness.
+Each curve had one soundness review and one measurement-reproduction review. All four verdicts were **pass**, and there were no blockers or majors. The minor findings below were taken up in a fix round before registration (bch-zk-verifiers 5f2a55a, f903eed, 37e43ae); none affects soundness.
 
 | curve | review | verdict | minor items (fix round) |
 |---|---|---|---|
@@ -179,7 +179,7 @@ Each curve had one soundness review and one measurement-reproduction review. All
 | BLS12-381 | soundness | pass | value-level trace test of the on-chain δ kernels against DPROJ; keep the order-13 vector as a projective-degeneracy rejection; state the E_A = 0 exactness lemma; T2 lazy-tower bound envelope not re-established for the rolled dataflow (liveness only) |
 | BLS12-381 | measurement | pass | all numbers reproduced exactly. T1 k_min over the sweep is about 1.65 / 2.50; T1 needs bch-spec caps; measure.mjs uses a 63 B overhead (stale 8,650 score in a side file) |
 
-Both reviews also flagged a stale root `PROGRESS.md` on groth16_cashscript main (6204686). It was removed (a594976), and the sources were brought over without the build branches' work notes.
+Both reviews also flagged a stale root `PROGRESS.md` on bch-zk-verifiers main (6204686). It was removed (a594976), and the sources were brought over without the build branches' work notes.
 
 ## 6. Limits and caveats
 - **Registered entries (2026-10-28).** All five ids are in REGISTRY, results.json and score-history.json with reviewStatus `reviewed`, on the two internal reviews above plus a fix round that closed the minor items in §5. They have had no independent external review. Every one is over the op budget of its target VM, so none is deployable on a current or proposed ruleset.

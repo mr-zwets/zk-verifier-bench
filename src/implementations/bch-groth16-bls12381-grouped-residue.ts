@@ -59,7 +59,7 @@
 //
 // Byte-exact provenance (shipped vectors: bench 2f0a920, the compiler-optimizations-8 recompile;
 // the 2026-10-27 review matched them to this source and compiler):
-//   source: groth16_cashscript commit e1e322ac4b9575e0cb3dfc47e7594fac0ea46445
+//   source: bch-zk-verifiers commit e1e322ac4b9575e0cb3dfc47e7594fac0ea46445
 //   compiler: mr-zwets/cashscript compiler-optimizations-8 @ dab3f89fb7483372459714d262cbf0ee3debb85d
 //   vector sha256: 9f7bb07cdef8af1d0bc20fa6f338cc6840bec0c7677eccf655f39fe3811ebf1d
 //   locking graph sha256 (UTF-8 concatenated locking-hex text):

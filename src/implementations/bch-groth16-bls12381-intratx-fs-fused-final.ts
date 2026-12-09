@@ -9,8 +9,8 @@
 // FS-PIT soundness bound in the SHA-256 ROM: (23*q_beta + 160*q_alpha)/2^256 +
 // 3*N(N-1)/2^257, q = adversary plus verifier SHA-256 queries, q_beta/q_alpha the
 // challenge queries among them, N = q plus fewer than 2^22 + 2^7 setup hashes
-// (groth16_cashscript chunked/bls12-381/README.md, section 5).
-// Qualified source: groth16_cashscript 1003775dc379e0232ca7302d3f0964066b88e8ce.
+// (bch-zk-verifiers chunked/bls12-381/README.md, section 5).
+// Qualified source: bch-zk-verifiers 1003775dc379e0232ca7302d3f0964066b88e8ce.
 // Owner SHA256: 3fac418a06ffc8a009d01ba400a76e0593d2d3b15fe4b2f185248cc62ccf88d6.
 // Compiler: zk-language efc6ab80d9cbbea06c3c364b8fd5e915b9da84b4.
 // Compact minus-one flags and coordinator scheduling remain; add RPA_SCHEDULE_PIC_AUTH=1.

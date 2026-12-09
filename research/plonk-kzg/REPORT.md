@@ -11,7 +11,7 @@ Status: research. **Not a leaderboard entry.** Nothing is in REGISTRY, results.j
 
 Two internal reviews ran on the integrated build: protocol/soundness (fix: 1 major, 5 minors) and measurement (fix: 1 blocker, 4 minors). A fix phase resolved every finding. A re-review of the fixes passed with six minor findings, and those were applied too (§T7.6).
 
-The verifier sources are on groth16_cashscript `main` (merged at f4fb374, branch head 4d0cfc7). The integrated summary is copied here as [results/verifier-summary-track7.json](results/verifier-summary-track7.json).
+The verifier sources are on bch-zk-verifiers `main` (merged at f4fb374, branch head 4d0cfc7). The integrated summary is copied here as [results/verifier-summary-track7.json](results/verifier-summary-track7.json).
 
 ### T7.1 What changed
 
@@ -137,7 +137,7 @@ The argument is SOUNDNESS.md Lemma 4. With 10 folded bases the quotient cap is 4
 
 Of the chain gain, about 3.7 KB comes from the hand-over work and about 7.5 KB from the fold. With the hand-over work alone (FOLD=0), mul2 / merkle16 unlocking is 88,640 / 91,364 B.
 
-**Assembler bug.** `arrange()` kept an in-place prefix with foreign items above it. It is fixed in the verifier's asm.mjs, and every Track 6 build is byte-identical with the fix. The same pattern exists in the reviewed `sound-si-gls` and `bn-native-sound` assemblers. A follow-up check ([arrange-check](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/arrange-check), groth16_cashscript 014b529) applied the fix to every assembler copy: every reviewed entry rebuilds byte-identical.
+**Assembler bug.** `arrange()` kept an in-place prefix with foreign items above it. It is fixed in the verifier's asm.mjs, and every Track 6 build is byte-identical with the fix. The same pattern exists in the reviewed `sound-si-gls` and `bn-native-sound` assemblers. A follow-up check ([arrange-check](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/arrange-check), bch-zk-verifiers 014b529) applied the fix to every assembler copy: every reviewed entry rebuilds byte-identical.
 
 ### T7.5 Numbers
 
@@ -276,23 +276,23 @@ Ranges span all four circuits. Against sound-si-gls-dproj (16,571 B, bch-spec on
 
 ### T7.9 Sources
 
-groth16_cashscript `main`:
-- [`research/plonk-kzg/prover/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/plonk-kzg/prover):
+bch-zk-verifiers `main`:
+- [`research/plonk-kzg/prover/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/plonk-kzg/prover):
   - `ceremony/main.go` (Ignition download and checks), `srs.go`, `srs/ignition_bn254_65539.json`;
   - `circuits.go` (range64, merkle16rc);
   - FORMAT.md (SRS, BSB22 commitments, k ≥ 1), PROTOCOL.md (BSB22 commitments);
   - `vectors/{mul2,merkle16,range64,merkle16rc}.json`.
-- [`research/plonk-kzg/verifier/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/plonk-kzg/verifier):
+- [`research/plonk-kzg/verifier/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/plonk-kzg/verifier):
   - `gt.mjs` (fold), `plonk.mjs`, `si.mjs`, `script.mjs`, `multi.mjs`, `chain.mjs`, `plans.json`;
   - `srs-check.mjs`, `liveness.mjs`, `test.mjs`, `chaintest.mjs`, `summary.mjs`, `plan.mjs`, `fprof.mjs`, `sweep.mjs`;
   - `results/`, README.md (Track 7 sections).
-- [SOUNDNESS.md](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/plonk-kzg/verifier/SOUNDNESS.md): Lemma 4 (GT fold), §8 (BSB22), Lemma 3 (chain, Track 7 version).
+- [SOUNDNESS.md](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/plonk-kzg/verifier/SOUNDNESS.md): Lemma 4 (GT fold), §8 (BSB22), Lemma 3 (chain, Track 7 version).
 
 Development branches:
-- groth16_cashscript `wip/plonk-usable-srs` a6ea9a8, `wip/plonk-usable-bsb22` 1a6bf9a, `wip/plonk-usable-msm` e980aa6;
+- bch-zk-verifiers `wip/plonk-usable-srs` a6ea9a8, `wip/plonk-usable-bsb22` 1a6bf9a, `wip/plonk-usable-msm` e980aa6;
 - `wip/plonk-usable-verifier` 4d0cfc7, the integration of all three plus the review and re-review fixes, merged to `main` at f4fb374.
 
-**Reproduce** (`research/plonk-kzg/verifier` on groth16_cashscript `main`):
+**Reproduce** (`research/plonk-kzg/verifier` on bch-zk-verifiers `main`):
 
 ```sh
 npm install
@@ -501,7 +501,7 @@ The witness dominates the score. For mul2 at J = 13 it is slopes 38.6 KB, SI sta
 
 ## 6. Caveats
 
-- **Soundness argument.** The verifier deviates from gnark in three places: the t'-fold of the witnessed Λ', the batching with u = u1 + λu2, and the chain's hand-over and graph argument. Each is proved in [SOUNDNESS.md](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/plonk-kzg/verifier/SOUNDNESS.md) next to the verifier, and an independent review passed it. On top of PLONK's own soundness (gnark's Fiat-Shamir instantiation, AGM/q-DLOG, honest SRS) the added error is at most Q·2^-128 plus negligible terms, about 2^-64 for Q ≤ 2^64 hash queries. The scope is VKs without BSB22 commitments. The kernel formulas are tested, not proved. **Track 7:** SOUNDNESS.md now also covers the GT fold (Lemma 4), BSB22 commitments (§8), the Ignition SRS and the Track 7 chain (Lemma 3). The bound is unchanged at about 2^-64 beyond gnark's PLONK+BSB22 soundness. The Track 7 additions were reviewed once, and the review fixes were re-reviewed (pass, six minors, applied).
+- **Soundness argument.** The verifier deviates from gnark in three places: the t'-fold of the witnessed Λ', the batching with u = u1 + λu2, and the chain's hand-over and graph argument. Each is proved in [SOUNDNESS.md](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/plonk-kzg/verifier/SOUNDNESS.md) next to the verifier, and an independent review passed it. On top of PLONK's own soundness (gnark's Fiat-Shamir instantiation, AGM/q-DLOG, honest SRS) the added error is at most Q·2^-128 plus negligible terms, about 2^-64 for Q ≤ 2^64 hash queries. The scope is VKs without BSB22 commitments. The kernel formulas are tested, not proved. **Track 7:** SOUNDNESS.md now also covers the GT fold (Lemma 4), BSB22 commitments (§8), the Ignition SRS and the Track 7 chain (Lemma 3). The bound is unchanged at about 2^-64 beyond gnark's PLONK+BSB22 soundness. The Track 7 additions were reviewed once, and the review fixes were re-reviewed (pass, six minors, applied).
 - **Unsafe test SRS.** No real ceremony file was loaded. Proofs for these keys can be forged by anyone who recomputes τ. **Track 7: resolved.** Aztec Ignition, checked as described in §T7.2. Full transcripts and signatures not checked.
 - **Thin liveness margins, tested on 5 proofs per circuit.**
   - bch-spec margins are 3.3–4.35% at J = 13; a 6th proof could need J = 12.
@@ -534,13 +534,13 @@ The witness dominates the score. For mul2 at J = 13 it is slopes 38.6 KB, SI sta
 
 ## 7. Sources
 
-groth16_cashscript (verifier sources):
-- [`research/plonk-kzg/prover/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/plonk-kzg/prover) on main:
+bch-zk-verifiers (verifier sources):
+- [`research/plonk-kzg/prover/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/plonk-kzg/prover) on main:
   - the gnark prover: main.go, circuits.go, encode.go, go.mod;
   - `verify.mjs` reference verifier;
   - FORMAT.md, PROTOCOL.md;
   - `vectors/{mul2,merkle16}.json`.
-- [`research/plonk-kzg/verifier/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/plonk-kzg/verifier) on main:
+- [`research/plonk-kzg/verifier/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/plonk-kzg/verifier) on main:
   - plonk.mjs, si.mjs, math.mjs;
   - script.mjs, witness.mjs, single.mjs (single input);
   - multi.mjs, chain.mjs (today);

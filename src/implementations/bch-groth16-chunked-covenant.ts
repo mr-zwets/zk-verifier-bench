@@ -24,7 +24,7 @@
 //     witness bodies (OP_DUP OP_HASH256 <const> OP_EQUALVERIFY ... OP_DEFINE), shrinking the
 //     locking; a tampered witness body fails OP_EQUALVERIFY.
 //
-// Vectors: groth16_cashscript/chunked/pairing/emit_bench_vectors.mjs ->
+// Vectors: bch-zk-verifiers/chunked/pairing/emit_bench_vectors.mjs ->
 // src/bch/groth16-chunked-covenant-vectors.json. The genesis chunk spends a minting baton and
 // emits [thread, baton]; the terminal strips to immutable — both modeled via the covenant
 // `inputCapability` / `secondOutputBaton` extensions (see harness/vm.ts).

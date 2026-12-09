@@ -7,7 +7,7 @@
 // (100,000-byte scripts); it needs about 1.6x the bch-spec op-cost budget, so it is NOT bch-compatible as shipped.
 // Statement: full Groth16 under the fixed VK of the locking (the SI-GLS fixture VK), public inputs n0, n1 packed in
 // push 1 (WS) at bytes 256 and 288, 32-byte little-endian (canonical: 0 <= n < r enforced on-chain).
-// Owning source: research/frontier-middle/bn254/sigls-dproj in groth16_cashscript (README there and in
+// Owning source: research/frontier-middle/bn254/sigls-dproj in bch-zk-verifiers (README there and in
 // research/frontier-middle/bn254/README.md). Vectors: sigls-dproj/export.mjs (the reviewed entry's 15 invalid classes).
 import { readFileSync } from 'node:fs';
 import { hexToBin } from '@bitauth/libauth';

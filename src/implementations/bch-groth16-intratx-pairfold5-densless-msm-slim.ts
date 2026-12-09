@@ -4,7 +4,7 @@
 // PairFold-5 densless with a sound vk_x, SLIM MSM state + malleability pins (kzKallisti).
 // Same pairing programs and GLV Straus vk_x MSM as bch-groth16-intratx-pairfold5-densless-msm;
 // MSM state layout is slim, and the terminal redeem prepends length/order/sign-bit pins.
-// Owning source: chunked/bn254/densless-msm-slim in groth16_cashscript (byte-exact export; SLIM_PINS=full).
+// Owning source: chunked/bn254/densless-msm-slim in bch-zk-verifiers (byte-exact export; SLIM_PINS=full).
 //
 // Construction / what is enforced:
 // - Claimed public inputs n0, n1 are the TERMINAL's own number pushes (input 4, pushes 53, 52). The

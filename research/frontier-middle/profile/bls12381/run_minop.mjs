@@ -4,7 +4,7 @@ import { hexToBin, binToHex, bigIntToVmNumber } from '@bitauth/libauth';
 import { profile, fmt } from './profiler.mjs';
 import { lineMap } from './srcmap.mjs';
 const B='/home/mrzwets/BCH-projects/verifier.cash/zk-verifier-bench/src/bch/';
-const G='/home/mrzwets/BCH-projects/verifier.cash/groth16_cashscript/singleton/bls12-381/';
+const G='/home/mrzwets/BCH-projects/verifier.cash/bch-zk-verifiers/singleton/bls12-381/';
 const which = process.argv[2] ?? 'valid';
 const v = JSON.parse(readFileSync(B+'groth16-bls12381-singleton-minop-vectors.json','utf8'));
 const mp = JSON.parse(readFileSync(B+'groth16-bls12381-singleton-minop-multiproof-vectors.json','utf8'));

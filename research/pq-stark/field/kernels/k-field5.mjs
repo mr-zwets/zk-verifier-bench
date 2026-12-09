@@ -3,7 +3,7 @@
 //
 // Every kernel uses the generator's own code: the Track 4 functions (generator modes fp 'grp', fold 'pair', deep 'pt')
 // and the Track 5 ones (fp 'gpd', fold 'rot' / 'pk', deep 'pk', xtab) are built by makeCtx/defineShared of the Track 5
-// generator copy (groth16_cashscript wip/pq-stark-field, research/pq-stark/field/verifier/gen.mjs; path in
+// generator copy (bch-zk-verifiers wip/pq-stark-field, research/pq-stark/field/verifier/gen.mjs; path in
 // PQ_FIELD_SRC, default: the sibling worktree). Each case pushes random inputs, runs the code and compares every output
 // with an independent JS BigInt reference (OP_NUMEQUALVERIFY / OP_EQUALVERIFY), so an accepted run is a correctness check.
 // Reference: plain F_p / F_p^3 arithmetic (Ext of field.mjs is not used here; ref3 below is written from the definition
@@ -13,8 +13,8 @@ import {fileURLToPath} from 'node:url';
 import {dirname, resolve} from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SRC = process.env.PQ_FIELD_SRC ?? resolve(here, '../../../../../g16/research/pq-stark/field/verifier');
-const VEC = process.env.PQ_VECTOR ?? resolve(SRC, '../../../pq-hash/prover/vectors/P128-0.json');
+const SRC = process.env.PQ_FIELD_SRC ?? resolve(here, '../../../../../g16/stark/plonky3-uni/field/verifier');
+const VEC = process.env.PQ_VECTOR ?? resolve(SRC, '../../../deep-fri-mimc/prover/vectors/P128-0.json');
 const gen = await import(resolve(SRC, 'gen.mjs'));
 const {asm, Stk, numBytes} = await import(resolve(SRC, 'lib/asm.mjs'));
 const {compileSlp, V, K, chk} = await import(resolve(SRC, 'lib/slp.mjs'));

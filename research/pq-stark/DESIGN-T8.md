@@ -218,7 +218,7 @@ The production AIR must be checked against Plonky3's exact round order: `add_rc 
   - Z128 gives λ ≥ 128 with batch PoW 20;
   - M2's shape passes the strict-height and hiding-budget checks.
 
-**S1 – Batch prover crate** (`research/pq-stark-batch/prover`, at the pin)
+**S1 – Batch prover crate** (`stark/plonky3-batch/prover`, at the pin)
 - Inputs: Track 5 `cfg.rs` with `cap_height` as a parameter, and `p3-batch-stark`.
 - Outputs:
   - the p3b-v1 wire format and FORMAT.md;

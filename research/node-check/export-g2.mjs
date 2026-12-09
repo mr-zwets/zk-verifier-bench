@@ -1,5 +1,5 @@
-// Export Track 10 gate G2 (shape twin; groth16_cashscript wip/t10-gates research/pq-wrap) as node-check workloads.
-//   G16=<groth16_cashscript checkout with research/pq-wrap> node export-g2.mjs --cat <category internal hex> --out <dir>
+// Export Track 10 gate G2 (shape twin; bch-zk-verifiers wip/t10-gates research/pq-wrap) as node-check workloads.
+//   G16=<bch-zk-verifiers checkout with research/pq-wrap> node export-g2.mjs --cat <category internal hex> --out <dir>
 //       [--cases <case files dir>] [--rej 0] VECTOR.json...      (the cap-0 twin vectors)
 // Per vector:
 //   a'  the plan of grade-a2.mjs planFor (3 CODE inputs, pads, T transactions linked by the NFT thread), built with

@@ -282,7 +282,7 @@ Rules:
 - hash iterations ≤ 0.5·(41 + unlocking) standard.
 
 ### 6.1 Patterns reused (cite, do not reinvent)
-From `groth16_cashscript/chunked/bn254/bn-native-sound/README.md` (reviewed 2026-10-26) and `chunked/bls12-381/bls-native-sound/` (code in `script.mjs`, `transaction.mjs`, `layout.mjs`):
+From `bch-zk-verifiers/chunked/bn254/bn-native-sound/README.md` (reviewed 2026-10-26) and `chunked/bls12-381/bls-native-sound/` (code in `script.mjs`, `transaction.mjs`, `layout.mjs`):
 - **One redeem R in every input** (P2SH32, ≈ 65–80 B). R reads the code pieces from fixed byte ranges of fixed inputs with `OP_INPUTBYTECODE`, concatenates them, checks `OP_SHA256 == K_code`, then `OP_DEFINE` and invoke. The code then dispatches with `OP_INPUTINDEX <base> OP_ADD OP_INVOKE`: function-id dispatch, because unexecuted branches still cost op-cost.
 - **Graph pin.** `OP_TXINPUTCOUNT == I` and `OP_UTXOBYTECODE(j) == OP_UTXOBYTECODE(OP_INPUTINDEX)` for every j. Every input runs the same authenticated code; the role is the index.
 - **Own-layout pin** in every input: DEPTH, every item size, the raw unlocking size. Fillers are all zero (compared with `NUM2BIN(0, SIZE)`) and come after every range another input reads. **Push-header checks** go before every remote read.
@@ -426,7 +426,7 @@ Each kernel is measured on libauth BCH_2026 in standard and consensus mode, with
 
 ## 9. Build plan, measurement and acceptance
 
-- **Sources.** `groth16_cashscript`, branch `wip/pq-hash-build`, folder `pq-hash/fri-sha256/`. Contents:
+- **Sources.** `bch-zk-verifiers`, branch `wip/pq-hash-build`, folder `pq-hash/fri-sha256/`. Contents:
   - `prover.mjs` (reference prover, deterministic, grinding);
   - `protocol.mjs` (transcript, value-level verifier mirror);
   - `asm.mjs`/`kernels.mjs` (reuse the bn-native-sound symbolic assembler if practical);

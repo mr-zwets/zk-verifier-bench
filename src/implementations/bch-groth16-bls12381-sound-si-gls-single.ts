@@ -8,7 +8,7 @@
 // [|x|]B = -psi(B); A and C are curve-checked (cofactor malleability only). Statement: full Groth16 under the fixed
 // VK of the locking (the bench BLS12-381 fixture VK), public inputs n0, n1 packed in push 1 (WS) at bytes 384 and
 // 416, 32-byte little-endian (canonical: 0 <= n < r enforced on-chain).
-// Owning source: chunked/bls12-381/sound-si-gls in groth16_cashscript.
+// Owning source: chunked/bls12-381/sound-si-gls in bch-zk-verifiers.
 import { readFileSync } from 'node:fs';
 import { hexToBin } from '@bitauth/libauth';
 
@@ -35,7 +35,7 @@ const vectors = JSON.parse(
 // TXv5-grading variant (used only for the txv5 field; Scenario.txv5Variant): the reviewed redeem with its
 // entry check DEPTH <2> NUMEQUALVERIFY replaced by DEPTH <3> NUMEQUALVERIFY DROP, so the unlocking takes a pad
 // <WQ> <WS> <pad> <redeem> that is dropped unread before any other instruction. Same WQ / WS witnesses as above.
-// Derived and checked by chunked/txv5-pad/derive.mjs in groth16_cashscript (bls12-381.json).
+// Derived and checked by chunked/txv5-pad/derive.mjs in bch-zk-verifiers (bls12-381.json).
 const txv5Vectors = JSON.parse(
   readFileSync('src/bch/groth16-bls12381-sound-si-gls-single-txv5pad-vectors.json', 'utf8'),
 ) as Vectors;

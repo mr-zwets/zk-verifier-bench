@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { compileFile } from 'cashc';
 import { hexToBin, binToHex, decodeAuthenticationInstructions, encodeAuthenticationInstruction } from '@bitauth/libauth';
-const G='/home/mrzwets/BCH-projects/verifier.cash/groth16_cashscript/singleton/bls12-381/';
+const G='/home/mrzwets/BCH-projects/verifier.cash/bch-zk-verifiers/singleton/bls12-381/';
 const art = compileFile(G+'groth16.cash', { optimizeFor:'size', rescheduleStacks:true });
 const b = hexToBin(art.debug.bytecode);
 const ins = decodeAuthenticationInstructions(b);

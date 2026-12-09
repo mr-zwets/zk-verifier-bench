@@ -8,7 +8,7 @@
 // a baked VK constant, hash-committed before its challenge, or fixed by an exact equation.
 // Statement: full Groth16 under the fixed VK, public inputs n0, n1 packed in input 2, push 1 (STMT) at bytes
 // 256 and 288, 32-byte little-endian (canonical: 0 <= n < r enforced on-chain by every role).
-// Owning source: chunked/bn254/bn-native-sound in groth16_cashscript.
+// Owning source: chunked/bn254/bn-native-sound in bch-zk-verifiers.
 import { readFileSync } from 'node:fs';
 import { hexToBin } from '@bitauth/libauth';
 

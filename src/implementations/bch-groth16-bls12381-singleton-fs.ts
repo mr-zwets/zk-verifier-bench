@@ -17,8 +17,8 @@
 //
 // Security model: the Fp6/torus relations are verified by polynomial identity
 // testing at SHA-256-derived challenges, not computed exactly — the separate
-// Fiat-Shamir PIT category defined in groth16_cashscript/verifiers.md. Bound in the
-// SHA-256 random-oracle model: the argument of groth16_cashscript
+// Fiat-Shamir PIT category defined in bch-zk-verifiers/verifiers.md. Bound in the
+// SHA-256 random-oracle model: the argument of bch-zk-verifiers
 // chunked/bls12-381/README.md section 5 (same 24 relations, beta degree <= 23,
 // alpha identity degree <= 137, one 132-coefficient quotient, same transcript
 // frames; the PIC factors are flat affine 1+u*W, degree <= 5) with this
@@ -34,8 +34,8 @@
 // with cofactor-equivalent encodings (no unique-G1-encoding grade); B receives the
 // exact psi G2 subgroup check.
 //
-// Source: groth16_cashscript/chunked/bls12-381/measure_fs_singleton.mjs
-// Vectors: groth16_cashscript/chunked/bls12-381/export_fs_singleton_vectors.mjs ->
+// Source: bch-zk-verifiers/chunked/bls12-381/measure_fs_singleton.mjs
+// Vectors: bch-zk-verifiers/chunked/bls12-381/export_fs_singleton_vectors.mjs ->
 //          src/bch/groth16-bls12381-singleton-fs-vectors.json
 import { readFileSync } from 'node:fs';
 import { hexToBin } from '@bitauth/libauth';

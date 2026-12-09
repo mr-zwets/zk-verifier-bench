@@ -11,7 +11,7 @@
 // This frozen repair does not execute or certify the current signed-Miller producer.
 //
 // Reproduce the positive-only artifact with the public source tool:
-// node groth16_cashscript/chunked/grouped/repair_registered26.mjs \
+// node bch-zk-verifiers/chunked/grouped/repair_registered26.mjs \
 //   src/bch/groth16-grouped-residue-vectors.json \
 //   src/bch/groth16-grouped-residue-checked-vectors.json
 import { readFileSync } from 'node:fs';

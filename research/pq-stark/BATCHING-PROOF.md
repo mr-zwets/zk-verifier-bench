@@ -47,7 +47,7 @@ Track 5 SOUNDNESS §2.1 (zk-verifier-bench `main`, 6302a2c, `research/pq-stark/s
 > Plonky3 combines the t DEEP quotients u_0..u_{t−1} as f0 = Σ_j α'^j·u_j (one challenge α') … Using Thm 7.2 in
 > place of Thm 7.4 bounds Pr[E^(0)] by (t−1)(A0 + B1) instead of A0 + B1. The other per-round errors are unchanged.
 
-SOUNDNESS-T8 (groth16_cashscript `main`, 31f06b2, `research/pq-stark-batch/SOUNDNESS-T8.md`) extends it twice:
+SOUNDNESS-T8 (bch-zk-verifiers `main`, 31f06b2, `research/pq-stark-batch/SOUNDNESS-T8.md`) extends it twice:
 - **Lemma 3 (per-height batching):** ε_batch ≤ Σ_h (t_h − 1)(A0(N_max) + B1(N_max)), with one α′ ladder per LDE height.
 - **Lemma 4 (roll-in folds):** a fold round that lands on a height carrying inputs is a curve of degree a in β_r, and
   is charged a·A0·(N_{r+1}/N)² + a·B1.
@@ -452,7 +452,7 @@ Track 8 are unaffected and are not repeated.
 - **[Hab22]** Haböck. *A summary on the FRI low degree test* (ePrint 2022/1216). Not read here.
 - **Plonky3** 0d80373: `fri/src/verifier.rs` (`open_input` ladder, roll-in, final checks), `fri/src/two_adic_pcs.rs`
   (`fold_row`), `fri/src/hiding_pcs.rs` (random columns).
-- **Project:** Track 5 SOUNDNESS §2/§2.1 (zk-verifier-bench 6302a2c); SOUNDNESS-T8 §3–§6 and §13 (groth16_cashscript
+- **Project:** Track 5 SOUNDNESS §2/§2.1 (zk-verifier-bench 6302a2c); SOUNDNESS-T8 §3–§6 and §13 (bch-zk-verifiers
   31f06b2); params5.py, params8.py, asbuilt8-output.txt (zk-verifier-bench `main` 0a83c22).
 
 ## 9. Reproduce

@@ -1,7 +1,7 @@
 # Track 8 AIR specification (M1 and M2)
 
 Status: S0 specification. Nothing here has been proved with Plonky3 yet. This file is the single source for:
-- the Rust AIRs (S2, `research/pq-stark-batch/`);
+- the Rust AIRs (S2, `stark/plonky3-batch/`);
 - the JS AIR evaluator (S3, `verify-batch.mjs`);
 - the generator's constraint code (S4/S5).
 

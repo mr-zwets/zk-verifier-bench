@@ -61,7 +61,7 @@ Full tables: [kernels/results/RESULTS.md](kernels/results/RESULTS.md), [kernels/
 
 ## 4. Measured verifier
 
-The sources are in groth16_cashscript main, [`research/pq-hash/verifier/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-hash/verifier). Cross-check with this harness's own VM wrappers: [verifier/crosscheck.ts](verifier/crosscheck.ts) → [verifier/crosscheck.json](verifier/crosscheck.json). Result copies: [verifier/results/](verifier/results/).
+The sources are in bch-zk-verifiers main, [`stark/deep-fri-mimc/verifier/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/deep-fri-mimc/verifier). Cross-check with this harness's own VM wrappers: [verifier/crosscheck.ts](verifier/crosscheck.ts) → [verifier/crosscheck.json](verifier/crosscheck.json). Result copies: [verifier/results/](verifier/results/).
 
 **Layouts**
 - **Layout (b)** is one P2SH32 input under TXv5 or bch-spec: the code is the redeem, and every tree uses a full deduplicated LIFO multiproof with the witness shape pinned per tree.
@@ -142,6 +142,6 @@ The sources are in groth16_cashscript main, [`research/pq-hash/verifier/`](https
 |---|---|
 | spec, calculator | this folder; developed on zk-verifier-bench `wip/pq-hash-design` (b53135f) |
 | kernels | [kernels/](kernels/) (`node run.mjs && node table.mjs && node ratios.mjs`, byte-identical); developed on `wip/pq-hash-kernels` (6afde39) |
-| prover, Python + JS reference verifiers, vectors | groth16_cashscript main, [`research/pq-hash/prover/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-hash/prover) |
-| on-chain verifier, graders, rejection suites, profiler | groth16_cashscript main, [`research/pq-hash/verifier/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-hash/verifier) |
-| harness cross-check | [verifier/crosscheck.ts](verifier/crosscheck.ts): `PQ_VERIFIER_SRC=<groth16_cashscript>/research/pq-hash/verifier tsx research/pq-hash/verifier/crosscheck.ts`; developed on `wip/pq-hash-verifier` (453f999) |
+| prover, Python + JS reference verifiers, vectors | bch-zk-verifiers main, [`stark/deep-fri-mimc/prover/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/deep-fri-mimc/prover) |
+| on-chain verifier, graders, rejection suites, profiler | bch-zk-verifiers main, [`stark/deep-fri-mimc/verifier/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/deep-fri-mimc/verifier) |
+| harness cross-check | [verifier/crosscheck.ts](verifier/crosscheck.ts): `PQ_VERIFIER_SRC=<bch-zk-verifiers>/stark/deep-fri-mimc/verifier tsx research/pq-hash/verifier/crosscheck.ts`; developed on `wip/pq-hash-verifier` (453f999) |

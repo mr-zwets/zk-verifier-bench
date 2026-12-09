@@ -1,7 +1,7 @@
-// Export the optimized Track 10 G2 layout a' (groth16_cashscript main, research/pq-wrap/onchain, --nc 3
+// Export the optimized Track 10 G2 layout a' (bch-zk-verifiers main, research/pq-wrap/onchain, --nc 3
 // --opt sib,lad,state,cap=3) as node-check workloads (nc.ts json: format). Copy of export-g2.mjs, adapted to opt.state
 // (transactions t >= 1 run under R1: STATE, LIB, TOP, QRY; per-transaction OP_DEFINE bytes).
-//   G16=<groth16_cashscript checkout at main + the limits-table scratch patch (grade-lim.mjs, LIMITS_UNL in gena.mjs,
+//   G16=<bch-zk-verifiers checkout at main + the limits-table scratch patch (grade-lim.mjs, LIMITS_UNL in gena.mjs,
 //   registerRegime in vm.mjs)> node export-t10opt.mjs --cat <category internal hex> --out <dir> [--cases <dir>]
 //   [--rej 0] VECTOR.json...
 // Per vector, two plans:

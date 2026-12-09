@@ -1,5 +1,5 @@
 // Evidence-based review status per registered implementation (the soundness reset of
-// 2026-10, after the author withdrawals in groth16_cashscript#32 / zk-verifier-bench#49).
+// 2026-10, after the author withdrawals in bch-zk-verifiers#32 / zk-verifier-bench#49).
 //   'reviewed'   - an independent soundness review of the exact shipped artifact found no gaps.
 //   'unreviewed' - the author's / maintainer's claim only, with no open finding (the default).
 //   'withdrawn'  - the author withdrew the claim, or a finding applies to the shipped artifact;
@@ -19,7 +19,7 @@
 // stay independent edits; benchmark.ts attaches it to every REGISTRY entry.
 import type { Implementation, ReviewStatus } from './types.js';
 
-const SRC = 'https://github.com/mr-zwets/groth16_cashscript';
+const SRC = 'https://github.com/mr-zwets/bch-zk-verifiers';
 const BENCH = 'https://github.com/mr-zwets/zk-verifier-bench';
 const FINDINGS = [`${SRC}/issues/32`, `${BENCH}/issues/49`];
 
@@ -94,7 +94,7 @@ export const REVIEW_STATUS: Record<string, ReviewStatus> = {
 
   // Track 2 "frontier middle" designs (bench research/frontier-middle/REPORT.md): each curve had two Track 2 reviews
   // 2026-10-28, soundness and measurement reproduction, all pass with minor findings only (REPORT.md section 5); the
-  // minor items were fixed or documented in one fix round on groth16_cashscript wip/frontier-entries (2026-10-28):
+  // minor items were fixed or documented in one fix round on bch-zk-verifiers wip/frontier-entries (2026-10-28):
   // per-kernel random-point differential tests (BN T2), FE(MAB) = e(alpha, beta) asserted, the delta-kernel value trace
   // test against DPROJ (BLS T1), the order-13 projective-degeneracy vector kept, the E_A = 0 exactness lemma, the lazy-tower
   // envelope stated as liveness-only (BLS T2), worst-case k_min notes and README wording. No guard-coverage attack vectors
@@ -118,7 +118,7 @@ export const REVIEW_STATUS: Record<string, ReviewStatus> = {
   // BN254 singletons: independent review 2026-10-26 (notes: verifier.cash work/bn-singleton-review/REVIEW.md)
   // after the jacAddG1 right-identity fix (bench 15bf0fe). Its one LOW finding, missing
   // 0 <= v < p checks on the proof coordinates (encoding malleability only), is fixed in
-  // groth16_cashscript 521460c and rebuilt here; the recompiler fix 35fe0f7 keeps those checks
+  // bch-zk-verifiers 521460c and rebuilt here; the recompiler fix 35fe0f7 keeps those checks
   // in the opcode-optimized build.
   'bch-groth16-singleton': {
     status: 'reviewed',
@@ -132,7 +132,7 @@ export const REVIEW_STATUS: Record<string, ReviewStatus> = {
   },
 
   // BLS12-381 singletons: the maintainer hold (no range/curve/subgroup checks) was resolved by the
-  // domain checks added to groth16.cash (groth16_cashscript 14d139e, 974a691). Independent review
+  // domain checks added to groth16.cash (bch-zk-verifiers 14d139e, 974a691). Independent review
   // 2026-10-26 (notes: verifier.cash work/bls-singleton-review/REVIEW.md) found no soundness gaps;
   // its minor follow-ups (Bxa/Bxb/Bya/Cx +p rejection runs, README cofactor-malleability note) are
   // done in wip/bls-singleton-followups. Locking bytecode unchanged by the follow-ups.
@@ -177,7 +177,7 @@ export const REVIEW_STATUS: Record<string, ReviewStatus> = {
   // All hold under the disclosed FS-PIT (SHA-256 random-oracle) model with cofactor-equivalent A/C.
   'bch-groth16-bls12381-singleton-fs': {
     status: 'reviewed',
-    reason: 'Two independent reviews 2026-10-27: 53,825 B locking rebuilt byte-exact; FS-PIT transcript, exact B twist/psi subgroup walk, A/C curve checks, inputs < r and the Merkle-authenticated GT table hold under the SHA-256 random-oracle model (A/C cofactor malleability only). Bound: groth16_cashscript chunked/bls12-381/README.md section 5 with the singleton\'s numbers, (23*q_beta + 160*q_alpha)/2^256 + 3*N(N-1)/2^257 (same 24 relations, degrees 23/137, q132 quotient; N = q + fewer than 2^22 setup hashes; 1,104 verifier SHA-256 per spend).',
+    reason: 'Two independent reviews 2026-10-27: 53,825 B locking rebuilt byte-exact; FS-PIT transcript, exact B twist/psi subgroup walk, A/C curve checks, inputs < r and the Merkle-authenticated GT table hold under the SHA-256 random-oracle model (A/C cofactor malleability only). Bound: bch-zk-verifiers chunked/bls12-381/README.md section 5 with the singleton\'s numbers, (23*q_beta + 160*q_alpha)/2^256 + 3*N(N-1)/2^257 (same 24 relations, degrees 23/137, q132 quotient; N = q + fewer than 2^22 setup hashes; 1,104 verifier SHA-256 per spend).',
     refs: [`${SRC}/blob/main/singleton/bls12-381/README.md`],
   },
   'bch-groth16-bls12381-singleton-fs-spec': {
@@ -198,10 +198,10 @@ export const REVIEW_STATUS: Record<string, ReviewStatus> = {
 
   // BLS12-381 intratx-fs family (13 ids): three-lens review 2026-10-27 (notes: verifier.cash work/review-bls-fs-1..3/),
   // then the FS-PIT soundness argument was written in chunked/bls12-381/README.md and signed off by two
-  // reviews 2026-10-27 (groth16_cashscript 9e56c4f, bench cef15cd; notes: verifier.cash work/fs-pit/).
+  // reviews 2026-10-27 (bch-zk-verifiers 9e56c4f, bench cef15cd; notes: verifier.cash work/fs-pit/).
   'bch-groth16-bls12381-intratx-fs': {
     status: 'reviewed',
-    reason: 'FS-PIT soundness argument, groth16_cashscript chunked/bls12-381/README.md sections 1-6 (two reviews signed off 2026-10-27). Sound in the SHA-256 random-oracle model with bound (23*q_beta + 160*q_alpha)/2^256 + 3*N(N-1)/2^257 (README section 5: q counts adversary and verifier SHA-256 queries, q_beta/q_alpha the challenge queries among them, N = q + fewer than 2^22 + 2^7 setup hashes). B is checked in G2; A and C are on-curve and cofactor-equivalent (disclosed). The PIC helper is imported before the binder; this rests on the accepted fail-closed argument in section 6.',
+    reason: 'FS-PIT soundness argument, bch-zk-verifiers chunked/bls12-381/README.md sections 1-6 (two reviews signed off 2026-10-27). Sound in the SHA-256 random-oracle model with bound (23*q_beta + 160*q_alpha)/2^256 + 3*N(N-1)/2^257 (README section 5: q counts adversary and verifier SHA-256 queries, q_beta/q_alpha the challenge queries among them, N = q + fewer than 2^22 + 2^7 setup hashes). B is checked in G2; A and C are on-curve and cofactor-equivalent (disclosed). The PIC helper is imported before the binder; this rests on the accepted fail-closed argument in section 6.',
     refs: [`${SRC}/blob/main/chunked/bls12-381/README.md`],
   },
   ...Object.fromEntries(
@@ -237,7 +237,7 @@ export const REVIEW_STATUS: Record<string, ReviewStatus> = {
     refs: [`${SRC}/blob/main/chunked/intratx/README.md`],
   },
   // covenant-residue: review 2026-10-27, then the composition argument, deployment premises P1/P2 and the
-  // statement locator were written down and the reviewer signed off (groth16_cashscript 76a30ce, bench c0ce30e;
+  // statement locator were written down and the reviewer signed off (bch-zk-verifiers 76a30ce, bench c0ce30e;
   // notes: verifier.cash work/covenant-residue/).
   'bch-groth16-chunked-covenant-residue': {
     status: 'reviewed',

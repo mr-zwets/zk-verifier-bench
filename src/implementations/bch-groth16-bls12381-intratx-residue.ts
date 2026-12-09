@@ -14,7 +14,7 @@
 // This frozen artifact is quotient mode; default Fp6 source has separate qualification.
 //
 // Reproduce the positive-only artifact with the public source tool:
-// node groth16_cashscript/chunked/intratx/repair_registered_bls24.mjs \
+// node bch-zk-verifiers/chunked/intratx/repair_registered_bls24.mjs \
 //   src/bch/groth16-bls12381-intratx-residue-vectors.json \
 //   src/bch/groth16-bls12381-intratx-residue-checked-vectors.json
 import { readFileSync } from 'node:fs';

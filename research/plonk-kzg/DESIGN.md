@@ -442,7 +442,7 @@ standard rules in one transaction. It is a negative result for "PLONK is as chea
 ## 11. Reproduce
 
 ```sh
-# kernels (VM): needs this checkout's node_modules (pnpm install --offline) and the groth16_cashscript modules
+# kernels (VM): needs this checkout's node_modules (pnpm install --offline) and the bch-zk-verifiers modules
 # sound-si-gls/{asm,math,protocol,script}.mjs, densless-recovered/public-fixtures.json and
 # sound-bn254-native/prototypes/vm26.mjs, reachable at $G16 with a node_modules that resolves @noble/curves 2.2.0 and
 # @bitauth/libauth 3.1.0-next.8 (here: a copy of those files plus a node_modules symlink, run without --preserve-symlinks)

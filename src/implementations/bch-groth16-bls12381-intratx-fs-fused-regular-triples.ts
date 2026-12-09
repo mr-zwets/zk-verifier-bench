@@ -1,5 +1,5 @@
 // Current-BCH BLS12-381 FS-PIT,13 P2SH32 inputs, all21 logical Miller stages.
-// Qualified source: groth16_cashscript 8d642c7b89ae198c67101ade6f593fe56ffcd2c2.
+// Qualified source: bch-zk-verifiers 8d642c7b89ae198c67101ade6f593fe56ffcd2c2.
 // Owner SHA256:5e0caf02e4e5dbcd54463788c92fb4534f91ca9c0dc8a9b186f04d24aaf18864; compiler efc6ab80d9cbbea06c3c364b8fd5e915b9da84b4.
 // RPA_FUSE_REGULAR_TRIPLES=1: four non-carrier triples and existing final19/20.
 // Packed public2-bit frame ordinals/4-bit physical indices; unchanged535 arithmetic.

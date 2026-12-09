@@ -1,6 +1,6 @@
 // Export the Track 7 PLONK/KZG today's-rules chain (10 inputs, one tx) as node-check workloads.
-//   G16=<groth16_cashscript checkout> node export-plonk.mjs <circuit> <out.json>
-// Uses groth16_cashscript research/plonk-kzg/verifier (chain.mjs / chaintest.mjs logic, unchanged). Emits:
+//   G16=<bch-zk-verifiers checkout> node export-plonk.mjs <circuit> <out.json>
+// Uses bch-zk-verifiers research/plonk-kzg/verifier (chain.mjs / chaintest.mjs logic, unchanged). Emits:
 //   valid  : every valid proof (5), expect accept;
 //   tampered sample: 8 tampered proofs spread over the vector list (adaptive witness when the reference can build one,
 //            else proof 0's witness with the tampered proof/PI swapped in, as chaintest.mjs does);

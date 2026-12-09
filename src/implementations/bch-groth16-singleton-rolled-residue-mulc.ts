@@ -14,7 +14,7 @@
 // Witness: push 0 = W, 17 32-byte little-endian words: xA yA xB0 xB1 yB0 yB1 xC yC n0 n1 sc0..sc5 zInv (every word
 // < p, n < r, SIZE(W) == 544, DEPTH == 1 at entry). Statement: full Groth16 under the fixed VK of the bench BN254
 // singleton fixture (src/checkpoints/pairing-vectors.json).
-// Owning source: research/frontier-middle/bn254/rolled-residue in groth16_cashscript (T2_SQR=mulc).
+// Owning source: research/frontier-middle/bn254/rolled-residue in bch-zk-verifiers (T2_SQR=mulc).
 // Vectors: rolled-residue/export.mjs:
 // the bench's EXISTING BN254 singleton proofs (committed, multiproof extras, dense worst case) and, as invalid runs,
 // exactly their existing invalid statements (tampered public inputs), with the prover's best witness.

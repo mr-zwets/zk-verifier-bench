@@ -15,7 +15,7 @@ identity holds for **arbitrary multiplicities**, so passing it does not imply th
 `vk_x` equals `IC0 + n0*IC1 + n1*IC2` for the claimed `n0, n1`.
 
 kallisti found this while rebuilding the densless entry and withdrew that
-submission (bench PR #36, groth16_cashscript PR #17). The merged entries share the
+submission (bench PR #36, bch-zk-verifiers PR #17). The merged entries share the
 same genesis predicate. On their exact committed bytes, the following transaction is
 accepted on the consensus and standard VMs:
 
@@ -39,8 +39,8 @@ is necessary evidence for the public-input/MSM subclaim, but does not restore
 full-verifier qualification. A corrected successor needs a new equation review
 and an exact-artifact disposition; historical measurements remain history.
 
-See the upstream maintainer discussions in [issue #28](https://github.com/mr-zwets/groth16_cashscript/issues/28)
-and [issue #32](https://github.com/mr-zwets/groth16_cashscript/issues/32).
+See the upstream maintainer discussions in [issue #28](https://github.com/mr-zwets/bch-zk-verifiers/issues/28)
+and [issue #32](https://github.com/mr-zwets/bch-zk-verifiers/issues/32).
 
 <a id="a-repaired-entry"></a>
 
@@ -56,7 +56,7 @@ forgery found in review, and invalid proof points. This demonstrates a public-in
 only; it does not establish the soundness of the complete pairing verifier. The later F6 review
 withdrew the full-verifier claim, so this entry must not be cited as a confirmed sound
 submission. Source:
-`chunked/bn254/densless-msm` in groth16_cashscript.
+`chunked/bn254/densless-msm` in bch-zk-verifiers.
 
 ## The red-team gate
 

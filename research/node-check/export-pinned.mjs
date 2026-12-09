@@ -1,6 +1,6 @@
 // Export Track 12 (program-pinned covenant template on the bn-native-sound verifier) as node-check workloads.
-//   G16=<groth16_cashscript checkout> node export-pinned.mjs <out-dir> test|sp1-v5|risc0
-// Reads groth16_cashscript chunked/bn254/pinned/<key>.pinned.report.json (written by pinned-test.mjs), which holds every
+//   G16=<bch-zk-verifiers checkout> node export-pinned.mjs <out-dir> test|sp1-v5|risc0
+// Reads bch-zk-verifiers chunked/bn254/pinned/<key>.pinned.report.json (written by pinned-test.mjs), which holds every
 // run's exact transaction (locking, unlockings, outputs). Re-checks each with libauth (patched, BCHN DEFINE accounting,
 // consensus and standard) against its expectation, or aborts. Runs marked bench:false (a token output, whose category
 // would fail BCHN's token rules before the script verdict matters) are libauth-only and skipped here.

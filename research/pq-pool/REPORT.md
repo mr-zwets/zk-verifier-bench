@@ -4,7 +4,7 @@ Status: research. **Not a leaderboard entry.** Nothing is in REGISTRY, results.j
 
 ## Track 9b (2026-11-01): deposits, flush and soundness
 
-The sources are in groth16_cashscript `research/pq-pool/` (merged to `main` at 88f0719; developed on `wip/pool9b`: S4 8953563 … 2f8f931, SOUNDNESS-T9 545b8c8, review fixes 029d8f2, summary 8808381). The integrated summary is [`research/pq-pool/summary-s4.json`](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/summary-s4.json). The design is [DESIGN-T9.md](DESIGN-T9.md).
+The sources are in bch-zk-verifiers `research/pq-pool/` (merged to `main` at 88f0719; developed on `wip/pool9b`: S4 8953563 … 2f8f931, SOUNDNESS-T9 545b8c8, review fixes 029d8f2, summary 8808381). The integrated summary is [`research/pq-pool/summary-s4.json`](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/pq-pool/summary-s4.json). The design is [DESIGN-T9.md](DESIGN-T9.md).
 
 **Scope.** Track 9 (below) stopped at a static genesis tree. Track 9b adds S4 (deposits, the queue, the permissionless flush, the 16-slot ring, R pinning the pool's W) and S7a (SOUNDNESS-T9 with one review round). The relayer (S5) and M1-N (S6) are still not built.
 
@@ -88,7 +88,7 @@ All tests are plain acceptance and rejection tests, with no attack construction.
 
 ### 9b.6 Soundness summary
 
-[SOUNDNESS-T9.md](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/SOUNDNESS-T9.md) argues, **per pool**, under H1 (SHA-256 collision resistance, no preimage of Z), H2 (Poseidon2 T∘P collision resistance), KS (Track 8's 128.06-bit result for M1, Z128, cap 5, from [SOUNDNESS-T8](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-stark-batch/SOUNDNESS-T8.md)), SE (simulation extractability) and the deployment checks G and T:
+[SOUNDNESS-T9.md](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/pq-pool/SOUNDNESS-T9.md) argues, **per pool**, under H1 (SHA-256 collision resistance, no preimage of Z), H2 (Poseidon2 T∘P collision resistance), KS (Track 8's 128.06-bit result for M1, Z128, cap 5, from [SOUNDNESS-T8](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/stark/plonky3-batch/SOUNDNESS-T8.md)), SE (simulation extractability) and the deployment checks G and T:
 
 | | property |
 |---|---|
@@ -139,19 +139,19 @@ All 8 were fixed in 029d8f2; all are documentation or accounting, and no script 
 
 ### 9b.9 Sources
 
-groth16_cashscript `main`, [`research/pq-pool/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-pool):
-- [`README.md`](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/README.md): stage index, S4 headline, A1–A5 with S4 updates.
-- [`SOUNDNESS-T9.md`](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/SOUNDNESS-T9.md): L1–L7, owner table, A1–A6, liveness, open items.
-- [`summary-s4.mjs`, `summary-s4.json`](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/summary-s4.json): S4 results, the S1–S3 re-runs, soundness and review summary (`summary-t9.json` stays the S0–S3 snapshot).
-- [`d/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-pool/d) (S4): `README.md`, `dcov.mjs` (`buildD`, `flushBlob`, `workerBlob`, `workerLocking`), `dpool.mjs` (`DState`, `WState`, `flushPlan`, transaction builders), `test-d.mjs`, `results/s4-d.json`.
-- [`w/wcov.mjs`](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/w/wcov.mjs): W with the flush branch; re-run in `w/results/s4rerun/`.
-- [`r/gena.mjs`](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/r/gena.mjs): R's W-slot pin; re-runs in `r/results/s4rerun/` (`grade-a.json`, `test-a-2tx-pool.json`, `test-a-harness.json`).
-- [`node/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-pool/node): `s4.ts`, `run-s4.sh`, `summarize-s4.mjs`, `results/t9s4a{.jsonl,.log,-summary.json}`; `s3.ts` with one R per pool, `results/t9s3b*`.
+bch-zk-verifiers `main`, [`research/pq-pool/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/pq-pool):
+- [`README.md`](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/pq-pool/README.md): stage index, S4 headline, A1–A5 with S4 updates.
+- [`SOUNDNESS-T9.md`](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/pq-pool/SOUNDNESS-T9.md): L1–L7, owner table, A1–A6, liveness, open items.
+- [`summary-s4.mjs`, `summary-s4.json`](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/pq-pool/summary-s4.json): S4 results, the S1–S3 re-runs, soundness and review summary (`summary-t9.json` stays the S0–S3 snapshot).
+- [`d/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/pq-pool/d) (S4): `README.md`, `dcov.mjs` (`buildD`, `flushBlob`, `workerBlob`, `workerLocking`), `dpool.mjs` (`DState`, `WState`, `flushPlan`, transaction builders), `test-d.mjs`, `results/s4-d.json`.
+- [`w/wcov.mjs`](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/pq-pool/w/wcov.mjs): W with the flush branch; re-run in `w/results/s4rerun/`.
+- [`r/gena.mjs`](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/pq-pool/r/gena.mjs): R's W-slot pin; re-runs in `r/results/s4rerun/` (`grade-a.json`, `test-a-2tx-pool.json`, `test-a-harness.json`).
+- [`node/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/pq-pool/node): `s4.ts`, `run-s4.sh`, `summarize-s4.mjs`, `results/t9s4a{.jsonl,.log,-summary.json}`; `s3.ts` with one R per pool, `results/t9s3b*`.
 - `rerun-s4.sh`: the S1–S3 re-runs.
 
-Track 8's verifier ([`research/pq-stark-batch/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark-batch)) is unchanged.
+Track 8's verifier ([`stark/plonky3-batch/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-batch)) is unchanged.
 
-**Reproduce** (groth16_cashscript `research/pq-pool`; same environment rules as Track 9 §9.10):
+**Reproduce** (bch-zk-verifiers `research/pq-pool`; same environment rules as Track 9 §9.10):
 
 ```sh
 node d/test-d.mjs                                   # libauth acceptance (14 s); --flushes 17
@@ -167,7 +167,7 @@ cd .. && node summary-s4.mjs                        # summary-s4.json
 
 ## Track 9 (2026-11-01)
 
-The sources are on groth16_cashscript `main` (merged at fd5b1d9; S0 19c42ae … S3 2cc79af, review fixes 86415d2, summary 69e5cf5). The design, with the maintainer decisions, is [DESIGN-T9.md](DESIGN-T9.md). The integrated summary is [`research/pq-pool/summary-t9.json`](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/summary-t9.json) in groth16_cashscript.
+The sources are on bch-zk-verifiers `main` (merged at fd5b1d9; S0 19c42ae … S3 2cc79af, review fixes 86415d2, summary 69e5cf5). The design, with the maintainer decisions, is [DESIGN-T9.md](DESIGN-T9.md). The integrated summary is [`research/pq-pool/summary-t9.json`](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/pq-pool/summary-t9.json) in bch-zk-verifiers.
 
 **Scope.** This is the maintainer's 1-day cut (decision 6): S0–S3 only. It is a nullifier-enforcing pool over a **static genesis tree**. There are no deposits, no flush, no relayer and no SOUNDNESS-T9. S4–S7 are deferred (§9.9).
 
@@ -190,7 +190,7 @@ The protocol follows DESIGN-T9 and the maintainer decisions:
 - the 2-tx a′ plan plus W is the baseline;
 - the denomination is D = 0.01 BCH (regtest).
 
-| stage | what | where (groth16_cashscript `research/pq-pool/`) |
+| stage | what | where (bch-zk-verifiers `research/pq-pool/`) |
 |---|---|---|
 | **S0** | Poseidon2-Gl-8 permutation and 4-lane compression in CashVM Script; the flush-input fit and the flush op-cost table | `p2/` |
 | **S1** | SHA-256 SMT reference (JS) and script (two loops); **W-state covenant** (P2SH32, 499 B redeem); static genesis history (2 epochs × 16 notes) | `w/` |
@@ -398,31 +398,31 @@ All tests are plain rejection tests, with no attack construction.
 
 ### 9.10 Sources
 
-groth16_cashscript `main`, [`research/pq-pool/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-pool):
-- [`README.md`](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/README.md): the stage index and assumptions A1–A5 (input to SOUNDNESS-T9).
-- [`summary-t9.mjs`, `summary-t9.json`](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-pool/summary-t9.json): the integrated S0–S3 summary.
-- [`p2/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-pool/p2) (S0):
+bch-zk-verifiers `main`, [`research/pq-pool/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/pq-pool):
+- [`README.md`](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/pq-pool/README.md): the stage index and assumptions A1–A5 (input to SOUNDNESS-T9).
+- [`summary-t9.mjs`, `summary-t9.json`](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/research/pq-pool/summary-t9.json): the integrated S0–S3 summary.
+- [`p2/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/pq-pool/p2) (S0):
   - `p2gl8.mjs`, which provides `genPerm`, `permCode` and `permRef`;
   - `poseidon2-gl8-constants.json`;
   - `p3ref/`, a Rust p3-goldilocks reference binary;
   - `test-p2.mjs`, `flush-fit.mjs`, `s0-bchn-export.mjs`;
   - `results/s0-p2.json`, `s0-flush.json`, `s0-bchn-policy.jsonl`.
-- [`w/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-pool/w) (S1):
+- [`w/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/pq-pool/w) (S1):
   - `smt.mjs` (the reference SMT), `wcov.mjs` (the W covenant), `wtx.mjs`, `genesis.mjs`, `test-w.mjs`, `s1-bchn-export.mjs`;
   - `results/s1-w.json`, `genesis.json`, `s1-bchn-policy.jsonl`.
-- [`r/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-pool/r) (S2):
+- [`r/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/pq-pool/r) (S2):
   - `gena.mjs`, `ctx.mjs`, `layouta.mjs`, `pool.mjs`, `genn.mjs`, `gen-statements.mjs`, `grade-a.mjs`, `test-a.mjs`, `gen-s2.sh`;
   - `results/grade-a.{txt,json}`, `test-a-2tx-pool.json`, `test-a-harness.json`, `test-a.txt`, `gen-vec.txt`.
-- [`prover/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-pool/prover) (S2): the Track 8 batch-stark prover with an explicit-witness case `m1@LEAF@0@CTX@WIT` (circuit unchanged), and `vectors/S2` (3 of the 24 statements).
-- [`node/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-pool/node) (S3):
+- [`prover/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/pq-pool/prover) (S2): the Track 8 batch-stark prover with an explicit-witness case `m1@LEAF@0@CTX@WIT` (circuit unchanged), and `vectors/S2` (3 of the 24 statements).
+- [`node/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/research/pq-pool/node) (S3):
   - `s3.ts` (the driver), `rig.ts` and `node.sh` (copies of bench node-check), `run-s3.sh`, `summarize-s3.mjs`;
   - `results/s3.jsonl`, `s3.log`, `s3-summary.json`.
 
-Track 8's verifier on `main` ([`research/pq-stark-batch/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark-batch)) is unchanged; Track 9 works on copies.
+Track 8's verifier on `main` ([`stark/plonky3-batch/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-batch)) is unchanged; Track 9 works on copies.
 
 zk-verifier-bench (this folder): [DESIGN-T9.md](DESIGN-T9.md) with the maintainer decisions, and `t9calc.py` (the design's estimate calculator). See also [the Track 8 report](../pq-stark/REPORT.md) and [node-check](../node-check/README.md).
 
-Development branch: groth16_cashscript `wip/pool`:
+Development branch: bch-zk-verifiers `wip/pool`:
 - S0 19c42ae, 1fb9a3a;
 - S1 1b79964, 8ed52de, 3cd10cd;
 - S2 1dbdef8, 1ab99ec;
@@ -430,7 +430,7 @@ Development branch: groth16_cashscript `wip/pool`:
 - review fixes 86415d2;
 - summary 69e5cf5.
 
-**Reproduce** (groth16_cashscript `research/pq-pool`):
+**Reproduce** (bch-zk-verifiers `research/pq-pool`):
 - Run Rust under nice, with RAYON_NUM_THREADS=4 and `-j4`, and run one heavy job at a time.
 - A repo-root `node_modules` (gitignored) must hold libauth 3.1.0-next.8 and tsx.
 - BCHN runs need a bench checkout (`research/node-check`) and a fresh regtest node per run.

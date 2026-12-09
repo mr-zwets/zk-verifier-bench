@@ -2,7 +2,7 @@
 
 Research only, not a leaderboard entry.
 
-- Generator: groth16_cashscript main, `research/pq-stark/field/verifier/gen.mjs`. It is a copy of the Track 4 generator with mode switches.
+- Generator: bch-zk-verifiers main, `stark/plonky3-uni/field/verifier/gen.mjs`. It is a copy of the Track 4 generator with mode switches.
 - Kernels: zk-verifier-bench `research/pq-stark/field/kernels`. `results/k-field5.json` holds 51 cases on libauth BCH 2026 with the Track 4 measure harness. Every output is checked against an independent BigInt reference.
 - Proofs (the Track 4 vectors), the Merkle checks and the soundness argument are unchanged. These are Track 4-format proofs with independent γ_j, so their soundness rests on [ADK] Thm 2 as published.
 
@@ -71,7 +71,7 @@ After the change, Merkle (9.4M) is about 19% of op-cost (was 13%) and field arit
 - Node with `@bitauth/libauth` 3.1.0-next.8. Every node command needs an untracked `node_modules` link at the worktree root: `node_modules -> ../../../pq-hash/verifier/node_modules`, pointing at the Track 4 install.
 - Run everything single-threaded under `nice`.
 
-**Generator:** groth16_cashscript main, `research/pq-stark/field/verifier`, with `V=../../../pq-hash/prover/vectors`:
+**Generator:** bch-zk-verifiers main, `stark/plonky3-uni/field/verifier`, with `V=../../../deep-fri-mimc/prover/vectors`:
 - `node test-fns.mjs $V/P128-0.json`
 - `node grade-b.mjs $V/*-[0-3].json`
 - `node grade-a.mjs $V/*-[0-3].json`
@@ -79,5 +79,5 @@ After the change, Merkle (9.4M) is about 19% of op-cost (was 13%) and field arit
 - `node profile-b.mjs $V/*-[0-3].json`
 
 **Kernels:** zk-verifier-bench `research/pq-stark/field/kernels`:
-- `PQ_FIELD_SRC=<groth16_cashscript checkout>/research/pq-stark/field/verifier node run.mjs`
+- `PQ_FIELD_SRC=<bch-zk-verifiers checkout>/stark/plonky3-uni/field/verifier node run.mjs`
 - `PQ_FIELD_SRC` is required in a clean checkout. Without it, `k-field5.mjs` finds the generator through the sibling-worktree layout (`../../../../../g16/...`), which exists only under `work/pq-stark/field/{g16,bench}`.

@@ -7,7 +7,7 @@ import { affineSingletonProofInputs } from './groth16-proof-inputs.js';
 //   require( e(-A,B) * e(alpha,beta) * e(vk_x,gamma) * e(C,delta) == 1 )
 //
 // The ENTIRE verifier in ONE CashScript contract (Groth16Verify,
-// groth16_cashscript/singleton/bn254/groth16.cash + lib/): the BN254 field tower
+// bch-zk-verifiers/singleton/bn254/groth16.cash + lib/): the BN254 field tower
 // (Fp2/Fp6/Fp12), the G1 scalar-mult for vk_x (Jacobian double-and-add + a final
 // Fermat inverse), four optimal-ate Miller loops, their product, and the final
 // exponentiation. The verifying key (alpha,beta,gamma,delta,IC) is hardcoded for
@@ -29,7 +29,7 @@ import { affineSingletonProofInputs } from './groth16-proof-inputs.js';
 // op-cost budget -- on the real BCH 2026 VM it fails op-cost density. That is the
 // honest result that motivates the chunked (multi-tx) verifier.
 //
-// Vectors: groth16_cashscript/singleton/bn254/build_vectors_groth16.mjs ->
+// Vectors: bch-zk-verifiers/singleton/bn254/build_vectors_groth16.mjs ->
 // src/bch/groth16-singleton-vectors.json.
 import { readFileSync } from 'node:fs';
 import { hexToBin } from '@bitauth/libauth';
@@ -41,7 +41,7 @@ const v = JSON.parse(readFileSync('src/bch/groth16-singleton-vectors.json', 'utf
   unlocking: string;
   invalidUnlocking: string;
   // valid proofs with one coordinate replaced by v + p or v - p (same point mod p), from
-  // groth16_cashscript/singleton/bn254/range_cases.mjs; each must be REJECTED
+  // bch-zk-verifiers/singleton/bn254/range_cases.mjs; each must be REJECTED
   rangeInvalid: { label: string; unlocking: string }[];
 };
 

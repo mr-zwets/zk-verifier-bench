@@ -186,7 +186,7 @@ all, see *Why these measures* in the README.)
   reviewed redeem, +1 B; unlocking `<WQ> <WS> <pad> <redeem>`; the pad is
   dropped unread before any other instruction), with the reviewed vectors'
   witnesses. The reviewed bch-spec artifacts and scores are unchanged.
-  Derivation, argument and checks: groth16_cashscript `chunked/txv5-pad`
+  Derivation, argument and checks: bch-zk-verifiers `chunked/txv5-pad`
   (`derive.mjs`). The
   residue-large max-density GLV witness (all four decomposition scalars
   2^128 − 1, ≈104,860 B consensus on TXv5 against 101,215 B for the heaviest

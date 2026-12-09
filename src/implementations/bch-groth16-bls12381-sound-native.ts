@@ -10,7 +10,7 @@
 // constant (delta blocks pinned by SHA256 in the program), hash-committed before its challenge, or fixed by an exact
 // equation. Statement: full Groth16 under the fixed VK, public inputs n0, n1 in input 0, push 1 (the region G) at
 // bytes 384 and 416, 32-byte little-endian (canonical: 0 <= n < r enforced on-chain).
-// Owning source: chunked/bls12-381/bls-native-sound in groth16_cashscript.
+// Owning source: chunked/bls12-381/bls-native-sound in bch-zk-verifiers.
 import { readFileSync } from 'node:fs';
 import { hexToBin } from '@bitauth/libauth';
 

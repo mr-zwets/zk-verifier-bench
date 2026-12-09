@@ -246,7 +246,7 @@ Requirements: node with `@bitauth/libauth` 3.1.0-next.8, through the `node_modul
 runs are single-threaded; keep them under `nice`.
 
 ```
-cd research/pq-stark/verifier
+cd stark/plonky3-uni/verifier
 V=../prover/vectors
 node test-model.mjs $(ls $V/*-[0-9].json)          > results/test-model.log   # 1159 cases, 0 mismatches
 node grade-b.mjs $(ls $V/*-[0-9].json)             > results/grade-b.log      # layout (b), ~1 min

@@ -1,5 +1,5 @@
 // Export a Track 5 STARK (Plonky3) layout (a) plan, today's standard rules, as node-check workloads.
-//   G16=<groth16_cashscript checkout> node export-stark.mjs <vector name, e.g. mimc-S128-0> <category internal hex> <out.json>
+//   G16=<bch-zk-verifiers checkout> node export-stark.mjs <vector name, e.g. mimc-S128-0> <category internal hex> <out.json>
 // Same plan, program and pads as grade-a.mjs gradeA() (its loop is copied here so that the NFT thread category can be
 // set to a real genesis outpoint txid on the node: the redeem pins the category; with a different category of the same
 // length the plan, sizes and pads are unchanged). Emits:
@@ -7,10 +7,12 @@
 //          is marked fromTx {tx: 0, vout: k} (the thread NFT minted by tx0), so the policy run can replay the real chain;
 //   reject sample: 6 prover tamper cases spread over the list, 6 witness manipulations and (T > 1) 3 thread cases from
 //          test-a.mjs; each as the first transaction in which libauth (consensus) rejects an input.
-import {writeFileSync} from 'node:fs';
+import {writeFileSync, existsSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const G16 = process.env.G16 ?? '/home/mrzwets/BCH-projects/verifier.cash/work/node-check/g16';
-const V = `${G16}/research/pq-stark/verifier`;
+// The verifier moved to stark/plonky3-uni on 2026-12-09; a checkout from before that has research/pq-stark.
+const T5 = [`${G16}/stark/plonky3-uni`, `${G16}/research/pq-stark`].find((d) => existsSync(d)) ?? `${G16}/stark/plonky3-uni`;
+const V = `${T5}/verifier`;
 const imp = (f) => import(pathToFileURL(`${V}/${f}`).href);
 const {loadVector, programA, witnessesA, txsA, evaluateTx, verifyTx, encodeA} = await imp('layout-a.mjs');
 const {planAndProgram} = await imp('grade-a.mjs');
@@ -20,7 +22,7 @@ const {p2sh32} = await imp('vm.mjs');
 const {sha} = await imp('model.mjs');
 
 const [name, catHex, outFile] = process.argv.slice(2);
-const {v, vk, proof, pis} = loadVector(`${G16}/research/pq-stark/prover/vectors/${name}.json`);
+const {v, vk, proof, pis} = loadVector(`${T5}/prover/vectors/${name}.json`);
 const enc = encodeA(vk, proof, pis);
 // gradeA(): plan, program with the real category, pads by least fixpoint (BCHN-adjusted standard op-cost <= 94% of
 // budget, hash iterations); re-planned with the pads counted if a padded transaction exceeds 100,000 B

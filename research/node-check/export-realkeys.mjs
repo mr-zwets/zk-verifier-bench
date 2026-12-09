@@ -1,6 +1,6 @@
 // Export Track 11 (real SP1 v5 / RISC Zero Groth16 keys on the bn-native-sound verifier) as node-check workloads.
-//   G16=<groth16_cashscript checkout> node export-realkeys.mjs <out-dir>
-// Reads groth16_cashscript chunked/bn254/real-keys (build-key.mjs, redteam-key.mjs, covenant-test.mjs outputs; it
+//   G16=<bch-zk-verifiers checkout> node export-realkeys.mjs <out-dir>
+// Reads bch-zk-verifiers chunked/bn254/real-keys (build-key.mjs, redteam-key.mjs, covenant-test.mjs outputs; it
 // re-derives the valid transactions itself and checks them against the build files). Per key, writes
 // realkeys-<key>.json with:
 //   valid      : every published fixture (plain verifier), expect accept;

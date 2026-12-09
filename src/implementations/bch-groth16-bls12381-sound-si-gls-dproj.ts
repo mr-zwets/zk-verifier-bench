@@ -9,7 +9,7 @@
 // locking (the bench BLS12-381 fixture VK), public inputs n0, n1 packed in push 1 (WS) at bytes 384 and 416,
 // 32-byte little-endian (canonical: 0 <= n < r enforced on-chain). A and C are curve-checked (cofactor malleability
 // only); B in G2 by the exact endpoint [|x|]B = -psi(B).
-// Owning source: research/frontier-middle/bls12381/sigls-dproj in groth16_cashscript. Vectors: sigls-dproj/export.mjs
+// Owning source: research/frontier-middle/bls12381/sigls-dproj in bch-zk-verifiers. Vectors: sigls-dproj/export.mjs
 // (the reviewed entry's 15 invalid classes).
 import { readFileSync } from 'node:fs';
 import { hexToBin } from '@bitauth/libauth';

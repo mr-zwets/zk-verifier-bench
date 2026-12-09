@@ -27,10 +27,10 @@ every input ≤ 10,000 B unlocking, every tx ≤ 100,000 B.
     every parent was confirmed. Acceptance with unconfirmed parents (a mempool chain) is tested separately, see
     "Unconfirmed chains" below.
 - **Workloads.**
-  - `export-plonk.mjs` (groth16_cashscript main 3af2ad8, `research/plonk-kzg/verifier`, chain.mjs/chaintest.mjs
+  - `export-plonk.mjs` (bch-zk-verifiers main 3af2ad8, `research/plonk-kzg/verifier`, chain.mjs/chaintest.mjs
     logic): per circuit, the 5 valid proofs, 8 tampered proofs spread over the list, 12 chain manipulations, and 4
     OP_DEFINE probes.
-  - `export-stark.mjs` (`research/pq-stark/verifier`, gradeA logic): every tx of the plan, plus 12–15 rejection
+  - `export-stark.mjs` (`stark/plonky3-uni/verifier`, gradeA logic): every tx of the plan, plus 12–15 rejection
     cases: prover tamper cases, witness manipulations and thread cases.
   - Reference: `builtin:sound-native` from bench main, i.e. the BN254 leader for today's rules and the BLS12-381
     sound-native chain.
@@ -167,7 +167,7 @@ Branch `wip/node-check-t8`. Date 2026-11-01. Question: does the Track 8 a′ ver
 post-quantum ZK Merkle membership plus a nullifier, 128 bits; REPORT §T8.4) run on stock BCHN 29.1.0 as graded?
 The two plans are 1 tx / 12 inputs / 98,690 B, and 2 txs of 91,059 + 40,497 B linked by an NFT thread.
 
-**Workloads.** `export-stark-t8.mjs` (groth16_cashscript main 2d96adc) imports Track 8's own `onchain/` code: the
+**Workloads.** `export-stark-t8.mjs` (bch-zk-verifiers main 2d96adc) imports Track 8's own `onchain/` code: the
 `layouta.mjs` spend and the `grade-a.mjs` plans. It also uses Track 8's libauth, unpatched 3.1.0-next.8. It covers
 all **24** M1 statements, using the cached cap-5 proofs in `work/stark-usable/cache/s7/vec`. Proofs 0–2 are
 byte-identical to the committed `prover/vectors/S7`. Nothing was re-proved.
@@ -239,7 +239,7 @@ Reproduce: `npx tsx nc.ts category` gives CAT. Then
 ## Track 11: real SP1 v5 and RISC Zero keys on the BN254 sound-native verifier (2026-11-03)
 
 Branch `wip/real-keys`. Research, not a leaderboard change. The verifier, sources, tests and covenant binding are
-documented in groth16_cashscript `chunked/bn254/real-keys/README.md` (branch `wip/real-keys`, 8095777 at the time of
+documented in bch-zk-verifiers `chunked/bn254/real-keys/README.md` (branch `wip/real-keys`, 8095777 at the time of
 the runs).
 
 - `export-realkeys.mjs` (`G16=<checkout> node export-realkeys.mjs <dir> sp1-v5|risc0`) writes per key: every
@@ -249,7 +249,7 @@ the runs).
 - `run-t11.sh NAME 9 7 11`: run.sh with these sources plus `builtin:sound-native` as the reference.
 - Runs: `raw/t11a-*` (timing node + POLICY=1 node, 148 workloads + the reference), `raw/t11b-*` (a second fresh
   timing node, the valid workloads only, because run 1's RISC Zero median was noisy; load average 5–11 from other
-  processes during both runs). `raw/t11c-*` (fix round, groth16_cashscript 8a9fa1c, quiet machine, load average
+  processes during both runs). `raw/t11c-*` (fix round, bch-zk-verifiers 8a9fa1c, quiet machine, load average
   about 2.3): timing node + POLICY=1 node, fresh, 152 workloads (6 valid, 146 rejections). These add each key's
   false-statement run with GT-GLS digits and walk recomputed (fails at the final identity) and each key's covenant
   pinned to another program. Both nodes were stopped.
@@ -271,7 +271,7 @@ equal the reference build (3.44–3.53 ms, 94.2%), as expected: the code is the 
 ## Track 12: program-pinned covenant template (SP1 v5 / RISC Zero) on the BN254 sound-native verifier (2026-11-03)
 
 Branch `wip/pinned-template`. Research, not a leaderboard change. The template, its tests and the honest scope are in
-groth16_cashscript `chunked/bn254/pinned/README.md` (branch `wip/pinned-template`). **No real SP1 / RISC Zero proof
+bch-zk-verifiers `chunked/bn254/pinned/README.md` (branch `wip/pinned-template`). **No real SP1 / RISC Zero proof
 of the template statement exists.** The accept path uses test-key proofs of the exact statement, minted with the
 published trapdoor of the densless fixture VK. Real keys give rejection runs, plus re-randomized real proofs on the
 plain core as positive controls.
@@ -281,10 +281,10 @@ plain core as positive controls.
   writes `pinned-<key>.json`. Inputs are funded at 200,000 sat each, so that every rejection run balances and reaches
   the script. The 2 token-output runs are libauth-only and not exported.
 - `run-t12.sh NAME 9 7 11`: run.sh with these sources plus `builtin:sound-native` as the reference.
-- Runs: `raw/t12a-*` (groth16_cashscript c2894d3, inputs funded at 100,000 sat: 88 pinned workloads, all as expected;
+- Runs: `raw/t12a-*` (bch-zk-verifiers c2894d3, inputs funded at 100,000 sat: 88 pinned workloads, all as expected;
   the 2 duplicated-payout runs failed `bad-txns-in-belowout` before the script) and `raw/t12b-*` (043d1b7, 200,000 sat,
   adds `risc0-v3`). Both use a fresh timing node and a fresh POLICY=1 node, both stopped; load average 0.5–1.3.
-- **Current run: `raw/t12c-*`** (groth16_cashscript a7edd02, the review fix round: role 2 rejects outputs paying the
+- **Current run: `raw/t12c-*`** (bch-zk-verifiers a7edd02, the review fix round: role 2 rejects outputs paying the
   covenant's own locking, plus self-payment and input-mixing rejection runs). Fresh timing and POLICY=1 nodes, both
   stopped; load average 0.6–2.0. **108 pinned workloads, all as expected, BCHN = libauth on every one.**
 
@@ -322,7 +322,7 @@ AMD Ryzen 9 7900, Linux 7.2.15, governor `performance`. Node pinned to CPU 9 wit
 caches 0. Driver on CPU 7, nice 5. Load average 0.8–1.4. **One machine, one run (`nto1`).** Every number below is
 MEASURED (BCHN) unless labelled otherwise.
 
-**Workloads.** `export-t10opt.mjs` imports groth16_cashscript `main` b8075c8 `research/pq-wrap/onchain`, from a
+**Workloads.** `export-t10opt.mjs` imports bch-zk-verifiers `main` b8075c8 `research/pq-wrap/onchain`, from a
 detached worktree; main itself was not edited. It runs on the two cached G2 vectors
 (`work/t10-gates/cache/g2/vec0`, proofs 0 and 1; nothing re-proved).
 - **o4, the standard plan.** `grade-a2.mjs` `planFor`. It is rebuilt with the node faucet's NFT category, as in
@@ -330,7 +330,7 @@ detached worktree; main itself was not edited. It runs on the two cached G2 vect
   same per-input op-cost as the graded build. Result: 4 txs, 57 inputs, 99,491 + 3 × 85,442 = **355,817 B**, as in
   libauth. tx k ≥ 1 spends output k of tx0 (the thread NFT that carries the state).
 - **o1, the one-tx plan.** The limits-table scratch generator: `research/limits-table/scratch-gen/grade-lim.mjs`,
-  plus its diff against groth16_cashscript db1860d (the `vm.mjs` and `gena.mjs` hunks, applied with `patch` to the
+  plus its diff against bch-zk-verifiers db1860d (the `vm.mjs` and `gena.mjs` hunks, applied with `patch` to the
   worktree), at U = 10,000 and X = 1,000,000 (consensus only). Result: 1 tx, 48 inputs, **293,514 B**, no thread.
   libauth: every input standard on its own; the whole tx is consensus-valid and fails standard only on size.
 - **Reject sample.** On proof 0, as in g2n2:
@@ -429,7 +429,7 @@ Not covered:
 
 Leftover datadirs (nodes stopped): `work/nc-t10opt/node/bchn-nto1-{t,p,m}`, about 18 MB each.
 
-Reproduce: `npx tsx nc.ts category` gives CAT. Make a groth16_cashscript worktree at main, apply the scratch-gen
+Reproduce: `npx tsx nc.ts category` gives CAT. Make a bch-zk-verifiers worktree at main, apply the scratch-gen
 diff and add grade-lim.mjs (G16). Then run
 `G16=<it> node export-t10opt.mjs --cat CAT --out <data> --cases <g2>/cases0 --rej 0 <g2>/vec0/*.json`, then
 `DATA=<data> run-t10opt.sh NAME 9 7 11`.

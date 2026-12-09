@@ -11,7 +11,7 @@ Status: research. **Not a leaderboard entry.** Nothing is in REGISTRY, results.j
 
 Two internal reviews ran on the build: protocol/soundness, which also checked the AIRs against their spec (verdict fix: 1 major, 3 minors), and measurement (verdict fix: 1 major, 5 minors). A fix phase handled every finding. Before the reviews, the soundness write-up itself found one gap in the scripts as built: proof field lanes were not reduced safely. It was fixed, and every on-chain suite was re-run on the fixed scripts (§T8.6, §T8.7). An independent re-review of the fix phase and of this report passed with minors (all applied: proof-size range, limits framing, s8-arith wording, reproduce notes); it re-ran the layout-b production suite byte-identically.
 
-The sources are on groth16_cashscript branch `wip/stark-usable` (scripts at 12d47d4, results at c47d104, summary at 0d23832). The links in §T8.10 point to `main` paths, which are valid once the branch is merged. The design, the calculators and the AIR spec are on zk-verifier-bench branch `wip/stark-usable-design` (6050eaf). The integrated summary is copied here as [results/verifier-summary-track8.json](results/verifier-summary-track8.json).
+The sources are on bch-zk-verifiers branch `wip/stark-usable` (scripts at 12d47d4, results at c47d104, summary at 0d23832). The links in §T8.10 point to `main` paths, which are valid once the branch is merged. The design, the calculators and the AIR spec are on zk-verifier-bench branch `wip/stark-usable-design` (6050eaf). The integrated summary is copied here as [results/verifier-summary-track8.json](results/verifier-summary-track8.json).
 
 ### T8.1 What changed
 
@@ -184,7 +184,7 @@ How to read the counts:
 
 ### T8.6 Soundness summary
 
-Details are in [SOUNDNESS-T8.md](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-stark-batch/SOUNDNESS-T8.md). The calculator is `design-t8/params8.py --asbuilt`, which reads every shape from the 45 committed vectors' VK data. All 45 match the exported shapes, and the S0 tables match the built constraint graphs field by field.
+Details are in [SOUNDNESS-T8.md](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/stark/plonky3-batch/SOUNDNESS-T8.md). The calculator is `design-t8/params8.py --asbuilt`, which reads every shape from the 45 committed vectors' VK data. All 45 match the exported shapes, and the S0 tables match the built constraint graphs field by field.
 
 | statement / set | λ_IOP | binding round | λ (digest 4h) | strict digest |
 |---|--:|---|--:|--:|
@@ -270,28 +270,28 @@ Against the design and S0 models:
 
 ### T8.10 Sources
 
-groth16_cashscript `main` (once wip/stark-usable is merged), [`research/pq-stark-batch/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark-batch):
-- [`prover/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark-batch/prover):
+bch-zk-verifiers `main` (once wip/stark-usable is merged), [`stark/plonky3-batch/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-batch):
+- [`prover/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-batch/prover):
   - the batch-stark prover crate at Plonky3 0d80373: `src/cfg.rs` (sets), `src/stmt.rs` (M1, M2 AIRs and witness), `src/wire.rs`, `src/dag.rs`, `src/s2.rs`;
   - FORMAT.md (p3b-v1, CTX serialization), README.md;
   - `gen-vectors.sh`, `gen-s2.sh`, `vectors/{P3,Z128,S2,S4,S5,S7}`.
-- [`verifier/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark-batch/verifier): `verify-batch.mjs` (reference), `gen-cases.mjs`, `agree.mjs`, `gen-s3.sh`, `report/`, README.md.
-- [`onchain/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark-batch/onchain):
+- [`verifier/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-batch/verifier): `verify-batch.mjs` (reference), `gen-cases.mjs`, `agree.mjs`, `gen-s3.sh`, `report/`, README.md.
+- [`onchain/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-batch/onchain):
   - models: `model.mjs`, `modeln.mjs`, `modela.mjs`;
   - generators: `gen.mjs` (b), `genn.mjs` (N tables, b2), `gena.mjs` (a′);
   - layouts: `layout-b.mjs`, `layoutn.mjs`, `layouta.mjs`; `ctx.mjs`, `vm.mjs`, `vmn.mjs`;
   - test and grading scripts: `test-*.mjs`, `grade-*.mjs`, `profile-*.mjs`, `s8-arith.mjs`, `summary-t8.mjs`;
   - pipelines: `gen-s4.sh`, `gen-s5.sh`, `gen-s7.sh`, `rerun-s8b.sh`, `rerun-s8b-resume.sh`;
   - `results/` (all post-fix, including `summary-t8.json`) and README.md (Track 8 S4 through S8b sections).
-- [SOUNDNESS-T8.md](https://github.com/mr-zwets/groth16_cashscript/blob/main/research/pq-stark-batch/SOUNDNESS-T8.md).
+- [SOUNDNESS-T8.md](https://github.com/mr-zwets/bch-zk-verifiers/blob/main/stark/plonky3-batch/SOUNDNESS-T8.md).
 
 zk-verifier-bench (this folder, from branch `wip/stark-usable-design` 6050eaf):
 - `DESIGN-T8.md`, with the maintainer decisions;
 - `design-t8/`: AIR-SPEC.md, air8_ref.py, params8.py (λ tables and `--asbuilt`), bytes8.py, and poseidon2-gl8-constants.json.
 
-Development branch: groth16_cashscript `wip/stark-usable` (S1 f1b1c3f … S8b a6fd286, summary 0d23832).
+Development branch: bch-zk-verifiers `wip/stark-usable` (S1 f1b1c3f … S8b a6fd286, summary 0d23832).
 
-**Reproduce** (groth16_cashscript `research/pq-stark-batch`; Rust under nice with RAYON_NUM_THREADS=4 and `-j4`; one heavy job at a time; a repo-root `node_modules` (gitignored) holding libauth 3.1.0-next.8):
+**Reproduce** (bch-zk-verifiers `stark/plonky3-batch`; Rust under nice with RAYON_NUM_THREADS=4 and `-j4`; one heavy job at a time; a repo-root `node_modules` (gitignored) holding libauth 3.1.0-next.8):
 
 ```sh
 export CARGO_TARGET_DIR=/path/cache/target C=/path/cache
@@ -383,7 +383,7 @@ The open Fiat-Shamir condition holds. **Track 4's P100 and P128 are at target as
 
 ## 3. Real prover: Plonky3
 
-Sources are in groth16_cashscript main, [`research/pq-stark/prover/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark/prover):
+Sources are in bch-zk-verifiers main, [`stark/plonky3-uni/prover/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-uni/prover):
 - Cargo.toml pins Plonky3 0d803737b681774186cd283b1fd2d8e493655c82.
 - src/{cfg,airs,sets,wire,main}.rs is the prover.
 - FORMAT.md describes the wire format (p3s-v1).
@@ -470,7 +470,7 @@ Sources are in groth16_cashscript main, [`research/pq-stark/prover/`](https://gi
 ## 5. Field-cost result
 
 These figures are measured on Track 4's own proofs and verifier. Proof bytes, Merkle checks and soundness are unchanged.
-- **Generator:** groth16_cashscript main, [`research/pq-stark/field/verifier/gen.mjs`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark/field/verifier/gen.mjs).
+- **Generator:** bch-zk-verifiers main, [`stark/plonky3-uni/field/verifier/gen.mjs`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-uni/field/verifier/gen.mjs).
 - **Kernels:** [field/kernels](field/kernels).
 - **Full write-up:** field/REPORT.md.
 
@@ -503,7 +503,7 @@ After the change, Merkle is about 19% of op-cost and field arithmetic about 80%.
 
 ## 6. Verifier measurements (Plonky3 proofs on CashVM)
 
-Sources are in groth16_cashscript main, [`research/pq-stark/verifier/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark/verifier):
+Sources are in bch-zk-verifiers main, [`stark/plonky3-uni/verifier/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-uni/verifier):
 - air.mjs: the per-AIR constraint descriptions.
 - model.mjs: a JS model of the on-chain algorithm.
 - gen.mjs: layout (b).
@@ -616,10 +616,10 @@ Research files in this folder:
 - [verifier/](verifier/): security.py, security.json, README.md and results/ (layout-a.json, layout-b.json, profile-b.json, tables.md, logs).
 - [field/](field/): kernels/k-field5.mjs, run.mjs, results/k-field5.json and REPORT.md.
 
-Verifier and prover sources are in groth16_cashscript, to be merged to main by the maintainer:
-- [`research/pq-stark/prover/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark/prover) (Plonky3 prover, FORMAT.md, verify.mjs, vectors/).
-- [`research/pq-stark/field/verifier/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark/field/verifier) (Track 4 generator with packed field functions).
-- [`research/pq-stark/verifier/`](https://github.com/mr-zwets/groth16_cashscript/tree/main/research/pq-stark/verifier) (CashVM verifier for Plonky3 proofs, both layouts).
+Verifier and prover sources are in bch-zk-verifiers, to be merged to main by the maintainer:
+- [`stark/plonky3-uni/prover/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-uni/prover) (Plonky3 prover, FORMAT.md, verify.mjs, vectors/).
+- [`stark/plonky3-uni/field/verifier/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-uni/field/verifier) (Track 4 generator with packed field functions).
+- [`stark/plonky3-uni/verifier/`](https://github.com/mr-zwets/bch-zk-verifiers/tree/main/stark/plonky3-uni/verifier) (CashVM verifier for Plonky3 proofs, both layouts).
 
 References:
 - ADK, ePrint 2024/1553.

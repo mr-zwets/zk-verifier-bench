@@ -1,13 +1,13 @@
 # Track 10: a post-quantum ZisK bridge on BCH (gates G0–G2)
 
-Status: research, 2026-11-03. **Not a leaderboard entry.** Nothing is in REGISTRY, results.json or score-history.json. Merged to `main` as a research record (bench design notes and this report; groth16_cashscript `research/pq-wrap/`). No security claim is made.
+Status: research, 2026-11-03. **Not a leaderboard entry.** Nothing is in REGISTRY, results.json or score-history.json. Merged to `main` as a research record (bench design notes and this report; bch-zk-verifiers `research/pq-wrap/`). No security claim is made.
 
 ## Headline
 
 **No-go for the post-quantum ZisK bridge under today's BCH limits. This is a measured result, not an abandoned one.**
 
 - A **same-size stand-in** for the bridge's outer proof (a Track 8-style STARK with the size and shape the bridge would have, **not a real ZisK proof verified end to end**) needs **7 standard transactions, 78 inputs, about 639 KB**. We measured this with libauth and with stock BCHN 29.1.0 on a local regtest node (the node-check harness), not on chipnet. The gate allowed at most 4 transactions and 300 KB, and no blowup that fits in prover RAM gets there.
-- **Layout update (2026-11-04).** A layout review found that the path-checking code, not the path bytes, was the waste. Four layout changes cut the same stand-in to **4 standard transactions, 57 inputs, 355,817 B**, measured with libauth (groth16_cashscript db1860d, behind `--opt`; `layout-review/PLAN.md` here):
+- **Layout update (2026-11-04).** A layout review found that the path-checking code, not the path bytes, was the waste. Four layout changes cut the same stand-in to **4 standard transactions, 57 inputs, 355,817 B**, measured with libauth (bch-zk-verifiers db1860d, behind `--opt`; `layout-review/PLAN.md` here):
   - Merkle siblings are pushed one at a time;
   - the alpha' ladder is computed once, in the FIN input;
   - state is carried in the thread NFT, and later transactions use a query-only library;
@@ -15,7 +15,7 @@ Status: research, 2026-11-03. **Not a leaderboard entry.** Nothing is in REGISTR
 
   The baseline is still reproduced byte for byte. On stock BCHN 29.1.0 (local regtest, node-check run nto1), the 4 transactions pass default relay policy and are mined, in about 48 ms per proof. The single 293,514 B transaction (48 inputs) is refused by the mempool only for its size (`tx-size`), is accepted in a block, and validates in about 49 ms. This still fails the gate on size (300 KB), so the no-go stands. These results have not been rerun on BCHN and have not been reviewed for soundness. The ordering gap below still applies.
 - These numbers are **measured, not sound**. Nobody has reviewed the soundness of the 7-transaction layout, and multi-transaction chains have seams between transactions (the F3 class of issues) that still need a review.
-- **A bridge that is not post-quantum remains viable.** Track 11 (on `main`: groth16_cashscript 075689b, bench ef58440) verifies real SP1 v5 Groth16 proofs, under the production SP1 v5 verifying key, in one 27.5 KB standard transaction. So the proof-check step of an Ethereum-to-BCH bridge via SP1-Helios + Groth16 works today. The bridge itself (an SP1-Helios light-client covenant) has not been built, and SP1 v5's own security is not assessed here. It rests on BN254, which is not post-quantum, and on a trusted setup.
+- **A bridge that is not post-quantum remains viable.** Track 11 (on `main`: bch-zk-verifiers 075689b, bench ef58440) verifies real SP1 v5 Groth16 proofs, under the production SP1 v5 verifying key, in one 27.5 KB standard transaction. So the proof-check step of an Ethereum-to-BCH bridge via SP1-Helios + Groth16 works today. The bridge itself (an SP1-Helios light-client covenant) has not been built, and SP1 v5's own security is not assessed here. It rests on BN254, which is not post-quantum, and on a trusted setup.
 - With raised limits (about 150 KB per input and 300 KB per transaction), the same stand-in fits in **1 transaction of about 260 KB**. That is what a future limit change would unlock. **No May 2027 upgrade candidate raises these limits.**
 
 ## Gate summary
@@ -24,7 +24,7 @@ Status: research, 2026-11-03. **Not a leaderboard entry.** Nothing is in REGISTR
 |---|---|---|---|
 | G0 | Are ZisK's 128 bits real? | **PARTIAL.** It depends on which accounting you use (see Security). | bench 22dd3e8, `research/pq-stark/design-t10/params10.py` |
 | G1 | Can we read and verify real ZisK final proofs? | **PASS, with limits.** | bench eb83dd5, `research/pq-stark/design-t10/ZISK-FINAL.md`, `g1/` |
-| G2 | Does a verifier of the bridge's size fit BCH's limits? | **FAIL under today's rules.** It passes only under raised limits that no node implements. | groth16_cashscript 8014fd2, ffa3b32, daad7db; bench 81cb45f |
+| G2 | Does a verifier of the bridge's size fit BCH's limits? | **FAIL under today's rules.** It passes only under raised limits that no node implements. | bch-zk-verifiers 8014fd2, ffa3b32, daad7db; bench 81cb45f |
 
 ## Security
 
@@ -162,9 +162,9 @@ This is a computed, illustrative figure; nothing was paid on any network. It set
 |---|---|
 | G0 calculator and output | bench `wip/t10-gates` 22dd3e8: `research/pq-stark/design-t10/params10.py`, `params10-output.{txt,json}` |
 | G1 note, scripts and Poseidon2 config | bench eb83dd5: `research/pq-stark/design-t10/ZISK-FINAL.md`, `g1/` (`zisk_p2_final.toml`, `params10-p2.out`, `replay.py`, `p2.py`, `layout.py`) |
-| G2 stand-in, layouts and tests | groth16_cashscript `wip/t10-gates` 8014fd2, ffa3b32, daad7db: `research/pq-wrap/{prover,verifier,onchain}`, results in `onchain/results/g2/` |
+| G2 stand-in, layouts and tests | bch-zk-verifiers `wip/t10-gates` 8014fd2, ffa3b32, daad7db: `research/pq-wrap/{prover,verifier,onchain}`, results in `onchain/results/g2/` |
 | G2 node runs and parameters | bench 81cb45f: `research/node-check/raw/g2n1-*`, `g2n2-*`; `research/pq-stark/design-t10/g2/params-g2.py` |
-| Track 11 (SP1 v5 / RISC Zero Groth16, real keys) | groth16_cashscript `main` 075689b (wip 40f3ad9), bench `main` ef58440 (wip 4516363) |
+| Track 11 (SP1 v5 / RISC Zero Groth16, real keys) | bch-zk-verifiers `main` 075689b (wip 40f3ad9), bench `main` ef58440 (wip 4516363) |
 | External pins | ZisK 64a1f166; pil2-proofman 27b2fc20; ethereum/soundcalc b325e30 (TOML files read as data; `johnson_bound.py` read for the m-factor note) |
 | Papers | BCHKS25: ECCC TR25-169 / ePrint 2025/2055 (Thm 4.2, preprint); BCIKS20 (Thm 7.2/7.4); Crites & Stewart ePrint 2025/2046 |
 | Prices | `prover.cash/BUSINESS-CASE.md` (06df1fa, 2026-11-03) |

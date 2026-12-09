@@ -5,8 +5,8 @@
 import {readFileSync, readdirSync} from 'node:fs';
 
 const here = new URL('.', import.meta.url).pathname;
-const G16 = process.argv[2] ?? `${here}raw/src-bn-native-sound-build.json`;   // copy of groth16_cashscript db1860d chunked/bn254/bn-native-sound/build.json
-const B2 = process.argv[3] ?? `${here}raw/src-g2-grade-b2.json`;   // copy of groth16_cashscript db1860d research/pq-wrap/onchain/results/g2/grade-b2.json
+const G16 = process.argv[2] ?? `${here}raw/src-bn-native-sound-build.json`;   // copy of bch-zk-verifiers db1860d chunked/bn254/bn-native-sound/build.json
+const B2 = process.argv[3] ?? `${here}raw/src-g2-grade-b2.json`;   // copy of bch-zk-verifiers db1860d research/pq-wrap/onchain/results/g2/grade-b2.json
 const J = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const budget = (unl) => (41 + unl) * 800;
 const fmt = (n) => n.toLocaleString('en-US');

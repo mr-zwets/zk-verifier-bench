@@ -10,7 +10,7 @@
 // Archived negative suites are historical only and are not included or validated here.
 //
 // Reproduce the positive-only artifact with the public source tool:
-// node groth16_cashscript/chunked/intratx/repair_authenticated42.mjs \
+// node bch-zk-verifiers/chunked/intratx/repair_authenticated42.mjs \
 //   src/bch/groth16-intratx-authenticated-p2s-vectors.json \
 //   src/bch/groth16-intratx-authenticated-p2s-checked-vectors.json
 import { readFileSync } from 'node:fs';

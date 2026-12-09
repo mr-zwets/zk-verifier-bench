@@ -12,7 +12,7 @@
 //                                                                       = 68 chunks
 //
 // Covenant-thread construction (ported from the BN254 covenant verifier, exercised in
-// groth16_cashscript/chunked/bls12-381/adversarial_covenant.mjs, 110/0):
+// bch-zk-verifiers/chunked/bls12-381/adversarial_covenant.mjs, 110/0):
 //   - TRANSCRIPT anchors: NFT commitment = T0 = hash256(A,B,C), then T1 =
 //     hash256(T0,in0,in1,vk); the Miller re-derives + binds T1, the seam re-emits it,
 //     so the pairing uses the points that g2check validated / vk_x computed.
@@ -27,7 +27,7 @@
 //   - WITNESSED INVERSE: the BLS final exponentiation witnesses Fp12.inv(boundary); a wrong /
 //     non-canonical / zero witness fails fp12Mul(z,f)==ONE.
 //
-// Vectors: groth16_cashscript/chunked/bls12-381/emit_bench_vectors.mjs ->
+// Vectors: bch-zk-verifiers/chunked/bls12-381/emit_bench_vectors.mjs ->
 // src/bch/groth16-bls12381-chunked-covenant-vectors.json. The genesis chunk spends a minting
 // baton and emits [thread, baton]; the terminal strips to immutable — both modeled via the
 // covenant `inputCapability` / `secondOutputBaton` extensions (see harness/vm.ts). Same tx

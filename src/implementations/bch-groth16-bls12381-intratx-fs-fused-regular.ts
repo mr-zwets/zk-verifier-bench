@@ -1,5 +1,5 @@
 // Current-BCH BLS12-381 FS-PIT,20 P2SH32 inputs, all21 logical Miller stages.
-// Qualified source: groth16_cashscript 49aa88247461a10265b7559d4b39df7a11c03408.
+// Qualified source: bch-zk-verifiers 49aa88247461a10265b7559d4b39df7a11c03408.
 // Owner SHA256:f1adcbd9d3fc4bb33c5aa66e61de33715944f735853acf12b249fe1f64338bc3; compiler zk-language efc6ab80d9cbbea06c3c364b8fd5e915b9da84b4.
 // RPA_FUSE_REGULAR_PAIR=1 adds Regular7/8 sharing; retain final-pair fusion,
 // both schedulers, original minus-one profile, group funding478 and block2pad0.

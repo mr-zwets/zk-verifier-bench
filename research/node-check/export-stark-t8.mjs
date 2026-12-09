@@ -1,5 +1,5 @@
-// Export Track 8 (groth16_cashscript research/pq-stark-batch, layout a', M1 Z128 cap 5) as node-check workloads.
-//   G16=<groth16_cashscript checkout> node export-stark-t8.mjs --cat <category internal hex> --out <dir>
+// Export Track 8 (bch-zk-verifiers stark/plonky3-batch, layout a', M1 Z128 cap 5) as node-check workloads.
+//   G16=<bch-zk-verifiers checkout> node export-stark-t8.mjs --cat <category internal hex> --out <dir>
 //       [--cases <S7 cases dir>] [--rej 0,23] VECTOR.json...
 // Per vector and plan (1tx: 12 inputs; 2tx: 11 + 5 inputs linked by the NFT thread), the transactions come from
 // Track 8's own code path (layouta.mjs spendA, the plan of grade-a.mjs), with Track 8's libauth (3.1.0-next.8 as
@@ -18,7 +18,8 @@ import {writeFileSync, readFileSync, existsSync, mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 const G16 = process.env.G16 ?? '/home/mrzwets/BCH-projects/verifier.cash/work/node-check3/g16';
-const D = `${G16}/research/pq-stark-batch/onchain`;
+// The verifier moved to stark/plonky3-batch on 2026-12-09; a checkout from before that has research/pq-stark-batch.
+const D = [`${G16}/stark/plonky3-batch/onchain`, `${G16}/research/pq-stark-batch/onchain`].find((d) => existsSync(d)) ?? `${G16}/stark/plonky3-batch/onchain`;
 const imp = (f) => import(pathToFileURL(`${D}/${f}`).href);
 const {readVector} = await imp('layoutn.mjs');
 const {vkxA, P, sha} = await imp('modela.mjs');

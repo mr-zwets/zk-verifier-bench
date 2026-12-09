@@ -14,7 +14,7 @@
 // covered statically (input-hash.ts hashes a non-code imported module as raw bytes).
 // Scope: every read of a repo file under src/ or data/, and EVERY read made from an implementation
 // frame (src/... outside src/harness on the stack) of any file outside node_modules, wherever it
-// lives (e.g. an absolute or ../groth16_cashscript path) and whatever its type (a .ts / .mjs file
+// lives (e.g. an absolute or ../bch-zk-verifiers path) and whatever its type (a .ts / .mjs file
 // read as text too). Such a read must be one of the entry's hashed dependencies.
 //
 // `pnpm benchmark:json` runs this audit first (SKIP_DEPS_AUDIT=1 skips it).

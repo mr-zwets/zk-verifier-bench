@@ -2,9 +2,9 @@
 // sources do not already measure: BN254 G1 Jacobian doubling / mixed addition / full addition (the MSM),
 // one Fr multiply-mod, and the fixed-G2 "event" of the KZG pairing (two baked SI delta-type chains, one per
 // SRS point [1]_2 and [x]_2, plus the F+- update). Kernels are scheduled with the SI-GLS kernel compiler
-// (groth16_cashscript chunked/bn254/sound-si-gls/asm.mjs) and run in the libauth BCH_2026 VM (standard).
+// (bch-zk-verifiers chunked/bn254/sound-si-gls/asm.mjs) and run in the libauth BCH_2026 VM (standard).
 //
-//   S=<dir with symlinks g16 -> groth16_cashscript and node_modules -> this checkout's node_modules>
+//   S=<dir with symlinks g16 -> bch-zk-verifiers and node_modules -> this checkout's node_modules>
 //   G16=$S/g16 node research/plonk-kzg/kernels.mjs > research/plonk-kzg/kernels.json
 //
 // Every kernel output is checked twice: against the DAG simulation (compilation) and, for the G1 kernels,
@@ -14,7 +14,7 @@ import {createHash} from 'node:crypto';
 import {bn254} from '@noble/curves/bn254.js';
 
 const G16 = process.env.G16;
-assert.ok(G16, 'set G16 to the groth16_cashscript checkout (see header)');
+assert.ok(G16, 'set G16 to the bch-zk-verifiers checkout (see header)');
 const {Asm, Kernel} = await import(`${G16}/chunked/bn254/sound-si-gls/asm.mjs`);
 const {kDStep} = await import(`${G16}/chunked/bn254/sound-si-gls/script.mjs`);
 const {runBare, numPush, num} = await import(`${G16}/research/sound-bn254-native/prototypes/vm26.mjs`);

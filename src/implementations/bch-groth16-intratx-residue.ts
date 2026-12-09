@@ -46,14 +46,14 @@
 // Proof-independent relay encoding: 99,110 serialized bytes; 79,249,398 op-cost ceiling;
 // 890-byte standard-transaction margin.
 // Re-sized 2026-11-01 for BCHN OP_DEFINE accounting (bench libauth patch): regenerated from the
-// source and compiler below with groth16_cashscript's libauth carrying the same patch (branch
+// source and compiler below with bch-zk-verifiers's libauth carrying the same patch (branch
 // wip/residue-std-intratx = 7436d04 + patch + refreshed certificate constants). Only unused
 // padding grew (was 86,565 serialized / 86,950 score / 99,079-byte certificate); every locking
 // program and the locking graph hash below are unchanged.
 // Against published main a86b230 (source 551f1b2), this advances the byte-ranked score by
 // 1,828 bytes while adding 18,237 committed op-cost. The universal encoding is 349 bytes larger
 // and its summed ceiling is 602,150 op-cost higher; it remains within standard relay policy.
-// Source: mr-zwets/groth16_cashscript @ 7436d04f9ccda0511b943eb9ff125d0d10ec879e
+// Source: mr-zwets/bch-zk-verifiers @ 7436d04f9ccda0511b943eb9ff125d0d10ec879e
 // Compiler: mr-zwets/cashscript compiler-optimizations @
 // 1c707c1dbf87396b30ba5e0704b1db44475ce893
 // Input fixture SHA-256:

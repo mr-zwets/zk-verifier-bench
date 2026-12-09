@@ -2,8 +2,8 @@ import type { ProofInput } from '../harness/types.js';
 
 // Reviewed locations of the Groth16 proof components A, B, C (and nothing else: no public inputs,
 // pads, carried state, roots, quotients, slopes or checkpoint values). Each layout below cites the
-// groth16_cashscript generator that emits it; reviewers can re-derive every index by
-// decoding the shipped vector pushes. Source paths are relative to groth16_cashscript (be3dc66).
+// bch-zk-verifiers generator that emits it; reviewers can re-derive every index by
+// decoding the shipped vector pushes. Source paths are relative to bch-zk-verifiers (be3dc66).
 
 /** `count` consecutive VM-number pushes of one input. */
 const numericPushes = (input: number, first: number, count: number): ProofInput[] =>
@@ -68,7 +68,7 @@ export const bn254SiGlsProofInputs: ProofInput[] = packedFields(0, 1, 0, 32, 8);
 // protocol.mjs:32, 159-161).
 export const bls12381SiGlsProofInputs: ProofInput[] = packedFields(0, 1, 0, 48, 8);
 
-// Track 2 designs (paths under research/frontier-middle/ are on groth16_cashscript wip/frontier-entries until merged).
+// Track 2 designs (paths under research/frontier-middle/ are on bch-zk-verifiers wip/frontier-entries until merged).
 // SI-GLS with an on-chain projective delta walk keeps the reviewed SI-GLS witness layout, so the locators are
 // the same: BN254 [WQ, WS, redeem] with WS opening on the 8 proof coordinates as 32-byte LE words
 // (research/frontier-middle/bn254/sigls-dproj/transaction.mjs:7, protocol.mjs:16, 121-123); BLS12-381 the same with

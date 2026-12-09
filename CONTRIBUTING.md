@@ -84,7 +84,7 @@ or proof domain and give its soundness argument. Cofactor-equivalent handling
 is acceptable when stated; strict-subgroup enforcement is not a prerequisite.
 The trusted setup, canonical proof, and the multiproof/worst-case
 minting tools live in the companion repo
-[`groth16_cashscript`](https://github.com/mr-zwets/groth16_cashscript) (and
+[`bch-zk-verifiers`](https://github.com/mr-zwets/bch-zk-verifiers) (and
 `pnpm gen:multiproof[-bls]` here) — mint your extra proofs from there rather
 than inventing a new statement, or your entry can't be compared.
 

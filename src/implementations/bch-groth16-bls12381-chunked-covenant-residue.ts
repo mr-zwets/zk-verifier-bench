@@ -20,7 +20,7 @@
 // fixed; the mutable state thread carries hash256 of the 48-byte state limbs; every nonterminal pins
 // its successor P2SH32 locking; and the terminal emits an immutable empty-commitment verdict locked
 // to itself.
-// Deployment premises (composition argument: groth16_cashscript chunked/pairing/README.md and
+// Deployment premises (composition argument: bch-zk-verifiers chunked/pairing/README.md and
 // chunked/bls12-381/README.md, "Covenant-residue composition"): the category genesis must create
 // no NFT of the category other than minting batons at the genesis locking, and the bench category
 // 0xbe..be is a placeholder. The verdict is unspendable and names no statement; a consumer reads
@@ -32,13 +32,13 @@
 // totals 190,500,325 op with largest step 7,847,554 op (the file's maxStepOperationCost). Evaluated on the standard BCH 2026 VM. The
 // synthetic-key caveat of the BLS12-381 checkpoint applies.
 //
-// Reproduction (byte-identical; both 2026-10-27 reviews): groth16_cashscript
+// Reproduction (byte-identical; both 2026-10-27 reviews): bch-zk-verifiers
 // 35561c7a7d7f07920a6b1a3d1f3dac8906c55837 (0cff585 also reproduces it), cashc
 // compiler-optimizations-2 9fb14833713449403104c8a77cb10973130993e1, fixtures from bench 082da7c^:
 //   VERIFIER_DIR=/path/to/zk-verifier-bench node chunked/bls12-381/generate_covenant_residue.mjs
 // Shipped by bench 082da7c (co-2 regeneration).
 // Re-sized 2026-11-01 for BCHN OP_DEFINE accounting (bench libauth patch): regenerated from the
-// same source and compiler, with groth16_cashscript's libauth carrying the same patch
+// same source and compiler, with bch-zk-verifiers's libauth carrying the same patch
 // (branch wip/residue-std-covenant = 35561c7 + patch). Only unused padding grew; every locking
 // program, and so the locking graph hash below, is unchanged.
 // Vector SHA-256: 6b6c6d2d4df89eb3ca4d47cd9373621f1fbf79a1ace0a7d64e9b1818b5433574

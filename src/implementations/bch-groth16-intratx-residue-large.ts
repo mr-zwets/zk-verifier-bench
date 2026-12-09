@@ -24,7 +24,7 @@
 // knowledge, production public-input binding, arbitrary-key verification, and independently
 // generated setup interoperability are outside this artifact's scope.
 //
-// Source: mr-zwets/groth16_cashscript @ e1e322ac4b9575e0cb3dfc47e7594fac0ea46445
+// Source: mr-zwets/bch-zk-verifiers @ e1e322ac4b9575e0cb3dfc47e7594fac0ea46445
 // Compiler: mr-zwets/cashscript compiler-optimizations-8 @
 // dab3f89fb7483372459714d262cbf0ee3debb85d
 // Input fixture SHA-256:
@@ -33,7 +33,7 @@
 // (shipped vectors: bench 2f0a920, the compiler-optimizations-8 recompile; two independent reviews
 // on 2026-10-27 regenerated them byte-identically from the source and compiler above)
 // Re-sized 2026-11-01 for BCHN OP_DEFINE accounting (bench libauth patch): regenerated from the
-// same source and compiler with groth16_cashscript's libauth carrying the same patch (branch
+// same source and compiler with bch-zk-verifiers's libauth carrying the same patch (branch
 // wip/residue-std-large = e1e322a + patch). Extra proofs #6, #7, #8, #12 each gained one padding
 // byte; the committed fixture, every locking program and the graph hash are unchanged.
 // Vector SHA-256: 5b9b80711eea14ca25e18f9009d7b40d4ffcc77ab2b900d88184f6eb0d706165

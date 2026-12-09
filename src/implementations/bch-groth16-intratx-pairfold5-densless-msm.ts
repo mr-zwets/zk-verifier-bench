@@ -7,7 +7,7 @@
 // in the spare op budget of the existing inputs: genesis (which holds n0, n1 as pushes 22, 21) runs
 // positions 63..26, the three executors and the terminal continue it as a chain of pinned state
 // pushes, and the terminal checks the result against the genesis vk_x and the GLV decomposition
-// against n0, n1. Owning source: chunked/bn254/densless-msm in groth16_cashscript (MSM in
+// against n0, n1. Owning source: chunked/bn254/densless-msm in bch-zk-verifiers (MSM in
 // CashScript, compiled with the mr-zwets/cashscript compiler-optimizations-8 fork).
 import { readFileSync } from 'node:fs';
 import { hexToBin } from '@bitauth/libauth';

@@ -20,7 +20,7 @@ Wire format: p3b-v1 is defined by S1 (FORMAT.md). This model assumes the p3s-v1 
 (FORMAT.md of Track 5): u16 sibling counts, 8-byte base elements, D*8-byte extension elements, PoW witness
 present only when its bits are > 0, plus per batch proof: one extension element per lookup terminal, the
 lookup / OOD PoW witnesses (if > 0 bits); degree_bits are verifying-key data (no header byte). S1's FORMAT.md
-(groth16_cashscript wip/stark-usable, research/pq-stark-batch/prover/FORMAT.md) confirmed these conventions;
+(bch-zk-verifiers wip/stark-usable, research/pq-stark-batch/prover/FORMAT.md) confirmed these conventions;
 `python3 bytes8.py --s1 <vectors dir>` compares the model with S1's real p3b-v1 vectors (s1-crosscheck.json).
 
 Run:  python3 bytes8.py            self-test against Track 5 (S128 78,393 B, S128z 112,501 B, all 45 vectors)
