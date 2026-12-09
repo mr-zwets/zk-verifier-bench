@@ -100,7 +100,7 @@
   "powCapBitsPerSite": 28,
 
   "prover": {
-    "note": "The pinned prover of the fixed-proof tier (HARNESS-CHANGES tasks 1-3). srcSha256 is what the harness requires of a binary (`pq-stark-batch-prover version`). The binary hash is the build that made the committed vectors: a plain `cargo build --release --offline --locked` (it holds local paths, so another machine or compiler gives another file; the vendored build of BENCH.md was not repeated for these sources). `commit` is on branch wip/stark-candidate of bch-zk-verifiers, not on main yet. These sources add the `defects` command (RULES §6); `stmt` writes the same proofs as the sources of commit 9dd83a6 (srcSha256 365def02…).",
+    "note": "The pinned prover of the fixed-proof tier (HARNESS-CHANGES tasks 1-3). srcSha256 is what the harness requires of a binary (`pq-stark-batch-prover version`). The binary hash is the build that made the committed vectors: a plain `cargo build --release --offline --locked` (it holds local paths, so another machine or compiler gives another file; the vendored build of BENCH.md was not repeated for these sources). `commit` is the bch-zk-verifiers commit whose stark/plonky3-batch/prover files give srcSha256. These sources add the `defects` command (RULES §6); `stmt` writes the same proofs as the sources of commit 9dd83a6 (srcSha256 365def02…).",
     "crate": "pq-stark-batch-prover",
     "version": "0.1.0",
     "plonky3": "0d803737b681774186cd283b1fd2d8e493655c82",

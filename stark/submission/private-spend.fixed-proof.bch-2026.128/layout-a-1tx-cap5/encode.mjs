@@ -11,8 +11,9 @@
 //   lib/         byte-identical copies of the model files of bch-zk-verifiers (SOURCE.json lists their hashes)
 // It uses node:fs and node:crypto and nothing else outside lib/.
 //
-// The encoder never refuses a proof whose containers have the right lengths. For a proof that the model rejects
-// it still writes a witness (zero TBL and ACC when the transcript fails); the script then rejects it.
+// The encoder never refuses a proof whose containers have the right lengths, and it gives no verdict: every item
+// is a value of the proof or a hint computed from the proof's values (TBL, ACC, the query indices, the full Merkle
+// paths), also for a proof that the model rejects. The script rejects it.
 import {readFileSync} from 'node:fs';
 import {vkxA, encodeA, sha} from './lib/plonky3-batch/onchain/modela.mjs';
 

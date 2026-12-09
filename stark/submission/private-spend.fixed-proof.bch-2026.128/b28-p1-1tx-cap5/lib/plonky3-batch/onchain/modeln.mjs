@@ -225,18 +225,23 @@ const valAt = (pr, k) => Array.from({length: D}, (_, c) => leNum(pr.OOD.subarray
 export const pisBytes = (pis) => Buffer.concat(pis.map(le8));
 
 // ---------------------------------------------------------------- transcript (digest chain, as the script)
-class Pop {
-  constructor(d, log) { this.d = d; this.pos = 32; this.log = log; }
+class PopBase {
+  constructor(d, log, fail) { this.d = d; this.pos = 32; this.log = log; this.fail = fail; }
   slice8() { if (this.pos === 0) { this.log?.push(this.d.toString('hex')); this.d = sha(this.d); this.pos = 32; } this.pos -= 8; return this.d.subarray(this.pos, this.pos + 8); }
   u64() { const s = this.slice8(); let v = 0n; for (let i = 0; i < 8; i++) v = (v << 8n) | BigInt(s[i]); return v; }
-  base() { const v = this.u64(); if (v >= P) throw new Reject('sample >= p'); return v; }
+  base() { const v = this.u64(); if (v >= P) { if (this.fail) this.fail('sample >= p'); else throw new Reject('sample >= p'); } return v; }
   ext() { return Array.from({length: D}, () => this.base()); }
   low(bits) { return Number(this.u64() & ((1n << BigInt(bits)) - 1n)); }
 }
-export function transcriptN(vk, pr, pis) {
+// unjudged (the encoders): a failed check does not stop the replay. The first one is recorded in t.reject and the
+// transcript goes on with the proof's own values (a PoW word that is not zero, a sample that is not below p), so
+// that the witness carries what the proof holds and the script gives the verdict. Default: throw Reject.
+export function transcriptN(vk, pr, pis, {unjudged = false} = {}) {
   const t = {hashes: []};
+  const fail = unjudged ? (why) => { t.reject ??= why; } : (why) => { throw new Reject(why); };
+  const Pop = class extends PopBase { constructor(d, log) { super(d, log, fail); } };
   const H = (...p) => { const d = sha(...p); t.hashes.push(Buffer.concat(p.map((x) => Buffer.from(x))).toString('hex')); return d; };
-  const pow = (dd, w, bits) => { const x = H(dd, w); const pp = new Pop(x, t.hashes); if (pp.low(bits) !== 0) throw new Reject('PoW'); return pp; };
+  const pow = (dd, w, bits) => { const x = H(dd, w); const pp = new Pop(x, t.hashes); if (pp.low(bits) !== 0) fail('PoW'); return pp; };
   let pp = new Pop(H(vk.SO.batch, pr.mainCap, pisBytes(pis), ...(vk.hasPre ? [vk.preCap] : [])), t.hashes);
   if (vk.hasLookups) {
     if (vk.lpow) pp = pow(pp.d, pr.LPOW, vk.lpow);
@@ -365,7 +370,10 @@ export function queryBlob(vk, pr, q, bottom, T) {
   ]);
 }
 // one query as the script computes it from its blob: returns the leaf digests (input trees: the level-B node)
-export function runQueryN(vk, pr, t, c, q, T, bottom) {
+// unjudged (the encoders): a failed check is returned as `reject` beside the digests, which are the proof's own
+export function runQueryN(vk, pr, t, c, q, T, bottom, {unjudged = false} = {}) {
+  let reject = null;
+  const fail = unjudged ? (why) => { reject ??= why; } : (why) => { throw new Reject(why); };
   const F = vk.F;
   const idx = t.idx[q];
   const digests = [];
@@ -390,8 +398,8 @@ export function runQueryN(vk, pr, t, c, q, T, bottom) {
     const x = 7n * xoAt(vk, xo, h) % P;
     const Ns = vk.hp[h].map((pt) => c.na[pt].N(x));
     const prodN = Ns.reduce((a, y) => a * y % P, 1n);
-    if (hi === 0) { if (prodN * s0 % P * T[0] % P !== 1n) throw new Reject('hint T'); sinv = T[0] * prodN % P; }
-    else if (prodN * T[hi] % P !== 1n) throw new Reject('hint T_h');
+    if (hi === 0) { if (prodN * s0 % P * T[0] % P !== 1n) fail('hint T'); sinv = T[0] * prodN % P; }
+    else if (prodN * T[hi] % P !== 1n) fail('hint T_h');
     const num = vk.hp[h].map(() => F.zero());
     for (const cl of vk.claims) if (cl.logH === h) rows[cl.ri][cl.mi].forEach((v, j) => { num[cl.ptl] = F.add(num[cl.ptl], F.smul(c.apow[cl.off + j], v)); });
     let acc = F.zero();
@@ -432,8 +440,8 @@ export function runQueryN(vk, pr, t, c, q, T, bottom) {
   const xf = pw(xo, 1n << BigInt(vk.S));
   const fin = Array.from({length: vk.L}, (_, i) => Array.from({length: D}, (_, k) => leNum(pr.FIN.subarray((i * D + k) * 8, (i * D + k) * 8 + 8))));
   let e = F.zero(); for (let i = fin.length - 1; i >= 0; i--) e = F.add(F.smul(e, xf), fin[i]);
-  if (!F.eq(e, folded)) throw new Reject(`FRI final polynomial mismatch (query ${q})`);
-  return {digests};
+  if (!F.eq(e, folded)) fail(`FRI final polynomial mismatch (query ${q})`);
+  return {digests, reject};
 }
 
 // ---------------------------------------------------------------- Merkle: lenient walk of a mixed-height multiproof

@@ -133,7 +133,10 @@ export interface CaseResult {
   error?: string;
   /** transactions the tamper changed and that were fully accepted before the rejection ("partial-check") */
   partial?: number[];
+  /** defective proofs only: every input that evaluates false, not just the first (see `rejectingInputs`) */
+  rejectingInputs?: InputRef[];
 }
+export interface InputRef { tx: number; input: number }
 
 const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && Buffer.compare(a, b) === 0;
 
@@ -474,6 +477,21 @@ export function judge(vm: Vm, honest: BuiltRun | null, tampered: BuiltRun): Judg
   return { outcome: 'accepted', partial };
 }
 
+/**
+ * Every input of a run that evaluates false on the limit-free VM, in order. `judge` stops at the first
+ * one; this goes on. Used for the defective proofs (RULES §6): the inputs that reject one say where the
+ * check is. An entry whose encoder judges the proof and writes another witness shows as "every input".
+ */
+export function rejectingInputs(vm: Vm, run: BuiltRun): InputRef[] {
+  const out: InputRef[] = [];
+  for (const t of run.txs) {
+    t.transaction.inputs.forEach((_, i) => {
+      if (vm.stateSuccess(vm.evaluate({ inputIndex: i, sourceOutputs: t.sourceOutputs, transaction: t.transaction })) !== true) out.push({ tx: t.index, input: i });
+    });
+  }
+  return out;
+}
+
 /** A copy of a spec whose transactions can be edited without touching the original. */
 const cloneSpec = (spec: RunSpec): RunSpec => ({ ...spec, txs: spec.txs.map((t) => ({ verdict: t.verdict, inputs: t.inputs.slice(), outputs: t.outputs.slice() })) });
 const HARNESS_COIN: Output = { lockingBytecode: Uint8Array.of(0x51), valueSatoshis: 1000n };
@@ -646,7 +664,9 @@ export function createProcessor(ctx: ProcessorContext): (cases: TamperCase[]) =>
         return out({ outcome: 'refused', error: `the answer does not fit the plan: ${e.message}` });
       }
       const baseRun = c.kind === 'proof' ? c.run : 'run' in c.statement ? c.statement.run : null;
-      results.push(judged(c, baseRun === null ? null : honest[baseRun]!, tampered));
+      const r = judged(c, baseRun === null ? null : honest[baseRun]!, tampered);
+      if (c.family.startsWith('proof:defect-') && r.outcome !== 'accepted') r.rejectingInputs = timed('vmMs', () => rejectingInputs(vm, tampered));
+      results.push(r);
     });
 
     // ---- cases that edit the honest transactions ----
@@ -813,6 +833,17 @@ export interface PartialCheck {
   byFamily: Record<string, number>;
   example: string;
 }
+/** One defective proof of a true statement and the inputs that reject it (RULES §6). */
+export interface DefectiveProofInputs {
+  /** the statement it is a proof of: `public/00`, `fresh/000` */
+  statement: string;
+  /** the prover's kind: `witness#0`, `pow-batch`, `fold`, … */
+  kind: string;
+  /** the one check that rejects it, as the prover's file names it */
+  rejectedBy: string;
+  /** every input that evaluates false on the limit-free VM; empty when the proof is accepted or not encoded */
+  rejectingInputs: InputRef[];
+}
 export interface RejectReport {
   gate: 'reject';
   passed: boolean;
@@ -826,6 +857,8 @@ export interface RejectReport {
   referenceChecked: number;
   /** defective proofs of true statements that were tried (0: none were given, as in a run without them) */
   defectiveProofs: number;
+  /** per defective proof, in the order given: the check that must reject it and every input that does */
+  defectiveProofInputs: DefectiveProofInputs[];
   malleablePushes: MalleablePush[];
   /** RULES §6: "Listed bytes are a public column": the encoded bytes of the pushes claims.json lists */
   malleableBytes: number;
@@ -962,6 +995,10 @@ export async function gateReject(entry: LoadedEntry, benchmark: Benchmark, runs:
     fullRuns: runs.slice(0, fullRuns).map((r) => r.name),
     referenceChecked: opts.reference ? results.filter((r) => r.family.startsWith('proof:') || r.family === 'statement:nf-changed' || r.family === 'statement:nf-out-of-range').length : 0,
     defectiveProofs: results.filter((r) => r.family.startsWith('proof:defect-')).length,
+    defectiveProofInputs: foreign.filter((p) => p.kind === 'defect').map((p) => ({
+      statement: p.name, kind: p.defect!.kind, rejectedBy: p.defect!.rejectedBy,
+      rejectingInputs: pool.results.get(`defect/${p.name}/${p.defect!.kind}`)?.rejectingInputs ?? [],
+    })),
     malleablePushes,
     malleableBytes: malleablePushes.filter((p) => p.declared).reduce((a, p) => a + p.bytes, 0),
     partialCheckTransactions: partialChecks(results),

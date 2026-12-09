@@ -70,11 +70,11 @@
  "lib": [
   {
    "file": "plonky3-batch/onchain/modela.mjs",
-   "sha256": "901b05ceda168b1ea2e9519f8c2cf63e62ea12162bf857f21a41a1273750254d"
+   "sha256": "2b7956c3c74873874b45447de00ddc70b0dc9efe5f9152ce6f1d140e6aae98a4"
   },
   {
    "file": "plonky3-batch/onchain/modeln.mjs",
-   "sha256": "c78352142865c0942bbe99d7da783b65ea5c11ff325621388798d9ffe5f1261f"
+   "sha256": "20841172da1fa7e7287c95baa66442834756092b5bf9f5d9b4d62197eeecf2c6"
   },
   {
    "file": "plonky3-batch/verifier/verify-batch.mjs",

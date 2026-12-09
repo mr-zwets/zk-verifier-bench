@@ -10,7 +10,7 @@
   },
   {
    "file": "stark/plonky3-batch/onchain/layouta.mjs",
-   "sha256": "04e6ec88cbdd74b0b4e4bca05d81923cee44856f0f94243725fb67eee18eae1b"
+   "sha256": "edfa86051f59cf7097344706ea8c17177ee852018ab2f29e6dadd67e6532befb"
   },
   {
    "file": "stark/plonky3-batch/onchain/genn.mjs",
@@ -36,7 +36,7 @@
  "inputs": [
   {
    "file": "stark/statements/private-spend/vk/Z128+cap=5.json",
-   "sha256": "e1768502ac10eb9e43106d27447ffe9adc6a782d4427ca54bc4046ff24610974"
+   "sha256": "f3441d655c82d7bf43853903d1cd85b0c83eebfcf0b428d0ca1da4bae460abf4"
   },
   {
    "file": "stark/statements/private-spend/tree.json",
@@ -72,11 +72,11 @@
  "lib": [
   {
    "file": "plonky3-batch/onchain/modela.mjs",
-   "sha256": "901b05ceda168b1ea2e9519f8c2cf63e62ea12162bf857f21a41a1273750254d"
+   "sha256": "2b7956c3c74873874b45447de00ddc70b0dc9efe5f9152ce6f1d140e6aae98a4"
   },
   {
    "file": "plonky3-batch/onchain/modeln.mjs",
-   "sha256": "c78352142865c0942bbe99d7da783b65ea5c11ff325621388798d9ffe5f1261f"
+   "sha256": "20841172da1fa7e7287c95baa66442834756092b5bf9f5d9b4d62197eeecf2c6"
   },
   {
    "file": "plonky3-batch/verifier/verify-batch.mjs",

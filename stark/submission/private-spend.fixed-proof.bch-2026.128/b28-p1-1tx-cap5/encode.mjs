@@ -15,8 +15,9 @@
 //   code/        the two code blobs that the CODE inputs push
 //   lib/         byte-identical copies of the model files of bch-zk-verifiers (SOURCE.json lists their hashes)
 //
-// The encoder never refuses a proof whose containers have the right lengths. For a proof that the model rejects
-// it still writes a witness (zero TBL, ACC and PER when the transcript fails); the script then rejects it.
+// The encoder never refuses a proof whose containers have the right lengths, and it gives no verdict: every item
+// is a value of the proof or a hint computed from the proof's values (TBL, ACC, PER, the query indices, the full
+// Merkle paths), also for a proof that the model rejects. The script rejects it.
 import {readFileSync} from 'node:fs';
 import {vkxA, encodeA} from './lib/plonky3-batch/onchain/modela.mjs';
 
@@ -45,10 +46,9 @@ function push(item) {
 }
 const pushes = (items) => Buffer.concat(items.map(push));
 
-// PER: layoutx.mjs perBytes, the same arithmetic (coefficient form). Zeros when the transcript fails.
+// PER: layoutx.mjs perBytes, the same arithmetic (coefficient form), from the proof's zeta.
 function perBytes(enc) {
   const F = vk.F, I = vk.inst[0];
-  if (!enc.c) return Buffer.alloc(I.periodic.length * 24);
   const per = I.periodic.map(({lm, coef}) => {
     const y = F.pow(enc.c.zeta, 1n << BigInt(I.logN - lm));
     let acc = F.zero(); for (let k = coef.length - 1; k >= 0; k--) acc = F.add(F.mul(acc, y), F.lift(coef[k]));

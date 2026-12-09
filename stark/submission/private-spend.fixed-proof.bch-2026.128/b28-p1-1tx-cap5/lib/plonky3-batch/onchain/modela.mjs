@@ -106,7 +106,7 @@ function pathMaps(vk, pr, idx, dig) {
       leaves = idx.map((i, q) => [i >>> tr.shift, sha(rowsOf(q))]);
       sibs = pr.inputs[tr.b].sibs;
     } else {
-      leaves = idx.map((i, q) => [i >>> tr.shift, dig[q]?.[ti] ?? Buffer.alloc(H32)]);
+      leaves = idx.map((i, q) => [i >>> tr.shift, dig[q][ti]]);
       sibs = pr.fri[tr.r].sibs;
     }
     const can = canonicalTree(H32, levels, leaves, sibs);
@@ -114,23 +114,27 @@ function pathMaps(vk, pr, idx, dig) {
   });
 }
 
-// witness of layout a' for one proof (lenient: a malformed proof still yields items; the script rejects them)
+// witness of layout a' for one proof (lenient: a malformed proof still yields items; the script rejects them).
+// The encoder gives no verdict: every item is the proof's value or a hint computed from the proof's values, also
+// when the model rejects the proof (a PoW word that is not zero, a fold that does not meet the final polynomial).
+// The model's verdict is the separate field `reject`, for the tools that compare it with the script's.
 export function encodeA(vk, buf, pis, parts) {
   const pr = lenientParseN(buf, vk);
   const out = {pr, malformed: pr.short ? 'truncated' : pr.trailing.length ? 'trailing bytes' : null};
-  let t = null;
-  try { t = transcriptN(vk, pr, pis); } catch (e) { if (!(e instanceof Reject)) throw e; out.reject = e.message; }
+  const t = transcriptN(vk, pr, pis, {unjudged: true});
+  if (t.reject) out.reject = t.reject;
   out.t = t;
-  const c = t ? proofConstsN(vk, pr, t) : null; out.c = c;
-  const idx = t ? t.idx : Array(vk.Q).fill(0);
+  const c = proofConstsN(vk, pr, t); out.c = c;
+  const idx = t.idx;
   out.idx = idx;
-  out.T = idx.map((i) => (c ? hintsN(vk, c, i) : vk.heights.map(() => 0n)));
+  out.T = idx.map((i) => hintsN(vk, c, i));
   const bottom = vk.trees.filter((tr) => tr.kind === 'in').map(() => []);
   out.L = idx.map((_, q) => queryBlob(vk, pr, q, bottom, out.T[q]));
-  const dig = idx.map(() => null);
-  if (t) for (let q = 0; q < vk.Q; q++) {
-    try { dig[q] = runQueryN(vk, pr, t, c, q, out.T[q], bottom).digests; } catch (e) { if (!(e instanceof Reject)) throw e; out.reject ??= e.message; }
-  }
+  const dig = idx.map((_, q) => {
+    const r = runQueryN(vk, pr, t, c, q, out.T[q], bottom, {unjudged: true});
+    if (r.reject) out.reject ??= r.reject;
+    return r.digests;
+  });
   out.dig = dig;
   const maps = pathMaps(vk, pr, idx, dig);
   // leftover multiproof siblings / trailing bytes: the full paths never contain them, so the script sees the valid
@@ -142,9 +146,9 @@ export function encodeA(vk, buf, pis, parts) {
     return Array.from({length: maps[ti].levels}, (_, l) => maps[ti].map.get(`${l}:${(leaf >>> l) ^ 1}`) ?? Buffer.alloc(H32));
   })));
   out.PT = Object.fromEntries(vk.ptItems.map(([k]) => [k, pr[k]]));
-  out.TBL = t ? tblBytes(vk, t, c) : Buffer.alloc(vk.tblB);
-  out.ACC = t && parts ? airPartsN(vk, pr, c, t, pis, parts).map((a) => Buffer.concat(a.map(le8))) : (parts ?? []).map(() => Buffer.alloc(E8));
-  out.G = t ? t.G : Buffer.alloc(32);
+  out.TBL = tblBytes(vk, t, c);
+  out.ACC = parts ? airPartsN(vk, pr, c, t, pis, parts).map((a) => Buffer.concat(a.map(le8))) : [];
+  out.G = t.G;
   return out;
 }
 
@@ -175,7 +179,6 @@ export function verifyModelA(vk, buf, pis, parts) {
     // full paths: climb from the leaf digest to the cap layer and compare with the cap entry
     const caps = vk.trees.map((tr) => (tr.kind === 'fri' ? pr.FROOTS.subarray(vk.friOff[tr.r], vk.friOff[tr.r] + vk.friB[tr.r]) : pr.ROOTS.subarray(vk.capOff[tr.name], vk.capOff[tr.name] + vk.capB[tr.name])));
     for (let qq = 0; qq < vk.Q; qq++) {
-      if (!enc.dig[qq]) throw new Reject('query ' + qq);
       let o = 0;
       vk.trees.forEach((tr, ti) => {
         let k = (1 << tr.depth) + (t.idx[qq] >>> tr.shift), cur = enc.dig[qq][ti];

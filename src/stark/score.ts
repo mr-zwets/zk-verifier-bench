@@ -42,7 +42,7 @@ import { openProver, type Prover } from './prover.js';
 import { loadReference } from './reference.js';
 import type { Isolation } from './sandbox.js';
 import { loadPublicSet } from './statements.js';
-import { gateFailure, type FamilyCount, type MalleablePush, type PartialCheck, type RejectReport } from './tamper.js';
+import { gateFailure, type DefectiveProofInputs, type FamilyCount, type MalleablePush, type PartialCheck, type RejectReport } from './tamper.js';
 import { infrastructure, loadBenchmark, setInfo, StarkFailure, type Benchmark, type FailClass, type FailGate, type Finding, type StarkVector } from './types.js';
 import type { StarkDefects } from './vectors.js';
 
@@ -101,7 +101,7 @@ export interface ScoreJson {
     standard: GateSummary;
     opcost: GateSummary;
     chain: GateSummary & { cases: number; byFamily: Record<string, FamilyCount> };
-    reject: GateSummary & { cases: number; byFamily: Record<string, FamilyCount>; fullRuns: string[]; referenceChecked: number; defectiveProofs: number; malleablePushes: MalleablePush[] };
+    reject: GateSummary & { cases: number; byFamily: Record<string, FamilyCount>; fullRuns: string[]; referenceChecked: number; defectiveProofs: number; defectiveProofInputs: DefectiveProofInputs[]; malleablePushes: MalleablePush[] };
     security: GateSummary & { floor: number; label: 'calculated, not proved' };
   };
   partialCheckTransactions: PartialCheck[];
@@ -377,7 +377,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
           standard: { passed: true },
           opcost: { passed: true },
           chain: { passed: true, cases: chain.cases, byFamily: chain.byFamily },
-          reject: { passed: true, cases: reject.cases, byFamily: reject.byFamily, fullRuns: reject.fullRuns, referenceChecked: reject.referenceChecked, defectiveProofs: reject.defectiveProofs, malleablePushes: reject.malleablePushes },
+          reject: { passed: true, cases: reject.cases, byFamily: reject.byFamily, fullRuns: reject.fullRuns, referenceChecked: reject.referenceChecked, defectiveProofs: reject.defectiveProofs, defectiveProofInputs: reject.defectiveProofInputs, malleablePushes: reject.malleablePushes },
           security: { passed: true, floor: plan.board.floor, label: 'calculated, not proved' },
         },
         partialCheckTransactions: [...chain.partialCheckTransactions, ...reject.partialCheckTransactions],
