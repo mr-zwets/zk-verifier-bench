@@ -1,0 +1,54 @@
+{
+ "repo": "bch-zk-verifiers",
+ "commit": "3f2c8c6",
+ "proverBinarySha256": "38cf46857afe4f467aeb37e61e61e778edf70108d19fc770bfbff55574e107d7",
+ "reproduces": "vectors/m1-s7-0-Z128_cap5.json (proof bytes identical, RAYON_NUM_THREADS=4)",
+ "tokenCategory": "72106d7b59251e68437b497246d8010a3704be1869877fcef4e50b236447df3e",
+ "vectors": [
+  {
+   "file": "vectors/m1-x0-seed2-Z128_cap5.json",
+   "case": "m1@0@4000@cb7bcd40c992fdc3c25c2f0cf5e09c4bd9b3b8dc46b5a814ae15e6190b6b46df",
+   "set": "Z128+cap=5",
+   "zkSeed": 70,
+   "profile": 0,
+   "proofBytes": 76208,
+   "proofSha256": "b9b2da5a210e2026c264b50305f8dbd05fd5bce3af88730c494ef96fa4923d1c"
+  },
+  {
+   "file": "vectors/m1-x0-p1-Z128_cap5.json",
+   "case": "m1@0@4000@c045fd3c6a27473a9e5144feb8d15e5b7a8faebe42bf73e2a4c67da345a46f0e",
+   "set": "Z128+cap=5",
+   "zkSeed": 411,
+   "profile": 1,
+   "proofBytes": 75312,
+   "proofSha256": "78a2f6935bad5889c4c65f2b3bf23a8a1c404c26b2228d16349c1f8886b52981"
+  },
+  {
+   "file": "vectors/m1-x0-p2-Z128_cap5.json",
+   "case": "m1@0@4000@a9423e0d9715d4ab00411d87654d70d7a161d03cadaa07c342bf16b6eb9d8d91",
+   "set": "Z128+cap=5",
+   "zkSeed": 412,
+   "profile": 2,
+   "proofBytes": 74032,
+   "proofSha256": "90909bbce2bea572d803ac9f590f7affb6809fd8a8a5b4453d92e1ec9a083717"
+  },
+  {
+   "file": "vectors/m1-x0-p3-Z128_cap5.json",
+   "case": "m1@0@4000@e1b0f06e9dda3e92271ebcec03fb9ea6f7b46b1c10db1b79f0b832f02d8c2ede",
+   "set": "Z128+cap=5",
+   "zkSeed": 413,
+   "profile": 3,
+   "proofBytes": 74544,
+   "proofSha256": "bd2a8f58b286c2ef0c9fb71b5e8abee5f4332ed958f0e6448924e7f838072b33"
+  },
+  {
+   "file": "vectors/m1-x0-cap0-Z128_cap0.json",
+   "case": "m1@0@4000@cb7bcd40c992fdc3c25c2f0cf5e09c4bd9b3b8dc46b5a814ae15e6190b6b46df",
+   "set": "Z128+cap=0",
+   "zkSeed": 400,
+   "profile": 0,
+   "proofBytes": 74672,
+   "proofSha256": "b32e06f8a7cdeffd247396f3076d4731ead84630695f021187e63f803236101f"
+  }
+ ]
+}
