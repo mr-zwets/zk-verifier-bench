@@ -105,14 +105,20 @@ export function validatePlan(x: unknown, benchmark: Benchmark): StarkPlan {
 
   const funding: PlanFunding[] = arr(top.funding, `${p}.funding`).map((f, i) => {
     const q = `${p}.funding[${i}]`;
-    const o = obj(f, q, ['code', 'wrap', 'valueSats'], ['token']);
+    const o = obj(f, q, ['code', 'wrap', 'valueSats'], ['token', 'statementTokens']);
     const c = str(o.code, `${q}.code`);
     if (!names.has(c)) throw new SchemaError(`${q}.code`, `"${c}" is not a declared code item`);
     const out: PlanFunding = { code: c, wrap: oneOf(o.wrap, `${q}.wrap`, WRAPS), valueSats: uintBig(o.valueSats, `${q}.valueSats`, MAX_MONEY) };
     if (o.token !== undefined) out.token = tokenJson(o.token, `${q}.token`);
+    if (o.statementTokens !== undefined) {
+      if (o.statementTokens !== true) throw new SchemaError(`${q}.statementTokens`, 'expected true, or no key');
+      if (out.token) throw new SchemaError(`${q}.statementTokens`, 'the output that carries the statement\'s token declares no token of its own');
+      out.statementTokens = true;
+    }
     return out;
   });
   if (funding.length === 0) throw new SchemaError(`${p}.funding`, 'no funding output');
+  if (funding.filter((f) => f.statementTokens).length > 1) throw new SchemaError(`${p}.funding`, 'at most one funding output carries the statement\'s token');
 
   const txs: PlanTx[] = arr(top.txs, `${p}.txs`).map((t, k) => {
     const q = `${p}.txs[${k}]`;
@@ -136,8 +142,10 @@ export function validatePlan(x: unknown, benchmark: Benchmark): StarkPlan {
     if (spent.has(key)) throw new SchemaError(q, `"${key}" is spent twice`);
     spent.add(key);
   }));
-  funding.forEach((_, i) => {
+  funding.forEach((f, i) => {
     if (!spent.has(`funding:${i}`)) throw new SchemaError(`${p}.funding[${i}]`, 'declared but not spent by any transaction');
+    // the token leaves in the verdict transaction's outputs, so it must enter that transaction
+    if (f.statementTokens && !txs[txs.length - 1]!.inputs.some((s) => s.kind === 'funding' && s.index === i)) throw new SchemaError(`${p}.funding[${i}].statementTokens`, 'must be spent by the verdict transaction');
   });
 
   return { schema: 'stark-plan-v1', id, board, set: set?.name ?? null, licence: 'MIT', code, funding, txs };

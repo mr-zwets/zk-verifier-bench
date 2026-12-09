@@ -1,0 +1,13 @@
+{
+ "schema": "stark-claims-v1",
+ "zeroKnowledge": "yes",
+ "malleablePushes": [],
+ "deploymentPremises": [
+  "ROOT of the benchmark tree T0 is a constant of the code. The code verifies statements of that tree only.",
+  "Every input of both transactions is locked by R (code/R.hex, bare script). R holds the SHA-256 of both code blobs.",
+  "M1 is not a pool: nothing here prevents a second transaction with the same proof (RULES §10).",
+  "The thread category is a test value, not the genesis outpoint of a real deployment. The minting baton must be created under R at deployment.",
+  "Transaction 0 alone can be valid for a proof that transaction 1 rejects (a partial check). Only transaction 1 has the effect.",
+  "The verdict transaction allows no token output: it rejects statements whose outputs carry a token."
+ ]
+}

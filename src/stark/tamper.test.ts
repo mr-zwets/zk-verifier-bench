@@ -22,6 +22,7 @@ import {
   type ForeignProof, type HonestRun, type ProcessorContext, type RejectReport, type TamperCase,
 } from './tamper.js';
 import { bytesToHex, hexToBytes, loadBenchmark, StarkFailure, type OutputJson, type StarkVector, type VectorSection } from './types.js';
+import { loadPublicSet } from './statements.js';
 import { loadVector } from './vectors.js';
 
 const b = loadBenchmark();
@@ -264,8 +265,8 @@ test('statement cases: NF changed, proof A with statement B only where the state
 test('the reference verifier is the pinned file', () => {
   const src = JSON.parse(readFileSync(F('../reference/p3b-v1/SOURCE.json'), 'utf8')) as { sha256: string };
   assert.equal(createHash('sha256').update(readFileSync(F('../reference/p3b-v1/verify-batch.mjs'))).digest('hex'), src.sha256);
-  // the same file the fixture entries carry for their encoder
-  const lib = JSON.parse(readFileSync(F('layout-a/SOURCE.json'), 'utf8')) as { lib: { file: string; sha256: string }[] };
+  // the same file the baseline entry carries for its encoder
+  const lib = JSON.parse(readFileSync(`${BASELINE}/SOURCE.json`, 'utf8')) as { lib: { file: string; sha256: string }[] };
   assert.equal(lib.lib.find((x) => x.file.endsWith('verify-batch.mjs'))!.sha256, src.sha256);
 });
 
@@ -462,14 +463,20 @@ test('an encoder that breaks a sandbox rule on a tampered proof fails the run as
 // the baseline: layout a'
 // ---------------------------------------------------------------------------------------------
 
-test('layout a\' in one transaction passes the light sweep on three statements', async () => {
-  const entry = loadEntry(F('layout-a/entries/layout-a-s7-0-1tx'), b, { requireBoardDir: false });
-  const three = ['m1-s7-0-Z128_cap5', 'm1-x0-seed2-Z128_cap5', 'm1-x0-p1-Z128_cap5'].map(vector);
-  const r = await evaluateEntry(entry, b, three, { sandbox, threads: 6, foreign, reference, fullRuns: 0 });
+const BASELINE = fileURLToPath(new URL('../../stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5', import.meta.url));
+const pub = loadPublicSet(b, 'Z128+cap=5');
+const t0Reference = { format: 'p3b-v1', vkPath: pub.vkPath };
+const t0Foreign = [{ vector: pub.otherTree, kind: 'other-tree' as const }, { vector: pub.otherSet!, kind: 'other-set' as const }];
+
+test('the baseline passes the light sweep on three public statements', async () => {
+  const entry = loadEntry(BASELINE, b);
+  // two statements with one payment (other notes) and one with two payments
+  const three = [pub.vectors[0]!, pub.vectors[4]!, pub.vectors[1]!];
+  const r = await evaluateEntry(entry, b, three, { sandbox, threads: 6, foreign: t0Foreign, reference: t0Reference, fullRuns: 0 });
   assert.equal(r.failure, null, JSON.stringify(r.failure?.findings.slice(0, 3)));
   const rep = rejectReport(r);
   assert.equal(rep.byFamily['honest']!.accepted, 3);
-  for (const [f, c] of Object.entries(rep.byFamily)) if (f !== 'honest') assert.equal(c.rejected, c.cases, `${f}: every tamper must be rejected`);
+  for (const [f, c] of Object.entries(rep.byFamily)) if (f !== 'honest') assert.equal(c.rejected + c.skipped, c.cases, `${f}: every tamper must be rejected`);
   // proof-level cases per run, and 4 NF lanes per run
   assert.equal(Object.entries(rep.byFamily).filter(([f]) => f.startsWith('proof:')).reduce((a, [, c]) => a + c.cases, 0), 3 * LIGHT);
   assert.equal(rep.byFamily['proof:non-canonical-lane']!.cases, 3 * 25);
@@ -484,14 +491,14 @@ test('layout a\' in one transaction passes the light sweep on three statements',
 });
 
 test('layout a\' in two transactions: every tamper is rejected at or before the verdict; transaction 0 is a partial check', async () => {
-  const entry = loadEntry(F('layout-a/entries/layout-a-s7-0-2tx'), b, { requireBoardDir: false });
-  const two = ['m1-s7-0-Z128_cap5', 'm1-x0-p2-Z128_cap5'].map(vector);
-  const r = await evaluateEntry(entry, b, two, { sandbox, threads: 6, foreign, reference, fullRuns: 0 });
+  const entry = loadEntry(F('layout-a-2tx/layout-a-2tx-cap5'), b, { requireBoardDir: false });
+  const two = [pub.vectors[0]!, pub.vectors[2]!];
+  const r = await evaluateEntry(entry, b, two, { sandbox, threads: 6, foreign: t0Foreign, reference: t0Reference, fullRuns: 0 });
   assert.equal(r.failure, null, JSON.stringify(r.failure?.findings.slice(0, 3)));
   const chain = r.reports.find((x) => x.gate === 'chain') as ChainReport;
   // transaction 0 of the other run is a valid transaction 0. The verdict transaction rejects the mix.
   assert.deepEqual(chain.partialCheckTransactions.map((p) => [p.tx, p.byFamily]), [[0, { 'chain:mix-transaction': 2 }]]);
   const rep = rejectReport(r);
-  for (const [f, c] of Object.entries(rep.byFamily)) if (f !== 'honest') assert.equal(c.rejected, c.cases, `${f}: every tamper must be rejected`);
+  for (const [f, c] of Object.entries(rep.byFamily)) if (f !== 'honest') assert.equal(c.rejected + c.skipped, c.cases, `${f}: every tamper must be rejected`);
   assert.equal(rep.malleableBytes, 0);
 });

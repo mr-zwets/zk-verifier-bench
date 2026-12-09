@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// extra-vectors.mjs: more statements for the tree of S7 vector 0 (same ROOT, so the same code as entry
-// layout-a-s7-0-*), made with the release prover of bch-zk-verifiers. Temporary, like export.mjs:
-// HARNESS-CHANGES task 3 replaces both with the statement package.
+// extra-vectors.mjs: more statements for the tree of S7 vector 0 (the same ROOT), made with the release
+// prover of bch-zk-verifiers. Fixture data for the gate fixtures and the generator tests. The scorer
+// uses the statement package (stark/statements/private-spend), not these.
 //
 //   node src/stark/fixtures/layout-a/extra-vectors.mjs <prover binary> <commit label>
 //

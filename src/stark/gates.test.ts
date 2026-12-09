@@ -11,6 +11,7 @@ import { loadEntry, validatePlan, type LoadedEntry } from './entry.js';
 import { chainCases, firstFailure, gateAccept, gateOpcost, gateStandard, GATE_ORDER, outputShapeFindings, perRunGates, type ChainReport, type EvaluatedRun, type GateReport } from './gates.js';
 import { evaluateEntry } from './pipeline.js';
 import { buildRun, runPlan } from './run.js';
+import { loadPublicSet } from './statements.js';
 import { bytesToHex, hexToBytes, loadBenchmark, type EncodeResponse, type OutputJson, type StarkVector } from './types.js';
 import { loadVector } from './vectors.js';
 
@@ -222,18 +223,22 @@ test('only token commitments and values may differ between runs (RULES §3)', ()
   assert.match(outputShapeFindings(named(run('51', '1000'), run('51', '1000', true)))[0]!.detail, /has 2 output\(s\) in this run and 1 in run run0/);
 });
 
-// ---- the baseline: layout a' ----
+// ---- the baseline entry: layout a' in one transaction, ROOT of T0 ----
 
-test('layout a\' in one transaction passes G-accept, G-standard, G-opcost and G-chain on four statements', async () => {
-  const entry = loadEntry(F('layout-a/entries/layout-a-s7-0-1tx'), b, { requireBoardDir: false });
-  // the same tree: the committed statement, a second proof of it, and output profiles 1 and 2
-  const four = ['m1-s7-0-Z128_cap5', 'm1-x0-seed2-Z128_cap5', 'm1-x0-p1-Z128_cap5', 'm1-x0-p2-Z128_cap5'].map(vector);
+const BASELINE = fileURLToPath(new URL('../../stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5', import.meta.url));
+const pub = loadPublicSet(b, 'Z128+cap=5');
+
+test('the baseline passes G-accept, G-standard, G-opcost and G-chain on the four output profiles', async () => {
+  const entry = loadEntry(BASELINE, b);
+  // public statements 0 to 3: one payment, two payments, payment plus P2SH32, payment plus a token output
+  const four = pub.vectors.slice(0, 4);
   const r = await evaluateEntry(entry, b, four, { sandbox, threads: 4, fullRuns: 1, stopBefore: 'reject' });
   assert.equal(r.failure, null, JSON.stringify(r.failure?.findings.slice(0, 3)));
   assert.deepEqual(r.reports.map((x) => [x.gate, x.passed]), [['accept', true], ['standard', true], ['opcost', true], ['chain', true]]);
   // measured sizes: the transaction grows with the statement's outputs, not with the proof
-  assert.deepEqual(r.runs.map((x) => x.result.txBytes[0]), [98_690, 98_690, 98_724, 98_734]);
-  assert.equal(r.score, 98_734 + 12 * 127);
+  assert.deepEqual(r.runs.map((x) => x.result.txBytes[0]), [98_690, 98_724, 98_734, 98_770]);
+  // the largest run: profile 3, whose funding output 0 also carries the token (46 B)
+  assert.equal(r.score, 98_770 + 12 * 127 + 46);
   const chain = r.reports[3] as ChainReport;
   assert.equal(chain.mixing, 'done');
   // run 0 in full: 12 drops, 14 adds, 66 pairs (11 of them with the larger coin: unlockings swapped too), 12 mixes.
@@ -246,16 +251,23 @@ test('layout a\' in one transaction passes G-accept, G-standard, G-opcost and G-
   assert.deepEqual(chain.partialCheckTransactions, []);
 });
 
-test('known gap: a statement with a token output cannot pass whole-transaction verification', async () => {
-  // Output profile 3 of RULES §2.1 pays a token. Every input of the 1-transaction layout accepts the
-  // statement on both VMs. The transaction as a whole does not verify: no input holds that token, and the
-  // rules do not say who brings it. stark/DEVIATIONS.md §9.
-  const entry = loadEntry(F('layout-a/entries/layout-a-s7-0-1tx'), b, { requireBoardDir: false });
-  const r = await evaluateEntry(entry, b, [vector('m1-x0-p3-Z128_cap5')], { sandbox, threads: 1, stopBefore: 'chain' });
+test('a statement that pays a token needs a funding output that carries it (DEVIATIONS §14)', async () => {
+  // Output profile 3 of RULES §2.1 pays a token. Every input of the baseline accepts the statement on
+  // both VMs either way. Without a coin that brings the token, the transaction as a whole does not
+  // verify: G-accept fails on the token rules, not on Script.
+  const entry = loadEntry(BASELINE, b);
+  const raw = JSON.parse(readFileSync(`${BASELINE}/plan.json`, 'utf8'));
+  delete raw.funding[0].statementTokens;
+  const unmarked: LoadedEntry = { ...entry, plan: validatePlan(raw, b) };
+  const r = await evaluateEntry(unmarked, b, [pub.vectors[3]!], { sandbox, threads: 1, stopBefore: 'chain' });
   const tx = r.runs[0]!.result.txs[0]!;
   assert.ok(tx.inputs.every((x) => x.standard.accepted && x.consensus.accepted));
-  assert.equal(tx.bytes, 98_766);
+  assert.equal(tx.bytes, 98_770);
   assert.equal(r.failure?.gate, 'accept');
   assert.equal(r.failure!.findings.length, 1);
   assert.match(r.failure!.findings[0]!.detail, /whole-transaction verification failed .*token validation/);
+  // with the mark of the committed plan the same statement passes
+  const marked = await evaluateEntry(entry, b, [pub.vectors[3]!], { sandbox, threads: 1, stopBefore: 'chain' });
+  assert.equal(marked.failure, null);
+  assert.deepEqual(marked.runs[0]!.result.fundingOutputBytes, [127 + 46, ...Array(11).fill(127)]);
 });

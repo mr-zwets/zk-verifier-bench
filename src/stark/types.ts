@@ -398,6 +398,12 @@ export interface PlanFunding {
   wrap: Wrap;
   valueSats: bigint;
   token?: TokenJson;
+  /**
+   * This funding output carries the token that the statement's outputs pay out, when they pay one
+   * (stark/DEVIATIONS.md §14). The harness adds it per run. At most one funding output is marked. It
+   * declares no token of its own and is spent by the verdict transaction.
+   */
+  statementTokens?: true;
 }
 /** An input's source: funding output `index`, or output `vout` of plan transaction `tx`. */
 export type PlanSource = { kind: 'funding'; index: number } | { kind: 'tx'; tx: number; vout: number };

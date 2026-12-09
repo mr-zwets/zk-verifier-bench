@@ -1,0 +1,98 @@
+{
+ "note": "Written by bch-zk-verifiers stark/plonky3-batch/onchain/export-entry.mjs. Hashes are SHA-256.",
+ "repo": "bch-zk-verifiers",
+ "exporter": "stark/plonky3-batch/onchain/export-entry.mjs",
+ "plan": "2tx",
+ "generator": [
+  {
+   "file": "stark/plonky3-batch/onchain/gena.mjs",
+   "sha256": "6ef1d5192dcead9c891d63d089a36e375e4013312aaa802b51284635da0ff919"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/layouta.mjs",
+   "sha256": "04e6ec88cbdd74b0b4e4bca05d81923cee44856f0f94243725fb67eee18eae1b"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/genn.mjs",
+   "sha256": "0bc11843b2ebaca8af0da749e23c1779e39f8ac4032ef228cded7d025bf63917"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/gen.mjs",
+   "sha256": "77fc30e490ea2da28a7e8bdee28aeba2e2983b3f7931f88d2802dee69e3b295e"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/ctx.mjs",
+   "sha256": "f9849f0b0370015029b8a6d5796ea93e722b850b962bb38312b729ebcf8586a1"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/lib/asm.mjs",
+   "sha256": "4658e038e27a269afbc10106e9864e87a017f21852447750978f667a33824e22"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/lib/slp.mjs",
+   "sha256": "546d52d447b18b5db83c91ec063070444b6bd5a9e12c1fa3983d058a3d9b2470"
+  }
+ ],
+ "inputs": [
+  {
+   "file": "stark/statements/private-spend/vk/Z128+cap=5.json",
+   "sha256": "e1768502ac10eb9e43106d27447ffe9adc6a782d4427ca54bc4046ff24610974"
+  },
+  {
+   "file": "stark/statements/private-spend/tree.json",
+   "sha256": "590eb0eb76f847da8cd1d4065ad74f13e42a4cdd4fe33200aa491aa6271c0b9d"
+  }
+ ],
+ "root": [
+  "3641507207672338212",
+  "14608417632614513423",
+  "15668533551871998608",
+  "13199674436785279574"
+ ],
+ "threadCategory": "378a1c690f6797d87e190960ce3f53a39472d802bc05d3d657cfed39f56912a8",
+ "threadCategoryNote": "test constant: a81269f539edcf57d6d305bc02d87294a3533fce6009197ed897670f691c8a37 in the order the script sees",
+ "code": [
+  {
+   "name": "R",
+   "bytes": 118,
+   "sha256": "40f198ac2ba8f1d19fbfb1c06691e422216899a1a8e7e483027f5114f1605db7"
+  },
+  {
+   "name": "blob1",
+   "bytes": 9500,
+   "sha256": "e9407697e4224141b03a09a129284d51787a5b19c3453c8511ca8a80049dbb65"
+  },
+  {
+   "name": "blob2",
+   "bytes": 9494,
+   "sha256": "c26d36c758f9717913457f32b004dba715fdde4ee84ea151b8bb0caf87ed981e"
+  }
+ ],
+ "defineBytes": 37622,
+ "lib": [
+  {
+   "file": "plonky3-batch/onchain/modela.mjs",
+   "sha256": "901b05ceda168b1ea2e9519f8c2cf63e62ea12162bf857f21a41a1273750254d"
+  },
+  {
+   "file": "plonky3-batch/onchain/modeln.mjs",
+   "sha256": "c78352142865c0942bbe99d7da783b65ea5c11ff325621388798d9ffe5f1261f"
+  },
+  {
+   "file": "plonky3-batch/verifier/verify-batch.mjs",
+   "sha256": "8ee88dbc4f7a1689044358aca3f02e2543103f8a456860631220575466124bb7"
+  },
+  {
+   "file": "plonky3-uni/prover/verify.mjs",
+   "sha256": "0668c9cd7173bd74fcefa05d915f4c0e9c10fc4292f71039d018ffed8327f6fd"
+  },
+  {
+   "file": "plonky3-uni/verifier/air.mjs",
+   "sha256": "6a888dcad37f822c6cd53e5147b0105be99ba95816c0a675421599dd018034aa"
+  },
+  {
+   "file": "plonky3-uni/verifier/model.mjs",
+   "sha256": "8af057ce50a0f31e8dcb893d18d0415bf6614e2c3e6e106d8c11cce0d1db2678"
+  }
+ ]
+}

@@ -1,33 +1,6 @@
 {
  "repo": "bch-zk-verifiers",
  "commit": "3f2c8c6",
- "category": "a81269f539edcf57d6d305bc02d87294a3533fce6009197ed897670f691c8a37",
- "lib": [
-  {
-   "file": "plonky3-batch/onchain/modela.mjs",
-   "sha256": "901b05ceda168b1ea2e9519f8c2cf63e62ea12162bf857f21a41a1273750254d"
-  },
-  {
-   "file": "plonky3-batch/onchain/modeln.mjs",
-   "sha256": "c78352142865c0942bbe99d7da783b65ea5c11ff325621388798d9ffe5f1261f"
-  },
-  {
-   "file": "plonky3-batch/verifier/verify-batch.mjs",
-   "sha256": "8ee88dbc4f7a1689044358aca3f02e2543103f8a456860631220575466124bb7"
-  },
-  {
-   "file": "plonky3-uni/prover/verify.mjs",
-   "sha256": "0668c9cd7173bd74fcefa05d915f4c0e9c10fc4292f71039d018ffed8327f6fd"
-  },
-  {
-   "file": "plonky3-uni/verifier/air.mjs",
-   "sha256": "6a888dcad37f822c6cd53e5147b0105be99ba95816c0a675421599dd018034aa"
-  },
-  {
-   "file": "plonky3-uni/verifier/model.mjs",
-   "sha256": "8af057ce50a0f31e8dcb893d18d0415bf6614e2c3e6e106d8c11cce0d1db2678"
-  }
- ],
  "vectors": [
   {
    "file": "plonky3-batch/prover/vectors/S7/m1-s7-0-Z128_cap5.json",

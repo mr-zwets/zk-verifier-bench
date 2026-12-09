@@ -1,8 +1,0 @@
-{
- "schema": "stark-claims-v1",
- "zeroKnowledge": "yes",
- "malleablePushes": [],
- "deploymentPremises": [
-  "ROOT is a constant of the script: this code is for the statement of vector m1-s7-1-Z128_cap5 only (RULES §11.1)."
- ]
-}

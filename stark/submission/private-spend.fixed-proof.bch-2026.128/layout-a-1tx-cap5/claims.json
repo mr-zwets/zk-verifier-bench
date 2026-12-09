@@ -1,0 +1,11 @@
+{
+ "schema": "stark-claims-v1",
+ "zeroKnowledge": "yes",
+ "malleablePushes": [],
+ "deploymentPremises": [
+  "ROOT of the benchmark tree T0 is a constant of the code. The code verifies statements of that tree only.",
+  "Every input of the verdict transaction is locked by R (code/R.hex, bare script). R holds the SHA-256 of both code blobs.",
+  "M1 is not a pool: nothing here prevents a second transaction with the same proof (RULES §10).",
+  "The code does not look at tokens on its inputs. A token the statement pays out is carried by the coin of input 0 (plan.json statementTokens)."
+ ]
+}

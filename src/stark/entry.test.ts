@@ -1,4 +1,4 @@
-// Entry loader (HARNESS-CHANGES task 5): the layout a' fixture loads; every broken copy of it fails
+// Entry loader (HARNESS-CHANGES task 5): the baseline entry loads; every broken copy of it fails
 // as `candidate` at gate `entry`, before any entry code runs.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -11,9 +11,9 @@ import { loadEntry, validateClaims, validatePlan } from './entry.js';
 import { loadBenchmark, SchemaError, StarkFailure } from './types.js';
 
 const b = loadBenchmark();
-const ID = 'layout-a-s7-0-1tx';
+const ID = 'layout-a-1tx-cap5';
 const BOARD = 'private-spend.fixed-proof.bch-2026.128';
-const FIXTURE = fileURLToPath(new URL(`./fixtures/layout-a/entries/${ID}`, import.meta.url));
+const FIXTURE = fileURLToPath(new URL(`../../stark/submission/${BOARD}/${ID}`, import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'stark-entry-test-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
@@ -41,7 +41,7 @@ function refused(dir: string, pattern: RegExp, opts = {}) {
   });
 }
 
-test('the fixture entry loads', () => {
+test('the baseline entry loads', () => {
   const e = loadEntry(copy(), b);
   assert.equal(e.plan.id, ID);
   assert.equal(e.plan.board.id, BOARD);
@@ -55,9 +55,15 @@ test('the fixture entry loads', () => {
   assert.deepEqual(e.codeHashes, [...e.codeHashes].sort());
   assert.equal(e.planSha256, createHash('sha256').update(readFileSync(join(e.dir, 'plan.json'))).digest('hex'));
   assert.ok(e.files.length <= 64 && e.totalBytes < 8_000_000);
-  // in place, the fixture is not under a board directory
-  refused(FIXTURE, /is not the parent directory/);
-  assert.equal(loadEntry(FIXTURE, b, { requireBoardDir: false }).plan.id, ID);
+  // in place, under stark/submission/<board>/
+  assert.equal(loadEntry(FIXTURE, b).plan.id, ID);
+  // a copy outside a board directory is refused unless the caller says it is a fixture
+  const stray = join(tmp, 'stray', ID);
+  cpSync(FIXTURE, stray, { recursive: true });
+  refused(stray, /is not the parent directory/);
+  assert.equal(loadEntry(stray, b, { requireBoardDir: false }).plan.id, ID);
+  // funding output 0 carries the token a statement pays out (stark/DEVIATIONS.md §14)
+  assert.deepEqual(e.plan.funding.map((f) => f.statementTokens === true), [true, ...Array(11).fill(false)]);
 });
 
 test('a directory that cannot be read is an infrastructure failure', () => {
@@ -136,12 +142,24 @@ test('plan.json: the transaction graph', () => {
 });
 
 test('plan.json: a two-transaction plan with a token', () => {
-  const two = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/layout-a/entries/layout-a-s7-0-2tx/plan.json', import.meta.url)), 'utf8'));
+  const two = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/layout-a-2tx/layout-a-2tx-cap5/plan.json', import.meta.url)), 'utf8'));
   const plan = validatePlan(two, b);
   assert.equal(plan.txs.length, 2);
   assert.deepEqual(plan.txs[1]!.inputs[0], { kind: 'tx', tx: 0, vout: 1 });
   assert.equal(plan.funding[0]!.token!.capability, 'minting');
   assert.equal(plan.funding.length, 15);
+});
+
+test('plan.json: the funding output that carries the statement\'s token', () => {
+  assert.equal(validatePlan(basePlan(), b).funding[0]!.statementTokens, true);
+  planRefused((x) => { x.funding[0].statementTokens = false; }, /statementTokens: expected true, or no key/);
+  planRefused((x) => { x.funding[1].statementTokens = true; }, /at most one funding output carries the statement's token/);
+  planRefused((x) => { x.funding[0].token = { category: 'ab'.repeat(32), amount: '5' }; }, /declares no token of its own/);
+  // it must enter the verdict transaction: here funding 0 is spent by an earlier transaction
+  planRefused((x) => { x.txs = [{ inputs: [x.txs[0].inputs[0]] }, { inputs: x.txs[0].inputs.slice(1), verdict: true }]; }, /statementTokens: must be spent by the verdict transaction/);
+  const without = basePlan();
+  delete without.funding[0].statementTokens;
+  assert.equal(validatePlan(without, b).funding[0]!.statementTokens, undefined);
 });
 
 test('claims.json', () => {

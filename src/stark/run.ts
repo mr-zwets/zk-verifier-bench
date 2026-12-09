@@ -23,8 +23,8 @@ import {
 import { createLoosenedVm, createRealVm, createRealVmTxv5, createStandardVm, createStandardVmTxv5, lockingEnvelope, type LockingEnvelope } from '../harness/vm.js';
 import type { LoadedEntry } from './entry.js';
 import {
-  bytesToHex, candidate, hashIterationLimit, hexToBytes, opCostBudget,
-  type Benchmark, type EncodeResponse, type OutputJson, type PlanSource, type Regime, type TokenJson, type VmProfile, type Wrap,
+  bytesToHex, candidate, hashIterationLimit, hexToBytes, infrastructure, opCostBudget,
+  type Benchmark, type EncodeResponse, type OutputJson, type PlanFunding, type PlanSource, type Regime, type TokenJson, type VmProfile, type Wrap,
 } from './types.js';
 
 // ---------------------------------------------------------------------------------------------
@@ -162,21 +162,35 @@ export function planSpec(entry: LoadedEntry, benchmark: Benchmark, statementOutp
     }
     return { verdict: ptx.verdict, outputs, inputs: ptx.inputs.map((src: PlanSource, i) => ({ source: src, unlocking: hexToBytes(enc.unlockings[i]!) })) };
   });
+  // a token the statement pays out enters through the funding output the plan marks (DEVIATIONS §14)
+  const carrier = plan.funding.findIndex((f) => f.statementTokens);
+  const statementToken = carrier >= 0 ? statementTokenOf(statementOutputs) : undefined;
+  const fundingToken = (f: PlanFunding, i: number): TokenJson | undefined => (i === carrier && statementToken ? statementToken : f.token);
   return {
     regimeName: plan.board.regime,
     regime: benchmark.regimes[plan.board.regime]!,
     fixed: benchmark.transaction,
     // a token category is minted by the funding transaction (assembleRun)
-    fundingOutputs: plan.funding.map((f) => ({
-      lockingBytecode: wrapCode(entry.code.get(f.code)!, f.wrap),
-      valueSatoshis: f.valueSats,
-      ...(f.token ? { token: tokenFromJson(f.token) } : {}),
-    })),
+    fundingOutputs: plan.funding.map((f, i) => {
+      const token = fundingToken(f, i);
+      return { lockingBytecode: wrapCode(entry.code.get(f.code)!, f.wrap), valueSatoshis: f.valueSats, ...(token ? { token: tokenFromJson(token) } : {}) };
+    }),
     fundingCode: plan.funding.map((f) => ({ code: f.code, wrap: f.wrap })),
-    fundingCategories: [...new Set(plan.funding.flatMap((f) => (f.token ? [f.token.category] : [])))],
+    fundingCategories: [...new Set(plan.funding.flatMap((f, i) => { const token = fundingToken(f, i); return token ? [token.category] : []; }))],
     declared,
     txs,
   };
+}
+
+/**
+ * The token a statement pays out, or undefined. One coin holds one token, so the funding rule of
+ * DEVIATIONS §14 covers statements with at most one token output. The registered statements have at
+ * most one (output profile 3). More is the registry's fault, not the entry's.
+ */
+export function statementTokenOf(statementOutputs: OutputJson[]): TokenJson | undefined {
+  const tokens = statementOutputs.flatMap((o) => (o.token ? [o.token] : []));
+  if (tokens.length > 1) throw infrastructure('benchmark', `a statement with ${tokens.length} token outputs: the funding rule for statement tokens covers one`);
+  return tokens[0];
 }
 
 /**
