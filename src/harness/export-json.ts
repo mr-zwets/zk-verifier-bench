@@ -211,7 +211,9 @@ const planExport = async (previous: Map<string, Entry>): Promise<Plan[]> => {
   });
 };
 
-interface Artifact { generatedAt?: string; frontier?: unknown; entries?: Entry[] }
+// `stark`: the STARK section, written only by `pnpm stark:export` (src/stark/export.ts). This export
+// carries it forward unchanged, as the last key; a file without it is written exactly as before.
+interface Artifact { generatedAt?: string; frontier?: unknown; entries?: Entry[]; stark?: unknown }
 
 const main = async () => {
   const outfile = OUTFILE;
@@ -379,6 +381,8 @@ const main = async () => {
     frontier,
     history,
     entries,
+    // undefined (no STARK section in the previous artifact) is left out by JSON.stringify
+    stark: previousArtifact?.stark,
   }, null, 2) + '\n';
 
   const counts = entries.reduce<Record<string, number>>((a, e) => ((a[e.category] = (a[e.category] ?? 0) + 1), a), {});

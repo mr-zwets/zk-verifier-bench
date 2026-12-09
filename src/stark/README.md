@@ -8,6 +8,7 @@ about 5 minutes).
 ```sh
 pnpm stark:score --fast stark/submission/<board>/<id>     # public set, light tampers, no prover, writes nothing
 STARK_PROVER=/abs/pq-stark-batch-prover pnpm stark:score stark/submission/<board>/<id>   # writes score.json or fail.json
+pnpm stark:export                                         # maintainer: the stark section of results.json
 ``` The Groth16 harness (`src/harness`) is separate;
 this module only imports its VM constructors (`src/harness/vm.ts`).
 
@@ -28,6 +29,7 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `reference.ts`, `reference/p3b-v1/` | 8 | the pinned JS reference verifier: every proof-level tamper must be rejected by it |
 | `pipeline.ts` | 7, 8 | `evaluateEntry`: one entry through G-accept to G-reject, stops at the first gate that fails |
 | `score.ts` | 11 | `pnpm stark:score`, `scoreEntry`: public and fresh statements, the pipeline, G-security, `score.json` or `fail.json`, exit codes 0 / 1 / 2 |
+| `export.ts` | 13 | `pnpm stark:export [outfile] [--check]`: the `stark` section of `results.json` from every `score.json`, the status table (`harness/review-status.ts`) and `stark/references.json`. Changes no other key |
 | `sweep.ts` | 8 | `pnpm stark:sweep`: runs `evaluateEntry` on named vectors and prints counts and times. A measuring tool; it writes no score |
 | `fixtures/sandbox/` | 5 | encoders that break one sandbox rule each |
 | `fixtures/layout-a/` | 6 | S7 vectors: three statements, five more for the tree of vector 0, the set's verifying-key data. Statements for the gate fixtures; not of tree T0 |

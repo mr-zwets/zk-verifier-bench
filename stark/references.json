@@ -1,0 +1,59 @@
+{
+  "schema": "stark-references-v1",
+  "note": "Earlier measurements, shown as unranked reference rows (RULES §9: the four Track 5 test rows). They were measured with the Track 5 grader, not with pnpm stark:score: no tree T0, no fresh statements, no funding outputs in the total, no scorer tamper sweep. Security figures are from the Track 5 calculator (per-round bound with powers batching), calculated, not proved. Copied by pnpm stark:export into results.json.",
+  "source": "research/pq-stark/REPORT.md, Track 5 §6 'Today's standard rules (layout a)'; proof bytes from §6 '100 KB inputs (layout b)'; worst input from research/pq-stark/verifier/results/tables.md, layout (a), column 'max input %'",
+  "rows": [
+    {
+      "id": "mimc-S100b-0",
+      "statement": "MiMC (test)",
+      "rows": 65536,
+      "bits": 100.25,
+      "zk": false,
+      "proofBytes": 60793,
+      "transactions": 1,
+      "inputs": 12,
+      "totalBytes": 83515,
+      "worstInputOpCostPct": 94,
+      "regime": "bch-2026"
+    },
+    {
+      "id": "mimc-S128-0",
+      "statement": "MiMC (test)",
+      "rows": 65536,
+      "bits": 128,
+      "zk": false,
+      "proofBytes": 78393,
+      "transactions": 2,
+      "inputs": 17,
+      "totalBytes": 123452,
+      "worstInputOpCostPct": 86.5,
+      "regime": "bch-2026"
+    },
+    {
+      "id": "fib-S100z-zkmin-0",
+      "statement": "Fibonacci (test)",
+      "rows": 65536,
+      "bits": 100.21,
+      "zk": true,
+      "proofBytes": 85853,
+      "transactions": 2,
+      "inputs": 25,
+      "totalBytes": 136556,
+      "worstInputOpCostPct": 94,
+      "regime": "bch-2026"
+    },
+    {
+      "id": "fib-S128z-zkmin-0",
+      "statement": "Fibonacci (test)",
+      "rows": 65536,
+      "bits": 128,
+      "zk": true,
+      "proofBytes": 112501,
+      "transactions": 3,
+      "inputs": 35,
+      "totalBytes": 234553,
+      "worstInputOpCostPct": 94,
+      "regime": "bch-2026"
+    }
+  ]
+}

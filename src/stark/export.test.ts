@@ -1,0 +1,145 @@
+// The stark section of results.json (HARNESS-CHANGES task 13). Acceptance: a Groth16-only export is
+// byte-identical apart from the new key; an unreviewed row that is smaller than the reviewed one does
+// not become the record. Also: statuses come from the maintainer's table only, open-system and withdrawn
+// rows are not ranked, and a score.json that no longer describes its entry stops the export.
+import assert from 'node:assert/strict';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { starkReviewStatusOf, type StarkReviewStatus } from '../harness/review-status.js';
+import { buildBoard, buildSection, collect, compareRows, mergeStark, readReferences, readScore, withoutStark, type StarkRow } from './export.js';
+import { loadBenchmark, parseBoard, STARK_DIR } from './types.js';
+
+const b = loadBenchmark();
+const BOARD = 'private-spend.fixed-proof.bch-2026.128';
+const ID = 'layout-a-1tx-cap5';
+const ENTRY = join(STARK_DIR, 'submission', BOARD, ID);
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const tmp = mkdtempSync(join(tmpdir(), 'stark-export-test-'));
+after(() => rmSync(tmp, { recursive: true, force: true }));
+
+const baselineRow = (): Omit<StarkRow, 'rank' | 'unranked'> => collect(b).boards[0]!.entries[0]!;
+const variant = (id: string, score: number, status: StarkReviewStatus, tier = 'fixed-proof') => ({ ...baselineRow(), id, score, status, tier });
+
+test('the baseline entry: one board, one unreviewed row, no record', () => {
+  const { boards, stale } = collect(b);
+  assert.deepEqual(stale, []);
+  assert.equal(boards.length, 1);
+  const board = boards[0]!;
+  assert.equal(board.id, BOARD);
+  assert.equal(board.ranked, true);
+  assert.equal(board.record, null);
+  const row = board.entries[0]!;
+  assert.equal(row.id, ID);
+  assert.equal(row.status.status, 'unreviewed');
+  assert.equal(row.rank, 1);
+  assert.equal(row.score, 100_340);
+  assert.equal(row.inputs, 12);
+  assert.equal(row.transactions, 1);
+  assert.equal(row.security.label, 'calculated, not proved');
+  assert.deepEqual(row.runs, { public: 24, fresh: 16, promotion: 0, accepted: 40 });
+  assert.equal(row.tampers.cases, row.tampers.rejected);
+  assert.ok(row.tampers.cases > 50_000);
+});
+
+test('an unreviewed row smaller than the reviewed one does not become the record', () => {
+  const board = parseBoard(b, BOARD);
+  const out = buildBoard(b, board, [
+    variant('big-reviewed', 100_000, { status: 'reviewed' }),
+    variant('small-unreviewed', 90_000, { status: 'unreviewed' }),
+  ]);
+  assert.deepEqual(out.record, { id: 'big-reviewed', score: 100_000 });
+  assert.deepEqual(out.entries.map((e) => [e.id, e.rank]), [['small-unreviewed', 1], ['big-reviewed', 2]]);
+  // no reviewed row: no record at all
+  assert.equal(buildBoard(b, board, [variant('only', 90_000, { status: 'unreviewed' })]).record, null);
+});
+
+test('withdrawn rows and unreviewed open-system rows are listed but not ranked', () => {
+  const out = buildBoard(b, parseBoard(b, 'private-spend.open-system.bch-2026.128'), [
+    variant('withdrawn', 80_000, { status: 'withdrawn' }),
+    variant('open-claimed', 70_000, { status: 'unreviewed' }, 'open-system'),
+    variant('open-reviewed', 95_000, { status: 'reviewed' }, 'open-system'),
+  ]);
+  assert.deepEqual(out.entries.map((e) => [e.id, e.rank, e.unranked ?? null]), [
+    ['open-reviewed', 1, null],
+    ['open-claimed', null, 'open-system rows are unranked until reviewed'],
+    ['withdrawn', null, 'withdrawn'],
+  ]);
+  assert.deepEqual(out.record, { id: 'open-reviewed', score: 95_000 });
+});
+
+test('RULES §4 tie-breaks: inputs, transactions, worst input, acceptance date, id', () => {
+  const r = (id: string, x: Partial<StarkRow>) => ({ ...variant(id, 100, { status: 'unreviewed' }), ...x });
+  const rows = [
+    r('e', { status: { status: 'unreviewed' } }),
+    r('d', { status: { status: 'unreviewed', accepted: '2027-01-02' } }),
+    r('c', { status: { status: 'unreviewed', accepted: '2027-01-01' } }),
+    r('b', { worstInputOpCostPct: 50 }),
+    r('a', { transactions: 0 }),
+    r('z', { inputs: 1 }),
+  ].sort(compareRows);
+  assert.deepEqual(rows.map((x) => x.id), ['z', 'a', 'b', 'c', 'd', 'e']);
+});
+
+test('statuses come from the table, and only STARK statuses apply', () => {
+  assert.equal(starkReviewStatusOf(BOARD, 'not-listed').status, 'unreviewed');
+  assert.equal(starkReviewStatusOf(BOARD, ID).status, 'unreviewed');
+  assert.throws(() => starkReviewStatusOf(BOARD, 'x', { [`${BOARD}/x`]: { status: 'baseline' } }), /does not apply/);
+  assert.throws(() => starkReviewStatusOf(BOARD, 'x', { [`${BOARD}/x`]: { status: 'reviewed', accepted: '9 Dec' } }), /YYYY-MM-DD/);
+});
+
+test('a Groth16-only artifact keeps every byte apart from the new key', () => {
+  // the committed results.json before the stark section existed
+  const before = execFileSync('git', ['show', 'cd511b2:results.json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+  assert.equal(JSON.parse(before).stark, undefined);
+  const section = buildSection(b, collect(b).boards, readReferences(JSON.parse(readFileSync(join(STARK_DIR, 'references.json'), 'utf8'))), '2026-12-09T00:00:00.000Z');
+  const merged = mergeStark(before, section);
+  assert.equal(withoutStark(merged), before);
+  assert.ok(merged.startsWith(before.slice(0, before.lastIndexOf('\n}'))), 'the old text is a prefix: the key is appended last');
+  assert.deepEqual(Object.keys(JSON.parse(merged)).at(-1), 'stark');
+  // merging again replaces the section and nothing else
+  assert.equal(mergeStark(merged, section), merged);
+  // pnpm benchmark:json writes `stark: previousArtifact?.stark`: undefined leaves the text unchanged
+  const parsed = JSON.parse(before) as Record<string, unknown>;
+  assert.equal(JSON.stringify({ ...parsed, stark: undefined }, null, 2) + '\n', before);
+  // a file that does not round-trip is refused, because its bytes could not be kept
+  assert.throws(() => mergeStark(JSON.stringify(parsed), section), /round-trip/);
+});
+
+test('a score.json that no longer describes the entry stops the export', () => {
+  const stark = join(tmp, 'stark');
+  mkdirSync(join(stark, 'submission', BOARD), { recursive: true });
+  symlinkSync(join(STARK_DIR, 'statements'), join(stark, 'statements'));
+  const dir = join(stark, 'submission', BOARD, ID);
+  cpSync(ENTRY, dir, { recursive: true });
+  assert.deepEqual(collect(b, { starkDir: stark }).stale, []);
+
+  // plan.json changed after scoring: the fresh seed no longer matches
+  const plan = readFileSync(join(dir, 'plan.json'), 'utf8');
+  writeFileSync(join(dir, 'plan.json'), plan.replace('"valueSats": 2000', '"valueSats": 2001'));
+  const c1 = collect(b, { starkDir: stark });
+  assert.equal(c1.boards.length, 0);
+  assert.match(c1.stale.join('\n'), /fresh seed .*plan\.json or code changed/);
+  writeFileSync(join(dir, 'plan.json'), plan);
+
+  // scored under other rules
+  const score = readFileSync(join(dir, 'score.json'), 'utf8');
+  writeFileSync(join(dir, 'score.json'), score.replace(`"rules": "${b.rulesVersion}"`, '"rules": "draft-v0"'));
+  assert.match(collect(b, { starkDir: stark }).stale.join('\n'), /rules draft-v0/);
+
+  // no score.json: not listed, and said so
+  rmSync(join(dir, 'score.json'));
+  const c3 = collect(b, { starkDir: stark });
+  assert.deepEqual([c3.boards.length, c3.stale.length], [0, 0]);
+  assert.match(c3.unscored.join('\n'), /no score\.json/);
+});
+
+test('a score.json with a failed gate is an error, not a row', () => {
+  const s = JSON.parse(readFileSync(join(ENTRY, 'score.json'), 'utf8'));
+  readScore(s, 'score.json');
+  s.gates.reject.passed = false;
+  assert.throws(() => readScore(s, 'score.json'), /passed is not true/);
+});

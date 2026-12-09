@@ -287,3 +287,27 @@ export const REVIEW_STATUS: Record<string, ReviewStatus> = {
 
 export const reviewStatusOf = (impl: Pick<Implementation, 'id' | 'reviewStatus'>): ReviewStatus =>
   impl.reviewStatus ?? REVIEW_STATUS[impl.id] ?? DEFAULT_REVIEW_STATUS;
+
+// STARK leaderboard rows (stark/RULES.md §8), keyed `<board id>/<entry id>`, read by `pnpm stark:export`
+// (src/stark/export.ts). Only 'reviewed', 'unreviewed' and 'withdrawn' apply there. A scored entry that
+// is not listed is 'unreviewed'. Only the maintainer edits this table: an entry never sets its own status.
+// `accepted` (YYYY-MM-DD) is the date the entry's PR was accepted, the last tie-break of RULES §4; rows
+// without it sort after rows with it, then by id.
+export type StarkReviewStatus = ReviewStatus & { accepted?: string };
+export const STARK_STATUSES: ReadonlySet<ReviewStatus['status']> = new Set(['reviewed', 'unreviewed', 'withdrawn']);
+
+export const STARK_REVIEW_STATUS: Record<string, StarkReviewStatus> = {
+  // the baseline (HARNESS-CHANGES task 12): layout a' exported from bch-zk-verifiers stark/plonky3-batch
+  'private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5': {
+    status: 'unreviewed',
+    reason: 'Baseline: layout a\' of bch-zk-verifiers stark/plonky3-batch, exported for tree T0. Every gate passes. Its argument (SOUNDNESS-T8.md, with an owner table) was reviewed inside the project only. RULES §8 items not met: no independent reviewer, no promotion set, no stock BCHN run, no bound on per-input op-cost (measured only).',
+    refs: ['https://github.com/mr-zwets/bch-zk-verifiers/blob/main/stark/plonky3-batch/SOUNDNESS-T8.md'],
+  },
+};
+
+export const starkReviewStatusOf = (board: string, id: string, table: Record<string, StarkReviewStatus> = STARK_REVIEW_STATUS): StarkReviewStatus => {
+  const s = table[`${board}/${id}`] ?? DEFAULT_REVIEW_STATUS;
+  if (!STARK_STATUSES.has(s.status)) throw new Error(`STARK_REVIEW_STATUS ${board}/${id}: status "${s.status}" does not apply to STARK rows (reviewed, unreviewed or withdrawn)`);
+  if (s.accepted !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(s.accepted)) throw new Error(`STARK_REVIEW_STATUS ${board}/${id}: accepted "${s.accepted}" is not YYYY-MM-DD`);
+  return s;
+};

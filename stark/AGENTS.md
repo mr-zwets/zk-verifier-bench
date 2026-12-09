@@ -32,6 +32,9 @@ failed (`infrastructure`), for example no prover. `fail.json` names the gate and
 are derived from your code hashes, so they exist only after your last edit. `--threads <n>` (at most
 8) sets worker and prover threads.
 
+The site shows a row after the maintainer scores it again and runs `pnpm stark:export`. A new row is
+`unreviewed`. Only the maintainer changes a status (RULES §8).
+
 ## What you edit
 
 Everything is inside your directory. Nothing else may change in a pull request.

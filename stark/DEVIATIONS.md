@@ -17,6 +17,8 @@ Sections 14 to 16 were added with tasks 11 and 12 (`score.ts`, the baseline entr
 `stark/submission/`, `stark/AGENTS.md`). §5, §9 and §10.4 describe the state before them: the fixture
 entries of §5 are gone, and §14 answers the open point about output profile 3.
 
+Section 17 was added with task 13 (`export.ts`, the `stark` section of `results.json`).
+
 ## 1. Entry format
 
 **1.1 Encoder interface (gap).** RULES §3 says `encode.mjs` is a pure function from (proof bytes,
@@ -660,3 +662,67 @@ review. The row is `unreviewed`.
 - HEAD's hash iterations grow by one or two with the output profile (CTX hashes a longer string).
 - The fresh seed depends on `plan.json` as stored. Re-exporting the entry with other argument or claims
   text keeps the seed; changing a funding value changes it.
+
+## 17. The `stark` section of `results.json` (task 13)
+
+`src/stark/export.ts`, `pnpm stark:export [outfile] [--check]`. Status table: `STARK_REVIEW_STATUS` in
+`src/harness/review-status.ts`. Reference rows: `stark/references.json`. Tests: `export.test.ts`.
+
+**17.1 A separate command, not part of `pnpm benchmark:json` (choice).** HARNESS-CHANGES task 13 names
+`export-json.ts`. On this machine the stored `inputHash` of the existing Groth16 rows does not match the
+one computed now (probably the Node.js version), so `pnpm benchmark:json` would re-run every Groth16
+row. That was not done, and no Groth16 row was touched. Instead:
+- `pnpm stark:export` reads `results.json`, replaces or adds the one top-level key `stark` (the last
+  key), and writes the file back. It runs no entry code, no prover and no Groth16 row.
+- It refuses a file that does not round-trip through `JSON.stringify(x, null, 2)`, and before writing it
+  checks that the file minus `stark` is byte for byte what it read minus `stark`.
+- `pnpm benchmark:json` now carries an existing `stark` key forward unchanged. A file without the key is
+  written exactly as before (`stark: undefined` is left out by `JSON.stringify`). This part was not run:
+  running it would re-run the Groth16 rows (above). The test covers the serialization only.
+- Measured on the committed `results.json`: after `pnpm stark:export`, the file minus `stark` equals
+  the old file byte for byte (checked with Node and with Python's `json`).
+- A no-op run keeps the old `generatedAt` of the section and leaves the file untouched.
+
+**17.2 Which score.json is used.** Only `score.json` files (never `fail.json`) under
+`stark/submission/<board>/<id>/`. Each must still describe what is on disk: the same rules version, the
+same vector manifest (and the package must match its manifest), and the same fresh seed, recomputed
+from `plan.json` and the code hashes (RULES §2.1). If one does not, the export fails with exit 1 and
+names it. It never drops or keeps a stale row silently.
+- *Gap:* the seed does not cover `encode.mjs`, `claims.json` or `ARGUMENT.md`. A change to those after
+  scoring is not detected. A later `score.json` field with the SHA-256 of every entry file would close
+  this; it needs a scorer change and a new scoring run.
+- An entry directory with no `score.json` is printed as "not listed". Failed runs are not exported yet
+  (RULES §9 says failed runs are public). STARK score history is not built either.
+
+**17.3 Status (gap).** RULES §8 names the statuses but not where they live. They live in
+`STARK_REVIEW_STATUS`, keyed `<board>/<id>`, next to the Groth16 table, so an entry can never set its own
+status. Only `reviewed`, `unreviewed` and `withdrawn` are accepted. A scored entry that is not listed is
+`unreviewed`. The baseline is listed as `unreviewed` with the §8 items it does not meet.
+
+**17.4 Ranking and the record, as built.**
+- Ranked: fixed-proof rows that are `unreviewed` or `reviewed`, and open-system rows that are
+  `reviewed`. Not ranked, but listed: `withdrawn` rows and unreviewed open-system rows. Each unranked
+  row carries the reason.
+- Order (RULES §4): score, then fewer inputs, fewer transactions, lower worst-input op-cost %, earlier
+  acceptance. *Gap:* "earlier acceptance" needs a date. It is the optional `accepted` field of the status
+  table. Rows without it come after rows with it, then by id.
+- The record of a board is the first ranked row with status `reviewed`, or null. A smaller unreviewed
+  row does not take it (tested). Today the record is null: the only row is unreviewed.
+- `ranked` of a board is false for the separate boards (`txv5`, floor 100). Their record is still
+  computed the same way.
+- Only boards with at least one scored entry are exported (RULES §1).
+
+**17.5 Reference rows.** RULES §9: the four Track 5 test rows become unranked reference rows. They are
+data in `stark/references.json`, copied from `research/pq-stark/REPORT.md` Track 5 §6 (totals, inputs,
+transactions, bits, proof bytes) and `research/pq-stark/verifier/results/tables.md` (worst input). They
+were measured by the Track 5 grader, not by `pnpm stark:score`: no T0, no fresh statements, no
+funding-output bytes in the total, no scorer tamper sweep. The old M1 row (98,690 B) is not a reference
+row: it is the baseline entry, whose score includes the funding outputs.
+
+**17.6 What a row holds.** Every column of RULES §9 (board, bytes, transactions, inputs, worst-input
+op-cost %, hash iterations, dead weight, malleable bytes, bits, regime, rests-on, strict digest, preprint
+sensitivity, quantum figure, zero knowledge, status, set, vector manifest, rules version), plus honest
+runs accepted, tamper cases and rejections (G-chain and G-reject, honest runs and skipped cases left
+out), the number of partial-check transactions, the scorer's other versions, and the paths and SHA-256
+of the score file. The section also carries a short scope list (RULES §10). Its review line is computed
+from the rows, so it cannot claim a review that is not in the table.

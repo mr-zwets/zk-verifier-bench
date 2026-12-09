@@ -37,7 +37,8 @@
     "stark:score": "tsx src/stark/score.ts",
     "stark:sweep": "tsx src/stark/sweep.ts",
     "stark:vectors": "tsx src/stark/vectors-gen.ts",
-    "stark:fresh": "tsx src/stark/fresh-cli.ts"
+    "stark:fresh": "tsx src/stark/fresh-cli.ts",
+    "stark:export": "tsx src/stark/export.ts"
   },
   "keywords": [],
   "author": "",
