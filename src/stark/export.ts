@@ -125,6 +125,7 @@ export function scopeOf(boards: readonly StarkBoard[]): string[] {
       ? 'Rows marked reviewed had one reviewer independent of the building pipeline (RULES §8). Other rows were reviewed inside the project only, or not at all.'
       : 'No row has an independent review. The arguments were reviewed inside the project only.',
     'No elliptic curve and no trusted setup: security rests on hash functions (SHA-256 in the verifier).',
+    'Zero knowledge is by construction and was not tested for hiding. Binding the proof to the outputs assumes simulation extractability.',
     'M1 is a statement, not a pool: replay is not prevented. Applications are out of scope.',
     'The gates catch mistakes and baked proofs. They do not establish soundness. Only a reviewed row can hold a record.',
   ];

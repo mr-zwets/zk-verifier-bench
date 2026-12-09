@@ -8669,12 +8669,13 @@
   ],
   "stark": {
     "schema": "stark-results-v1",
-    "generatedAt": "2026-12-09T15:41:05.514Z",
+    "generatedAt": "2026-12-09T15:45:14.570Z",
     "rulesVersion": "draft-v1-2026-12-09",
     "scope": [
       "Security figures are calculated from published theorems and one in-repo lemma (powers batching, internally reviewed only). They are not machine-proved.",
       "No row has an independent review. The arguments were reviewed inside the project only.",
       "No elliptic curve and no trusted setup: security rests on hash functions (SHA-256 in the verifier).",
+      "Zero knowledge is by construction and was not tested for hiding. Binding the proof to the outputs assumes simulation extractability.",
       "M1 is a statement, not a pool: replay is not prevented. Applications are out of scope.",
       "The gates catch mistakes and baked proofs. They do not establish soundness. Only a reviewed row can hold a record."
     ],
