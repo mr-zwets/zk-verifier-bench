@@ -1488,3 +1488,79 @@ shared, load average 2 to 3).
 2. Plans of two or more transactions and baked token categories (22.2 item 8).
 3. No edge test of the op-cost budget on the node for these scripts (22.2 item 4).
 4. A promotion score needs the node check again: `node-check.json` names the score it checked.
+
+## 23. Triage and the one-page guide (task 16, 2026-12-09)
+
+**23.1 What exists.** `pnpm stark:triage <base-ref> [--head <ref>] [--own-entry] [--json]`
+(`src/stark/triage.ts`). It compares the merge base of the two refs with the head and refuses the
+change (exit 1) when
+
+1. a changed path is not inside `stark/submission/<board>/<id>/` (added, changed, removed; a moved
+   file counts as a removal and an addition),
+2. more than one entry directory is touched,
+3. the board directory is not an open board of `benchmark.json`, or the directory name is not an id,
+4. the entry exists at the merge base or at the tip of the base, unless `--own-entry` is given,
+5. `score.json`, `fail.json` or `node-check.json` of the entry is added, changed or removed (any
+   letter case),
+6. the entry directory at the head holds a symlink, a submodule, a name the loader refuses, a hidden
+   file, more than 64 files or more than 8 MB, or no file of its own.
+
+It reads git objects only (`rev-parse`, `merge-base`, `diff-tree`, `ls-tree`). It checks nothing out,
+opens no file of the head and imports nothing from it, so no code of the entry runs. Exit 2 means it
+could not run (no such ref, no common ancestor, not a repository). 17 tests in
+`src/stark/triage.test.ts`, on small repositories made in a temporary directory.
+
+**23.2 Where it differs from RULES and from the task list.**
+1. *No hosted CI.* HARNESS-CHANGES task 16 names a CI configuration, a failure label and close, and
+   the per-account PR limit. None is built. A hosted job that runs on pull requests runs the PR's own
+   workflow file or the PR's own copy of the harness unless it is set up with care, and it would run
+   entry code on a shared runner. The maintainer runs the flow by hand (`src/stark/README.md`,
+   "A pull request with an entry"; RULES §9).
+2. *Triage must come from the base.* A change can edit `triage.ts`. Triage refuses such a change only
+   when the copy that runs is not the changed one. So it is run from a checkout of the base, on the
+   fetched ref, and the PR branch is never checked out. No machine enforces this.
+3. *Who owns an entry.* Git does not say who wrote a commit. A change to an existing entry is
+   refused by default; `--own-entry` is the maintainer's statement that the author is the entrant.
+4. *Hidden files* are refused by triage and not by the loader (`entry.ts`), which the entrant's own
+   scoring run uses. An entry with a `.gitattributes` scores locally and is refused at triage. Reason:
+   such files change what git and tools do with the directory, and an entry has no use for them.
+5. *The limits count the entry's own files.* Before this change the loader counted `score.json`,
+   `fail.json` and `node-check.json` towards the 64 files and 8 MB. An entry of exactly 64 files
+   passed, was scored, and then no longer loaded (measured on a padded copy of the baseline: "more
+   than 64 files"), so its row could not be exported. The loader and triage now leave the three result
+   files at the top of the entry out of the count. A result file is itself limited to 8 MB. RULES §3
+   says so.
+6. *After triage, the scorer still runs entry code.* Triage decides only whether the scorer may be
+   started. The sandbox limits of §21.3 are unchanged: strangers' entries are scored in the strict
+   sandbox in a disposable VM.
+
+**23.3 Measured (this checkout, harness `bfe744d` plus the triage note fix, 6 threads, under nice).**
+Every command of `stark/AGENTS.md` was run once, in a scratch worktree that was removed afterwards:
+- `pnpm install`; the three copy lines (`cp -r`, `rm`, `sed`); `pnpm stark:score --fast` on the copy:
+  exit 0, 71.5 s; `pnpm stark:score`: exit 0, 307 s, 100,340 B (the copy is the baseline under another
+  id); `pnpm stark:node-check`: exit 0, 109 s, "agrees", 40 of 40 runs, 91 tampers refused.
+- The submit lines (`git checkout -b`, `git add` with the three excluded files, `git commit`,
+  `pnpm stark:triage <base>`): exit 0, 16 changed paths, 16 files, 225,417 B. The base was the local
+  branch `wip/stark-integrated`, not `origin/main`: the STARK harness is not on main yet.
+- The same branch with `score.json` and `node-check.json` committed: exit 1, two `result-file`
+  findings.
+- The maintainer flow of `src/stark/README.md`: `pnpm stark:triage <base> --head <ref>` from another
+  worktree (exit 0), `git restore --source <ref> -- <entry-dir>` (the directory appears, nothing
+  else changes), `pnpm stark:score --fast` in the strict sandbox (exit 0, 71.3 s).
+- Triage of this branch's own history: `51c31a7` (the commit that added the candidate entry) passes
+  against its parent; `ceb7bfb..55c5cde` (harness work) is refused with 14 paths outside and two
+  entry directories.
+
+- `pnpm typecheck` passes. `pnpm test:stark` with the prover: 277 of 277, none skipped (259 before: 17
+  triage tests and one loader test are new). `pnpm stark:export --check` exits 0. `pnpm test:stark:full`
+  was not run.
+
+**Not run:** `git fetch origin pull/<n>/head:pr-<n>` (no pull request exists and nothing was fetched
+from a remote); building the prover from source (an existing binary with the pinned source hash was
+used); `pnpm stark:triage origin/main` with that exact ref.
+
+**23.4 Open.**
+1. A hosted job, if wanted: triage from the base branch's code, entry code only after it passes and
+   only in the strict sandbox, in a runner that is thrown away.
+2. The PR limit per account and closing a failed PR are by hand.
+3. `node-check.json` is still not in the export or on the site (§22.5 item 1).
