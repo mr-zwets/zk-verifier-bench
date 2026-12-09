@@ -4633,6 +4633,7 @@
   "seed": "348b137b7d26b97ff0ae9f1c846d21f46423295564652c4709158f4c5f6aff10",
   "count": 16
  },
+ "entrySha256": "3cbd721100a42609bcbe2aac7cc75ca9bc1827bf3bd2ee36bc30da8f7e557c4a",
  "statements": {
   "public": 24,
   "fresh": 16,
@@ -4640,7 +4641,7 @@
  },
  "versions": {
   "rules": "draft-v1-2026-12-09",
-  "harnessCommit": "ebcc95f9d0731478ad6ee6dabb926bff9b6e5691",
+  "harnessCommit": "f02b8ad60d69208e716f2acaa7e80844db81fbb1",
   "vectorManifest": "8646ae14ababc33046eb589b7decfe44a33b1aa5cb19d326a6ec2fcbdf7e1ab6",
   "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
   "node": "v24.24.0",

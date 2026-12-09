@@ -750,3 +750,113 @@ runs accepted, tamper cases and rejections (G-chain and G-reject, honest runs an
 out), the number of partial-check transactions, the scorer's other versions, and the paths and SHA-256
 of the score file. The section also carries a short scope list (RULES §10). Its review line is computed
 from the rows, so it cannot claim a review that is not in the table.
+
+## 18. Rules-and-gates review (2026-12-09)
+
+An independent review of the scorer against RULES.md: who enforces each rule, which invalid fixture
+shows it fires, the encoder sandbox, and ways to lower a score without a smaller verifier. A review of
+the benchmark, not of any verifier's cryptography. Run: `pnpm test:stark` with the prover (189 tests,
+0 skipped, before the changes below), the sandbox fixtures in both modes, probes of the strict sandbox
+(below), `--fast` on the baseline, and the full score of the baseline again (§18.5).
+
+**18.1 Machine-enforced rules: owner and fixture.** "Fixture" is an invalid entry or encoder that must
+fail at that place; "unit" means only a unit test of the code exists.
+
+| rule | owner | fixture |
+|---|---|---|
+| §1 closed category, board/set from registry | `types.ts` `parseBoard`, `resolveSet` | `entry.test.ts` (closed board) |
+| §3 64 files, 8 MB, no symlinks, MIT, schema, one verdict, graph | `entry.ts` | `entry.test.ts` |
+| §3 every locking wraps a declared code item | `entry.ts` (funding), `run.ts` `planSpec` (outputs) | unit |
+| §3 only commitments and values differ between runs | `gates.ts` `outputShapeFindings` | unit |
+| §3 P2SH32 or P2S ≤ 201 B, no P2SH20 | `gates.ts` `gateStandard` | `standard-p2sh20-locking`, `standard-p2s-over-201` |
+| §2.1 zero knowledge required | `entry.ts` | `entry.test.ts` |
+| §2.1 fresh set from code hashes | `statements.ts`, `fresh.ts` | `baked-ok` fails on fresh (`prover.test.ts`) |
+| §4 score = largest run, funding outputs counted | `run.ts` `evaluateRun`, `score.ts` | full test against score.json |
+| §5 score.json only on pass, fail.json class, threads, time | `score.ts` | `score.test.ts` |
+| §6 G-accept | `gates.ts` `gateAccept` | `accept-false-script`; profile 3 without the token mark |
+| §6 G-standard size, tx, fee, dust | `gateStandard` | `standard-*` (5 fixtures) |
+| §6 G-standard push-only | `gateStandard` | unit |
+| §6 G-opcost | `gateOpcost` | `opcost-over-budget`, `opcost-hash-iterations` |
+| §6 G-chain drop, mix-transaction | `gates.ts` `chainCases`, `gateChain` | `chain-removable-input`, `chain-independent-second-tx` |
+| §6 G-chain add, swap, mix-unlocking | same | unit (case generation) only |
+| §6 G-reject encoder rule (refusal, same bytes) | `tamper.ts` | `reject-encoder-refuses`, `reject-encoder-ignores-field` |
+| §6 G-reject malleable pushes | `tamper.ts` | `reject-undeclared-push`, `reject-declared-push` |
+| §6 G-reject proof, statement, output cases judged by Script | `tamper.ts` `judge` | unit (`judge`); no fixture whose script accepts them |
+| §6 reference verifier accepts a "tamper" | `tamper.ts` | unit (`reference-accepts`) |
+| §7 G-security | `score.ts`, `calc.ts`, `stark_bits.py` | calculator unit tests; no scorer fixture |
+| §8 status only from the maintainer, record only reviewed | `review-status.ts`, `export.ts` | `export.test.ts` |
+| §8 any change returns the row to unreviewed | `export.ts` `effectiveStatus` (§18.4) | `export.test.ts` |
+| sandbox: network, reads, child, worker, purity, limits | `sandbox.ts`, `sandbox-child.mjs` | `fixtures/sandbox/` (18 encoders) |
+
+**No owner in code:** a PR touches only its own directory and at most 3 open PRs (CI, task 16); the
+16 GB limit; the pinned Node version (recorded only); offline outside the sandbox; failed runs and
+history public (not exported); the BCHN agreement (task 15); the block-hash salt of the promotion set;
+the BCHKS25 column (§12.4); the PoW rules of RULES §7 (review only).
+
+**18.2 Encoder sandbox.** Read and probed in strict mode with test encoders. Denied: every file read
+outside `/entry` (`/proc/self/status`, `/usr/lib/os-release`, ESM `import` of a file under `/etc`),
+every write (`/entry`, `/tmp`, `/dev/shm`), child processes, worker threads; the network namespace has
+only a down loopback. Non-determinism (clock, `Math.random`, call order) is not denied but caught by the
+purity check (fixtures `clock`, `random`, `counter`). Found and fixed:
+- Entry code could replace `fs.writeSync` and so read the protocol nonce and drop its own violation
+  lines (an attempt on the network then passed as a clean run; the namespace still blocked it). The
+  child now binds `writeSync` and `JSON.stringify` before entry code loads, and violation payloads have
+  no prototype. Fixture `socket-hidden`.
+- The UTS namespace kept the machine's host name, which an encoder could put in an error message and
+  so into a public `fail.json`. bubblewrap now sets `sandbox`. Fixture `hostname`.
+
+*Residual risk for a maintainer who runs a stranger's entry in strict mode:* the kernel. bubblewrap runs
+with no seccomp filter, so a kernel bug reachable from an unprivileged user namespace, or a V8 bug that
+escapes Node's permission model and then the kernel, is the way out. Memory is polled, not capped by a
+cgroup, so a fast allocation can overshoot for up to 100 ms on a shared machine. The encoder can still
+read kernel release, total memory and uptime, and put up to 2,000 characters of text into `fail.json`.
+Weak mode isolates nothing that matters (network, `process.kill` of the scorer) and must never run a
+stranger's entry; the export now refuses a weak-mode score. Advice: run strangers' entries in a
+disposable VM or CI runner.
+
+**18.3 Ways to lower a score without a smaller verifier.**
+- *Padding in the funding transaction:* closed. The harness builds it; only the plan's funding outputs
+  exist, each counted in full (value, token prefix with commitment, locking ≤ 201 B or P2SH32), and each
+  must be spent once (§1.4). Script cannot read anything else of that transaction.
+- *Work in unbound transactions:* closed for bytes. Every plan transaction is counted, inputs come only
+  from funding or earlier plan transactions, and G-chain mixing shows whether the verdict binds them.
+- *Statement-specific code:* closed for proofs: one code set, ROOT a constant, fresh statements from
+  the code hashes. Whether a script verifies rather than recognises statements is for review.
+- *Proofs embedded in code:* closed by the fresh set (`baked-ok`). Residual: `plan.json` hashed as
+  stored lets an entrant re-draw the 16 fresh statements at the cost of 16 proofs per draw (§11.2).
+- *Proof-dependent cost with only cheap proofs in the public set:* open for unreviewed rows. The score is
+  the largest of 40 samples and op-cost has no bound; re-drawing fresh statements helps. Closed for
+  `reviewed` by RULES §8 item 5 and the promotion set. `sizeConstant` is exported but not shown as a
+  warning.
+- *statementTokens:* the token prefix is counted; the mark carries only the statement's token. Found and
+  fixed: output tampers left the honest token on the marked coin, so comparing tokens could stand in for
+  binding them (§14).
+- *Removing checks:* open, and the reason this review does not pass the board. RULES §6 says the gates do
+  not show soundness, and a hill-climbing agent will find that removing a check passes every gate. The
+  record is safe (reviewed only), but unreviewed fixed-proof rows are ranked, the site's hero shows the
+  smallest ranked row as "Smallest entry", and a declined review (no owner table) has no status that
+  takes a row out of the ranking. Proposed rules change: rank only reviewed rows; list unreviewed rows
+  as "candidates" without a rank and outside the hero; add a `declined` status (unranked, reason shown).
+- *A score.json written by the entrant:* the export checks consistency, not origin. Only a maintainer
+  run may produce a listed score; task 16 should refuse a PR that adds `score.json` or `fail.json`.
+
+**18.4 Changes made in this review.** (1) sandbox fixes of §18.2; (2) output tampers move the
+statement's token (§14); (3) `score.json` gains `entrySha256`, the SHA-256 of every entry file except
+`score.json` and `fail.json`, and the export refuses a row whose files changed after scoring (closes the
+gap of §17.2), a score from the weak sandbox, and a score from a dirty or unknown harness commit; (4) a
+`reviewed` status must pin `entrySha256`, and a row whose files changed is exported as `unreviewed` with
+the reason (RULES §8). Before, a status was keyed by board and id only and survived a code change.
+
+Measured after the changes: the full score of the baseline (`pnpm stark:score`, 6 threads, strict
+sandbox, under `nice`, 448 s) gives a `score.json` byte-identical to the committed one apart from the new
+`entrySha256` and the harness commit: 100,340 B, 40 of 40 honest runs, every chain and reject case
+rejected. So the token change of §14 changed no outcome of the baseline. `pnpm test:stark` with the
+prover: 198 tests, 198 pass. `results.json` was exported again (the row's score hash, commit and pin).
+
+**18.5 Judgement of §1 to §17.** Accepted as they stand, except: §2.5 (changed, §18.2); §11.3 and §17.2
+(changed: the files are pinned); §14 (changed: tokens move); §17.3 (changed: pin); §17.4 (change
+proposed: rank reviewed rows only, see §18.3); §11.2 (change proposed: hash a canonical `plan.json`;
+this narrows re-drawing but a code byte still re-draws, so the promotion set stays the real answer);
+§9 dead weight (proposed: name the column "all-zero pushes"); §12.4 (BCHKS25 named in RULES §7 but not
+computed: implement it or drop it from the rules). The funding transaction (§3.2) does not check dust
+on funding outputs; it changes no byte of the score.
