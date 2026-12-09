@@ -20,7 +20,8 @@ entries of §5 are gone, and §14 answers the open point about output profile 3.
 Section 17 was added with task 13 (`export.ts`, the `stark` section of `results.json`).
 
 Section 18 is the rules-and-gates review. Section 19 is the fix phase after it, with the declared
-parameter sets of RULES §2.3 (`declared.ts`).
+parameter sets of RULES §2.3 (`declared.ts`). Section 20 is the integration of the sandbox worker and
+the candidate entry. Section 21 is the independent review before the merge.
 
 ## 1. Entry format
 
@@ -1089,4 +1090,216 @@ the tests and documents committed after it do not touch the scorer).
   two rows, record none. `results.json` exported again (only the `stark` key changes).
 - `pnpm test:stark:full` was not run: it scores the baseline and compares with the committed file,
   which the scoring run above did.
+
+## 21. Independent review before the merge (2026-12-09)
+
+A second review of the scorer on `wip/stark-integrated`, by a reviewer that took no earlier report on
+trust: RULES, this file, AGENTS and all of `src/stark` were read; the figures below were measured
+again. Nothing here reviews a verifier's cryptography, and no accepting input was built or looked for:
+every case is a blind edit of a valid run, and the only question asked is whether it is rejected.
+
+**21.1 What each rejection family depends on.** The checks are those of the baseline's owner table
+(bch-zk-verifiers `stark/plonky3-batch/SOUNDNESS-T8.md` §7, layout a′). "Depends": would the family's
+cases still be rejected if the script lacked this check and nothing else? Reasoned from the families
+and the owner table; no changed verifier was built.
+- **yes**: only this check (or a consensus rule) rejects the cases.
+- **joint**: this check or one other check on the same value rejects them. Removing one passes the
+  gates; removing both does not.
+- **masked**: the tampered value is hashed into the transcript, so every later challenge changes and
+  the Merkle paths no longer fit. The cases are rejected with or without this check.
+- **none**: no blind edit of a valid run reaches the check.
+
+| check (owner table) | owner in layout a′ | tamper family | depends |
+|---|---|---|---|
+| V: shape constants, DAG, constraint ranges are the reviewed ones | code blobs, SHA-256 checked by R | `tx:push-bit-flip`, `tx:push-length` on the blob pushes | partly: a changed blob that breaks the code is rejected anyway; one bit of every 7th byte is tried |
+| V: FRI schedule, queries, PoW bit counts, cap height | constants of the blobs, in the domain separators | `statement:other-set` | masked (the separators are in the transcript) |
+| V: ROOT | transcript constant | `statement:other-tree` | yes (as a transcript constant); none for its use in the DAG |
+| V: the transaction's inputs: count, every locking = R, role by position | last blob | `chain:drop-input`, `add-input`, `swap-inputs`, `swap-unlockings`, **`foreign-coin`** | yes. Before this review no case replaced a coin: "every locking = R" had no case |
+| S: NF size | HEAD | **`tx:push-length`** | yes |
+| S: NF lanes < p | HEAD | **`statement:nf-out-of-range`** | masked (the bytes are observed) |
+| S: NF bound to the proof | transcript | `statement:nf-changed`, `proof-A-statement-B`, **`tx:push-swap`** (NF and CTXW) | yes |
+| S: CTX recomputed from the outputs | HEAD `ctxCode` | `tx:verdict-outputs` | yes: nothing else changes in these cases |
+| P: sizes of caps, opened values, PoW witnesses, FRI cap, final polynomial | HEAD, FIN | **`tx:push-length`** | yes. Before: no case changed a length |
+| P: caps and FRI caps observed, and used as Merkle roots | transcript, QRY | `proof:root.*`, `proof:fri.roots`, bit flips | joint |
+| P: opened values used by the constraint check at ζ | CODE_j, HEAD | `proof:ood[]`, `proof:random_values` | **masked** |
+| P: PoW witnesses checked against the bit counts | HEAD `powCheck` | `proof:pow.*`, `tx:push-swap` of two witnesses | **masked** (probe below) |
+| P: final polynomial evaluated and compared with the folded value | FIN, QRY | `proof:final_poly` | **masked** |
+| C: challenge samples < p; Z_H(ζ) ≠ 0, ζ^n ≠ −1 | HEAD | | none |
+| C: query indices, α′ powers, A sums, DEEP constants (TBL) | FIN recomputes TBL, QRY reads it | bit flips and `tx:push-length` on TBL | joint (FIN's comparison, or what QRY does with a wrong value) |
+| Q: blob length | QRY | **`tx:push-length`** | yes |
+| Q: rows of every matrix: authenticated, and used in the DEEP sums | QRY | `proof:input.*.rows`, non-canonical lanes, bit flips, **`tx:push-swap`** of two queries' blobs | joint (the Merkle path, or the DEEP and fold arithmetic) |
+| Q: salts | QRY | `proof:*.salts` | yes (only the Merkle path sees them) |
+| Q: FRI sibling values | QRY | `proof:fri[].values` | joint (the FRI Merkle path, or the fold comparison) |
+| Q: inverse hints | QRY | bit flips in the blobs | joint (the inverse check, or the fold comparison after it); none for hint < p |
+| Q: full paths: length, levels, cap entry at the index, nothing left | QRY | `proof:*.siblings`, bit flips, **`tx:push-length`**, **`tx:push-swap`** of two queries' paths | yes |
+| Q: stack shape (DEPTH) | every role | **`tx:stack-depth`** | joint with the consensus rule that one item is left |
+| L: partial sums ACC_j | CODE_j compares, HEAD sums | bit flips, **`tx:push-swap`** of ACC_1 and ACC_2, `chain:mix-unlocking` | joint, but only inside the constraint check: a script without that check has no ACC push |
+| L: HEAD's pushes read by the other inputs | parsers with exact headers | `chain:mix-unlocking`, `tx:push-length` | yes |
+
+Families in bold are new (21.2). What follows from the table:
+- **No case depends on the constraint check at ζ, on a PoW check, or on the final-polynomial
+  comparison.** And the fold and DEEP arithmetic of a query is only "joint" with the Merkle paths. So a
+  script that keeps the transcript, the Merkle paths, CTX and the pin of its inputs, and drops all of
+  the algebra, rejects every case of every family. For the baseline that script would have no CODE
+  inputs: about 81.4 kB instead of 100,340 B (*estimate*: 18,638 B of unlocking, two outpoints and two
+  coins less; not built). It would be the smallest candidate on the board and it verifies nothing.
+- These stay review items, because no blind edit of a valid proof can reach them: the constraint
+  check and the quotient recomposition; the three PoW checks and their bit counts; the final-polynomial
+  evaluation; fold and DEEP arithmetic (when the paths stay); NF lane < p, challenge sample < p,
+  hint < p; ζ outside the trace domain; the arithmetic on lanes that are not reduced
+  (SOUNDNESS-T8 §9.1); that the DAG in the blobs is the AIR of M1.
+- The encoder rule and the bit flips do hold one thing that matters: every byte of the proof must reach
+  Script and change the verdict, or be listed as malleable in a public column. A script cannot drop the
+  Merkle paths and keep its score.
+
+**21.2 Rejection families added, and one that cannot be.**
+- `tx:push-length`: every pushed item one byte shorter and one byte longer. Counted per push like a bit
+  flip: accepted on a push that `claims.json` lists as malleable it is counted there, on another push it
+  fails the gate. `MalleablePush` gains `acceptedLengths` and `triedLengths`.
+- `tx:stack-depth`: one empty item under each input's stack.
+- `tx:push-swap`: two pushed items of the same length and different bytes change places, inside one
+  input (each item with the next of its length) and between two inputs at the same instruction index
+  (every pair of inputs in the two full runs, neighbours in the others). A bit flip gives a value that
+  is valid nowhere; this gives a value that is valid in another place. Accepted, it fails the gate
+  unless both pushes are listed as malleable.
+- `statement:nf-out-of-range`: an NF lane of 2^64 − 1, checked against the reference verifier first. An
+  encoder may refuse it (it is not a statement of the format); both entries encode it.
+- `chain:foreign-coin` (G-chain): one input spends a coin of the harness with the same value, token and
+  unlocking and a locking that accepts every push-only unlocking (`tamper.ts` `ANY_UNLOCKING`). Only for
+  a transaction with two or more inputs. If the harness coin itself does not accept, the run stops as
+  `infrastructure`. *Stricter than the text of RULES §6,* which named drop, add and swap; RULES now
+  names it.
+- Fixtures that fail on the new cases only: `chain-foreign-coin-accepted`,
+  `reject-push-length-unchecked`, `reject-pushes-can-be-swapped`. Toy scripts, as the others.
+- Measured on the baseline: 1,850 G-chain and 58,230 G-reject cases, all rejected (before: 1,750 and
+  49,258). Of the new ones: 100 foreign coins, 4,960 lengths, 480 depths, 3,372 swaps, 160 NF lanes.
+  The run takes about 20 s longer.
+- **Not possible: a case for the PoW checks.** Tried: a valid proof of the same statement under the
+  set with one PoW bit less at one site, which has the same layout. Measured with the reference
+  verifier only, under the entry's verifying key: for the batch site it fails at "batch PoW"; for the
+  query site it already fails at "commit PoW", the first PoW after the FRI separator. The domain
+  separators hold the PoW bit counts (`Fixed(<bits>)`, reference `pcsSeparator`, `friSeparator`), so
+  the transcript of such a proof is another transcript and a script without any PoW check rejects it
+  as well. SOUNDNESS-T8 §4 lists the FRI schedule as "not in the transcript"; for the PoW bit counts,
+  the query count and the final length that is not so at this pin. The family was not built.
+- **What would close the gap of 21.1** (not done; a decision for the maintainer). Vectors from the
+  pinned prover that one check alone rejects: a witness that does not satisfy the relation (rejected
+  by the constraint check only), a PoW witness that is not ground (by that PoW check only), a final
+  polynomial that is not the fold (by the comparison only). Every STARK library has the first kind as
+  a test. It needs a prover change in bch-zk-verifiers and new vectors, and it sits next to the rule
+  "no accepting inputs": such a vector is accepted by exactly the scripts that lack the check.
+
+**21.3 Sandbox, after the worker-thread change.** Each property again from the code, with the fixture
+that shows it. 52 sandbox tests pass (23 in each mode and 6 that belong to one mode).
+
+| property | what holds it | fixture or measurement |
+|---|---|---|
+| no network | network namespace (strict). Weak mode: guards only | `socket*`; the test with plain Node inside the same bubblewrap |
+| no child process | Node permission model; pid namespace behind it | `spawn`, `violation-long` |
+| no read outside the entry | Node permission model. Behind it the root holds only Node, `/usr`, the library directories and `/entry`; no `/proc`, no home directory | `read-outside`, `read-outside-at-load` |
+| no write | Node permission model; every bind is read-only | read from the code; DEVIATIONS §18.2 probed it |
+| nonce hidden from entry code | only the main thread reads standard input; the worker's data has no nonce | read from the code; `socket-hidden`, `socket-hidden-port` |
+| no forged protocol line | no nonce; a forged port message can only be the entry's own answer, once per request and in order | **`forged-line`** (new): lines with a guessed nonce on descriptor 1 are noise |
+| heap bounded without an abort | `resourceLimits` of the worker thread | `heap`; no core dump in any test run |
+| memory outside the heap bounded | the 100 ms poll, and now a kernel limit | `rss`; measured below |
+| time | 20 s to load, 20 s per call, 60 minutes for the run | `loop` |
+| output | 64 MB per line, and now per process | **`big-output`** (new) |
+| determinism | three encodings of every honest request, two processes | `counter`, `random`, `clock` |
+
+Changed here:
+- *A kernel limit on writable memory.* `prlimit --data` (RLIMIT_DATA) = the poll's limit + 2,048 MB,
+  next to `--core=1:1`. The poll alone lets a fast allocation overshoot: one thread filling 256 MB
+  buffers reached 2,641 MB against 2,560 MB before it was killed; four threads of the libuv pool
+  2,609 MB. Neither is large, but nothing bounded it. With the limit an allocation fails whatever its
+  speed. The margin is 2,048 MB because the process has about 1.2 GB of such mappings before entry
+  code allocates (with 1,024 MB the limit came before the poll, at 2,379 MB resident). Linux with
+  `prlimit` only.
+- *No user namespace inside the sandbox* (`bwrap --unshare-user --disable-userns`, tried once per
+  process; an older bubblewrap runs without it). Measured: without the flag `unshare -U` works inside
+  the sandbox, with it it fails. With no seccomp filter this is the cheapest cut of the kernel surface
+  that code which got past the JavaScript engine could reach.
+- *All output of one process* is limited to 64 MB + 2 MB per request. Before, only one line was, and
+  80 answers of 60 MB each would have been held by the scorer.
+- **The limit-free VM had no limit at all, outside the sandbox.** The entry's scripts are evaluated
+  inside the scorer on tampered inputs. A script whose loop count or item size comes from a pushed
+  value could run without end, or double a stack item until memory is gone: measured on a coin of the
+  harness, a 64 MB item in 79 ms with nothing to stop the next doubling. `run.ts` `freeVm` now has
+  limits of 100 times the regime's (op-cost 80,000 per byte, 50 hash iterations per byte, items of
+  1,000,000 B, stack depth 100,000). Before, it also kept the consensus hash limit unlifted, so a
+  tamper could be "rejected" by a limit, which RULES §6 says does not count. Now an evaluation that
+  reaches any of these limits is `stopped`: a finding at G-reject or G-chain, not a rejection. Fixture
+  `reject-only-a-limit-stops-it`. No case of either entry is stopped.
+
+*Residual risk for a maintainer who scores a stranger's entry.* (1) The JavaScript engine is the only
+barrier in front of the kernel: there is no seccomp filter, and Node's documentation says its
+permission model is not a boundary against hostile code. bubblewrap then leaves the entry's code a
+read-only view of `/usr` and no network, but every system call. (2) The scorer itself is not confined:
+it parses the encoder's answers and runs the entry's scripts in libauth with up to 8 threads and no
+memory limit of its own (RULES §5's 16 GB is not enforced); the VM limit above bounds one evaluation,
+not the run. (3) An entry can use the full 60 minutes and all 8 threads. (4) The encoder can read the
+kernel release, total memory and uptime, and put 2,000 characters into a public `fail.json`.
+**Advice: yes, PR triage belongs in a disposable VM or a CI runner without secrets,** with the strict
+sandbox inside it. The sandbox is a second barrier, not the first.
+
+**21.4 Declared sets.** Can a declared set reach the board with a figure the argument does not cover?
+- *The calculator is the research calculator on the whole range.* `stark/calc/crosscheck.py` on the vk
+  of eleven sets made by the pinned prover: no difference in any round for m = 3 … 24.
+
+| set | λ_IOP | binding | fold schedule |
+|---|--:|---|---|
+| `Z128+cap=5` (baseline) | 128.06 | fold1 | [3] |
+| `Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28` (candidate) | 128.52 | query | [3] |
+| `Z128+cap=0+lb=8+q=30+qpow=28+cpow=28+bpow=28` | 144.70 | batch | [3] |
+| `Z128+cap=8+lb=12+lf=3+arity=1+q=18+qpow=28+cpow=28+bpow=28` | 133.52 | query | eight folds of 2 |
+| `Z128+cap=3+lb=10+lf=9+arity=4+q=22+qpow=28+cpow=28+bpow=28` | 136.08 | query | [2], below the maximum arity |
+| `Z128+cap=0+lb=11+lf=6+q=19+qpow=28+cpow=20+bpow=28` | 131.02 | query | [3, 2] |
+| `Z128+cap=0+lf=9+arity=2+cpow=6` | 129.23 | query | [2] |
+| `Z128+cap=0+lf=4+arity=4+cpow=6` | 129.61 | query | [4, 3] |
+| `Z128+cap=0+lf=5+arity=2` | 127.92 | query | below the floor: G-security |
+| `Z128+cap=0+lb=12+lf=3+arity=4+q=64+qpow=0+cpow=0+bpow=0` | 110.39 | batch | below the floor |
+| `Z128+cap=0+q=1` | 28.47 | query | below the floor |
+
+- *Nothing else can be declared.* A name with `zk`, `rc`, `salt`, `oodpow` or `lpow` (keys the prover
+  knows), a value outside its range, another family, or a spelling that is not canonical is refused at
+  the entry (tried: 12 names). The digest is 32 B in the prover and the calculator refuses less; the
+  PoW cap of 28 is in the key ranges and again in the calculator; `checkDeclaredParams` requires a
+  zero-knowledge vk and the calculator checks the hiding budget, the random codewords and the salt.
+- *Finding: the range of fold shapes was described wrongly.* RULES §2.3 and `benchmark.json` said the
+  range is what the layout-a′ generator was run on. The exp-params record shows runs of one shape (one
+  arity-8 fold, final 2^8, at three rates) and one arity-16 run whose valid proofs did not fit the
+  op-cost budget; the other shapes are rows of its calculator table. Both texts now say so. The figure
+  itself is covered: SOUNDNESS-T8 §5 Lemma 4 is stated for any arity, and the schedule always ends at
+  the final height. The calculator reports `fullArity: false` for three sets above and does not refuse
+  them; the generator asserts a full-arity grid, so an entrant on such a set needs a script of its own.
+- *Finding: the PoW bits are counted and not tested.* 21.2. In the candidate's set the query round is
+  105.52 bits without its PoW and the batch round 105.83.
+- A written argument exists for two sets: SOUNDNESS-T8 (Z128) and the candidate's addendum. Any other
+  declared set reaches the board as a candidate with "calculated, not proved" and the declared-set
+  warning, and no argument until its entry brings one.
+
+**21.5 Measurement.**
+- *Recount.* A separate script (Python, its own serializer for transactions, outputs and token
+  prefixes) on the encoder's unlockings of all 40 statements of each entry: 100,340 B and 83,932 B,
+  both at public/03; all 80 run totals, transaction sizes and funding sizes equal the `score.json`.
+- *Twice.* The full scorer twice on the baseline at one commit (`29509fe`, with the new families,
+  302 s and 338 s on 6 threads): the two `score.json` files are byte-identical.
+- *Against the earlier files.* At `59b49b6`, before any change of this review: the baseline's
+  `score.json` equals the committed one except `harnessCommit` (282 s).
+
+**21.6 The maintainer's decision on unreviewed rows.** RULES §8 and §11 still called it open; §8 now
+states the decision. The export gives every listed row `candidate` (true when it is not reviewed); the
+record is the first row that is ranked, reviewed and not a candidate, or null. Tested with rows of all
+four statuses. The stale-row message no longer says "run pnpm stark:score again" when the line names
+another command (§20.3).
+
+**21.7 Not changed.**
+1. *The gap of 21.1.* The board orders candidates by a score that drops when the algebra is removed.
+   Decision 1 keeps such a row away from the record; it does not keep it off the top of the list.
+2. *No CI* (task 16): "a PR touches only its own directory" and "no score.json in a PR" are checked by
+   hand, and scoring is not in a VM.
+3. *A row of a declared set needs that set in the exporting machine's cache* (§20.3).
+4. *The candidate's exporter* cannot run against this branch (§20.2); it is in the other repository.
+5. *The candidate has no line in `STARK_REVIEW_STATUS`*, so its row shows no reason text.
+6. *§18.1 says 18 sandbox fixtures;* there are 23 now. Left as the record of that review.
+7. *BCHN agreement* (task 15), the promotion run and the op-cost bound of the baseline: as in RULES §11.
 

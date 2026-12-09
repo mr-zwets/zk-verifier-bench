@@ -30,7 +30,7 @@ import { Worker } from 'node:worker_threads';
 import { decodeAuthenticationInstructions, authenticationInstructionIsMalformed, encodeAuthenticationInstruction, encodeDataPush, sha256, type Output } from '@bitauth/libauth';
 import type { LoadedEntry } from './entry.js';
 import { loadReference, type Reference, type ReferenceConfig } from './reference.js';
-import { assembleRun, buildRun, carryStatementToken, freeVm, outputFromJson, planSpec, type BuiltRun, type RunSpec, type Vm } from './run.js';
+import { assembleRun, buildRun, carryStatementToken, FREE_VM_FACTOR, freeVm, isResourceLimitError, outputFromJson, planSpec, type BuiltRun, type RunSpec, type Vm } from './run.js';
 import { runEncoder, type EncodeOutcome, type SandboxOptions } from './sandbox.js';
 import {
   bytesToHex, candidate, hexToBytes, infrastructure, StarkFailure,
@@ -103,6 +103,7 @@ export type TamperCase =
 export type Outcome =
   | 'rejected'           // an input evaluated false: what every tamper must do
   | 'accepted'           // every input of every transaction evaluated true
+  | 'stopped'            // an input's evaluation reached a limit of the limit-free VM: no check rejected it
   | 'refused'            // encoder rule: encode() threw, or its answer does not fit the plan
   | 'same-bytes'         // encoder rule: the answer is the one of an honest run, so the changed field is ignored
   | 'not-shape-valid'    // a proof for another set that the encoder refused: allowed (RULES §6, "malformed by length")
@@ -416,7 +417,7 @@ export const pushesOfSwap = (id: string): { tx: number; input: number; push: num
 // judging one case
 // ---------------------------------------------------------------------------------------------
 
-export type Judgement = { outcome: 'rejected'; tx: number; input: number; error: string; partial: number[] } | { outcome: 'accepted'; partial: number[] };
+export type Judgement = { outcome: 'rejected' | 'stopped'; tx: number; input: number; error: string; partial: number[] } | { outcome: 'accepted'; partial: number[] };
 /**
  * Is a tampered run rejected at or before its verdict transaction (RULES §6)? Transactions in order,
  * every input on the limit-free VM, until one evaluates false.
@@ -427,6 +428,10 @@ export type Judgement = { outcome: 'rejected'; tx: number; input: number; error:
  * outpoint changed are evaluated first: any false input rejects the transaction, so the order changes
  * the cost and not the verdict. "Accepted" is only said after every input of every changed transaction
  * evaluated true.
+ *
+ * `stopped`: the false input did not fail a check; its evaluation reached a limit of the limit-free VM
+ * (run.ts `FREE_VM_LIMITS`). RULES §6 counts a rejection only when it is a failed check, so this is
+ * reported apart and the gates make a finding of it.
  */
 export function judge(vm: Vm, honest: BuiltRun | null, tampered: BuiltRun): Judgement {
   const partial: number[] = [];
@@ -442,7 +447,7 @@ export function judge(vm: Vm, honest: BuiltRun | null, tampered: BuiltRun): Judg
     for (const i of [...all.filter(changed), ...all.filter((i) => !changed(i))]) {
       const state = vm.evaluate({ inputIndex: i, sourceOutputs: t.sourceOutputs, transaction: t.transaction });
       const ok = vm.stateSuccess(state);
-      if (ok !== true) return { outcome: 'rejected', tx: t.index, input: i, error: ok, partial };
+      if (ok !== true) return { outcome: isResourceLimitError(ok) ? 'stopped' : 'rejected', tx: t.index, input: i, error: ok, partial };
     }
     partial.push(t.index);
   }
@@ -564,9 +569,9 @@ export function createProcessor(ctx: ProcessorContext): (cases: TamperCase[]) =>
     const timed = <T>(key: 'vmMs' | 'referenceMs', f: () => T): T => { const t0 = performance.now(); try { return f(); } finally { timing[key] += performance.now() - t0; } };
     const judged = (c: TamperCase, base: BuiltRun | null, tampered: BuiltRun): CaseResult => {
       const j = timed('vmMs', () => judge(vm, base, tampered));
-      return j.outcome === 'rejected'
-        ? { id: c.id, family: c.family, outcome: 'rejected', tx: j.tx, input: j.input, error: j.error, ...(j.partial.length ? { partial: j.partial } : {}) }
-        : { id: c.id, family: c.family, outcome: 'accepted' };
+      return j.outcome === 'accepted'
+        ? { id: c.id, family: c.family, outcome: 'accepted' }
+        : { id: c.id, family: c.family, outcome: j.outcome, tx: j.tx, input: j.input, error: j.error, ...(j.partial.length ? { partial: j.partial } : {}) };
     };
 
     // ---- cases that go through the encoder: one sandbox process for all of them ----
@@ -634,7 +639,7 @@ export function createProcessor(ctx: ProcessorContext): (cases: TamperCase[]) =>
         const r = judged(c, honest[c.run]!, tampered);
         // the harness's own coin must accept its input, or the case would say nothing about the entry
         for (const e of c.edits) {
-          if (e.op === 'foreignCoin' && r.outcome === 'rejected' && r.tx === e.tx && r.input === e.input) throw infrastructure('chain', `tamper ${c.id}: the harness coin did not accept the unlocking of transaction ${e.tx} input ${e.input} (${r.error})`);
+          if (e.op === 'foreignCoin' && (r.outcome === 'rejected' || r.outcome === 'stopped') && r.tx === e.tx && r.input === e.input) throw infrastructure('chain', `tamper ${c.id}: the harness coin did not accept the unlocking of transaction ${e.tx} input ${e.input} (${r.error})`);
         }
         results.push(r);
       }
@@ -755,6 +760,8 @@ export interface FamilyCount {
   sameBytes: number;
   /** not tampers: an edit that changed nothing, a transaction that cannot be built, another set's proof the encoder refused */
   skipped: number;
+  /** only when there are any: cases whose evaluation the limit-free VM stopped at one of its limits. Each is a finding. */
+  stopped?: number;
 }
 export interface MalleablePush {
   tx: number;
@@ -799,6 +806,9 @@ export interface RejectReport {
 }
 
 const MAX_FINDINGS = 50;
+/** The finding for a case the limit-free VM stopped at one of its limits. */
+export const stoppedDetail = (r: CaseResult): string =>
+  `${r.family === 'honest' ? 'the unchanged run' : `tamper ${r.id}`} is not rejected by a check: transaction ${r.tx} input ${r.input} reached a limit of the limit-free VM (${FREE_VM_FACTOR} times the regime's) and was stopped (${r.error}). A rejection counts only when a check fails (RULES §6)`;
 export const countFamilies = (results: Iterable<CaseResult>): Record<string, FamilyCount> => {
   const out: Record<string, FamilyCount> = {};
   for (const r of results) {
@@ -808,6 +818,7 @@ export const countFamilies = (results: Iterable<CaseResult>): Record<string, Fam
     else if (r.outcome === 'accepted') f.accepted += 1;
     else if (r.outcome === 'refused') f.refused += 1;
     else if (r.outcome === 'same-bytes') f.sameBytes += 1;
+    else if (r.outcome === 'stopped') f.stopped = (f.stopped ?? 0) + 1;
     else f.skipped += 1;
   }
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)));
@@ -879,6 +890,8 @@ export async function gateReject(entry: LoadedEntry, benchmark: Benchmark, runs:
 
   const listed = (p: { tx: number; input: number; push: number }) => pushes.get(`${p.tx}.${p.input}.${p.push}`)?.declared === true;
   for (const r of results) {
+    // stopped at a limit of the limit-free VM: no check of the script rejected it (RULES §6), whatever the family
+    if (r.outcome === 'stopped') { find(r.id, stoppedDetail(r), { ...(r.tx !== undefined ? { tx: r.tx } : {}), ...(r.input !== undefined ? { input: r.input } : {}) }); continue; }
     // a bit flip or a length change of one pushed item belongs to that push (RULES §6, malleable pushes)
     const push = r.family === 'tx:push-bit-flip' || r.family === 'tx:push-length' ? pushOfCase(r.id) : null;
     // two items exchanged: accepted is a finding unless claims.json lists both as malleable

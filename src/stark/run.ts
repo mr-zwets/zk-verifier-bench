@@ -16,11 +16,11 @@
 // The runner measures and reports. It refuses a run only when the plan and the encoder's answer do
 // not fit together (gate `plan`). Limits and verdicts are left to the gates (task 7).
 import {
-  authenticationInstructionIsMalformed, decodeAuthenticationInstructions, encodeAuthenticationInstruction, encodeTransaction,
-  encodeTransactionOutput, hash256, hashTransactionUiOrder, sha256,
+  authenticationInstructionIsMalformed, createInstructionSetBch2026, createVirtualMachine, decodeAuthenticationInstructions, encodeAuthenticationInstruction, encodeTransaction,
+  encodeTransactionOutput, hash256, hashTransactionUiOrder, ripemd160, secp256k1, sha1, sha256,
   type Output, type TransactionCommon,
 } from '@bitauth/libauth';
-import { createLoosenedVm, createRealVm, createRealVmTxv5, createStandardVm, createStandardVmTxv5, lockingEnvelope, type LockingEnvelope } from '../harness/vm.js';
+import { createRealVm, createRealVmTxv5, createStandardVm, createStandardVmTxv5, lockingEnvelope, loosenedConsensusBch2026, type LockingEnvelope } from '../harness/vm.js';
 import type { LoadedEntry } from './entry.js';
 import {
   bytesToHex, candidate, hashIterationLimit, hexToBytes, infrastructure, opCostBudget,
@@ -305,15 +305,55 @@ export function regimeVms(profile: VmProfile): { standard: Vm; consensus: Vm } {
   return v;
 }
 
+/** How far above the limits of BCH 2026 the limit-free VM lets one evaluation go before the harness stops it. */
+export const FREE_VM_FACTOR = 100;
+/**
+ * The limits of the limit-free VM: `FREE_VM_FACTOR` times those of BCH 2026 relay policy. Bytecode
+ * length and operation count stay lifted (the bytecode is the transaction's own).
+ *
+ * Why there are any. The scripts are the entry's, and this VM runs them inside the scorer, outside the
+ * encoder sandbox, on tampered inputs. With every ceiling lifted, a script whose loop count or item
+ * size comes from a pushed value could run without end, or double a stack item until the machine is
+ * out of memory (measured on a coin of the harness: a 64 MB item in 79 ms, and nothing to stop the
+ * next doubling). The op-cost counts every instruction and every pushed byte, so this budget bounds
+ * the time and the memory of one evaluation.
+ */
+export const FREE_VM_LIMITS = {
+  operationCostBudgetPerByte: 800 * FREE_VM_FACTOR,
+  hashDigestIterationsPerByteNonstandard: 0.5 * FREE_VM_FACTOR,
+  maximumStackItemLength: 10_000 * FREE_VM_FACTOR,
+  maximumVmNumberByteLength: 10_000 * FREE_VM_FACTOR,
+  maximumStackDepth: 1000 * FREE_VM_FACTOR,
+  maximumControlStackDepth: 100 * FREE_VM_FACTOR,
+  maximumMemorySlots: 1000 * FREE_VM_FACTOR,
+} as const;
+// the messages libauth gives when one of the limits above (or its loop limit) stops an evaluation
+const LIMIT_ERRORS = [
+  'Program attempted an operation that would exceed the operation cost density limit.',
+  'Program attempted a hashing operation that would exceed the hashing density limit.',
+  'Program attempted to push a stack item that exceeded the maximum stack item length.',
+  'Program attempted an OP_BIN2NUM operation on a byte sequence that cannot be encoded within the maximum VM Number length.',
+  'Program exceeded the maximum stack depth.',
+  'Program exceeded the maximum control stack depth.',
+  'Program attempted to use an excessive number of memory slots',
+  'Program attempted an OP_UNTIL operation that would exceed the limit of repeated bytes.',
+];
+/**
+ * Did the limit-free VM stop this evaluation at one of its own limits? Then no check of the script
+ * rejected the input: by RULES §6 that is not a rejection, and the gates report it as a finding.
+ */
+export const isResourceLimitError = (error: string): boolean => LIMIT_ERRORS.some((m) => error.startsWith(m));
+
 let free: Vm | undefined;
 /**
- * The limit-free consensus VM (src/harness/vm.ts `createLoosenedVm`): the BCH 2026 instruction set in
- * consensus mode with every resource ceiling lifted (bytecode and stack item length, op-cost, hash
- * iterations, stack depth). A script that fails here fails a check, not a limit: RULES §6 counts a
- * rejection only on this VM. Both regimes run the same instruction set, so one VM serves both.
+ * The limit-free consensus VM: the BCH 2026 instruction set in consensus mode, with the resource
+ * limits at `FREE_VM_FACTOR` times the regime's (`FREE_VM_LIMITS`), far above anything an accepted
+ * run uses. A script that fails here fails a check, not a limit: RULES §6 counts a rejection only on
+ * this VM, and an evaluation that reaches one of these limits is not counted as one
+ * (`isResourceLimitError`). Both regimes run the same instruction set, so one VM serves both.
  */
 export function freeVm(): Vm {
-  return (free ??= createLoosenedVm() as Vm);
+  return (free ??= createVirtualMachine(createInstructionSetBch2026(false, { consensus: { ...loosenedConsensusBch2026, ...FREE_VM_LIMITS }, ripemd160, secp256k1, sha1, sha256 })) as Vm);
 }
 
 /** Bytes of all-zero data pushes of an unlocking, push opcodes included: the harness's existing

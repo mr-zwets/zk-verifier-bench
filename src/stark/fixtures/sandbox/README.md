@@ -1,7 +1,9 @@
 # Encoder sandbox fixtures
 
 Each folder holds an `encode.mjs` that `src/stark/sandbox.test.ts` runs in the sandbox. `ok` is a
-well-behaved encoder. Every other one breaks one rule and must fail as `candidate`:
+well-behaved encoder. `forged-line` writes lines that look like the harness's protocol to standard
+output (it has no nonce, so they are noise) and must get the answer it returned, nothing else. Every
+other one breaks one rule and must fail as `candidate`:
 
 | folder | what it does |
 |---|---|

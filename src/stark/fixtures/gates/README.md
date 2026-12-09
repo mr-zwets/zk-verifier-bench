@@ -39,6 +39,7 @@ toy scripts, not verifiers, and the tampers are the harness's ordinary blind edi
 | `reject-proof-tail-unchecked` | G-reject | the script checks a hash of the proof up to `input.random.siblings` only: a later change is accepted by Script |
 | `reject-push-length-unchecked` | G-reject | the baked script takes the first 32 bytes of its item and drops the rest: the item one byte longer is accepted |
 | `reject-pushes-can-be-swapped` | G-reject | two 32-byte items of which the script checks only the XOR: exchanged, they are accepted |
+| `reject-only-a-limit-stops-it` | G-reject | one pushed number that must be 1, or the script loops without end: a changed number is stopped by the limit-free VM's own limit, which is not a rejection by a check |
 | `reject-encoder-refuses` | G-reject | the encoder throws for a proof it does not know |
 | `reject-encoder-ignores-field` | G-reject | the encoder drops the query PoW witness |
 | `reject-undeclared-push` | G-reject | a push the script drops unread, not listed in `claims.json` |

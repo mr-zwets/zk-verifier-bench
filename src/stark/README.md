@@ -36,7 +36,7 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `fixtures/layout-a/` | 6 | S7 vectors: three statements, five more for the tree of vector 0, the set's verifying-key data. Statements for the gate fixtures; not of tree T0 |
 | `fixtures/layout-a-s7/` | 6 | the baseline's code for the ROOT of S7 statements 0 to 2 and `grade-a.json`'s per-input figures: the exact op-cost test in `run.test.ts` |
 | `fixtures/layout-a-2tx/` | 12 | layout a′ in two transactions for T0, exported by the verifier repo: the chained-transaction test |
-| `fixtures/gates/` | 7, 8 | twenty-eight small entries, each failing at one gate or passing (`EXPECTED.json`) |
+| `fixtures/gates/` | 7, 8 | twenty-nine small entries, each failing at one gate or passing (`EXPECTED.json`) |
 | `full/` | 11, 12 | `pnpm test:stark:full`: the full scoring run on the baseline against the committed `score.json` |
 
 The baseline entry is `stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5`
@@ -82,7 +82,9 @@ That is the full sweep on two runs of the baseline and the light one on two more
 sweep: a few seconds.
 
 How a tamper is judged: on the limit-free consensus VM, input by input, transaction by transaction.
-One false input rejects it. A tamper is accepted only after every input of every changed transaction
+One false input rejects it. That VM has limits 100 times the regime's (`run.ts` `FREE_VM_LIMITS`), so
+that a script of an entry cannot run without end or fill the memory inside the scorer; an evaluation
+that reaches one is `stopped`, which is a finding and not a rejection. A tamper is accepted only after every input of every changed transaction
 evaluated true. No case is built to be accepted: each is a fixed, blind edit of an honest run.
 Which check of the baseline's owner table each tamper family depends on, and which checks no family
 reaches, is in `stark/DEVIATIONS.md` §21.1.

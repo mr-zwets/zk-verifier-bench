@@ -37,7 +37,7 @@ const out0 = vectors[0].outputs[0];
 if (vectors.some((v) => JSON.stringify(v.outputs) !== JSON.stringify(vectors[0].outputs) || v.outputs.length !== 1 || v.outputs[0].token)) throw new Error('the baked fixtures need two vectors with the same single plain output');
 
 // ---- opcodes ----
-const OP = {_0: '00', _1: '51', _2: '52', NOP: '61', VERIFY: '69', DROP: '75', DUP: '76', SWAP: '7c', TWO_DROP: '6d', SPLIT: '7f', XOR: '86', EQUAL: '87', EQUALVERIFY: '88', MUL: '95',
+const OP = {_0: '00', _1: '51', _2: '52', NOP: '61', NOTIF: '64', BEGIN: '65', UNTIL: '66', ENDIF: '68', VERIFY: '69', DROP: '75', DUP: '76', SWAP: '7c', TWO_DROP: '6d', SPLIT: '7f', XOR: '86', EQUAL: '87', EQUALVERIFY: '88', MUL: '95',
   BOOLOR: '9b', NUMEQUAL: '9c', NUMEQUALVERIFY: '9d', SHA256: 'a8', HASH160: 'a9', INPUTINDEX: 'c0', TXINPUTCOUNT: 'c3', TXOUTPUTCOUNT: 'c4', OUTPUTVALUE: 'cc', OUTPUTBYTECODE: 'cd', OUTPUTTOKENCATEGORY: 'd1'};
 
 // ---- encoders (each entry's encode.mjs is one of these, written out in full) ----
@@ -98,6 +98,13 @@ ${PUSH}const u64 = (x) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt
 export function encode({proof, publicValues}) {
   const h = createHash('sha256').update(Buffer.from(proof)).update(Buffer.concat(publicValues.map(u64))).digest();
   return {txs: [{unlockings: [Buffer.concat([push(h), push(createHash('sha256').update(h).digest())])]}]};
+}\n`;
+/** the proof hash H, then a push of the number 1: the script loops without end unless that number is 1 */
+const countEncoder = `${HEAD}import {createHash} from 'node:crypto';
+${PUSH}const u64 = (x) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt.asUintN(64, x)); return b; };
+export function encode({proof, publicValues}) {
+  const h = createHash('sha256').update(Buffer.from(proof)).update(Buffer.concat(publicValues.map(u64))).digest();
+  return {txs: [{unlockings: [Buffer.concat([push(h), push(Buffer.from([1]))])]}]};
 }\n`;
 /** one input whose unlocking is an 8-byte digest of the proof that the script drops: it differs between runs */
 const digestEncoder = `${HEAD}import {createHash} from 'node:crypto';
@@ -204,6 +211,8 @@ const ENTRIES = [
     code: {B: bakedScript(plainHashes, false, true, [push([32]), OP.SPLIT, OP.DROP])}, funding: [fund('B', 1_000_000)], txs: one(1), encode: bakedEncoder({})},
   {id: 'reject-pushes-can-be-swapped', gate: 'reject', match: 'tamper r\\d+/swap/\\S+ is accepted by every transaction', why: 'The encoder pushes the proof hash H and SHA-256(H); the script checks only their XOR, so every bit flip and length change is rejected and the two items exchanged are accepted.',
     code: {B: bakedScript(xorHashes, false, true, [OP.XOR])}, funding: [fund('B', 1_000_000)], txs: one(1), encode: xorEncoder},
+  {id: 'reject-only-a-limit-stops-it', gate: 'reject', match: 'is not rejected by a check: transaction 0 input 0 reached a limit of the limit-free VM', why: 'The baked script with one more pushed number: unless it is 1 the script loops without end. A changed number is stopped by the limit-free VM at 100 times the regime\'s op-cost, not rejected by a check.',
+    code: {B: bakedScript(plainHashes, false, true, [OP.DUP, OP._1, OP.NUMEQUAL, OP.NOTIF, OP.BEGIN, OP._0, OP.UNTIL, OP.ENDIF, OP.DROP])}, funding: [fund('B', 1_000_000)], txs: one(1), encode: countEncoder},
   // G-reject, and the entries that pass
   {id: 'baked-ok', gate: null, match: null, why: 'Passes every gate built so far. The script holds the hashes of two proofs, so only the fresh statements (task 9) can fail it.',
     code: {B: bakedScript(plainHashes, false)}, funding: [fund('B', 1_000_000)], txs: one(1), encode: bakedEncoder({})},

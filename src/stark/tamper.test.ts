@@ -15,7 +15,7 @@ import { loadEntry, type LoadedEntry } from './entry.js';
 import type { ChainReport } from './gates.js';
 import { evaluateEntry, type PipelineResult } from './pipeline.js';
 import { loadReference } from './reference.js';
-import { assembleRun, buildRun, freeVm } from './run.js';
+import { assembleRun, buildRun, FREE_VM_LIMITS, freeVm, isResourceLimitError, regimeVms } from './run.js';
 import { encodeChecked, expectEncodings } from './sandbox.js';
 import {
   ANY_UNLOCKING, decodePushes, editSpec, flipPositions, FORMATS, honestRun, judge, outputCases, proofCases, pushCases, pushesOfSwap, pushOfCase, runCases, shapeCases, statementCases, swapCases, TAMPER_CATEGORY,
@@ -313,6 +313,58 @@ test('edits: an item under the stack, and a coin of the harness in the place of 
   assert.notDeepEqual(foreignCoin.transaction.inputs[1]!.outpointTransactionHash, honest[0]!.txs[0]!.transaction.inputs[1]!.outpointTransactionHash);
   assert.equal(foreignCoin.sources[1]!.code, '(harness)');
   assert.throws(() => editSpec(honest, 0, [{ op: 'foreignCoin', tx: 0, input: 2 }]), RangeError);
+});
+
+test('the limit-free VM stops an evaluation at 100 times the regime\'s limits, and that is not a rejection', async () => {
+  const vm = freeVm();
+  const { entry, runs } = tiny();
+  const base = buildRun(entry, b, runs[0]!.request.outputs, runs[0]!.encoded).spec;
+  const coin = (locking: string, unlocking = '') => assembleRun({ ...base, txs: [{ verdict: true, outputs: base.txs[0]!.outputs, inputs: [{ source: { kind: 'extra' as const, outpointIndex: 1, output: { lockingBytecode: hexToBytes(locking), valueSatoshis: 5000n } }, unlocking: hexToBytes(unlocking) }] }] });
+  const outcome = (locking: string, unlocking = '') => { const j = judge(vm, null, coin(locking, unlocking)); return [j.outcome, j.outcome === 'accepted' ? '' : j.error] as const; };
+  // OP_1 <n> OP_BEGIN OP_SWAP OP_DUP OP_CAT OP_SWAP OP_1SUB OP_DUP OP_NOT OP_UNTIL OP_DROP OP_SIZE OP_NIP: an item of 2^n bytes
+  const doubling = (n: number) => '51' + '01' + n.toString(16).padStart(2, '0') + '657c767e7c8c7691667582' + '77';
+  assert.equal(outcome(doubling(17))[0], 'accepted');   // 131,072 bytes: over the regime's 10,000, within the limit-free VM's
+  // 2^24 bytes is over the 1,000,000 of one item; the same script is far over its op-cost on the regime's VM
+  const big = outcome(doubling(24));
+  assert.equal(big[0], 'stopped');
+  assert.match(big[1], /^Program attempted to push a stack item that exceeded the maximum stack item length\./);
+  assert.equal(FREE_VM_LIMITS.maximumStackItemLength, 1_000_000);
+  // OP_BEGIN OP_0 OP_UNTIL: a loop without end stops at the op-cost budget, (41 + 0) x 80,000
+  const loop = outcome('650066' + '51');
+  assert.equal(loop[0], 'stopped');
+  assert.match(loop[1], /operation cost density limit\. Maximum operation cost: 3280000 /);
+  // hashing: 2,000 SHA-256 calls pass (100 times the relay limit of 20), 2,100 do not
+  assert.equal(outcome('51' + 'a8'.repeat(2000))[0], 'accepted');
+  const hashing = outcome('51' + 'a8'.repeat(2100));
+  assert.equal(hashing[0], 'stopped');
+  assert.match(hashing[1], /hashing density limit/);
+  // a failed check is a rejection, as before: OP_0; a failed OP_VERIFY; a number that is not minimal
+  for (const failing of ['00', '0069' + '51', '020100' + '8c']) {
+    const [o, error] = outcome(failing);
+    assert.equal(o, 'rejected', failing);
+    assert.equal(isResourceLimitError(error), false, error);
+  }
+  // an accepted run is far below every limit: the baked fixture, on the limit-free and on the regime's VM
+  const baked = loadEntry(F('gates/baked-ok'), b, { requireBoardDir: false });
+  const answers = expectEncodings((await encodeChecked(baked.dir, statements.map(requestOf), sandbox)).outcomes);
+  const honest = buildRun(baked, b, statements[0]!.outputs, answers[0]!);
+  assert.equal(judge(vm, null, honest).outcome, 'accepted');
+  const t = honest.txs[0]!;
+  assert.equal(regimeVms('bch-2026').consensus.stateSuccess(regimeVms('bch-2026').consensus.evaluate({ inputIndex: 0, sourceOutputs: t.sourceOutputs, transaction: t.transaction })), true);
+});
+
+test('a tamper that only a limit stops is a finding of its own, not a rejection and not a malleable push', async () => {
+  const rep = rejectReport(await fixtureRun('reject-only-a-limit-stops-it'));
+  // the pushed number 1 (push 1), two runs. Changed to 9 or to -1 (two of the three bit flips) and to
+  // nothing (one byte shorter) the script loops until the limit-free VM stops it. Changed to 00 or to
+  // 0100 it is not a minimal number: a check rejects it.
+  assert.deepEqual(rep.byFamily['tx:push-bit-flip'], { cases: 12, rejected: 8, accepted: 0, refused: 0, sameBytes: 0, skipped: 0, stopped: 4 });
+  assert.deepEqual(rep.byFamily['tx:push-length'], { cases: 8, rejected: 6, accepted: 0, refused: 0, sameBytes: 0, skipped: 0, stopped: 2 });
+  assert.deepEqual(rep.malleablePushes, []);
+  assert.equal(rep.findings.length, 6);
+  for (const f of rep.findings) assert.match(f.detail, /^tamper r\d\/(flip|shape)\/t0\.i0\.p1\/\S+ is not rejected by a check: transaction 0 input 0 reached a limit of the limit-free VM \(100 times the regime's\) and was stopped \(Program attempted an operation that would exceed the operation cost density limit/);
+  // every other family is rejected by a check and has no `stopped` count
+  for (const [f, c] of Object.entries(rep.byFamily)) if (f !== 'honest' && !/push-(bit-flip|length)/.test(f)) assert.deepEqual([c.rejected + c.skipped, c.stopped], [c.cases, undefined], f);
 });
 
 test('a script that does not check the size of an item, and one that does not bind two items to their places', async () => {

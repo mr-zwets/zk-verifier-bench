@@ -232,6 +232,16 @@
    ]
   },
   {
+   "id": "reject-only-a-limit-stops-it",
+   "gate": "reject",
+   "match": "is not rejected by a check: transaction 0 input 0 reached a limit of the limit-free VM",
+   "why": "The baked script with one more pushed number: unless it is 1 the script loops without end. A changed number is stopped by the limit-free VM at 100 times the regime's op-cost, not rejected by a check.",
+   "vectors": [
+    "m1-s7-0-Z128_cap5",
+    "m1-x0-seed2-Z128_cap5"
+   ]
+  },
+  {
    "id": "baked-ok",
    "gate": null,
    "match": null,

@@ -195,7 +195,9 @@ standard VM and consensus VM, and whole-transaction verification passes.
 - Tampers accepted by an earlier transaction are listed as "partial-check transactions" for review.
 
 **G-reject.** The harness generates the tampers. The entry supplies none. A rejection counts only on
-the limit-free consensus VM, so it is a failed check and not an exceeded limit.
+the limit-free consensus VM, so it is a failed check and not an exceeded limit. That VM stops an
+evaluation at 100 times the regime's limits (op-cost, hash iterations, item length, stack depth); a
+tamper that is only stopped there was not rejected by a check and fails the gate (G-chain too).
 - *Proof level:* one value-changing mutation per p3b-v1 field instance (every opened value, salt,
   sibling, cap digest, final-polynomial coefficient and PoW witness, for every query). Lane mutations
   change the residue mod p. Full sweep on two runs; first and last unit of every section on the rest.

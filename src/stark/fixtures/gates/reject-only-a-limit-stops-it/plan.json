@@ -1,0 +1,31 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "reject-only-a-limit-stops-it",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "B",
+   "file": "code/B.hex",
+   "sha256": "1b81bfeb6989acdc5b7fe01ef9e51dc04cacd0877e766e455089ee174c5ba7eb"
+  }
+ ],
+ "funding": [
+  {
+   "code": "B",
+   "wrap": "p2s",
+   "valueSats": "1000000"
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

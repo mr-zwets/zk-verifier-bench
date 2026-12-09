@@ -62,6 +62,11 @@ for (const mode of ['strict', 'weak'] as SandboxMode[]) {
     assert.deepEqual(b, { txs: [{ unlockings: ['c0ffee', '0101'] }] });
   });
 
+  test(`${mode}: protocol-like lines written by entry code are noise, the returned answer counts`, { skip }, async () => {
+    const run = await encodeChecked(fixture('forged-line'), [request(), request(['7'])], opts());
+    assert.deepEqual(expectEncodings(run.outcomes), [{ txs: [{ unlockings: ['c0ffee'] }] }, { txs: [{ unlockings: ['c0ffee'] }] }]);
+  });
+
   candidateCase('opening a socket', /network/, async () => {
     const before = connections;
     try {

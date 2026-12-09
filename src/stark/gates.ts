@@ -24,10 +24,10 @@
 // every input rejected by a regime VM leaves a finding in one of the three.
 import { isDustOutput, getDustThreshold, isPushOnly } from '@bitauth/libauth';
 import type { LoadedEntry } from './entry.js';
-import { buildRun, freeVm, verdict, type BuiltRun, type RunResult } from './run.js';
+import { buildRun, FREE_VM_FACTOR, freeVm, isResourceLimitError, verdict, type BuiltRun, type RunResult } from './run.js';
 import type { SandboxOptions } from './sandbox.js';
 import {
-  countFamilies, partialChecks, runCases,
+  countFamilies, partialChecks, runCases, stoppedDetail,
   type CaseResult, type FamilyCount, type HonestRun, type PartialCheck, type PoolOptions, type PoolResult, type ProcessorContext, type TamperCase,
 } from './tamper.js';
 import { bytesToHex, infrastructure, type Benchmark, type FailGate, type Finding } from './types.js';
@@ -147,11 +147,17 @@ export function gateAccept(run: EvaluatedRun, explained: Finding[]): Finding[] {
       // G-standard found it on this input, the rejection is G-standard's and says nothing about the script
       const pushOnlyBroken = !isPushOnly(built.transaction.inputs[x.index]!.unlockingBytecode) && inputExplained(k, x.index);
       if (!free.accepted && pushOnlyBroken) continue;
-      if (!free.accepted) {
+      // the limit-free VM has limits of its own, far above the regime's (run.ts FREE_VM_LIMITS). An input
+      // that reaches one of them was not rejected by a check: like an input that passes there, it is
+      // G-standard's or G-opcost's when one of them has a finding for it.
+      const beyond = !free.accepted && free.error !== undefined && isResourceLimitError(free.error);
+      if (!free.accepted && !beyond) {
         findings.push({ gate: 'accept', run: run.name, tx: k, input: x.index, detail: `${where}: the script rejects (${free.error})` });
         own += 1;
       } else if (!inputExplained(k, x.index)) {
-        findings.push({ gate: 'accept', run: run.name, tx: k, input: x.index, detail: `${where}: rejected by the regime's VM though the script passes without limits, and no G-standard or G-opcost rule explains it (standard: ${x.standard.error ?? 'accepted'}; consensus: ${x.consensus.error ?? 'accepted'})` });
+        findings.push({ gate: 'accept', run: run.name, tx: k, input: x.index, detail: beyond
+          ? `${where}: rejected by the regime's VM, and stopped at ${FREE_VM_FACTOR} times the regime's limits on the limit-free VM (${free.error}); no G-standard or G-opcost rule explains it`
+          : `${where}: rejected by the regime's VM though the script passes without limits, and no G-standard or G-opcost rule explains it (standard: ${x.standard.error ?? 'accepted'}; consensus: ${x.consensus.error ?? 'accepted'})` });
         own += 1;
       }
     }
@@ -317,7 +323,9 @@ export async function gateChain(entry: LoadedEntry, benchmark: Benchmark, runs: 
     const m = /^r(\d+)\//.exec(r.id);
     const run = m ? runs[Number(m[1])]!.name : undefined;
     const where = { ...(run ? { run } : {}), ...(r.tx !== undefined ? { tx: r.tx } : {}), ...(r.input !== undefined ? { input: r.input } : {}) };
-    if (r.family === 'honest') {
+    if (r.outcome === 'stopped') {
+      findings.push({ gate: 'chain', ...where, detail: stoppedDetail(r) });
+    } else if (r.family === 'honest') {
       if (r.outcome !== 'accepted') findings.push({ gate: 'chain', ...where, detail: `the unchanged run is rejected on the limit-free VM (${r.error})` });
     } else if (r.outcome === 'accepted') {
       findings.push({ gate: 'chain', ...where, detail: `${r.family.slice(6)} is not rejected: ${r.id} is accepted by every transaction up to the verdict` });
