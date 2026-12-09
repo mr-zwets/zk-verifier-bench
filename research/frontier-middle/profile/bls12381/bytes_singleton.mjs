@@ -1,8 +1,10 @@
 // code-byte accounting for the plain singleton: OP_DEFINE prelude per function, main body, inline ranges
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { compileFile } from 'cashc';
 import { hexToBin, binToHex, decodeAuthenticationInstructions, encodeAuthenticationInstruction } from '@bitauth/libauth';
-const G='/home/mrzwets/BCH-projects/verifier.cash/bch-zk-verifiers/singleton/bls12-381/';
+// Local verifier-repo checkout: bch-zk-verifiers once the folder is renamed, groth16_cashscript before that. G16 overrides.
+const R='/home/mrzwets/BCH-projects/verifier.cash/';
+const G=(process.env.G16 ?? [R+'bch-zk-verifiers', R+'groth16_cashscript'].find((d) => existsSync(d)) ?? R+'bch-zk-verifiers')+'/singleton/bls12-381/';
 const art = compileFile(G+'groth16.cash', { optimizeFor:'size', rescheduleStacks:true });
 const b = hexToBin(art.debug.bytecode);
 const ins = decodeAuthenticationInstructions(b);

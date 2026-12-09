@@ -1,9 +1,11 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { compileFile } from 'cashc';
 import { hexToBin, binToHex, bigIntToVmNumber } from '@bitauth/libauth';
 import { profile, fmt } from './profiler.mjs';
 const B='/home/mrzwets/BCH-projects/verifier.cash/zk-verifier-bench/src/bch/';
-const G='/home/mrzwets/BCH-projects/verifier.cash/bch-zk-verifiers/singleton/bls12-381/';
+// Local verifier-repo checkout: bch-zk-verifiers once the folder is renamed, groth16_cashscript before that. G16 overrides.
+const R='/home/mrzwets/BCH-projects/verifier.cash/';
+const G=(process.env.G16 ?? [R+'bch-zk-verifiers', R+'groth16_cashscript'].find((d) => existsSync(d)) ?? R+'bch-zk-verifiers')+'/singleton/bls12-381/';
 const which = process.argv[2] ?? 'plain';
 const file = which==='plain' ? 'groth16-bls12381-singleton-vectors.json' : 'groth16-bls12381-singleton-opcode-optimized-vectors.json';
 const v = JSON.parse(readFileSync(B+file,'utf8'));
