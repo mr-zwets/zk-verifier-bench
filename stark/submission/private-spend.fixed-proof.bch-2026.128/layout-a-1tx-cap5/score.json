@@ -8,7 +8,7 @@
  "scoreRun": "public/03",
  "transactions": 1,
  "inputs": 12,
- "worstInputOpCostPct": 91.02,
+ "worstInputOpCostPct": 91.01,
  "maxHashIterations": 688,
  "deadWeightBytes": 9,
  "malleableBytes": 0,
@@ -134,7 +134,7 @@
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1306873,
+     "opCost": 1306884,
      "budget": 5196000,
      "hashIterations": 514
     },
@@ -142,7 +142,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5470598,
+     "opCost": 5472376,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -150,7 +150,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4982510,
+     "opCost": 4985463,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -158,7 +158,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3767109,
+     "opCost": 3762608,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -166,7 +166,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6082472,
+     "opCost": 6077298,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -174,7 +174,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6081477,
+     "opCost": 6081033,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -182,7 +182,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6080900,
+     "opCost": 6079501,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -190,7 +190,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6084717,
+     "opCost": 6079162,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -198,7 +198,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6089852,
+     "opCost": 6078114,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -206,7 +206,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6088493,
+     "opCost": 6080182,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -214,7 +214,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6079457,
+     "opCost": 6080023,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -222,7 +222,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6087244,
+     "opCost": 6079058,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -2702,7 +2702,7 @@
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1311766,
+     "opCost": 1312022,
      "budget": 5196000,
      "hashIterations": 515
     },
@@ -2710,7 +2710,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5470137,
+     "opCost": 5470024,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -2718,7 +2718,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4982479,
+     "opCost": 4982831,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -2726,7 +2726,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3755887,
+     "opCost": 3765095,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -2734,7 +2734,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6073771,
+     "opCost": 6084506,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2742,7 +2742,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6074450,
+     "opCost": 6074417,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2750,7 +2750,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6070806,
+     "opCost": 6084084,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2758,7 +2758,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6072358,
+     "opCost": 6083333,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2766,7 +2766,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6072067,
+     "opCost": 6085421,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2774,7 +2774,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6074127,
+     "opCost": 6079070,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2782,7 +2782,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6073487,
+     "opCost": 6082449,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2790,7 +2790,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6070953,
+     "opCost": 6076901,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -2803,13 +2803,13 @@
     98734
    ],
    "fundingBytes": 1524,
-   "deadWeightBytes": 9,
+   "deadWeightBytes": 0,
    "inputs": [
     {
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1311484,
+     "opCost": 1311402,
      "budget": 5196000,
      "hashIterations": 515
     },
@@ -2817,7 +2817,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5470529,
+     "opCost": 5474939,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -2825,7 +2825,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4980474,
+     "opCost": 4983975,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -2833,7 +2833,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3749238,
+     "opCost": 3754577,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -2841,7 +2841,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6068275,
+     "opCost": 6069967,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2849,7 +2849,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6067368,
+     "opCost": 6069907,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2857,7 +2857,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6068582,
+     "opCost": 6072612,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2865,7 +2865,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6066543,
+     "opCost": 6068131,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2873,7 +2873,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6070034,
+     "opCost": 6073813,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2881,7 +2881,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6067998,
+     "opCost": 6071446,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2889,7 +2889,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6066323,
+     "opCost": 6076379,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2897,7 +2897,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6061456,
+     "opCost": 6075414,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -2910,13 +2910,13 @@
     98770
    ],
    "fundingBytes": 1570,
-   "deadWeightBytes": 0,
+   "deadWeightBytes": 9,
    "inputs": [
     {
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1312490,
+     "opCost": 1311521,
      "budget": 5196000,
      "hashIterations": 516
     },
@@ -2924,7 +2924,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5473861,
+     "opCost": 5469217,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -2932,7 +2932,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4987246,
+     "opCost": 4980391,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -2940,7 +2940,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3756466,
+     "opCost": 3756854,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -2948,7 +2948,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6073547,
+     "opCost": 6074629,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2956,7 +2956,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6074433,
+     "opCost": 6070662,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2964,7 +2964,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6066136,
+     "opCost": 6074220,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2972,7 +2972,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6073741,
+     "opCost": 6073333,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2980,7 +2980,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6070215,
+     "opCost": 6073094,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2988,7 +2988,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6069278,
+     "opCost": 6074565,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -2996,7 +2996,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6067592,
+     "opCost": 6070761,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3004,7 +3004,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6070137,
+     "opCost": 6079030,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -3017,13 +3017,13 @@
     98690
    ],
    "fundingBytes": 1524,
-   "deadWeightBytes": 0,
+   "deadWeightBytes": 9,
    "inputs": [
     {
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1307676,
+     "opCost": 1307252,
      "budget": 5196000,
      "hashIterations": 514
     },
@@ -3031,7 +3031,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5475296,
+     "opCost": 5475628,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -3039,7 +3039,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4984757,
+     "opCost": 4984637,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -3047,7 +3047,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3756482,
+     "opCost": 3766553,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -3055,7 +3055,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6075151,
+     "opCost": 6082318,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3063,7 +3063,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6072731,
+     "opCost": 6077953,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3071,7 +3071,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6068849,
+     "opCost": 6084391,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3079,7 +3079,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6068015,
+     "opCost": 6087062,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3087,7 +3087,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6067730,
+     "opCost": 6080925,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3095,7 +3095,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6072571,
+     "opCost": 6080295,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3103,7 +3103,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6066834,
+     "opCost": 6081421,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3111,7 +3111,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6070102,
+     "opCost": 6079050,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -3130,7 +3130,7 @@
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1312217,
+     "opCost": 1312608,
      "budget": 5196000,
      "hashIterations": 515
     },
@@ -3138,7 +3138,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5470392,
+     "opCost": 5474334,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -3146,7 +3146,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4982001,
+     "opCost": 4985224,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -3154,7 +3154,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3760971,
+     "opCost": 3756921,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -3162,7 +3162,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6076638,
+     "opCost": 6073665,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3170,7 +3170,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6078144,
+     "opCost": 6071869,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3178,7 +3178,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6075308,
+     "opCost": 6073274,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3186,7 +3186,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6074325,
+     "opCost": 6075872,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3194,7 +3194,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6079506,
+     "opCost": 6076391,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3202,7 +3202,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6080140,
+     "opCost": 6071804,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3210,7 +3210,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6076462,
+     "opCost": 6073708,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3218,7 +3218,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6074805,
+     "opCost": 6074780,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -3231,13 +3231,13 @@
     98734
    ],
    "fundingBytes": 1524,
-   "deadWeightBytes": 0,
+   "deadWeightBytes": 9,
    "inputs": [
     {
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1312155,
+     "opCost": 1313125,
      "budget": 5196000,
      "hashIterations": 515
     },
@@ -3245,7 +3245,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5474483,
+     "opCost": 5478600,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -3253,7 +3253,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4985869,
+     "opCost": 4988652,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -3261,7 +3261,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3760748,
+     "opCost": 3766277,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -3269,7 +3269,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6080316,
+     "opCost": 6076868,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3277,7 +3277,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6076628,
+     "opCost": 6076159,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3285,7 +3285,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6073011,
+     "opCost": 6085645,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3293,7 +3293,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6076299,
+     "opCost": 6082735,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3301,7 +3301,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6073104,
+     "opCost": 6078392,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3309,7 +3309,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6075741,
+     "opCost": 6081952,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3317,7 +3317,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6080038,
+     "opCost": 6084864,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3325,7 +3325,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6079483,
+     "opCost": 6084466,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -3338,13 +3338,13 @@
     98770
    ],
    "fundingBytes": 1570,
-   "deadWeightBytes": 9,
+   "deadWeightBytes": 0,
    "inputs": [
     {
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1312355,
+     "opCost": 1311954,
      "budget": 5196000,
      "hashIterations": 516
     },
@@ -3352,7 +3352,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5471549,
+     "opCost": 5477103,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -3360,7 +3360,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4982728,
+     "opCost": 4987094,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -3368,7 +3368,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3752315,
+     "opCost": 3752718,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -3376,7 +3376,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6063370,
+     "opCost": 6067493,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3384,7 +3384,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6073206,
+     "opCost": 6064737,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3392,7 +3392,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6067400,
+     "opCost": 6073554,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3400,7 +3400,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6073739,
+     "opCost": 6073714,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3408,7 +3408,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6066678,
+     "opCost": 6071834,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3416,7 +3416,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6067564,
+     "opCost": 6069526,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3424,7 +3424,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6069674,
+     "opCost": 6067553,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3432,7 +3432,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6067807,
+     "opCost": 6071069,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -3451,7 +3451,7 @@
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1306718,
+     "opCost": 1306934,
      "budget": 5196000,
      "hashIterations": 514
     },
@@ -3459,7 +3459,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5477302,
+     "opCost": 5472460,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -3467,7 +3467,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4989799,
+     "opCost": 4982222,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -3475,7 +3475,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3757208,
+     "opCost": 3753132,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -3483,7 +3483,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6076876,
+     "opCost": 6066546,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3491,7 +3491,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6072238,
+     "opCost": 6073786,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3499,7 +3499,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6073354,
+     "opCost": 6073912,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3507,7 +3507,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6070463,
+     "opCost": 6068892,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3515,7 +3515,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6075719,
+     "opCost": 6069663,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3523,7 +3523,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6077852,
+     "opCost": 6066161,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3531,7 +3531,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6072214,
+     "opCost": 6070277,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3539,7 +3539,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6073869,
+     "opCost": 6063789,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -3552,13 +3552,13 @@
     98724
    ],
    "fundingBytes": 1524,
-   "deadWeightBytes": 0,
+   "deadWeightBytes": 9,
    "inputs": [
     {
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1312135,
+     "opCost": 1311587,
      "budget": 5196000,
      "hashIterations": 515
     },
@@ -3566,7 +3566,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5473514,
+     "opCost": 5472829,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -3574,7 +3574,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4983466,
+     "opCost": 4982905,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -3582,7 +3582,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3761414,
+     "opCost": 3756152,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -3590,7 +3590,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6083946,
+     "opCost": 6073626,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3598,7 +3598,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6078250,
+     "opCost": 6078257,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3606,7 +3606,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6082287,
+     "opCost": 6066619,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3614,7 +3614,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6078344,
+     "opCost": 6072265,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3622,7 +3622,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6081169,
+     "opCost": 6070048,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3630,7 +3630,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6076981,
+     "opCost": 6069862,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3638,7 +3638,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6078995,
+     "opCost": 6071964,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3646,7 +3646,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6076540,
+     "opCost": 6072875,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -3659,13 +3659,13 @@
     98734
    ],
    "fundingBytes": 1524,
-   "deadWeightBytes": 9,
+   "deadWeightBytes": 0,
    "inputs": [
     {
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1311812,
+     "opCost": 1311991,
      "budget": 5196000,
      "hashIterations": 515
     },
@@ -3673,7 +3673,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5474339,
+     "opCost": 5475512,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -3681,7 +3681,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4984171,
+     "opCost": 4987164,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -3689,7 +3689,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3755927,
+     "opCost": 3755792,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -3697,7 +3697,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6070334,
+     "opCost": 6066048,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3705,7 +3705,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6071557,
+     "opCost": 6071791,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3713,7 +3713,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6072369,
+     "opCost": 6072585,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3721,7 +3721,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6069394,
+     "opCost": 6070677,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3729,7 +3729,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6071427,
+     "opCost": 6072488,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3737,7 +3737,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6074635,
+     "opCost": 6074938,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3745,7 +3745,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6072374,
+     "opCost": 6070832,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3753,7 +3753,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6073372,
+     "opCost": 6070433,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -3772,7 +3772,7 @@
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1312569,
+     "opCost": 1311170,
      "budget": 5196000,
      "hashIterations": 516
     },
@@ -3780,7 +3780,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5472340,
+     "opCost": 5473250,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -3788,7 +3788,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4983266,
+     "opCost": 4984730,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -3796,7 +3796,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3756801,
+     "opCost": 3751465,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -3804,7 +3804,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6071833,
+     "opCost": 6061515,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3812,7 +3812,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6071431,
+     "opCost": 6073015,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3820,7 +3820,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6073567,
+     "opCost": 6066986,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3828,7 +3828,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6071115,
+     "opCost": 6062200,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3836,7 +3836,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6075302,
+     "opCost": 6068248,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3844,7 +3844,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6071406,
+     "opCost": 6065206,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3852,7 +3852,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6073651,
+     "opCost": 6066027,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3860,7 +3860,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6069247,
+     "opCost": 6068617,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -3879,7 +3879,7 @@
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1307034,
+     "opCost": 1306490,
      "budget": 5196000,
      "hashIterations": 514
     },
@@ -3887,7 +3887,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5476036,
+     "opCost": 5469161,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -3895,7 +3895,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4986759,
+     "opCost": 4982965,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -3903,7 +3903,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3761538,
+     "opCost": 3750231,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -3911,7 +3911,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6079960,
+     "opCost": 6063245,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3919,7 +3919,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6068582,
+     "opCost": 6069010,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3927,7 +3927,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6079424,
+     "opCost": 6068637,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3935,7 +3935,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6073929,
+     "opCost": 6071412,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3943,7 +3943,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6079295,
+     "opCost": 6066885,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3951,7 +3951,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6078421,
+     "opCost": 6066216,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3959,7 +3959,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6081512,
+     "opCost": 6070074,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -3967,7 +3967,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6082514,
+     "opCost": 6063609,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -3986,7 +3986,7 @@
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1312123,
+     "opCost": 1311816,
      "budget": 5196000,
      "hashIterations": 515
     },
@@ -3994,7 +3994,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5470488,
+     "opCost": 5477372,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -4002,7 +4002,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4980572,
+     "opCost": 4985856,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -4010,7 +4010,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3765383,
+     "opCost": 3762212,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -4018,7 +4018,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6085129,
+     "opCost": 6080176,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4026,7 +4026,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6087806,
+     "opCost": 6079451,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4034,7 +4034,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6082065,
+     "opCost": 6079912,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4042,7 +4042,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6081856,
+     "opCost": 6078484,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4050,7 +4050,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6081925,
+     "opCost": 6078983,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4058,7 +4058,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6081950,
+     "opCost": 6080160,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4066,7 +4066,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6081279,
+     "opCost": 6081442,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4074,7 +4074,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6075889,
+     "opCost": 6079306,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -4093,7 +4093,7 @@
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1312163,
+     "opCost": 1311499,
      "budget": 5196000,
      "hashIterations": 515
     },
@@ -4101,7 +4101,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5476480,
+     "opCost": 5474912,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -4109,7 +4109,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4983389,
+     "opCost": 4984933,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -4117,7 +4117,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3761506,
+     "opCost": 3756264,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -4125,7 +4125,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6081710,
+     "opCost": 6065633,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4133,7 +4133,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6079880,
+     "opCost": 6074717,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4141,7 +4141,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6080760,
+     "opCost": 6072731,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4149,7 +4149,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6078390,
+     "opCost": 6075894,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4157,7 +4157,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6072340,
+     "opCost": 6070092,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4165,7 +4165,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6074457,
+     "opCost": 6064932,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4173,7 +4173,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6080757,
+     "opCost": 6070684,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4181,7 +4181,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6078899,
+     "opCost": 6073082,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -4200,7 +4200,7 @@
      "tx": 0,
      "index": 0,
      "unlocking": 6454,
-     "opCost": 1312189,
+     "opCost": 1312497,
      "budget": 5196000,
      "hashIterations": 516
     },
@@ -4208,7 +4208,7 @@
      "tx": 0,
      "index": 1,
      "unlocking": 9322,
-     "opCost": 5473546,
+     "opCost": 5476146,
      "budget": 7490400,
      "hashIterations": 513
     },
@@ -4216,7 +4216,7 @@
      "tx": 0,
      "index": 2,
      "unlocking": 9316,
-     "opCost": 4985413,
+     "opCost": 4985668,
      "budget": 7485600,
      "hashIterations": 513
     },
@@ -4224,7 +4224,7 @@
      "tx": 0,
      "index": 3,
      "unlocking": 6462,
-     "opCost": 3761152,
+     "opCost": 3756611,
      "budget": 5202400,
      "hashIterations": 513
     },
@@ -4232,7 +4232,7 @@
      "tx": 0,
      "index": 4,
      "unlocking": 8322,
-     "opCost": 6073785,
+     "opCost": 6066200,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4240,7 +4240,7 @@
      "tx": 0,
      "index": 5,
      "unlocking": 8322,
-     "opCost": 6078786,
+     "opCost": 6077748,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4248,7 +4248,7 @@
      "tx": 0,
      "index": 6,
      "unlocking": 8322,
-     "opCost": 6075713,
+     "opCost": 6075108,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4256,7 +4256,7 @@
      "tx": 0,
      "index": 7,
      "unlocking": 8322,
-     "opCost": 6074058,
+     "opCost": 6074264,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4264,7 +4264,7 @@
      "tx": 0,
      "index": 8,
      "unlocking": 8322,
-     "opCost": 6080124,
+     "opCost": 6075096,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4272,7 +4272,7 @@
      "tx": 0,
      "index": 9,
      "unlocking": 8322,
-     "opCost": 6079040,
+     "opCost": 6074967,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4280,7 +4280,7 @@
      "tx": 0,
      "index": 10,
      "unlocking": 8322,
-     "opCost": 6078826,
+     "opCost": 6075220,
      "budget": 6690400,
      "hashIterations": 688
     },
@@ -4288,7 +4288,7 @@
      "tx": 0,
      "index": 11,
      "unlocking": 8322,
-     "opCost": 6076309,
+     "opCost": 6072319,
      "budget": 6690400,
      "hashIterations": 688
     }
@@ -4370,12 +4370,60 @@
   },
   "reject": {
    "passed": true,
-   "cases": 58270,
+   "cases": 58338,
    "byFamily": {
     "honest": {
      "cases": 40,
      "rejected": 0,
      "accepted": 40,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-deep": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-fold": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-pow-batch": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-pow-commit": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-pow-query": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-witness": {
+     "cases": 6,
+     "rejected": 6,
+     "accepted": 0,
      "refused": 0,
      "sameBytes": 0,
      "skipped": 0
@@ -4405,8 +4453,8 @@
      "skipped": 0
     },
     "proof:fri[].siblings": {
-     "cases": 608,
-     "rejected": 608,
+     "cases": 621,
+     "rejected": 621,
      "accepted": 0,
      "refused": 0,
      "sameBytes": 0,
@@ -4437,8 +4485,8 @@
      "skipped": 0
     },
     "proof:input.quotient.siblings": {
-     "cases": 752,
-     "rejected": 752,
+     "cases": 765,
+     "rejected": 765,
      "accepted": 0,
      "refused": 0,
      "sameBytes": 0,
@@ -4461,8 +4509,8 @@
      "skipped": 0
     },
     "proof:input.random.siblings": {
-     "cases": 752,
-     "rejected": 752,
+     "cases": 765,
+     "rejected": 765,
      "accepted": 0,
      "refused": 0,
      "sameBytes": 0,
@@ -4485,8 +4533,8 @@
      "skipped": 0
     },
     "proof:input.trace.siblings": {
-     "cases": 752,
-     "rejected": 752,
+     "cases": 765,
+     "rejected": 765,
      "accepted": 0,
      "refused": 0,
      "sameBytes": 0,
@@ -4649,7 +4697,8 @@
     "public/00",
     "fresh/000"
    ],
-   "referenceChecked": 13416,
+   "referenceChecked": 13484,
+   "defectiveProofs": 16,
    "malleablePushes": []
   },
   "security": {
@@ -4712,22 +4761,22 @@
   }
  },
  "fresh": {
-  "seed": "348b137b7d26b97ff0ae9f1c846d21f46423295564652c4709158f4c5f6aff10",
+  "seed": "db17226cfaa3843294db0defbffc76cc8352ccebfdce835a001670718018f1d6",
   "count": 16
  },
- "entrySha256": "3cbd721100a42609bcbe2aac7cc75ca9bc1827bf3bd2ee36bc30da8f7e557c4a",
+ "entrySha256": "c429994e561f279973d3ad80b111fdd5eb1e083c7f3aa2abbedea1ae6c6f8962",
  "statements": {
   "public": 24,
   "fresh": 16,
   "promotion": 0
  },
  "versions": {
-  "rules": "draft-v1-2026-12-09",
-  "harnessCommit": "868418afcf42e1a597f96d66c98e796f6ce0747d",
-  "vectorManifest": "8646ae14ababc33046eb589b7decfe44a33b1aa5cb19d326a6ec2fcbdf7e1ab6",
+  "rules": "draft-v2-2026-12-09",
+  "harnessCommit": "8d5ffc309b43e45585093d6b233e9a83d35c07f7",
+  "vectorManifest": "14ccec9f54a2e8d6d06aa6877d86c49e4f5ac400c5a27fb48e053f5760569eb7",
   "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
   "node": "v24.24.0",
-  "prover": "pq-stark-batch-prover 0.1.0 src 365def0228d5d585afb05db486381cd639d3c3a8953c632f523a8fb0305dab35",
+  "prover": "pq-stark-batch-prover 0.1.0 src 4682cae807bac8b62f025139575a176ffa9643f58bb00482046175134e9a752e",
   "calc": "calc/stark_bits.py 1.0.0",
   "sandbox": "bwrap+node-permission"
  }
