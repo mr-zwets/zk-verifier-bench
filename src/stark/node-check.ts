@@ -7,9 +7,10 @@
 //
 // What it does, on one fresh local regtest node (bchn.ts) that is stopped at the end:
 //
-//   honest runs   for every run of score.json (with --public: the public runs only). A fresh run needs its
-//                 proof: from the cache of the scoring run, or from the pinned prover. A run without a
-//                 proof is left out and named, and the result then says "partly run".
+//   honest runs   for every run of score.json: public, fresh and, after a promotion run, promotion
+//                 (with --public: the public runs only). A fresh or promotion run needs its proof: from
+//                 the cache of the scoring run, or from the pinned prover. A run without a proof is left
+//                 out and named, and the result then says "partly run".
 //                 Per run:
 //                   relay policy   the coins of the plan are created by a standard transaction
 //                                  (`testmempoolaccept`, `sendrawtransaction`, mined by the node); then the
@@ -174,7 +175,7 @@ export interface NodeCheckOutcome {
 }
 export interface NodeCheckOptions {
   entryDir: string;
-  /** the public runs only. Default: every run of score.json (a fresh run needs the cache of the scoring run, or the prover). */
+  /** the public runs only. Default: every run of score.json (a fresh or promotion run needs the cache of the scoring run, or the prover). */
   publicOnly?: boolean;
   /** only these runs (names of score.json). A filtered run writes no result file. */
   runs?: string[];
@@ -342,7 +343,10 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
     if (score.versions.vectorManifest !== pub.manifestSha256) throw infrastructure('benchmark', 'score.json was made for another vector manifest: score the entry again');
     const fresh = freshPlan(entry, benchmark);
     if (score.fresh.seed !== fresh.seedHex) throw infrastructure('benchmark', 'score.json was made for another fresh seed: score the entry again');
-    const freshDir = join(cacheRoot, 'fresh', benchmark.prover.srcSha256.slice(0, 16), set, fresh.seedHex);
+    // a promotion run (RULES §2.1) added statements whose seed holds the salt score.json records
+    const promo = score.promotion ? freshPlan(entry, benchmark, { saltHex: score.promotion.salt, count: score.promotion.count }) : null;
+    if (promo && promo.seedHex !== score.promotion!.seed) throw infrastructure('benchmark', 'score.json was made for another promotion seed: score the entry again');
+    const freshDir = (seedHex: string) => join(cacheRoot, 'fresh', benchmark.prover.srcSha256.slice(0, 16), set, seedHex);
     const twinDir = (seedHex: string) => join(cacheRoot, 'node-check', benchmark.prover.srcSha256.slice(0, 16), set, RIG_CATEGORY_HEX.slice(0, 16), seedHex);
     const root = pub.tree.root;
     const fileOf = (dir: string, k: number) => join(dir, `${String(k).padStart(3, '0')}.json`);
@@ -362,11 +366,11 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
       const m = /^(public|fresh|promotion)\/(\d+)$/.exec(sr.vector);
       if (!m) throw infrastructure('benchmark', `score.json names a run "${sr.vector}"`);
       const k = Number(m[2]);
-      if (m[1] === 'promotion') { notReplayed.push({ vector: sr.vector, why: 'promotion runs are not replayed' }); continue; }
-      if (m[1] === 'fresh' && opts.publicOnly && !wanted) { notReplayed.push({ vector: sr.vector, why: 'fresh runs were left out (--public)' }); continue; }
-      const seedHex = m[1] === 'public' ? pubSeedHex : fresh.seedHex;
-      const spec = m[1] === 'public' ? deriveStatement(pubSeed, k) : fresh.specs[k];
-      if (!spec) throw infrastructure('benchmark', `score.json names fresh run ${k}, the entry has ${fresh.specs.length} fresh statements`);
+      if (m[1] !== 'public' && opts.publicOnly && !wanted) { notReplayed.push({ vector: sr.vector, why: `${m[1]} runs were left out (--public)` }); continue; }
+      const derived = m[1] === 'fresh' ? fresh : m[1] === 'promotion' ? promo : null;
+      const seedHex = derived ? derived.seedHex : pubSeedHex;
+      const spec = m[1] === 'public' ? (k < pub.vectors.length ? deriveStatement(pubSeed, k) : undefined) : derived?.specs[k];
+      if (!spec) throw infrastructure('benchmark', `score.json names run ${sr.vector}, which the entry's statements do not have`);
       try {
         const twin = tokenTwin(spec);
         if (twin) {
@@ -375,7 +379,7 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
           planned.push({ name: sr.vector, kind: 'token-twin', vector: proved(twin, seedHex, file), score: sr });
           if (!had) { twinsProved += 1; log(`  token twin of ${sr.vector} proved (${wall()} s)`); }
         } else {
-          planned.push({ name: sr.vector, kind: 'exact', vector: m[1] === 'public' ? pub.vectors[k]! : proved(spec, seedHex, fileOf(freshDir, k)), score: sr });
+          planned.push({ name: sr.vector, kind: 'exact', vector: m[1] === 'public' ? pub.vectors[k]! : proved(spec, seedHex, fileOf(freshDir(seedHex), k)), score: sr });
         }
       } catch (e) {
         // no prover and no cached proof: the run is left out and named, the others go on
