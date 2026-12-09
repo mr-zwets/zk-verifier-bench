@@ -1143,6 +1143,17 @@ Families in bold are new (21.2). What follows from the table:
   the algebra, rejects every case of every family. For the baseline that script would have no CODE
   inputs: about 81.4 kB instead of 100,340 B (*estimate*: 18,638 B of unlocking, two outpoints and two
   coins less; not built). It would be the smallest candidate on the board and it verifies nothing.
+- **The encoder is the larger hole, and no rejection family can close it.** RULES §6 names "an encoder
+  written to deceive" in one sentence. Concretely, by reasoning through each gate (nothing was built):
+  an entry whose encoder checks the proof itself, and whose script checks the input count, the outputs
+  against a pushed hash, and one value the encoder sets only for a proof it accepted. Every proof-level
+  and statement-level tamper goes through the encoder and comes back with the other value; every
+  transaction-level tamper hits a checked push; fresh statements are honest proofs. The encoder rule
+  only asks that a tampered encoding differ from the honest one. Such an entry is a few hundred bytes.
+  Variants that push the whole proof and bind it with a tag over a script constant pass any rule of
+  the kind "every proof byte must reach Script". So: the gates can keep an honest entrant from
+  dropping a check by accident (with the vectors of 21.2); they cannot keep a non-verifier off the
+  candidate list. Only review can, and `declined` is the status for it.
 - These stay review items, because no blind edit of a valid proof can reach them: the constraint
   check and the quotient recomposition; the three PoW checks and their bit counts; the final-polynomial
   evaluation; fold and DEEP arithmetic (when the paths stay); NF lane < p, challenge sample < p,
@@ -1190,14 +1201,14 @@ Families in bold are new (21.2). What follows from the table:
   "no accepting inputs": such a vector is accepted by exactly the scripts that lack the check.
 
 **21.3 Sandbox, after the worker-thread change.** Each property again from the code, with the fixture
-that shows it. 52 sandbox tests pass (23 in each mode and 6 that belong to one mode).
+that shows it. 53 sandbox tests pass (23 in each mode and 7 that belong to one mode).
 
 | property | what holds it | fixture or measurement |
 |---|---|---|
 | no network | network namespace (strict). Weak mode: guards only | `socket*`; the test with plain Node inside the same bubblewrap |
 | no child process | Node permission model; pid namespace behind it | `spawn`, `violation-long` |
 | no read outside the entry | Node permission model. Behind it the root holds only Node, `/usr`, the library directories and `/entry`; no `/proc`, no home directory | `read-outside`, `read-outside-at-load` |
-| no write | Node permission model; every bind is read-only | read from the code; DEVIATIONS §18.2 probed it |
+| no write | Node permission model; behind it every mount is read-only | a test with plain Node inside the same bubblewrap (new) |
 | nonce hidden from entry code | only the main thread reads standard input; the worker's data has no nonce | read from the code; `socket-hidden`, `socket-hidden-port` |
 | no forged protocol line | no nonce; a forged port message can only be the entry's own answer, once per request and in order | **`forged-line`** (new): lines with a guessed nonce on descriptor 1 are noise |
 | heap bounded without an abort | `resourceLimits` of the worker thread | `heap`; no core dump in any test run |
@@ -1218,6 +1229,10 @@ Changed here:
   process; an older bubblewrap runs without it). Measured: without the flag `unshare -U` works inside
   the sandbox, with it it fails. With no seccomp filter this is the cheapest cut of the kernel surface
   that code which got past the JavaScript engine could reach.
+- *Nothing in the sandbox is writable.* bubblewrap's root and its `/dev` are memory file systems and
+  were writable: measured with plain Node inside the same bubblewrap, `/x`, `/dev/x` and `/dev/shm/x`
+  could be written. Only Node's permission model stood in front of that, and memory written there is
+  counted by neither the poll nor the kernel limit. Both are now remounted read-only.
 - *All output of one process* is limited to 64 MB + 2 MB per request. Before, only one line was, and
   80 answers of 60 MB each would have been held by the scorer.
 - *The scorer takes protocol lines in order only:* `loaded` once, then one answer per request. The

@@ -242,8 +242,14 @@ pin of its inputs rejects every one of them. No tamper is rejected only by:
 - a range check (NF lane < p, challenge sample < p, inverse hints), or a check that ζ is outside the
   trace domain.
 A script without these is not a verifier and passes every gate. For the baseline it would be about
-19 kB smaller (*estimate*: the two CODE inputs; nothing of the kind was built). Such a row is a
-candidate until it is reviewed, and a row without an owner table is declined (§8).
+19 kB smaller (*estimate*: the two CODE inputs; nothing of the kind was built).
+
+The encoder is the larger hole. The encoder rule compares a tampered encoding with the honest one and
+nothing more. An entry whose encoder checks the proof itself, and whose script checks the outputs and
+one value that the encoder sets (a flag, or a tag over a constant of the script), rejects every tamper
+of every family and accepts every honest and fresh statement, at a few hundred bytes (*estimate*; not
+built). No test that only sees the entry's own encodings can tell it from a verifier. Such rows are
+candidates until they are reviewed, and a row without an owner table is declined (§8).
 
 ## 7. Security calculator
 

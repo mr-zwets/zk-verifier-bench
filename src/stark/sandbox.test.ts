@@ -185,6 +185,17 @@ test('the kernel limit on writable memory: an allocation the resident-memory pol
   assert.ok(Number(m[1]) <= 2624, `allocated ${m[1]} MB under a limit of 2,624 MB`);
 });
 
+test('strict: nothing in the sandbox is writable, with or without Node\'s permission model', { skip: bwrapWorks ? false : 'bubblewrap is not usable on this machine' }, () => {
+  // plain Node inside the same bubblewrap setup: no permission model. The root and /dev are memory
+  // file systems; they must be read-only, and there is no /proc, /sys, /tmp or home directory.
+  const script = `const fs = require('fs'); const r = {};
+    for (const p of ['/x', '/dev/x', '/dev/shm/x', '/entry/x', '/usr/x', '/tmp/x']) { try { fs.writeFileSync(p, 'x'); r[p] = 'WRITTEN'; } catch (e) { r[p] = e.code; } }
+    for (const p of ['/proc', '/sys', '/home', '/tmp', '/run', '/var']) r[p] = fs.existsSync(p);
+    fs.writeFileSync('/dev/null', 'x'); console.log(JSON.stringify(r));`;
+  const r = spawnSync('bwrap', [...bwrapArgs(realpathSync(process.execPath), fixture('ok')), '/node', '-e', script], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(r.stdout || '{}'), { '/x': 'EROFS', '/dev/x': 'EROFS', '/dev/shm/x': 'EROFS', '/entry/x': 'EROFS', '/usr/x': 'EROFS', '/tmp/x': 'ENOENT', '/proc': false, '/sys': false, '/home': false, '/tmp': false, '/run': false, '/var': false }, r.stdout + r.stderr);
+});
+
 test('strict: no user namespace can be made inside the sandbox', { skip: !bwrapWorks ? 'bubblewrap is not usable on this machine' : !existsSync('/usr/bin/unshare') ? 'no /usr/bin/unshare' : false }, (t) => {
   const node = realpathSync(process.execPath);
   if (!canDisableUserns('bwrap', node, fixture('ok'))) return t.skip('this bubblewrap has no --disable-userns');

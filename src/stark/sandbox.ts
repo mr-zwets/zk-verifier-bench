@@ -3,7 +3,8 @@
 //
 //   bubblewrap   new user, pid, ipc, uts, cgroup and network namespaces (no network device but a down
 //                loopback), a read-only root that holds the Node binary, the system libraries and the
-//                entry directory at /entry, an empty environment; no further user namespace can be
+//                entry directory at /entry (the root and /dev are remounted read-only: no file can be
+//                written anywhere), an empty environment; no further user namespace can be
 //                made inside (`--disable-userns`, where this bubblewrap has it)
 //   node --permission --allow-fs-read=/entry --allow-worker
 //                no file read outside the entry directory, no file write, no child process, no native
@@ -107,6 +108,10 @@ export function bwrapArgs(node: string, entryDir: string, noNestedUserns = false
     else a.push('--ro-bind', p, p);
   }
   a.push('--dev', '/dev', '--ro-bind', entryDir, '/entry', '--chdir', '/entry');
+  // bubblewrap's root and its /dev are memory file systems, writable by default: Node's permission
+  // model was all that kept entry code from filling them (memory that neither the poll nor the kernel
+  // limit of this file counts). Read-only, the sandbox has no place to write at all.
+  a.push('--remount-ro', '/dev', '--remount-ro', '/');
   return a;
 }
 

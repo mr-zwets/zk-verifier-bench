@@ -118,6 +118,10 @@ count or an item size from a pushed value without checking it first.
   broken. Such an entry is not smaller, it is wrong. No gate tests the constraint check at ζ, any PoW
   check, the final-polynomial comparison, the fold and DEEP arithmetic, or a range check (RULES §6).
   If your score drops because one of these is gone, you have not found a smaller verifier.
+- **The script decides, not the encoder.** The encoder may reorder, expand and precompute (Merkle
+  paths, inverse hints, partial sums the script then checks). It must not check anything on the
+  script's behalf. A script that trusts a value because your encoder put it there is not a verifier,
+  whatever the gates say, and the row is declined.
 - If your script accepts a pushed item in two forms (another length, or two items in either order),
   list the pushes in `claims.json` `malleablePushes` with the reason. Unlisted, it fails G-reject.
 - Every value that can change the verdict needs an owner: the place in the script that fixes or checks
