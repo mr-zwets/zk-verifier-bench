@@ -13,6 +13,7 @@ well-behaved encoder. Every other one breaks one rule and must fail as `candidat
 | `read-outside` | reads a file outside its directory during a call |
 | `read-outside-at-load` | reads a file outside its directory while the module loads |
 | `spawn` | starts a child process |
+| `worker` | starts a worker thread and catches the error (worker threads are allowed by the permission model, so only the in-process guard reports it) |
 | `counter` | returns a different answer on the second call in one process |
 | `random` | uses `Math.random` |
 | `clock` | uses the clock, so two processes disagree |

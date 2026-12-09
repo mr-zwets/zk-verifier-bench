@@ -4683,7 +4683,7 @@
  },
  "versions": {
   "rules": "draft-v1-2026-12-09",
-  "harnessCommit": "0059148d29b70e2ac358afc55611e05a546acf97",
+  "harnessCommit": "51c31a74498711904525c7ef5720e60f37e78444",
   "vectorManifest": "8646ae14ababc33046eb589b7decfe44a33b1aa5cb19d326a6ec2fcbdf7e1ab6",
   "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
   "node": "v24.24.0",

@@ -828,7 +828,8 @@ purity check (fixtures `clock`, `random`, `counter`). Found and fixed:
 - Entry code could replace `fs.writeSync` and so read the protocol nonce and drop its own violation
   lines (an attempt on the network then passed as a clean run; the namespace still blocked it). The
   child now binds `writeSync` and `JSON.stringify` before entry code loads, and violation payloads have
-  no prototype. Fixture `socket-hidden`.
+  no prototype. Fixture `socket-hidden`. *(Since §20.1 another thread writes the lines; the property is
+  kept by other code, and "worker threads denied" above no longer holds at the permission level.)*
 - The UTS namespace kept the machine's host name, which an encoder could put in an error message and
   so into a public `fail.json`. bubblewrap now sets `sandbox`. Fixture `hostname`.
 
@@ -980,4 +981,112 @@ G-security fails when a round has no figure or no theorem (`missingRoundTerms`).
   one prover job at a time). Calculator: λ_IOP 128.52 (query binding), λ 128; rounds ali 171.94,
   deep 149.17, batch 133.83, fold1 128.56, query 128.52; PoW query/commit/batch 23/13/28. The same
   figures as exp-params RESULTS.md. Public proofs 65,408 to 68,608 B. No entry for this set is scored:
-  none has been exported for tree T0.
+  none has been exported for tree T0. *(Since §20.2 one is: `b28-p1-1tx-cap5`.)*
+
+## 20. Integration: the sandbox worker, the candidate entry as a declared set (2026-12-09)
+
+Branch `wip/stark-integrated` = `wip/stark-harness` (`095875e`) + the sandbox change of
+`wip/stark-sandbox-oom` (`ccb39e6`) + the entry of `wip/stark-candidate` (`af43c00`). Nothing here
+reviews a verifier.
+
+**20.1 Sandbox.** `ccb39e6` applies without a conflict: `wip/stark-harness` did not touch `sandbox.ts`
+or `sandbox-child.mjs` after `f02b8ad`, the commit `ccb39e6` was made on. The hardening that §18.2
+describes (bound `writeSync`, the host name) is from `039955a`, before that commit, so `ccb39e6` was
+already written on top of it. Both versions were read in full. What changes against the text of §18.2,
+and what was added here:
+
+- *Who writes a protocol line.* §18.2: the child binds `fs.writeSync` and `JSON.stringify` before
+  entry code loads. Now the main thread of the child writes every line and runs no entry code; entry
+  code has its own copies of the built-in modules and cannot replace the main thread's. The nonce stays
+  in the main thread. What entry code can reach is the worker's port, so `postMessage` is bound before
+  entry code loads. Fixture `socket-hidden-port` replaces `postMessage` on the port and on
+  `MessagePort.prototype`; it must fail with the network violation, and it does. Checked once against
+  a child without the bind: there the fixture hides its attempt and the test fails, so the test tests
+  the bind.
+- *Worker threads.* §18.2 lists them as denied. That was Node's permission model. It now has to allow
+  them (`--allow-worker`), so only the guard stops entry code from starting one (§2.3). There was no
+  fixture for it; `worker` is one (a caught `new Worker` fails the run as `candidate`). A barrier was
+  given up here for the heap limit without a crash. What entry code could gain by undoing the guard:
+  more CPU threads, inside the same permissions, namespaces, time limits and resident-memory limit.
+- *A second writer on descriptor 1 (new with the worker).* Entry code can call `fs.writeSync(1, …)`
+  from its thread while the main thread writes: Node's permission model does not check a write to an
+  open descriptor (measured). Entry code has no nonce, so it cannot write a protocol line. But the
+  kernel may place its bytes inside a long line of the main thread, and a violation line cut before
+  its mark would be read as noise. A violation line is now at most 4,096 bytes (`what` 100 and
+  `detail` 500 characters, 6 bytes each at most in JSON), which the kernel writes in one piece: PIPE_BUF for a pipe;
+  the child's stdout is a Unix stream socket here, where a write of that size is one buffer. Fixture
+  `violation-long`. This is a change made by reading the code. No interleaved write was built or
+  looked for, so there is no measurement that the old line could be cut.
+  Result and error lines can be long. Bytes of the entry inside one change the entry's own answer or
+  make the line unreadable, and then the run fails.
+- *Kept, read again:* the namespaces and the read-only root of `bwrapArgs` (the only change to the
+  command is `prlimit --core=1:1` in front of Node), the host name `sandbox`, the empty environment,
+  no file read outside `/entry`, no write, no child process, the purity check, the time and output
+  limits, the resident-memory poll, violation payloads without a prototype, one `loaded` and one
+  answer per request in order.
+- *Core dumps.* `coredumpctl list` had 138 entries before the first test run in this worktree and 138
+  after the last one (§20.4): the `heap` fixture no longer leaves two per run.
+
+**20.2 The candidate entry.** `stark/submission/private-spend.fixed-proof.bch-2026.128/b28-p1-1tx-cap5`
+is the directory of `wip/stark-candidate` (`af43c00`), without its `score.json`. Its `plan.json` already
+named the set by what is now the canonical declared name, so no file of the entry changed and the plan
+format did not change either. Not brought over: the set's line in `benchmark.json` `sets` and
+`setFamilies`, its vk and 25 vectors in the statement package, 26 manifest lines, the edits of
+`types.test.ts` and `statements.test.ts`, and that branch's §17. The scorer makes the vk and the
+vectors (§19.1).
+- *The files are the exporter's.* bch-zk-verifiers `layout-x/export-entry-x.mjs` at `5f5e9ff` with
+  `--check` gives "16 files identical", against the `wip/stark-candidate` checkout and against a scratch
+  view that holds this checkout's `tree.json` and the vk the scorer generated here.
+- *Gap in the exporter (not changed, it is in the other repository).* It takes the set from
+  `benchmark.json` `sets` and the vk from the statement package, so it cannot run against this branch
+  as it is. `SOURCE.json` of the entry names `stark/statements/private-spend/vk/<set>.json`, a file
+  this branch does not have; the hash it gives (`f1e67129…`) is the hash of the generated vk in the
+  cache. The exporter should take a vk path.
+- *Three generations of the set agree.* The declared directory made here is byte-identical to the one
+  in the `wip/stark-harness` checkout's cache, and its 25 vectors and vk to the hand-registered files
+  of `wip/stark-candidate`.
+- *The score is the same.* `score.json` differs from the one of `af43c00` only in what the newer scorer
+  adds (`setKind: declared`, `entrySha256`, the round terms and parameters of the calculator), in
+  `versions.vectorManifest` (now the manifest of the declared directory) and in the harness commit.
+- *Status.* The row is `unreviewed`, with no line in `STARK_REVIEW_STATUS` (only the maintainer edits
+  it). It is first in the board's order and is not the record: the board has none.
+  `export.test.ts` checks that on the real files, and that with the baseline marked reviewed the
+  record is the baseline at 100,340 B although the candidate is smaller.
+
+**20.3 A committed row of a declared set needs the set in the cache.** `pnpm stark:export` checks
+`versions.vectorManifest` against the cache of the machine that exports (§19.1). With `score.json` of a
+declared-set entry in the repository, a checkout without that cache directory cannot export: the
+command stops with exit 1, names the row and the command that makes the files
+(`pnpm stark:vectors --declared '<set>'`: the prover, about 5 minutes and 9 GB for this set). Its first
+line says "run pnpm stark:score again", which is not what is needed in this case. `export.test.ts`
+skips the candidate's test with that reason and passes otherwise (run with an empty `STARK_CACHE`:
+10 pass, 1 skipped). Not changed: a machine that builds the site from `results.json` does not export,
+and the alternative (a committed manifest of the declared set) is a rules question.
+
+**20.4 Measured** (harness commit `51c31a7`, 6 threads, strict sandbox, under `nice`, machine shared;
+the tests and documents committed after it do not touch the scorer).
+
+| | candidate `b28-p1-1tx-cap5` | baseline `layout-a-1tx-cap5` |
+|---|--:|--:|
+| score (public statement 3, output profile 3) | 83,932 B | 100,340 B |
+| transaction per output profile 0, 1, 2, 3 | 82,536 / 82,570 / 82,580 / 82,616 B | 98,690 / 98,724 / 98,734 / 98,770 B |
+| funding outputs | 1,270 B (1,316 with the token) | 1,524 B (1,570) |
+| transactions, inputs | 1, 10 | 1, 12 |
+| largest unlocking | 9,474 B | 9,322 B |
+| honest runs accepted | 40 of 40 | 40 of 40 |
+| tampers rejected (G-chain + G-reject) | 1,464 + 41,848, all | 1,750 + 49,258, all |
+| of them checked by the reference verifier first | 11,704 | 13,256 |
+| worst input | 90.58 % of its op-cost budget (CODE 2) | 91.02 % |
+| hash iterations, at most | 656 | 688 |
+| all-zero pushes, malleable bytes | 0, 0 | 9, 0 |
+| calculator | λ 128, λ_IOP 128.52 (query round) | λ 128, λ_IOP 128.06 (fold1) |
+| whole command | 655 s: the declared set 256 s, 16 fresh proofs 176 s, G-chain and G-reject 190 s | 292 s: 16 fresh proofs 18 s, G-chain and G-reject 235 s |
+
+- The baseline's `score.json` differs from the committed one in `versions.harnessCommit` only.
+- `pnpm typecheck` passes. `pnpm test:stark` with the prover: 227 of 227 pass, none skipped (220 before: six more
+  sandbox tests, three fixtures in two modes, and one export test; two export tests changed to find
+  the baseline row by its id). `pnpm stark:export --check`: exit 0,
+  two rows, record none. `results.json` exported again (only the `stark` key changes).
+- `pnpm test:stark:full` was not run: it scores the baseline and compares with the committed file,
+  which the scoring run above did.
+

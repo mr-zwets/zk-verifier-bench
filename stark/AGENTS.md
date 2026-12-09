@@ -7,6 +7,9 @@ The rules are `stark/RULES.md` (draft v1). Where the harness differs from them: 
 it spends, for the largest of 40 statements (24 public, 16 fresh). Lower is better. Nothing is
 declared: the harness builds the transactions and measures them. The baseline scores **100,340 B**.
 
+The smallest entry so far is `b28-p1-1tx-cap5` at **83,932 B** (a declared parameter set, below). Like
+the baseline it is not reviewed, so it is a candidate and not the record; the board has no record yet.
+
 ## Setup
 
 - Linux, Node 24, `pnpm install` (it applies the libauth patch), `python3`, and `bwrap` (bubblewrap).

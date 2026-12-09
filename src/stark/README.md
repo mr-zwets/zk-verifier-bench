@@ -41,7 +41,8 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 
 The baseline entry is `stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5`
 (written by bch-zk-verifiers `stark/plonky3-batch/onchain/export-entry.mjs`). The tests use it as
-the real verifier.
+the real verifier. A second entry, `b28-p1-1tx-cap5`, uses a declared set (below): its vk and public
+vectors are not in the repository, the scorer makes them (`stark/DEVIATIONS.md` §20).
 
 One run, as the tests do it:
 

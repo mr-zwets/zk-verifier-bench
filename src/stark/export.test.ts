@@ -3,7 +3,7 @@
 // not become the record. Also: statuses come from the maintainer's table only, open-system and withdrawn
 // rows are not ranked, and a score.json that no longer describes its entry stops the export.
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { starkReviewStatusOf, type StarkReviewStatus } from '../harness/review-status.js';
 import { buildBoard, buildSection, collect, compareRows, effectiveStatus, mergeStark, readReferences, readScore, withoutStark, type StarkRow } from './export.js';
+import { cacheDir } from './prover.js';
+import { declaredSetDir } from './statements.js';
 import { loadBenchmark, parseBoard, STARK_DIR } from './types.js';
 
 const b = loadBenchmark();
@@ -21,21 +23,35 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'stark-export-test-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
-const baselineRow = (): Omit<StarkRow, 'rank' | 'unranked'> => collect(b).boards[0]!.entries[0]!;
+// the candidate entry: a declared set (RULES §2.3). Its row needs the set's vectors in this machine's
+// cache (`pnpm stark:vectors --declared`, or one scoring run); without them the export refuses the row.
+const CANDIDATE = 'b28-p1-1tx-cap5';
+const CANDIDATE_SET = 'Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28';
+const candidateScored = existsSync(join(STARK_DIR, 'submission', BOARD, CANDIDATE, 'score.json'));
+const candidateCached = existsSync(join(declaredSetDir(cacheDir(), b.prover.srcSha256, CANDIDATE_SET), 'MANIFEST.sha256'));
+const needsCache = !candidateScored ? 'the candidate entry has no score.json' : candidateCached ? false : `the declared set ${CANDIDATE_SET} is not in the cache (pnpm stark:vectors --declared)`;
+
+const rowById = (id: string, c = collect(b)): StarkRow => {
+  const row = c.boards[0]!.entries.find((e) => e.id === id);
+  assert.ok(row, `no row ${id}`);
+  return row;
+};
+const baselineRow = (): Omit<StarkRow, 'rank' | 'unranked'> => rowById(ID);
 const variant = (id: string, score: number, status: StarkReviewStatus, tier = 'fixed-proof') => ({ ...baselineRow(), id, score, status, tier });
 
-test('the baseline entry: one board, one unreviewed row, no record', () => {
+test('the baseline entry: one board, an unreviewed row, no record', () => {
   const { boards, stale } = collect(b);
-  assert.deepEqual(stale, []);
+  // without the declared set in the cache the candidate's row is refused, and said so; nothing else is stale
+  if (needsCache && candidateScored) assert.match(stale.join('\n'), /^.*b28-p1-1tx-cap5: declared set .* not in the cache.*$/);
+  else assert.deepEqual(stale, []);
   assert.equal(boards.length, 1);
   const board = boards[0]!;
   assert.equal(board.id, BOARD);
   assert.equal(board.ranked, true);
   assert.equal(board.record, null);
-  const row = board.entries[0]!;
-  assert.equal(row.id, ID);
+  const row = rowById(ID, { boards, stale, unscored: [] });
   assert.equal(row.status.status, 'unreviewed');
-  assert.equal(row.rank, 1);
+  assert.equal(row.rank, needsCache ? 1 : 2);
   assert.equal(row.score, 100_340);
   assert.equal(row.inputs, 12);
   assert.equal(row.transactions, 1);
@@ -43,6 +59,33 @@ test('the baseline entry: one board, one unreviewed row, no record', () => {
   assert.deepEqual(row.runs, { public: 24, fresh: 16, promotion: 0, accepted: 40 });
   assert.equal(row.tampers.cases, row.tampers.rejected);
   assert.ok(row.tampers.cases > 50_000);
+});
+
+test('the candidate entry: smaller, a declared set, unreviewed; it is first in the order and is not the record', { skip: needsCache }, () => {
+  const { boards, stale } = collect(b);
+  assert.deepEqual(stale, []);
+  const board = boards[0]!;
+  assert.deepEqual(board.entries.map((e) => [e.id, e.rank, e.status.status]), [[CANDIDATE, 1, 'unreviewed'], [ID, 2, 'unreviewed']]);
+  assert.equal(board.record, null);
+  const row = board.entries[0]!;
+  assert.equal(row.score, 83_932);
+  assert.deepEqual([row.transactions, row.inputs, row.sizeConstant, row.malleableBytes], [1, 10, true, 0]);
+  assert.deepEqual([row.set, row.setKind], [CANDIDATE_SET, 'declared']);
+  assert.deepEqual(row.runs, { public: 24, fresh: 16, promotion: 0, accepted: 40 });
+  assert.equal(row.tampers.cases, row.tampers.rejected);
+  // what a reader must see next to the smaller number
+  assert.ok(row.warnings.some((w) => /Not reviewed: the gates do not show soundness/.test(w)));
+  assert.ok(row.warnings.some((w) => /Declared parameter set/.test(w)));
+  // every round term of the calculator, each at or above the floor, for the declared parameters
+  assert.deepEqual(Object.keys(row.security.rounds).sort(), ['ali', 'batch', 'deep', 'fold1', 'query']);
+  for (const r of Object.values(row.security.rounds)) assert.ok(r.bits >= 128 && r.theorem.length > 0);
+  assert.deepEqual([row.security.params.logBlowup, row.security.params.queries, row.security.params.capHeight], [12, 18, 5]);
+  assert.deepEqual(row.security.params.powBitsPerSite, { batch: 28, commit: 13, lookup: 0, ood: 0, query: 23 });
+  // the maintainer reviews the baseline, not the candidate: the record is the baseline, at the larger score
+  const reviewed: StarkReviewStatus = { status: 'reviewed', reason: 'test', entrySha256: rowById(ID).files.entrySha256 };
+  const after = collect(b, { statuses: { [`${BOARD}/${ID}`]: reviewed } }).boards[0]!;
+  assert.deepEqual(after.record, { id: ID, score: 100_340 });
+  assert.deepEqual(after.entries.map((e) => [e.id, e.rank]), [[CANDIDATE, 1], [ID, 2]]);
 });
 
 test('an unreviewed row smaller than the reviewed one does not become the record', () => {
@@ -176,9 +219,9 @@ test('a reviewed status pins the entry\'s files: a change returns the row to unr
   assert.deepEqual(effectiveStatus({ status: 'withdrawn', reason: 'x' }, now), { status: 'withdrawn', reason: 'x' });
   // through collect: a reviewed pin that no longer matches gives no record
   const table = { [`${BOARD}/${ID}`]: { ...reviewed, entrySha256: other } };
-  const board = collect(b, { statuses: table }).boards[0]!;
-  assert.equal(board.record, null);
-  assert.equal(board.entries[0]!.status.status, 'unreviewed');
+  const pinned = collect(b, { statuses: table });
+  assert.equal(pinned.boards[0]!.record, null);
+  assert.equal(rowById(ID, pinned).status.status, 'unreviewed');
   assert.deepEqual(collect(b, { statuses: { [`${BOARD}/${ID}`]: reviewed } }).boards[0]!.record, { id: ID, score: 100_340 });
   assert.throws(() => starkReviewStatusOf(BOARD, ID, { [`${BOARD}/${ID}`]: { status: 'reviewed', entrySha256: 'xyz' } }), /64 lowercase hex/);
 });

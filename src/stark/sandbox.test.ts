@@ -103,6 +103,9 @@ for (const mode of ['strict', 'weak'] as SandboxMode[]) {
   candidateCase('reading outside the entry directory', /denied permission \(FileSystemRead\)/, () => runEncoder(fixture('read-outside'), [request()], opts()));
   candidateCase('reading outside the entry directory while loading', /denied permission \(FileSystemRead\)/, () => runEncoder(fixture('read-outside-at-load'), [request()], opts()));
   candidateCase('spawning a process', /child process/, () => runEncoder(fixture('spawn'), [request()], opts()));
+  // Node's permission model allows worker threads here (the sandbox child runs entry code on one), so
+  // only the guard of sandbox-child.mjs reports this
+  candidateCase('starting a worker thread and hiding the error', /worker thread/, () => runEncoder(fixture('worker'), [request()], opts()));
   candidateCase('a different answer on the second call', /not a pure function.*second call/, () => encodeChecked(fixture('counter'), [request()], opts()));
   candidateCase('Math.random', /not a pure function/, () => encodeChecked(fixture('random'), [request()], opts()));
   candidateCase('a clock-dependent answer', /not a pure function.*second process/, () => encodeChecked(fixture('clock'), [request()], opts()));
