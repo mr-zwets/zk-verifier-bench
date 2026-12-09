@@ -582,8 +582,11 @@ and the sandbox isolation. `deadWeightBytes` at the top is the largest figure ov
 **15.4 `fail.json`** also holds the first findings of the failed gate (at most 50). `id` is null when the
 entry could not be loaded.
 
-**15.5 One file at a time.** Writing `score.json` removes an older `fail.json` and the reverse, so a
-directory never shows a score next to a failure.
+**15.5 One file at a time.** Writing `score.json` removes an older `fail.json` and a candidate
+failure removes an older `score.json`, so a directory never shows a score next to a failure. An
+infrastructure failure (no prover, time limit, the machine) never removes a `score.json`: next to one
+it is printed and not written (changed in the measurement review: a run without the prover used to
+delete the committed score). Without `--out` the scorer creates no directory.
 
 **15.6 Exit codes.** 0 pass, 1 candidate, 2 infrastructure. Also 2: a bad command line, and a candidate
 failure whose `fail.json` could not be written.
@@ -626,6 +629,17 @@ bch-zk-verifiers `stark/plonky3-batch/onchain/export-entry.mjs <bench checkout>`
 exporter's inputs give R and both blobs with the SHA-256 of the earlier fixture (`bda21d7f…`,
 `8473f3cb…`, `4f573d03…`). That fixture reproduced the recorded op-cost of `grade-a.json` exactly on the
 three S7 statements (task 6). The T0 code was not run by the verifier repo's own suites.
+
+**Exact op-cost test, restored (measurement review, 2026-12-09).** `src/stark/fixtures/layout-a-s7/`
+holds the code `export-entry.mjs` writes for the ROOT of S7 statements 0, 1 and 2 (written with a
+`tree.json` whose root is the statement's; SHA-256 equal to the earlier fixture for all nine items) and
+the per-input figures of `grade-a.json`. `run.test.ts` copies the baseline entry, swaps in that code,
+and runs the committed S7 vector: all 36 inputs equal `grade-a.json`'s "BCHN-adjusted" op-cost, hash
+iterations, budget and unlocking length exactly, and the 12-input totals (64,105,734, 64,106,217,
+64,103,869) match. The encoder, layout and plan are the baseline's. "BCHN-adjusted" is the unpatched
+libauth figure plus the OP_DEFINE bodies (36,844 B per input); the node check (research/node-check,
+Track 8) found the patched libauth equal to it on 672 inputs and BCHN accepting all 24 statements, but
+BCHN reports no per-input op-cost, so agreement with the node itself is by acceptance only (task 15).
 
 **Result: every gate passes.** `pnpm stark:score`, 6 threads, strict sandbox, under `nice`, machine shared.
 

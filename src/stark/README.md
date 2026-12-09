@@ -33,6 +33,7 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `sweep.ts` | 8 | `pnpm stark:sweep`: runs `evaluateEntry` on named vectors and prints counts and times. A measuring tool; it writes no score |
 | `fixtures/sandbox/` | 5 | encoders that break one sandbox rule each |
 | `fixtures/layout-a/` | 6 | S7 vectors: three statements, five more for the tree of vector 0, the set's verifying-key data. Statements for the gate fixtures; not of tree T0 |
+| `fixtures/layout-a-s7/` | 6 | the baseline's code for the ROOT of S7 statements 0 to 2 and `grade-a.json`'s per-input figures: the exact op-cost test in `run.test.ts` |
 | `fixtures/layout-a-2tx/` | 12 | layout a′ in two transactions for T0, exported by the verifier repo: the chained-transaction test |
 | `fixtures/gates/` | 7, 8 | sixteen small entries, each failing at one gate (`EXPECTED.json`) |
 | `full/` | 11, 12 | `pnpm test:stark:full`: the full scoring run on the baseline against the committed `score.json` |

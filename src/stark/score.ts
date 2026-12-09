@@ -18,10 +18,11 @@
 // the command line failed (class infrastructure).
 //
 // score.json is written only when every gate passed, and then a fail.json of an earlier run is
-// removed. fail.json is written otherwise, and then an earlier score.json is removed: a directory
-// never holds a score next to a failure.
+// removed. A candidate failure writes fail.json and removes an earlier score.json: a directory never
+// holds a score next to a failure. An infrastructure failure (no prover, time limit, the machine)
+// never removes a score.json: next to one it is printed and not written.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism, getPriority, setPriority } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -200,7 +201,15 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
     if (fast || closed) return null;
     const dir = outDir();
     try {
-      mkdirSync(dir, { recursive: true });
+      // only --out creates a directory: a mistyped entry path must not leave a new directory behind
+      if (opts.outDir !== undefined) mkdirSync(dir, { recursive: true });
+      else if (!existsSync(dir)) { log(`not written: ${dir} does not exist`); return null; }
+      // an infrastructure failure says nothing about the entry: it never removes a score.json. It
+      // writes no fail.json next to one either (a directory never holds both); the failure is printed.
+      if (name === 'fail.json' && (doc as FailJson).class === 'infrastructure' && existsSync(join(dir, 'score.json'))) {
+        log(`fail.json not written: ${join(dir, 'score.json')} is kept, because an infrastructure failure says nothing about the entry`);
+        return null;
+      }
       rmSync(join(dir, name === 'score.json' ? 'fail.json' : 'score.json'), { force: true });
       writeFileSync(join(dir, name), JSON.stringify(doc, null, 1) + '\n');
       return join(dir, name);

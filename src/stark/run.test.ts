@@ -9,11 +9,13 @@
 //   - op-cost: the recorded "BCHN-adjusted" range per role. The T0 statements are other proofs, so the
 //     figures are close to the range, not equal. The check is wide enough for another proof and
 //     narrow enough to catch OP_DEFINE bodies charged twice or not at all (36,844 B per input).
-// The exact figures were checked once on the S7 statements themselves, with the earlier fixture
-// (commit 0c8776a). The exporter gives byte-identical code for that ROOT (stark/DEVIATIONS.md §16).
+// The exact figures are checked below on the S7 statements themselves: the baseline entry with the
+// code export-entry.mjs writes for each S7 ROOT (fixtures/layout-a-s7, stark/DEVIATIONS.md §16).
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { encodeTransaction, hashTransactionUiOrder } from '@bitauth/libauth';
@@ -22,6 +24,7 @@ import { buildRun, evaluateRun, FUNDING_BASE_OUTPOINT, p2sh32, runPlan, wrapCode
 import { encodeChecked, expectEncodings, runEncoder } from './sandbox.js';
 import { loadPublicSet, PROFILE_OUTPUT_BYTES } from './statements.js';
 import { bytesToHex, hexToBytes, loadBenchmark, StarkFailure, type EncodeResponse, type OutputJson, type StarkVector } from './types.js';
+import { loadVector } from './vectors.js';
 
 const b = loadBenchmark();
 const ONE = fileURLToPath(new URL('../../stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5', import.meta.url));
@@ -110,6 +113,65 @@ for (const k of [0, 1, 2, 3]) {
     // the funding transaction creates the statement's token category by spending <category>:0
     assert.deepEqual(built.funding.transaction.inputs.map((i) => [bytesToHex(i.outpointTransactionHash), i.outpointIndex]),
       [[bytesToHex(FUNDING_BASE_OUTPOINT.hash), 1], ...(token ? [[token.category, 0]] : [])]);
+  });
+}
+
+// ---- exact op-cost: the baseline's code built for the ROOT of S7 statements 0, 1, 2 ----
+// grade-a.json records every input of the three S7 statements. The T0 entry cannot be compared
+// exactly (other proofs), so the test copies the baseline entry, swaps in the code that
+// export-entry.mjs writes for the ROOT of each S7 statement (fixtures/layout-a-s7/s7-<n>/, SHA-256
+// bda21d7f..., 8473f3cb..., 4f573d03... for statement 0: the code the verifier repo graded), and runs
+// the committed S7 vector. Encoder, layout, funding and plan are the baseline's, unchanged.
+interface S7Expected {
+  runs: { vector: string; txBytes: number; defineBytes: number; opTotalBchnAdjusted: number;
+    inputs: { role: string; unlocking: number; opCostUnpatched: number; opBchnAdjusted: number; budget: number; hashIterations: number }[] }[];
+}
+const S7 = fileURLToPath(new URL('./fixtures/layout-a-s7', import.meta.url));
+const s7Expected = JSON.parse(readFileSync(join(S7, 'expected.json'), 'utf8')) as S7Expected;
+
+/** The baseline entry with the code for the ROOT of S7 statement n, in a temporary directory. */
+function s7Entry(n: number): LoadedEntry {
+  const dir = join(mkdtempSync(join(tmpdir(), 'stark-s7-')), `s7-${n}`);
+  cpSync(ONE, dir, { recursive: true, filter: (src) => !/(score|fail)\.json$/.test(src) });
+  const plan = JSON.parse(readFileSync(join(dir, 'plan.json'), 'utf8'));
+  plan.id = `s7-${n}`;
+  for (const c of plan.code) {
+    const hex = readFileSync(join(S7, `s7-${n}`, `${c.name}.hex`), 'utf8');
+    writeFileSync(join(dir, c.file), hex);
+    c.sha256 = createHash('sha256').update(hexToBytes(hex.trim())).digest('hex');
+  }
+  writeFileSync(join(dir, 'plan.json'), JSON.stringify(plan, null, 1) + '\n');
+  return loadEntry(dir, b, { requireBoardDir: false });
+}
+
+for (const n of [0, 1, 2]) {
+  test(`exact op-cost: the baseline's code for the ROOT of S7 statement ${n} gives grade-a.json's figures on every input`, async () => {
+    const exp = s7Expected.runs[n]!;
+    assert.equal(exp.vector, `m1-s7-${n}-Z128_cap5`);
+    const entry = s7Entry(n);
+    try {
+      const vector = loadVector(fileURLToPath(new URL(`./fixtures/layout-a/vectors/${exp.vector}.json`, import.meta.url)));
+      const run = await encodeChecked(entry.dir, [{ proofHex: vector.proofHex, publicValues: vector.publicValues, outputs: vector.outputs }], sandbox);
+      const { result } = runPlan(entry, b, vector.outputs, expectEncodings(run.outcomes)[0]!);
+      assert.equal(result.accepted, true);
+      assert.deepEqual(result.txBytes, [exp.txBytes]);
+      assert.equal(result.totalBytes, exp.txBytes + 12 * 127);
+      const inputs = result.txs[0]!.inputs;
+      assert.equal(inputs.length, exp.inputs.length);
+      inputs.forEach((x, i) => {
+        const e = exp.inputs[i]!;
+        assert.equal(x.unlockingBytes, e.unlocking, `input ${i} (${e.role}) unlocking bytes`);
+        // OP_DEFINE bodies charged exactly once: the patched VM gives the unpatched figure plus defineBytes
+        assert.equal(e.opBchnAdjusted - e.opCostUnpatched, exp.defineBytes);
+        assert.equal(x.opCost, e.opBchnAdjusted, `input ${i} (${e.role}) op-cost against grade-a.json's BCHN-adjusted figure`);
+        assert.equal(x.opCost, x.standard.opCost);
+        assert.equal(x.budget, e.budget, `input ${i} budget`);
+        assert.equal(x.hashIterations, e.hashIterations, `input ${i} hash iterations`);
+      });
+      assert.equal(inputs.reduce((a, x) => a + x.opCost, 0), exp.opTotalBchnAdjusted);
+    } finally {
+      rmSync(dirname(entry.dir), { recursive: true, force: true });
+    }
   });
 }
 

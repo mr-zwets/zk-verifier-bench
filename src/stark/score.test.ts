@@ -146,6 +146,21 @@ test('scorer: a full run without the prover is an infrastructure failure, exit 2
   assert.deepEqual(filesOf(out), ['fail.json']);
 });
 
+test('scorer: an infrastructure failure keeps an existing score.json and writes no fail.json next to it', async () => {
+  const out = outDir();
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, 'score.json'), '{"kept":true}\n');
+  const o = await scoreEntry({ entryDir: BASELINE, threads: 2, outDir: out, proverBin: join(tmp, 'no-prover-here') });
+  assert.deepEqual([o.exitCode, o.fail!.class, o.written], [2, 'infrastructure', null]);
+  assert.deepEqual(filesOf(out), ['score.json']);
+  assert.equal(readFileSync(join(out, 'score.json'), 'utf8'), '{"kept":true}\n');
+  // without --out, a directory that does not exist is not created
+  const missing = join(tmp, 'typo', 'no-such-entry');
+  const m = await scoreEntry({ entryDir: missing, fixture: true });
+  assert.deepEqual([m.exitCode, m.fail!.class, m.written], [2, 'infrastructure', null]);
+  assert.equal(existsSync(join(tmp, 'typo')), false);
+});
+
 test('scorer: the limits of RULES §5: more threads than allowed, and the time limit', async () => {
   const many = await scoreEntry({ ...fixtureRun('baked-ok', { outDir: outDir() }), threads: b.limits.scorerThreads + 1 });
   assert.deepEqual([many.exitCode, many.fail!.class], [2, 'infrastructure']);

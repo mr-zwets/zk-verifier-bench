@@ -1,0 +1,317 @@
+{
+ "source": "bch-zk-verifiers stark/plonky3-batch/onchain/results/grade-a.json (last changed in 909840f), rows plan 1tx of the three S7 vectors, txsDetail[0]. opCostUnpatched is the unpatched libauth figure, opBchnAdjusted adds defineBytes.",
+ "runs": [
+  {
+   "vector": "m1-s7-0-Z128_cap5",
+   "txBytes": 98690,
+   "defineBytes": 36844,
+   "opTotalBchnAdjusted": 64105734,
+   "inputs": [
+    {
+     "role": "HEAD",
+     "unlocking": 6454,
+     "opCostUnpatched": 1270885,
+     "opBchnAdjusted": 1307729,
+     "budget": 5196000,
+     "hashIterations": 514
+    },
+    {
+     "role": "CODE1",
+     "unlocking": 9322,
+     "opCostUnpatched": 5437101,
+     "opBchnAdjusted": 5473945,
+     "budget": 7490400,
+     "hashIterations": 513
+    },
+    {
+     "role": "CODE2",
+     "unlocking": 9316,
+     "opCostUnpatched": 4946668,
+     "opBchnAdjusted": 4983512,
+     "budget": 7485600,
+     "hashIterations": 513
+    },
+    {
+     "role": "FIN",
+     "unlocking": 6462,
+     "opCostUnpatched": 3719882,
+     "opBchnAdjusted": 3756726,
+     "budget": 5202400,
+     "hashIterations": 513
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6033224,
+     "opBchnAdjusted": 6070068,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6031911,
+     "opBchnAdjusted": 6068755,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6036626,
+     "opBchnAdjusted": 6073470,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6041877,
+     "opBchnAdjusted": 6078721,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6040976,
+     "opBchnAdjusted": 6077820,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6032037,
+     "opBchnAdjusted": 6068881,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6040118,
+     "opBchnAdjusted": 6076962,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6032301,
+     "opBchnAdjusted": 6069145,
+     "budget": 6690400,
+     "hashIterations": 688
+    }
+   ]
+  },
+  {
+   "vector": "m1-s7-1-Z128_cap5",
+   "txBytes": 98690,
+   "defineBytes": 36844,
+   "opTotalBchnAdjusted": 64106217,
+   "inputs": [
+    {
+     "role": "HEAD",
+     "unlocking": 6454,
+     "opCostUnpatched": 1270693,
+     "opBchnAdjusted": 1307537,
+     "budget": 5196000,
+     "hashIterations": 514
+    },
+    {
+     "role": "CODE1",
+     "unlocking": 9322,
+     "opCostUnpatched": 5435719,
+     "opBchnAdjusted": 5472563,
+     "budget": 7490400,
+     "hashIterations": 513
+    },
+    {
+     "role": "CODE2",
+     "unlocking": 9316,
+     "opCostUnpatched": 4946943,
+     "opBchnAdjusted": 4983787,
+     "budget": 7485600,
+     "hashIterations": 513
+    },
+    {
+     "role": "FIN",
+     "unlocking": 6462,
+     "opCostUnpatched": 3720732,
+     "opBchnAdjusted": 3757576,
+     "budget": 5202400,
+     "hashIterations": 513
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6037517,
+     "opBchnAdjusted": 6074361,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6041285,
+     "opBchnAdjusted": 6078129,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6030874,
+     "opBchnAdjusted": 6067718,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6035586,
+     "opBchnAdjusted": 6072430,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6039358,
+     "opBchnAdjusted": 6076202,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6035210,
+     "opBchnAdjusted": 6072054,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6034843,
+     "opBchnAdjusted": 6071687,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6035329,
+     "opBchnAdjusted": 6072173,
+     "budget": 6690400,
+     "hashIterations": 688
+    }
+   ]
+  },
+  {
+   "vector": "m1-s7-2-Z128_cap5",
+   "txBytes": 98690,
+   "defineBytes": 36844,
+   "opTotalBchnAdjusted": 64103869,
+   "inputs": [
+    {
+     "role": "HEAD",
+     "unlocking": 6454,
+     "opCostUnpatched": 1270254,
+     "opBchnAdjusted": 1307098,
+     "budget": 5196000,
+     "hashIterations": 514
+    },
+    {
+     "role": "CODE1",
+     "unlocking": 9322,
+     "opCostUnpatched": 5434165,
+     "opBchnAdjusted": 5471009,
+     "budget": 7490400,
+     "hashIterations": 513
+    },
+    {
+     "role": "CODE2",
+     "unlocking": 9316,
+     "opCostUnpatched": 4943956,
+     "opBchnAdjusted": 4980800,
+     "budget": 7485600,
+     "hashIterations": 513
+    },
+    {
+     "role": "FIN",
+     "unlocking": 6462,
+     "opCostUnpatched": 3719299,
+     "opBchnAdjusted": 3756143,
+     "budget": 5202400,
+     "hashIterations": 513
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6035602,
+     "opBchnAdjusted": 6072446,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6037676,
+     "opBchnAdjusted": 6074520,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6042199,
+     "opBchnAdjusted": 6079043,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6035004,
+     "opBchnAdjusted": 6071848,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6037110,
+     "opBchnAdjusted": 6073954,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6034656,
+     "opBchnAdjusted": 6071500,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6035521,
+     "opBchnAdjusted": 6072365,
+     "budget": 6690400,
+     "hashIterations": 688
+    },
+    {
+     "role": "QRY",
+     "unlocking": 8322,
+     "opCostUnpatched": 6036299,
+     "opBchnAdjusted": 6073143,
+     "budget": 6690400,
+     "hashIterations": 688
+    }
+   ]
+  }
+ ]
+}
