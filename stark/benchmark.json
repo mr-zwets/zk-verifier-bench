@@ -104,11 +104,11 @@
     "crate": "pq-stark-batch-prover",
     "version": "0.1.0",
     "plonky3": "0d803737b681774186cd283b1fd2d8e493655c82",
-    "srcSha256": "4682cae807bac8b62f025139575a176ffa9643f58bb00482046175134e9a752e",
+    "srcSha256": "9e720645174d7923081ff1377f7bd27c183ae0e31119125c287a21acd2a5ecf3",
     "repo": "bch-zk-verifiers",
     "path": "stark/plonky3-batch/prover",
-    "commit": "f9eff49",
-    "referenceBinarySha256": "7eb54c77d248ca7396547125220e9734f190e7b965ce448af84bdb06ab738c36"
+    "commit": "61ba73f",
+    "referenceBinarySha256": "a05f46e3e46dbacfb983e83adfe1807450bc54472985e4c266c76566dae45f8c"
   },
 
   "calc": { "script": "calc/stark_bits.py", "version": "1.0.0" },

@@ -19,9 +19,9 @@ VENDOR_DIR=/abs/vendor CARGO_TARGET_DIR=/abs/target JOBS=6 ./build-vendored.sh b
 
 | | |
 |---|---|
-| sources | `srcSha256` `4682cae807bac8b62f025139575a176ffa9643f58bb00482046175134e9a752e` (with `src/defect.rs`, "Defective proofs" below) |
+| sources | `srcSha256` `9e720645174d7923081ff1377f7bd27c183ae0e31119125c287a21acd2a5ecf3` (with `src/defect.rs`, "Defective proofs" below) |
 | compiler | rustc 1.97.1 (8bab26f4f 2026-07-14), host x86_64-unknown-linux-gnu, release profile, no target-cpu flag |
-| binary of these sources | not built from the vendor folder. A plain `cargo build --release --offline --locked` gave 6,873,696 B, SHA-256 `7eb54c77d248ca7396547125220e9734f190e7b965ce448af84bdb06ab738c36`; it contains local paths, so another machine gets another hash |
+| binary of these sources | not built from the vendor folder. A plain `cargo build --release --offline --locked` gave 6,786,872 B, SHA-256 `a05f46e3e46dbacfb983e83adfe1807450bc54472985e4c266c76566dae45f8c`; it contains local paths, so another machine gets another hash |
 | earlier sources | `srcSha256` `365def0228d5d585afb05db486381cd639d3c3a8953c632f523a8fb0305dab35` (commit `9dd83a6`): vendored binary 6,894,984 B, SHA-256 `811e5af0ddd8e8a2171a46a66ee782652d093f372b72f85625f666e96115a60a` |
 | vendor folder | `./build-vendored.sh digest` gave `36e7a3488dd8ec4493929fee3601845002f880e0f95ce86086b9a7448c5fe956` (the dependencies did not change) |
 
@@ -155,9 +155,13 @@ exactly one check of a verifier fails.
 | `pow-batch` | the batch PoW witness is replaced by one that does not meet the difficulty | that PoW check | `pow.batch` | `InvalidPowWitness(Batch)` |
 | `pow-commit` | the same for the PoW of the first commit round | that PoW check | `pow.commit` | `InvalidPowWitness(CommitPhase)` |
 | `pow-query` | the same for the query PoW | that PoW check | `pow.query` | `InvalidPowWitness(Query)` |
-| `fold` | folds the first commit round with β + 1 where the transcript gives β | the folded value against the final polynomial | `final_poly` | `FinalPolyMismatch` |
+| `fold` | folds the first commit round with β + 1 where the transcript gives β | the folded value against the final polynomial (with more rounds: against the codeword of the next round) | `final_poly` | `FinalPolyMismatch` |
 | `deep` | batches the openings with α + 1 where the transcript gives α | the reduced opening against the committed codeword | `fri.roots` | `FinalPolyMismatch` (Plonky3 folds before it checks the commit-phase path) |
 
+- The "first section" column is for a set with one commit round. With more rounds, `pow-commit` and
+  `fold` first differ in `fri.roots`, in the root of the second round: the bytes hold every root
+  before the commit witnesses. `deep` first differs in the root of the first round. The command checks
+  the round as well as the section.
 - The trace cell of `witness#k` is taken from a hash of the statement and `k`: a row from 1 to
   n − 2 and a column, moved to the next column until the changed cell violates a base constraint
   (the file gives row, column and the number of violated constraints).
@@ -168,6 +172,11 @@ exactly one check of a verifier fails.
   its hash is `honestProofSha256`), then one run per case. Measured at 6 threads: 10 s for
   `Z128+cap=5`, 66 s for `Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28`.
 - Sets with OOD or lookup PoW are refused: the grinding sites are counted without them.
+- Run on six sets (2026-12-09), each with every check above passing and the JS reference verifier
+  rejecting every proof for the matching reason: `Z128+cap=5` and `Z128+cap=7+lb=10+lf=9+q=30` (one
+  round), `Z128+cap=8+lb=8+lf=3+arity=4+q=40+bpow=0+qpow=0` (two rounds, two sites without PoW),
+  `Z128+cap=3+lf=5+arity=2` and `Z128+cap=0+arity=1+cpow=0` (three rounds), and
+  `Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28`.
 
 How the deviation is made (`src/defect.rs`): every config uses `DevChallenger`, a wrapper around
 Plonky3's challenger that passes every call on. Only while `defects` proves does it count the

@@ -43,6 +43,10 @@ test('pnpm stark:score on the baseline entry: every gate passes, score.json is t
     else assert.equal(c.rejected + c.skipped, c.cases, `${family}: ${JSON.stringify(c)}`);
   }
   assert.ok(s.worstInputOpCostPct < 100);
+  // eight defective proofs of public statement 0 and eight of the first fresh statement (RULES §6)
+  assert.equal(s.gates.reject.defectiveProofs, 16);
+  assert.deepEqual(Object.entries(s.gates.reject.byFamily).filter(([f]) => f.startsWith('proof:defect-')).map(([f, c]) => [f, c.cases, c.rejected]),
+    [['proof:defect-deep', 2, 2], ['proof:defect-fold', 2, 2], ['proof:defect-pow-batch', 2, 2], ['proof:defect-pow-commit', 2, 2], ['proof:defect-pow-query', 2, 2], ['proof:defect-witness', 6, 6]]);
 
   const committed = JSON.parse(readFileSync(join(BASELINE, 'score.json'), 'utf8')) as ScoreJson;
   const sameButCommit = (x: ScoreJson) => ({ ...x, versions: { ...x.versions, harnessCommit: '' } });

@@ -36,7 +36,7 @@
  "inputs": [
   {
    "file": "stark/statements/private-spend/vk/Z128+cap=5.json",
-   "sha256": "4e42d918af99c3ecfd5bae29b1c92ff201d31c9a2b059f4d9fa10a9527fda236"
+   "sha256": "f3441d655c82d7bf43853903d1cd85b0c83eebfcf0b428d0ca1da4bae460abf4"
   },
   {
    "file": "stark/statements/private-spend/tree.json",

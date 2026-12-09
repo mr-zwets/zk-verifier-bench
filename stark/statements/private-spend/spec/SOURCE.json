@@ -1,5 +1,5 @@
 {
- "note": "Byte-identical copies. zk-verifier-bench is this repository; bch-zk-verifiers commits 9dd83a6 (branch wip/stark-bench-data) and f9eff49 (branch wip/stark-candidate) are not on main on 2026-12-09.",
+ "note": "Byte-identical copies. zk-verifier-bench is this repository; bch-zk-verifiers commits 9dd83a6 (branch wip/stark-bench-data) and 61ba73f (branch wip/stark-candidate) are not on main on 2026-12-09.",
  "files": [
   {
    "file": "AIR-SPEC.md",
@@ -33,8 +33,8 @@
    "file": "BENCH.md",
    "repo": "bch-zk-verifiers",
    "path": "stark/plonky3-batch/prover/BENCH.md",
-   "commit": "f9eff49",
-   "sha256": "2abf56fe11b8274f2cb450209e5d581696d268846d26f0470a0759d95cb83022"
+   "commit": "61ba73f",
+   "sha256": "bef395eb816288a3ebec5fee846a2c8c3ba7d1b16559a1cba19fd1fb787abef9"
   }
  ]
 }

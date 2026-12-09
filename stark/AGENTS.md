@@ -34,13 +34,15 @@ sed -i 's/"id": "layout-a-1tx-cap5"/"id": "my-entry"/' $B/my-entry/plan.json
 #    the id is the directory name: a-z, 0-9 and -
 # 2. edit (below)
 pnpm stark:score --fast $B/my-entry              # 3. about 1 minute, writes nothing
-pnpm stark:score $B/my-entry                     # 4. about 5 minutes, writes score.json or fail.json
+pnpm stark:score $B/my-entry                     # 4. 5 to 9 minutes, writes score.json or fail.json
 ```
 
 - Exit code 0: every gate passed. 1: your entry failed (`candidate`). 2: the harness or the machine
   failed (`infrastructure`), for example no prover. `fail.json` names the gate and the first findings.
 - `--fast` runs the public statements with light tampers. A pass there is not a score: the fresh
   statements are derived from your code hashes, so they exist only after your last edit.
+- The full run took 5.4 minutes for the baseline and 8.9 minutes for the rate-2^-12 entry (6 threads):
+  it proves 16 fresh statements and 9 runs for the defective proofs before the sweeps.
 - `--threads <n>` (at most 8) sets worker and prover threads.
 - Optional, with stock Bitcoin Cash Node (`BCHN_BIN=<its bin directory>`):
   `pnpm stark:node-check $B/my-entry` replays a scored entry on a local regtest node that the command

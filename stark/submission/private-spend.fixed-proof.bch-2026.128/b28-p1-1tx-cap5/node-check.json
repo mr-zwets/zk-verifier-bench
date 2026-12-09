@@ -4,7 +4,7 @@
  "board": "private-spend.fixed-proof.bch-2026.128",
  "set": "Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28",
  "agreement": "agrees",
- "column": "agrees: BCHN v29.1.0, 40 of 40 runs accepted by relay policy and by block connect (10 as token twins), 91 tampered transactions refused; op-cost by acceptance only",
+ "column": "agrees: BCHN v29.1.0, 40 of 40 runs accepted by relay policy and by block connect (10 as token twins), 98 tampered transactions refused; op-cost by acceptance only",
  "node": {
   "version": "Bitcoin Cash Node Daemon version v29.1.0-b31ed10b4",
   "chain": "regtest",
@@ -43,11 +43,11 @@
   ]
  },
  "score": {
-  "entrySha256": "c69d1400125dc2caf3e9d9bc3264b41ced6409e3a287934a11f960aefa70e2fc",
+  "entrySha256": "bfb9da4201d9ba74571731caf589138583dbfa916328a6fb7211c0265900266c",
   "score": 83932,
   "scoreRun": "public/03",
   "runs": 40,
-  "harnessCommit": "868418afcf42e1a597f96d66c98e796f6ce0747d"
+  "harnessCommit": "8d5ffc309b43e45585093d6b233e9a83d35c07f7"
  },
  "honest": {
   "replayed": 40,
@@ -58,7 +58,7 @@
   "acceptedByBlock": 40,
   "bytesEqualScore": 40,
   "figuresEqualScore": 30,
-  "worstInputOpCostPct": 90.58,
+  "worstInputOpCostPct": 90.56,
   "runs": [
    {
     "vector": "public/00",
@@ -594,7 +594,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.58
+     "worstInputOpCostPct": 90.51
     },
     "node": {
      "fundingAllowed": true,
@@ -615,7 +615,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.52
+     "worstInputOpCostPct": 90.5
     },
     "node": {
      "fundingAllowed": true,
@@ -636,7 +636,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.52
+     "worstInputOpCostPct": 90.48
     },
     "node": {
      "fundingAllowed": true,
@@ -657,7 +657,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.53
+     "worstInputOpCostPct": 90.54
     },
     "node": {
      "fundingAllowed": true,
@@ -678,7 +678,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.46
+     "worstInputOpCostPct": 90.47
     },
     "node": {
      "fundingAllowed": true,
@@ -699,7 +699,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.52
+     "worstInputOpCostPct": 90.54
     },
     "node": {
      "fundingAllowed": true,
@@ -720,7 +720,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.49
+     "worstInputOpCostPct": 90.54
     },
     "node": {
      "fundingAllowed": true,
@@ -741,7 +741,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.54
+     "worstInputOpCostPct": 90.53
     },
     "node": {
      "fundingAllowed": true,
@@ -762,7 +762,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.54
+     "worstInputOpCostPct": 90.52
     },
     "node": {
      "fundingAllowed": true,
@@ -783,7 +783,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.53
+     "worstInputOpCostPct": 90.45
     },
     "node": {
      "fundingAllowed": true,
@@ -804,7 +804,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.5
+     "worstInputOpCostPct": 90.52
     },
     "node": {
      "fundingAllowed": true,
@@ -825,7 +825,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.55
+     "worstInputOpCostPct": 90.52
     },
     "node": {
      "fundingAllowed": true,
@@ -846,7 +846,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.53
+     "worstInputOpCostPct": 90.47
     },
     "node": {
      "fundingAllowed": true,
@@ -867,7 +867,7 @@
     "libauth": {
      "standard": true,
      "consensus": true,
-     "worstInputOpCostPct": 90.57
+     "worstInputOpCostPct": 90.49
     },
     "node": {
      "fundingAllowed": true,
@@ -909,11 +909,11 @@
    "public/03 (token twin)"
   ],
   "perFamily": 2,
-  "cases": 91,
-  "policyRefused": 91,
-  "blockRefused": 91,
-  "policyByScript": 90,
-  "blockByScript": 90,
+  "cases": 98,
+  "policyRefused": 98,
+  "blockRefused": 98,
+  "policyByScript": 97,
+  "blockByScript": 97,
   "byFamily": {
    "chain:add-input": {
     "cases": 2,
@@ -951,6 +951,48 @@
     "blockByScript": 2
    },
    "chain:swap-unlockings": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:defect-deep": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "proof:defect-fold": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "proof:defect-pow-batch": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "proof:defect-pow-commit": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "proof:defect-pow-query": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "proof:defect-witness": {
     "cases": 2,
     "policyRefused": 2,
     "blockRefused": 2,
@@ -1195,8 +1237,8 @@
  },
  "disagreements": [],
  "versions": {
-  "rules": "draft-v1-2026-12-09",
-  "harnessCommit": "1c2ca6608c9632bd237bcbbc02f7d869f03a972d",
+  "rules": "draft-v2-2026-12-09",
+  "harnessCommit": "cd9bfca401167faee5ce61e7a03e004ae1d9dfe4",
   "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
   "node": "v24.24.0",
   "rigCategory": "9d91d6506649f86b32ada075b082e3a9b186018e0670017c32736cc7cf963416"

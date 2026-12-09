@@ -45,9 +45,9 @@
  ],
  "inputs": [
   {
-   "file": "<cache>/sets/4682cae807bac8b6/Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28/vk/Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28.json",
+   "file": "<cache>/sets/9e720645174d7923/Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28/vk/Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28.json",
    "note": "a declared set (RULES §2.3): the vk file the pinned prover and the pinned calculator write; not committed",
-   "sha256": "4e3f23efc7d90f6f8044495963c33e940af70609629d7e5573fc06f2862ef276"
+   "sha256": "a1b6d4098c80fadbabda9f8b531669b9c794c3abf8106e633227aa3498dc94d1"
   },
   {
    "file": "stark/statements/private-spend/tree.json",

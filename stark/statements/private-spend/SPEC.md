@@ -150,7 +150,7 @@ pnpm stark:vectors              # rewrite the generated files and the manifest
 ```
 
 The prover is `pq-stark-batch-prover` 0.1.0 of bch-zk-verifiers, `stark/plonky3-batch/prover`, with
-`srcSha256` `4682cae807bac8b62f025139575a176ffa9643f58bb00482046175134e9a752e` (commit `f9eff49` on
+`srcSha256` `9e720645174d7923081ff1377f7bd27c183ae0e31119125c287a21acd2a5ecf3` (commit `61ba73f` on
 branch `wip/stark-candidate`; not on `main` on 2026-12-09). Its `stmt` command writes the same proofs
 as the earlier sources (`365def02…`, commit `9dd83a6`); the `defects` command is new. Build it as `spec/BENCH.md` "Build"
 says and point `STARK_PROVER` at the binary. M1 proofs do not depend on the thread count

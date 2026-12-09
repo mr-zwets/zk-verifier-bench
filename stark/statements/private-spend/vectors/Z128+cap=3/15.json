@@ -30,7 +30,7 @@
   "prover": {
     "crate": "pq-stark-batch-prover",
     "plonky3": "0d803737b681774186cd283b1fd2d8e493655c82",
-    "srcSha256": "4682cae807bac8b62f025139575a176ffa9643f58bb00482046175134e9a752e",
+    "srcSha256": "9e720645174d7923081ff1377f7bd27c183ae0e31119125c287a21acd2a5ecf3",
     "version": "0.1.0"
   },
   "publicValues": [
