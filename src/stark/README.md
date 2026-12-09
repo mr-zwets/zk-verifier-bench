@@ -10,8 +10,33 @@ pnpm stark:score --fast stark/submission/<board>/<id>     # public set, light ta
 STARK_PROVER=/abs/pq-stark-batch-prover pnpm stark:score stark/submission/<board>/<id>   # writes score.json or fail.json
 pnpm stark:export                                         # maintainer: the stark section of results.json
 pnpm stark:node-check stark/submission/<board>/<id>       # a scored entry on a stock BCHN node; writes node-check.json
-``` The Groth16 harness (`src/harness`) is separate;
-this module only imports its VM constructors (`src/harness/vm.ts`).
+pnpm stark:triage <base-ref> [--head <ref>]               # does a change touch one entry directory and nothing else?
+```
+
+The Groth16 harness (`src/harness`) is separate; this module only imports its VM constructors
+(`src/harness/vm.ts`).
+
+## A pull request with an entry (maintainer)
+
+Nothing of a pull request runs before triage has passed, and triage itself runs from the base.
+
+```sh
+# in a clean checkout of main, in a disposable VM
+git fetch origin pull/<n>/head:pr-<n>                 # objects only; no checkout, no hook, no install
+pnpm stark:triage origin/main --head pr-<n>           # exit 0, or stop here and close the PR
+git restore --source pr-<n> -- stark/submission/<board>/<id>   # the entry directory and nothing else
+pnpm stark:score stark/submission/<board>/<id>        # strict sandbox (bwrap); writes score.json or fail.json
+pnpm stark:node-check stark/submission/<board>/<id>   # optional here, needed for review
+pnpm stark:export                                     # after the merge
+```
+
+- Do not check the PR branch out and do not run `pnpm install` on it: its `package.json` and its copy
+  of `triage.ts` are the PR's. Triage reads the PR from git objects (`diff-tree`, `ls-tree`).
+- `--own-entry` lets a change to an existing entry pass. Give it only after checking that the PR's
+  author is the entrant of that entry. Triage cannot know who wrote a commit.
+- `--json` prints the report (`stark-triage-v1`). Exit codes: 0 pass, 1 refused, 2 could not run.
+- Not checked by any machine: the limit of 3 open PRs per account per board, and that a failed PR is
+  closed. No hosted CI is configured (`stark/DEVIATIONS.md` §23).
 
 | file | task | content |
 |---|---|---|
@@ -34,6 +59,7 @@ this module only imports its VM constructors (`src/harness/vm.ts`).
 | `export.ts` | 13 | `pnpm stark:export [outfile] [--check]`: the `stark` section of `results.json` from every `score.json`, the status table (`harness/review-status.ts`) and `stark/references.json`. Changes no other key |
 | `bchn.ts` | 15 | a local BCHN regtest node for the node check: finds the stock binary (`BCHN_BIN`, never downloaded or built), starts a fresh node with default relay policy, builds blocks, funds coins from one rig key, stops the node |
 | `node-check.ts` | 15 | `pnpm stark:node-check`, `nodeCheck`: every run of `score.json` through the node's relay policy and by block connect, a sample of the tamper generator's cases that the node must refuse, the comparison with `score.json`; `node-check.json`, exit codes 0 / 1 / 2 |
+| `triage.ts` | 16 | `pnpm stark:triage`, `triage`: the change from a base ref to a head touches one entry directory, no result file, and keeps the file rules. Git objects only; runs before any entry code |
 | `sweep.ts` | 8 | `pnpm stark:sweep`: runs `evaluateEntry` on named vectors and prints counts and times. A measuring tool; it writes no score |
 | `fixtures/sandbox/` | 5 | encoders that break one sandbox rule each |
 | `fixtures/layout-a/` | 6 | S7 vectors: three statements, five more for the tree of vector 0, the set's verifying-key data. Statements for the gate fixtures; not of tree T0 |

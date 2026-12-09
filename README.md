@@ -5,8 +5,12 @@ and Groth16**.
 
 - **Groth16** verifiers are the registered entries (`REGISTRY`, `results.json`).
   The rest of this page describes how the harness grades them.
-- **STARK** verifiers are not registered entries. They are measured with their
-  own scripts, and the reports are under `research/`:
+- **STARK** verifiers have their own board and their own scorer: the smallest
+  sound STARK verifier on Bitcoin Cash, one command to score an entry
+  (`pnpm stark:score <entry-dir>`). Rules: [stark/RULES.md](stark/RULES.md)
+  (draft). To enter, read the one page [stark/AGENTS.md](stark/AGENTS.md). No
+  STARK row is reviewed yet, so the board lists candidates and has no record.
+  Earlier STARK measurements are reports under `research/`:
   [pq-stark/REPORT.md](research/pq-stark/REPORT.md) (Plonky3 proofs) and
   [pq-hash/REPORT.md](research/pq-hash/REPORT.md) (the first STARK build).
 

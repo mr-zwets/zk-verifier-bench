@@ -44,6 +44,8 @@ const MAX_MONEY = 2_100_000_000_000_000n;
 function walk(root: string, maxFiles: number, maxBytes: number): { files: EntryFile[]; totalBytes: number } {
   const files: EntryFile[] = [];
   let totalBytes = 0;
+  let ownFiles = 0;
+  let ownBytes = 0;
   const visit = (rel: string) => {
     for (const name of readdirSync(join(root, rel)).sort()) {
       const path = rel ? `${rel}/${name}` : name;
@@ -55,8 +57,16 @@ function walk(root: string, maxFiles: number, maxBytes: number): { files: EntryF
       if (st.nlink > 1) throw candidate('entry', `"${path}" is a hard link to another file`);
       files.push({ path, bytes: st.size });
       totalBytes += st.size;
-      if (files.length > maxFiles) throw candidate('entry', `more than ${maxFiles} files (RULES §3)`);
-      if (totalBytes > maxBytes) throw candidate('entry', `more than ${maxBytes} bytes (RULES §3)`);
+      // the limits are on the entry's own files: a result file that a maintainer run wrote must not
+      // make a scored entry of exactly 64 files unloadable. A result file is itself at most 8 MB.
+      if (RESULT_FILES.has(path)) {
+        if (st.size > maxBytes) throw candidate('entry', `${path}: more than ${maxBytes} bytes`);
+        continue;
+      }
+      ownFiles += 1;
+      ownBytes += st.size;
+      if (ownFiles > maxFiles) throw candidate('entry', `more than ${maxFiles} files (RULES §3)`);
+      if (ownBytes > maxBytes) throw candidate('entry', `more than ${maxBytes} bytes (RULES §3)`);
     }
   };
   visit('');

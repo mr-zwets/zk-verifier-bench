@@ -5,6 +5,28 @@ covenant-threaded chunked verifiers, the residue variants, and the genpow
 singletons all arrived as pull requests. This guide documents the submission
 recipe those PRs established.
 
+This page is about Groth16 entries, except for the next section.
+
+## STARK entries
+
+The STARK board has its own rules and its own scorer, and a different recipe:
+an entry is one directory, and a pull request touches nothing else.
+
+- Rules: [stark/RULES.md](stark/RULES.md) (draft v1).
+- The whole loop on one page, for a person or an AI agent:
+  [stark/AGENTS.md](stark/AGENTS.md). Copy the baseline entry, edit, score with
+  `pnpm stark:score --fast <entry-dir>` and then `pnpm stark:score <entry-dir>`.
+- Before opening the pull request run `pnpm stark:triage origin/main`. It must
+  exit 0: one directory `stark/submission/<board>/<id>/`, at most 64 files and
+  8 MB, and no `score.json`, `fail.json` or `node-check.json`. The maintainer
+  runs the same check before any of your code runs, then scores the entry
+  again and writes those files.
+- A new row is listed as an unreviewed candidate. Only a reviewed row can hold
+  the board's record. Review needs your written argument and an owner table
+  (RULES §8). The gates do not show soundness: an entry that got smaller by
+  dropping a check is wrong, not smaller.
+- A change to the STARK harness or rules is a separate pull request.
+
 ## The short version
 
 A submission is a PR containing three things:

@@ -115,10 +115,16 @@ no rules change, when both hold:
 
 ## 3. Entry
 
-One directory, `stark/submission/<category>.<tier>.<regime>.<floor>/<id>/`. At most 64 files and 8 MB.
-No symlinks. A PR may touch only its own entry directory *(review; CI check planned, HARNESS-CHANGES
-task 16)*. A PR must not add `score.json`, `fail.json` or `node-check.json`: only a maintainer run
-writes them, and the export checks that a score describes the files, not who wrote it *(review)*.
+One directory, `stark/submission/<category>.<tier>.<regime>.<floor>/<id>/`. At most 64 files and 8 MB,
+not counting the result files below. No symlinks.
+
+A PR may touch only its own entry directory. A PR must not add, change or remove `score.json`,
+`fail.json` or `node-check.json` (the result files): only a maintainer run writes them, and the export
+checks that a score describes the files, not who wrote it. Both rules, the limits above, and "no hidden
+file" (a name that starts with a dot) are checked by `pnpm stark:triage <base-ref>` from git objects
+alone, before any code of the entry runs (§9). A change to an entry that exists is accepted from its
+entrant only; triage refuses it until the maintainer has checked that *(review)* and passes
+`--own-entry`.
 
 | file | content |
 |---|---|
@@ -289,7 +295,7 @@ The values are the harness's existing `ReviewStatus`.
 
 | status | meaning |
 |---|---|
-| `unreviewed` | All gates pass. Fixed-proof rows are listed in score order with this label. Open-system rows are listed as claimed and unranked, because nothing automatic ties declared parameters to the Script. |
+| `unreviewed` | All gates pass. Fixed-proof rows are listed in score order with this label, as candidates (below). Open-system rows are listed as claimed and unranked, because nothing automatic ties declared parameters to the Script. |
 | `reviewed` | The requirements below are met. Only a reviewed row can hold a board's record and enter its history. |
 | `withdrawn` | By the entrant, or by the maintainer with a public reason (an open finding, or an honest proof that does not fit). Never ranked. The row stays. |
 | `declined` | The maintainer declined to review the row, with a public reason (for example no owner table, or a removed check without an owner). Never ranked. The row stays. A changed entry starts again as `unreviewed`. |
@@ -297,12 +303,12 @@ The values are the harness's existing `ReviewStatus`.
 A reviewed status pins the SHA-256 of the entry's files. When they change the row shows as
 `unreviewed` again.
 
-The site's headline shows the board's record (the best reviewed row), not the smallest unreviewed row.
 **Decided by the maintainer (2026-12-09):** unreviewed fixed-proof rows may be listed and ordered, as
 **candidates**. Only a reviewed row can hold a board's record. No page and no export may present an
-unreviewed row as the record or as sound. In the export a candidate has `candidate: true`; its `rank`
-is its place in the order of listed rows and nothing more; the board's `record` is null or a reviewed
-row.
+unreviewed row as the record or as sound. So the site's headline shows the board's record (the best
+reviewed row) or says that there is none; it never shows the smallest unreviewed row in its place. In
+the export a candidate has `candidate: true`; its `rank` is its place in the order of listed rows and
+nothing more; the board's `record` is null or a reviewed row.
 
 `reviewed` needs all of:
 1. Code hashes pinned, and an annotated disassembly or a byte-identical rebuild given to the reviewer.
@@ -334,9 +340,18 @@ Bounding the work:
 
 ## 9. Publication and operations
 
-- Entry by PR. CI runs the scorer in a sandbox before a human looks. Setup scripts from entries are
-  never run. A candidate failure closes the PR. At most 3 open PRs per account per board. *(review
-  until the CI of task 16 exists.)*
+- Entry by PR. The order is fixed: triage, then the scorer in the strict sandbox, then a human.
+  1. `pnpm stark:triage <base-ref> --head <pr-ref>`, run from a clean checkout of the base, on the
+     fetched ref. It reads git objects only and never checks the PR out. Exit 1: the PR is refused and
+     nothing of it is run.
+  2. Only the entry directory is taken into the base checkout
+     (`git restore --source <pr-ref> -- stark/submission/<board>/<id>`), so the harness that scores is
+     the base's. Then `pnpm stark:score`, in the strict sandbox, in a disposable VM (§5).
+  3. A candidate failure closes the PR.
+- Setup scripts from entries are never run. At most 3 open PRs per account per board.
+- No hosted CI runs these steps. The maintainer runs them by hand *(review)*: steps 2 and 3 and the
+  PR limit have no machine check. A hosted job may be added only if it runs step 1 from the base
+  branch's code and runs entry code only after step 1 passes and only in the strict sandbox.
 - Only maintainer runs write `results.json`. The site renders it. The five hard-coded rows go: the
   M1 row becomes the baseline entry, and the four Track 5 test rows become unranked reference rows.
 - Columns: board, bytes, transactions, inputs, worst-input op-cost %, hash iterations, all-zero pushes,
@@ -358,8 +373,10 @@ Bounding the work:
 
 ## 11. Open
 
-1. CI triage (task 16) is not built. The BCHN run (task 15) is built for plans of one transaction
-   without a baked token category; its result is not in the export or on the site yet.
+1. Triage (task 16) is a local command, `pnpm stark:triage`; no hosted CI is configured, so closing a
+   failed PR and the per-account PR limit are done by hand. The BCHN run (task 15) is built for plans
+   of one transaction without a baked token category; its result is not in the export or on the site
+   yet.
 2. No row is reviewed. The baseline lacks an independent reviewer, the promotion set and a bound on
    per-input op-cost (measured 90.40 to 91.02 % of the budget). Its BCHN run agrees on the 40 runs of
    its score (`DEVIATIONS.md` §22); the promotion set, once it exists, needs the run again.

@@ -86,6 +86,24 @@ test('the file and size limits hold', () => {
   refused(copy((d) => { writeFileSync(join(d, 'big.bin'), ''); truncateSync(join(d, 'big.bin'), 8_000_001); }), /more than 8000000 bytes/);
 });
 
+test('the limits count the entry\'s own files: a scored entry of exactly 64 files still loads', () => {
+  const RESULTS = ['score.json', 'fail.json', 'node-check.json'];
+  const fill = (d: string) => {
+    for (const r of RESULTS) rmSync(join(d, r), { force: true });
+    const own = loadEntry(d, b).files.length;
+    for (let i = own; i < 64; i++) writeFileSync(join(d, `pad${i}.txt`), 'x');
+  };
+  const full = copy(fill);
+  assert.equal(loadEntry(full, b).files.length, 64);
+  for (const r of RESULTS) writeFileSync(join(full, r), '{}');
+  const e = loadEntry(full, b);
+  assert.equal(e.files.length, 67);
+  // one more own file is still refused, and a result file deeper in the entry is an own file
+  refused(copy((d) => { fill(d); writeFileSync(join(d, 'score.json'), '{}'); writeFileSync(join(d, 'one-more.txt'), 'x'); }), /more than 64 files/);
+  refused(copy((d) => { fill(d); writeFileSync(join(d, 'lib', 'score.json'), '{}'); }), /more than 64 files/);
+  refused(copy((d) => { writeFileSync(join(d, 'score.json'), ''); truncateSync(join(d, 'score.json'), 8_000_001); }), /score\.json: more than 8000000 bytes/);
+});
+
 test('required files and the code list are checked', () => {
   refused(copy((d) => rmSync(join(d, 'encode.mjs'))), /missing encode\.mjs/);
   refused(copy((d) => rmSync(join(d, 'claims.json'))), /missing claims\.json/);
