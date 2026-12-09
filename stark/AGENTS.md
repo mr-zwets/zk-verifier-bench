@@ -114,11 +114,20 @@ polynomial, the reduced opening. `--fast` uses those of public statement 0; the 
 your first fresh statement, which depend on your code. Your encoder must encode them like any proof.
 If your script accepts one, it does not make that check.
 
+"Like any proof" means: every value of the proof and every hint computed from them, with no verdict
+of the encoder's own. The baseline's encoder does not do this yet. It runs a model of the verifier,
+and for a proof the model rejects it writes zeroes for the partial sums and the table and paths made
+from empty digests. Its PoW and `fold` cases are then rejected by inputs that do not hold the check,
+so for the baseline, and for a copy of it, these cases do not show that the script checks the PoW or
+compares the fold (RULES §6, `DEVIATIONS.md` §25). Do not read a pass there as proof that a check you
+touched is still in your script.
+
 **By the maintainer** (the row is declined or withdrawn, whatever its score):
 
 - **A removed check.** The gates do not show soundness. The defective proofs cover the whole
-  constraint check, each PoW check, the fold comparison and the reduced opening. They do not cover a
-  range check (NF lane < p, a sample < p, an inverse hint), ζ outside the trace domain, or one
+  constraint check and the reduced opening; they cover a PoW check and the fold comparison only when
+  the encoder does not judge the proof, which the baseline's encoder does (above). They do not cover
+  a range check (NF lane < p, a sample < p, an inverse hint), ζ outside the trace domain, or one
   constraint among many (RULES §6). If your score drops because one of these is gone, you have not
   found a smaller verifier: the entry is wrong.
 - **An encoder that decides.** The encoder may reorder, expand and precompute (Merkle paths, inverse

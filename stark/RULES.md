@@ -231,6 +231,12 @@ tamper that is only stopped there was not rejected by a check and fails the gate
   statement. The prover writes them only if Plonky3's own verifier rejects each one; the harness uses
   them only if the reference verifier rejects each one for the reason named. An entry that accepts one
   fails the gate. No false statement is proved anywhere.
+
+  A defective proof tests a check of the script only if the encoder encodes it as it encodes a valid
+  proof: every value from the proof, every hint computed from them, no verdict of its own. An encoder
+  that judges the proof and then writes another witness (zeroed hints, an empty table) makes inputs
+  reject that do not hold the check, and the case no longer tells a script with the check from one
+  without it. The gate cannot see this; it is *(review)*. See "What the gates do not show".
 - *Transaction level:* verdict outputs changed (value, recipient, extra output, token); bit flips in
   every unlocking push; every pushed item one byte shorter and one byte longer; one more item under
   each input's stack; two pushed items of the same length exchanged (inside one input, and between two
@@ -264,14 +270,28 @@ What they cover and what they leave (the table per check is `DEVIATIONS.md` §24
 | check of a verifier | a case that only this check rejects |
 |---|---|
 | the constraint check at ζ | yes: `witness`, three cells per statement |
-| each PoW check | yes: one per site that has bits |
-| the folded value against the final polynomial | yes: `fold` |
+| each PoW check | `pow-*`, one per site that has bits: **only with an encoder that does not judge the proof** (below) |
+| the folded value against the final polynomial | `fold`: **only with an encoder that does not judge the proof** (below) |
 | the reduced opening (DEEP and batching arithmetic) | yes: `deep` |
 | one constraint among many (M1 has 53; a DAG that is not the whole AIR) | only if a changed cell violates nothing that is kept: each of the three cells gives 9 or 10 nonzero constraint values |
 | a range check (NF lane < p, challenge sample < p, inverse hints), ζ outside the trace domain, unreduced-lane arithmetic | no |
 
-So a script that drops the whole constraint check, a PoW check or the fold comparison now fails
-G-reject. A script that drops a few constraints or a range check can still pass every gate.
+So a script that drops the whole constraint check now fails G-reject. A script that drops a few
+constraints or a range check can still pass every gate.
+
+**The PoW and fold cases do not yet do this for the two entries, or for an entry copied from them**
+(found in the re-review of 2026-12-09, measured; `DEVIATIONS.md` §25). Their encoder runs a model of
+the verifier. When the model rejects the transcript (a PoW witness that is not ground) it writes
+zeroes for the partial sums, the table, the query indices and the hints. When it rejects a query
+(`fold`, `deep`) it builds the commit-phase Merkle paths from empty leaf digests. Then every input
+rejects a PoW case, also the query inputs, which hold no PoW check; and for `fold` most query inputs
+get other path bytes than the proof's (baseline 8 of 8, candidate 5 of 6). A script copied from the
+baseline with a PoW check or the fold comparison removed, and the encoder left as it is, would still
+reject these cases and pass G-reject (*reasoned from the measurement; no such script was built*).
+With an encoding that carries the proof's values unjudged, the same committed scripts reject each
+case in the inputs that own the check (PoW: the four inputs that replay the transcript; `fold` and
+`deep`: every query input; `witness`: the head input), so the checks are in the two entries. What is
+missing is the gate's power to notice when they are not. Open, §11 item 7.
 
 The encoder is the hole no gate closes. The encoder rule compares a tampered encoding with the honest
 one and nothing more. An entry whose encoder checks the proof itself, and whose script checks the
@@ -414,3 +434,9 @@ Bounding the work:
    rules changes of that day: the foreign-coin case of G-chain and the rules version `draft-v2`.
 6. No case exists for a range check, for ζ inside the trace domain, or for one constraint among many
    (§6). The encoder-side hole has no test at all.
+7. The encoder of the baseline and of the candidate judges a proof before it encodes it, so the
+   `pow-*` and `fold` cases do not test their scripts through the gate (§6, `DEVIATIONS.md` §25). To
+   do: make that encoder write the proof's values and hints whatever its model thinks of the proof
+   (bch-zk-verifiers `modela.mjs` `encodeA`), export and score both entries again, and let
+   `score.json` name the inputs that reject each defective proof, so that a review can compare them
+   with the owner table.

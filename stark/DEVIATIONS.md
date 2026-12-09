@@ -1721,3 +1721,105 @@ and both scores were made again. The proofs themselves did not change between th
 **24.9 For the maintainer to confirm.** Three changes of this day alter what an entry must pass and
 were made without a decision: the defective proofs (this section), the foreign-coin case of G-chain
 (§21.2), and the rules version `draft-v2`. RULES §11 item 5 lists them.
+
+## 25. Re-review before the merge (2026-12-09)
+
+A second, independent pass over the three branches after the fix phase of §24. It changed no code and
+no entry. It changed text only: RULES §6 and §11, AGENTS ("Defective proofs", "A removed check") and
+this section. One finding is new (25.2).
+
+**25.1 Re-run** (6 threads, under nice, strict sandbox, harness `3f7548a`, prover source `9e720645…`
+recomputed from the files of bch-zk-verifiers `541fcda`).
+
+| what | result |
+|---|---|
+| `pnpm typecheck` | passes |
+| `pnpm test:stark` with the prover | 286 of 286, none skipped |
+| `pnpm test:scenario-contract` (Groth16) | 23 of 23 |
+| full score of `b28-p1-1tx-cap5`, **empty cache** (the declared set, 16 fresh proofs and both defects files made again) | 83,932 B; `score.json` equals the committed file except `versions.harnessCommit`; 832 s |
+| full score of `layout-a-1tx-cap5`, same empty cache | 100,340 B; equals the committed file except `versions.harnessCommit`; 315 s |
+| the declared set made again | manifest `c5be0ffb…`, the hash in `stark/declared-sets.json` |
+| `pnpm stark:export --check`, with the cache and with an empty one (`STARK_CACHE`) | exit 0 both times, the same section, equal to `results.json` apart from `generatedAt`; record none, both rows `candidate: true` |
+| `pnpm stark:triage`, 12 made-up change sets in a scratch clone | 2 pass (a new entry; a new entry whose branch also made and undid a change outside), 10 refused for the right rule (outside path, result file, `Score.JSON`, existing entry, symlink and hidden file, file beside the entries, two entries, another entry's result file removed, bad id, unknown board) |
+| `pnpm stark:node-check --runs public/00 --per-family 1`, both entries | agrees: accepted by relay policy and block connect on BCHN v29.1.0, 46 tampered transactions refused. A sample, not the 40 runs |
+| the guide's loop: copy the baseline, `--fast`, no prover | every gate passes, 71 s |
+| both exporters of bch-zk-verifiers with `--check` against the two entries | 16 files identical, each |
+
+The baseline run saw uncommitted edits to RULES and AGENTS (this section's), so its harness commit
+reads `3f7548a…+dirty`; the candidate run was clean. Not re-run: `pnpm test:stark:full`, the full node
+check (40 runs per entry), `pnpm stark:vectors --check` on the registered sets.
+
+**25.2 Finding: for the two entries the gate does not test the PoW checks or the fold comparison.**
+§24.3 says the `pow-*` and `fold` cases are rejected by one check only. That is true of the proofs. It
+is not true of what the gate sees, because a case reaches the script through the entry's encoder, and
+this encoder judges the proof first (bch-zk-verifiers `modela.mjs` `encodeA`, copied into both
+entries under `lib/`):
+- when the model's transcript rejects (`Reject('PoW')`), ACC, TBL, PER, the query indices and the
+  hints are written as zeroes;
+- when the model rejects a query (`fold`, `deep`), the commit-phase Merkle paths are built from empty
+  leaf digests.
+
+Measured on public statement 0 with a probe that prints which inputs reject (the scripts are the
+committed bytes in both columns; the right column uses a copy of the entry in which two lines of
+`lib/plonky3-batch/onchain/modeln.mjs` no longer throw, so the model reads the PoW word and the
+folded value and leaves the verdict to the script: the `throw new Reject('PoW')` of `transcriptN` and
+the `throw new Reject('FRI final polynomial mismatch …')` of `runQueryN`. The probe encodes the honest
+proof and the eight defective proofs of `vectors/<set>/defects.json` with `encodeChecked`, runs
+`runPlan` on the entry's scripts and lists the inputs whose consensus verdict is false. It was a
+scratch script and is not in the repository; item 2 of 25.3 replaces it):
+
+| defective proof | inputs that reject, entry's encoder | inputs that reject, proof values passed on unjudged |
+|---|---|---|
+| `witness#0..2` | input 0 (HEAD) | input 0 (the two encoders write the same bytes) |
+| `pow-batch`, `pow-commit`, `pow-query` | **every input** (12 of 12, 10 of 10) | inputs 0 to 3 (HEAD, CODE 1, CODE 2, FIN); no query input |
+| `fold` | every query input | every query input; the two encoders write other bytes for 8 of 8 (baseline) and 5 of 6 (candidate) query inputs |
+| `deep` | every query input | every query input |
+
+What follows:
+- **The checks are in both entries.** With the proof's values passed on unjudged, each case is
+  rejected in the inputs that the owner tables name (SOUNDNESS-T8 §7, addendum 1 §9), and by no
+  other input. This is the first measurement of the PoW owners on a rejecting run.
+- **The gate would not notice if they were not.** With the entry's encoder the query inputs reject a
+  PoW case although they hold no PoW check: their witness was built for query index 0 with zero
+  hints. So a copy of the baseline whose script has lost a PoW check, with the encoder left alone,
+  still rejects all three PoW cases and passes G-reject. The same holds for `fold` wherever the path
+  bytes differ. *Reasoned from the table; no such script was built.*
+- Of the eight kinds only `witness` gets the same bytes from both encoders, so only the constraint
+  check is certain to be tested through the gate. The blocking finding of §21.1 ("the gates pass a
+  script without its algebra") is closed for the whole constraint check and stays open for the PoW
+  checks and the fold comparison, for any entry that keeps this encoder. AGENTS tells every entrant
+  to start from it.
+- §24.5 looked at the first input that fails (input 0 for the PoW cases) and so did not see this.
+- This is the encoder hole of §21.1 in a harmless form: the baseline's own encoder checks the proof.
+  Its script checks as well, which is why nothing accepts.
+
+**25.3 To do before the board opens** (RULES §11 item 7).
+1. bch-zk-verifiers: `encodeA` writes the proof's values and the hints computed from them whatever
+   the model's verdict (the transcript goes on past a PoW word that is not zero; a query's digests are
+   kept when its fold does not match). The model's verdict stays a separate value for the tools that
+   use it. Export both entries again: their files change, so both are scored and node-checked again.
+2. Harness: `score.json` names, for each defective proof, the inputs that reject it. A review then
+   compares them with the entry's owner table; "every input rejects" is the mark of an encoder that
+   judges. A test on the two entries can pin the table of 25.2 (right column).
+3. RULES §6 and AGENTS already say that an encoder must encode a defective proof like any proof and
+   that the gate cannot check it.
+
+**25.4 Other things checked.**
+- Plonky3 at the pin (`fri/src/transcript.rs`, `FriShape::pattern` and `domain_separator`): the
+  commit and query PoW bit counts, the final-polynomial length, the number of queries, the index
+  width, log_blowup, max_log_arity and every round's arity are in the FRI separator. The correction
+  to SOUNDNESS-T8 §4 is right.
+- `defect.rs` read in full: public values are never changed; a file is written only after Plonky3
+  rejects each proof with the expected error; outside `begin`/`end` the challenger passes every call
+  on. The 100 package vectors differ from those of the earlier pin in `prover.srcSha256` only.
+- The status texts of both rows say what the reviews concluded: argument written and reviewed inside
+  the project only, no independent reviewer, no promotion set, op-cost measured and not bounded. The
+  PoW figures in the candidate's text (22.2 of 28, 12.4 of 13; baseline 11.7 of 20, 1.9 of 2) follow
+  from the round terms of both `score.json` files.
+- The verifier repo's baseline path: `grade-a.mjs` on the three committed S7 vectors gives 98,690 B
+  and 12 inputs, and its six rows equal the committed `grade-a.json`.
+- No core dump was added by any run of this pass (139 lines of `coredumpctl list` before and after).
+
+**25.5 Still for the maintainer** (unchanged from §24.9): confirm the defective proofs, the
+foreign-coin case and `draft-v2`. In this pass's reading the defective proofs are rejection vectors of
+true statements and inside the no-forgery rule as written; the decision is his.
