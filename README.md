@@ -1,6 +1,15 @@
 # zk-verifier-bench
 
-A benchmark harness for **Groth16 proof verifiers on the Bitcoin Cash VM**.
+A benchmark harness for **zero-knowledge proof verifiers on Bitcoin Cash: STARK
+and Groth16**.
+
+- **Groth16** verifiers are the registered entries (`REGISTRY`, `results.json`).
+  The rest of this page describes how the harness grades them.
+- **STARK** verifiers are not registered entries. They are measured with their
+  own scripts, and the reports are under `research/`:
+  [pq-stark/REPORT.md](research/pq-stark/REPORT.md) (Plonky3 proofs) and
+  [pq-hash/REPORT.md](research/pq-hash/REPORT.md) (the first STARK build).
+
 Executable entries run on their applicable BCH virtual machines (libauth);
 profile-only entries receive size measurements without execution. For
 executable entries, the harness
@@ -14,10 +23,11 @@ executable entries, the harness
    packaging on the real BCH VMs.
 
 Results are exported (`pnpm benchmark:json`) as `results.json` +
-`score-history.json`, which feed a public leaderboard website. The verifier
-contracts themselves — the CashScript source, the chunk generators, and the
-design writeups — live in the open-source companion repo
-[`groth16_cashscript`](https://github.com/mr-zwets/groth16_cashscript).
+`score-history.json`, which feed a public leaderboard website. The verifiers
+themselves — the Groth16 CashScript source and chunk generators, the STARK
+Script generators (`stark/`), and the design writeups — live in the open-source
+companion repo
+[`bch-zk-verifiers`](https://github.com/mr-zwets/bch-zk-verifiers).
 
 ## Why
 
@@ -168,7 +178,7 @@ traces every file the implementations actually read or list (at import and in
 `fs.promises.readFile` / `open`, and directory listings) and fails if any read
 is missing from that entry's input hash, for example a file opened through a
 computed path. Every read made from an implementation frame is checked, wherever
-the file lives (an absolute or `../groth16_cashscript/...` path) and whatever its
+the file lives (an absolute or `../bch-zk-verifiers/...` path) and whatever its
 type (a `.ts` / `.mjs` read as text too); only a package's own reads inside
 `node_modules` are ignored. Reads by the ESM loader (JSON imports) are not
 traced; those are hashed statically.
@@ -186,7 +196,7 @@ PairFold-5 pevalfuse, PairFold-5 densless, three densless-MSM variants,
 PairFold-7, the BLS chunked-covenant vk_x component, the BLS residue-large
 verifier, and the partial pairing intra-tx component. See [benchmark issue
 #49](https://github.com/mr-zwets/zk-verifier-bench/issues/49) and [source issue
-#32](https://github.com/mr-zwets/groth16_cashscript/issues/32). The current feed
+#32](https://github.com/mr-zwets/bch-zk-verifiers/issues/32). The current feed
 excludes those fifteen observations. The BLS12-381 genpow descriptor now
 identifies the corrected artifact from [PR
 #48](https://github.com/mr-zwets/zk-verifier-bench/pull/48) (source #31), and the
@@ -399,10 +409,11 @@ evidence; see the claim sheet and
 
 ## Related repos
 
-- [`groth16_cashscript`](https://github.com/mr-zwets/groth16_cashscript) —
-  the verifier contracts (CashScript source, `singleton/` and `chunked/`
-  generators) and the design docs (`verifiers.md`, compiler-fork and
-  stack-rescheduler writeups). This repo consumes its generated vectors.
+- [`bch-zk-verifiers`](https://github.com/mr-zwets/bch-zk-verifiers) —
+  the verifiers: Groth16 (CashScript source, `singleton/` and `chunked/`
+  generators), STARK (`stark/`), and the design docs (`verifiers.md`,
+  compiler-fork and stack-rescheduler writeups). This repo consumes its
+  generated vectors.
 - The leaderboard website that renders `results.json` (closed source).
 
 ## Notes

@@ -1,7 +1,7 @@
 {
   "name": "zk-verifier-bench",
   "version": "1.0.0",
-  "description": "Benchmark Groth16 verifiers on the Bitcoin Cash VM: correctness, on-chain bytes, op-cost, standardness, and BCH compatibility.",
+  "description": "Benchmark zero-knowledge proof verifiers (STARK and Groth16) on the Bitcoin Cash VM: correctness, on-chain bytes, op-cost, standardness, and BCH compatibility.",
   "type": "module",
   "main": "index.js",
   "scripts": {
