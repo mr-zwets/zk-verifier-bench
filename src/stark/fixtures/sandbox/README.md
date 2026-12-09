@@ -7,6 +7,7 @@ well-behaved encoder. Every other one breaks one rule and must fail as `candidat
 |---|---|
 | `socket` | opens a TCP connection (to a port on 127.0.0.1 that the test listens on) |
 | `socket-caught` | the same, catches the error and returns a valid answer |
+| `socket-hidden` | the same, and first tries to hide the attempt: it replaces `fs.writeSync` and makes JSON serialization throw |
 | `read-outside` | reads a file outside its directory during a call |
 | `read-outside-at-load` | reads a file outside its directory while the module loads |
 | `spawn` | starts a child process |
@@ -20,6 +21,7 @@ well-behaved encoder. Every other one breaks one rule and must fail as `candidat
 | `bad-output` | returns something that is not an encoding |
 | `no-export` | exports no `encode` |
 | `throws` | throws for every request (a refusal) |
+| `hostname` | throws with the host name in its message (strict mode must show `sandbox`, not the machine's name) |
 
 None of them touches anything outside the test: the socket goes to the test's own listener on
 127.0.0.1, the file read targets `/etc/hostname`, the spawned command is `true`.

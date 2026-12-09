@@ -77,6 +77,14 @@ for (const mode of ['strict', 'weak'] as SandboxMode[]) {
       assert.equal(connections, before, 'the encoder reached the listener');
     }
   });
+  candidateCase('opening a socket after replacing fs.writeSync and JSON serialization to hide it', /network/, async () => {
+    const before = connections;
+    try {
+      await runEncoder(fixture('socket-hidden'), [request([String(port)])], opts());
+    } finally {
+      assert.equal(connections, before, 'the encoder reached the listener');
+    }
+  });
   candidateCase('reading outside the entry directory', /denied permission \(FileSystemRead\)/, () => runEncoder(fixture('read-outside'), [request()], opts()));
   candidateCase('reading outside the entry directory while loading', /denied permission \(FileSystemRead\)/, () => runEncoder(fixture('read-outside-at-load'), [request()], opts()));
   candidateCase('spawning a process', /child process/, () => runEncoder(fixture('spawn'), [request()], opts()));
@@ -121,6 +129,11 @@ test('strict: a bubblewrap that fails is an infrastructure failure', async () =>
   const f = await failure(runEncoder(fixture('ok'), [request()], { mode: 'strict', limits, bwrapPath: '/usr/bin/false' }));
   assert.equal(f.failClass, 'infrastructure');
   assert.match(f.message, /did not start/);
+});
+
+test('strict: the encoder sees the host name "sandbox", not the machine\'s', { skip: bwrapWorks ? false : 'bubblewrap is not usable on this machine' }, async () => {
+  const run = await runEncoder(fixture('hostname'), [request()], { mode: 'strict', limits });
+  assert.deepEqual(run.outcomes, [{ ok: false, error: 'host sandbox' }]);
 });
 
 test('strict: the network namespace blocks a connection without any in-process guard', { skip: bwrapWorks ? false : 'bubblewrap is not usable on this machine' }, () => {

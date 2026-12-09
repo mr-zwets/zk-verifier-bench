@@ -57,7 +57,9 @@ const SYSTEM_PATHS = ['/usr', '/lib', '/lib64', '/lib32', '/nix', '/etc/ld.so.ca
 
 /** bubblewrap arguments up to (not including) the command: the namespaces and the read-only root. */
 export function bwrapArgs(node: string, entryDir: string): string[] {
-  const a = ['--unshare-all', '--die-with-parent', '--new-session', '--clearenv', '--ro-bind', node, '/node'];
+  // --hostname: the new UTS namespace would otherwise keep the machine's name, which an encoder could
+  // put into an error message, and error messages reach fail.json
+  const a = ['--unshare-all', '--hostname', 'sandbox', '--die-with-parent', '--new-session', '--clearenv', '--ro-bind', node, '/node'];
   for (const p of SYSTEM_PATHS) {
     if (!existsSync(p)) continue;
     if (lstatSync(p).isSymbolicLink()) a.push('--symlink', readlinkSync(p), p);

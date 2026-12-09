@@ -22,11 +22,21 @@ const chunks = [];
 for await (const c of process.stdin) chunks.push(c);
 const input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
 const mark = '@@' + input.nonce + ' ';
-const emit = (type, payload) => fs.writeSync(1, '\n' + mark + type + (payload === undefined ? '' : ' ' + JSON.stringify(payload)) + '\n');
+// Bound now, before any entry code runs: entry code can replace `fs.writeSync` on the module object, and
+// a lookup at call time would hand it every protocol line (the nonce, and the chance to drop a violation).
+// The same for JSON.stringify. A payload that cannot be serialized (entry code can add a throwing
+// `toJSON` to Object.prototype) is sent as {}: the line and its type still reach the parent.
+const writeSync = fs.writeSync.bind(fs);
+const stringify = JSON.stringify;
+const emit = (type, payload) => {
+  let text = '';
+  if (payload !== undefined) { try { text = ' ' + stringify(payload); } catch { text = ' {}'; } }
+  writeSync(1, '\n' + mark + type + text + '\n');
+};
 
 // ---- guards ----
 const violation = (what, detail) => {
-  emit('violation', { what, detail: String(detail ?? '') });
+  emit('violation', { __proto__: null, what, detail: '' + (detail ?? '') });   // no prototype: no toJSON to inherit
   const e = new Error(`sandbox: ${what} is not allowed`);
   e.code = 'ERR_STARK_SANDBOX';
   return e;
@@ -97,7 +107,7 @@ const responseOut = (r) => {
 };
 // an access that Node's permission model denied (a file outside the entry directory, a native addon,
 // WASI, the inspector) and that the entry did not catch
-const denied = (e) => { if (e?.code === 'ERR_ACCESS_DENIED') emit('violation', { what: `a denied permission (${e.permission ?? 'unknown'})`, detail: String(e.resource ?? '') }); };
+const denied = (e) => { if (e?.code === 'ERR_ACCESS_DENIED') emit('violation', { __proto__: null, what: `a denied permission (${e.permission ?? 'unknown'})`, detail: '' + (e.resource ?? '') }); };
 const errOut = (e) => ({ message: String(e?.message ?? e).slice(0, 2000), code: typeof e?.code === 'string' ? e.code : undefined });
 
 // ---- run ----
