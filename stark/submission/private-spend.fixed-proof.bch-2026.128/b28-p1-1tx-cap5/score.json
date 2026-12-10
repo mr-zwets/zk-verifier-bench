@@ -4059,6 +4059,336 @@
    ],
    "referenceChecked": 11804,
    "defectiveProofs": 16,
+   "defectiveProofInputs": [
+    {
+     "statement": "public/00",
+     "kind": "witness#0",
+     "rejectedBy": "the constraint check at zeta",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "witness#1",
+     "rejectedBy": "the constraint check at zeta",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "witness#2",
+     "rejectedBy": "the constraint check at zeta",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "pow-batch",
+     "rejectedBy": "the PoW check of the batching challenge",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      },
+      {
+       "tx": 0,
+       "input": 1
+      },
+      {
+       "tx": 0,
+       "input": 2
+      },
+      {
+       "tx": 0,
+       "input": 3
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "pow-commit",
+     "rejectedBy": "the PoW check of the folding challenge",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      },
+      {
+       "tx": 0,
+       "input": 1
+      },
+      {
+       "tx": 0,
+       "input": 2
+      },
+      {
+       "tx": 0,
+       "input": 3
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "pow-query",
+     "rejectedBy": "the PoW check of the query indices",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      },
+      {
+       "tx": 0,
+       "input": 1
+      },
+      {
+       "tx": 0,
+       "input": 2
+      },
+      {
+       "tx": 0,
+       "input": 3
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "fold",
+     "rejectedBy": "the comparison of the folded value with the final polynomial (with more than one commit round: with the codeword of the next round)",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 4
+      },
+      {
+       "tx": 0,
+       "input": 5
+      },
+      {
+       "tx": 0,
+       "input": 6
+      },
+      {
+       "tx": 0,
+       "input": 7
+      },
+      {
+       "tx": 0,
+       "input": 8
+      },
+      {
+       "tx": 0,
+       "input": 9
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "deep",
+     "rejectedBy": "the reduced opening against the committed codeword (the commit-phase Merkle path, or the fold that starts from it)",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 4
+      },
+      {
+       "tx": 0,
+       "input": 5
+      },
+      {
+       "tx": 0,
+       "input": 6
+      },
+      {
+       "tx": 0,
+       "input": 7
+      },
+      {
+       "tx": 0,
+       "input": 8
+      },
+      {
+       "tx": 0,
+       "input": 9
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "witness#0",
+     "rejectedBy": "the constraint check at zeta",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "witness#1",
+     "rejectedBy": "the constraint check at zeta",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "witness#2",
+     "rejectedBy": "the constraint check at zeta",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "pow-batch",
+     "rejectedBy": "the PoW check of the batching challenge",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      },
+      {
+       "tx": 0,
+       "input": 1
+      },
+      {
+       "tx": 0,
+       "input": 2
+      },
+      {
+       "tx": 0,
+       "input": 3
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "pow-commit",
+     "rejectedBy": "the PoW check of the folding challenge",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      },
+      {
+       "tx": 0,
+       "input": 1
+      },
+      {
+       "tx": 0,
+       "input": 2
+      },
+      {
+       "tx": 0,
+       "input": 3
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "pow-query",
+     "rejectedBy": "the PoW check of the query indices",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      },
+      {
+       "tx": 0,
+       "input": 1
+      },
+      {
+       "tx": 0,
+       "input": 2
+      },
+      {
+       "tx": 0,
+       "input": 3
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "fold",
+     "rejectedBy": "the comparison of the folded value with the final polynomial (with more than one commit round: with the codeword of the next round)",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 4
+      },
+      {
+       "tx": 0,
+       "input": 5
+      },
+      {
+       "tx": 0,
+       "input": 6
+      },
+      {
+       "tx": 0,
+       "input": 7
+      },
+      {
+       "tx": 0,
+       "input": 8
+      },
+      {
+       "tx": 0,
+       "input": 9
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "deep",
+     "rejectedBy": "the reduced opening against the committed codeword (the commit-phase Merkle path, or the fold that starts from it)",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 4
+      },
+      {
+       "tx": 0,
+       "input": 5
+      },
+      {
+       "tx": 0,
+       "input": 6
+      },
+      {
+       "tx": 0,
+       "input": 7
+      },
+      {
+       "tx": 0,
+       "input": 8
+      },
+      {
+       "tx": 0,
+       "input": 9
+      }
+     ]
+    }
+   ],
    "malleablePushes": []
   },
   "security": {
@@ -4124,7 +4454,7 @@
   "seed": "3fe3c7e26e157d2c95b42c4e5ab5b326c3ebf08de50813a5688728b7b2f38a51",
   "count": 16
  },
- "entrySha256": "83bf496955148d5e073a8b7544e547f7156f30555d92c8370ed008a6a9025220",
+ "entrySha256": "d5e15894ed099d19a9f3b270b6e4ca1edf8c7f0ea387c3e63963e114a25deecb",
  "statements": {
   "public": 24,
   "fresh": 16,
@@ -4132,7 +4462,7 @@
  },
  "versions": {
   "rules": "draft-v2-2026-12-09",
-  "harnessCommit": "8f3fe5f0a4acae7b2180b29b0c7a1927b90e274a",
+  "harnessCommit": "7affb1802769f54c007b2f6ed4542b7860f709b3",
   "vectorManifest": "c5be0ffb455dc6a951a56f6c39c35d20482d3e717f0d3b2dca2d3f91f768143c",
   "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
   "node": "v24.24.0",
