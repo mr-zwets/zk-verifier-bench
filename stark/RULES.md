@@ -274,7 +274,7 @@ What they cover and what they leave (the table per check is `DEVIATIONS.md` §24
 | the constraint check at ζ | yes: `witness`, three cells per statement |
 | each PoW check | yes: `pow-*`, one per site that has bits, if the encoder gives no verdict (below) |
 | the folded value against the final polynomial | yes: `fold`, if the encoder gives no verdict (below) |
-| the reduced opening (DEEP and batching arithmetic) | yes: `deep` |
+| the reduced opening (DEEP and batching arithmetic) | yes: `deep`, if the encoder gives no verdict (below) |
 | one constraint among many (M1 has 53; a DAG that is not the whole AIR) | only if a changed cell violates nothing that is kept: each of the three cells gives 9 or 10 nonzero constraint values |
 | a range check (NF lane < p, challenge sample < p, inverse hints), ζ outside the trace domain, unreduced-lane arithmetic | no |
 
@@ -287,9 +287,10 @@ rejected: zeroes for the partial sums, the table, the query indices and the hint
 from empty digests. Every input then rejected a PoW case, also the query inputs, which hold no PoW
 check, so those cases did not test the scripts (`DEVIATIONS.md` §25). That encoder now writes the
 proof's values and the hints computed from them whatever its model says (bch-zk-verifiers
-`modela.mjs` `encodeA`). No script byte changed and every honest encoding is the same bytes
-(`DEVIATIONS.md` §26). Measured in the scoring runs of both entries, for public statement 0 and for
-the first fresh statement (`score.json`; `src/stark/defect-owners.test.ts` pins it):
+`modela.mjs` `encodeA`). No script byte changed, and every honest proof that was compared (77 and 73
+proof files) encodes to the same bytes (`DEVIATIONS.md` §26). Measured in the scoring runs of both
+entries, for public statement 0 and for the first fresh statement (`score.json`;
+`src/stark/defect-owners.test.ts` pins it):
 
 | defective proof | inputs that reject it |
 |---|---|
