@@ -43,11 +43,11 @@
   ]
  },
  "score": {
-  "entrySha256": "75c7d6dcd6c59a8a97b9467db05e1792fd07858f3c69528d1fe68a24c17958fb",
+  "entrySha256": "a0cf5a03a79522cbcdd37135b7e87f3d3d346efcc7d780075132ae69db6ed286",
   "score": 100340,
   "scoreRun": "public/03",
   "runs": 40,
-  "harnessCommit": "8f3fe5f0a4acae7b2180b29b0c7a1927b90e274a"
+  "harnessCommit": "7affb1802769f54c007b2f6ed4542b7860f709b3"
  },
  "honest": {
   "replayed": 40,
@@ -1238,7 +1238,7 @@
  "disagreements": [],
  "versions": {
   "rules": "draft-v2-2026-12-09",
-  "harnessCommit": "9a5ad58a283164f5294f5a2ac9028c4291090744",
+  "harnessCommit": "df8cbb90cafd44245ace95defc41f98a7bba05d7",
   "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
   "node": "v24.24.0",
   "rigCategory": "9d91d6506649f86b32ada075b082e3a9b186018e0670017c32736cc7cf963416"
