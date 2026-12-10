@@ -8669,7 +8669,7 @@
   ],
   "stark": {
     "schema": "stark-results-v1",
-    "generatedAt": "2026-12-09T21:20:21.352Z",
+    "generatedAt": "2026-12-10T08:21:11.348Z",
     "rulesVersion": "draft-v2-2026-12-09",
     "scope": [
       "Security figures are calculated from published theorems and one in-repo lemma (powers batching, internally reviewed only). They are not machine-proved.",
@@ -8784,13 +8784,13 @@
               "runs": 40,
               "tokenTwins": 10,
               "tampersRefused": 98,
-              "harnessCommit": "1e99961a9acd0713cb06d35b9a94443f2827b60e"
+              "harnessCommit": "054d0b0b0ba4410c78b34d885f824e2ed978817c"
             },
             "partialCheckTransactions": 0,
             "versions": {
               "rules": "draft-v2-2026-12-09",
               "vectorManifest": "c5be0ffb455dc6a951a56f6c39c35d20482d3e717f0d3b2dca2d3f91f768143c",
-              "harnessCommit": "8f3fe5f0a4acae7b2180b29b0c7a1927b90e274a",
+              "harnessCommit": "7affb1802769f54c007b2f6ed4542b7860f709b3",
               "prover": "pq-stark-batch-prover 0.1.0 src 9e720645174d7923081ff1377f7bd27c183ae0e31119125c287a21acd2a5ecf3",
               "node": "v24.24.0",
               "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93"
@@ -8798,9 +8798,9 @@
             "files": {
               "entry": "stark/submission/private-spend.fixed-proof.bch-2026.128/b28-p1-1tx-cap5",
               "score": "stark/submission/private-spend.fixed-proof.bch-2026.128/b28-p1-1tx-cap5/score.json",
-              "scoreSha256": "b3a753580ec5bb76d1f863864d14d8a96a8c87c48e534b2ee06c0ad09da3d042",
+              "scoreSha256": "e54a1dde07b9918f5dff5ef166d6c8e3e53c02f76dc460b1e61bc4fcb55e550a",
               "argument": "stark/submission/private-spend.fixed-proof.bch-2026.128/b28-p1-1tx-cap5/ARGUMENT.md",
-              "entrySha256": "83bf496955148d5e073a8b7544e547f7156f30555d92c8370ed008a6a9025220"
+              "entrySha256": "d5e15894ed099d19a9f3b270b6e4ca1edf8c7f0ea387c3e63963e114a25deecb"
             },
             "rank": 1,
             "candidate": true
@@ -8899,13 +8899,13 @@
               "runs": 40,
               "tokenTwins": 10,
               "tampersRefused": 98,
-              "harnessCommit": "9a5ad58a283164f5294f5a2ac9028c4291090744"
+              "harnessCommit": "df8cbb90cafd44245ace95defc41f98a7bba05d7"
             },
             "partialCheckTransactions": 0,
             "versions": {
               "rules": "draft-v2-2026-12-09",
               "vectorManifest": "dc6a5d8046928a638126d6456f1a698bb65cf3750f7d46fac659dc2c01f7f05f",
-              "harnessCommit": "8f3fe5f0a4acae7b2180b29b0c7a1927b90e274a",
+              "harnessCommit": "7affb1802769f54c007b2f6ed4542b7860f709b3",
               "prover": "pq-stark-batch-prover 0.1.0 src 9e720645174d7923081ff1377f7bd27c183ae0e31119125c287a21acd2a5ecf3",
               "node": "v24.24.0",
               "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93"
@@ -8913,9 +8913,9 @@
             "files": {
               "entry": "stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5",
               "score": "stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5/score.json",
-              "scoreSha256": "fbd28772f70569fc2e854e46266620aa27b36dfa5561ac4d3f307d01562843e1",
+              "scoreSha256": "c00f2c55193fb8094b2a0fbe1e29e9260d85436bf2d43bde3f41f1d1598268a0",
               "argument": "stark/submission/private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5/ARGUMENT.md",
-              "entrySha256": "75c7d6dcd6c59a8a97b9467db05e1792fd07858f3c69528d1fe68a24c17958fb"
+              "entrySha256": "a0cf5a03a79522cbcdd37135b7e87f3d3d346efcc7d780075132ae69db6ed286"
             },
             "rank": 2,
             "candidate": true

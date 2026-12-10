@@ -11,7 +11,7 @@
 // its vectors are in this machine's cache after `pnpm stark:vectors --declared` or one scoring run, and
 // the test is skipped without them.
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +19,7 @@ import { loadEntry } from './entry.js';
 import { evaluateEntry } from './pipeline.js';
 import { cacheDir } from './prover.js';
 import { declaredSetDir, loadPublicSet } from './statements.js';
+import type { ScoreJson } from './score.js';
 import type { RejectReport } from './tamper.js';
 import { loadBenchmark } from './types.js';
 
@@ -64,3 +65,15 @@ const skip = existsSync(join(declaredSetDir(cacheDir(), b.prover.srcSha256, cand
 test('the candidate: each defective proof is rejected by the inputs that hold its check, and by no other', { skip }, async () => {
   assert.deepEqual(await rejecting(CANDIDATE), owners(10));
 });
+
+// The committed result files: the same table for public statement 0 and for the first fresh statement,
+// whose defective proofs are made in a full scoring run only.
+for (const [id, inputs] of [['layout-a-1tx-cap5', 12], [CANDIDATE, 10]] as const) {
+  test(`${id}: score.json names, for each of its 16 defective proofs, the owner's inputs and no other`, () => {
+    const score = JSON.parse(readFileSync(join(ENTRY(id), 'score.json'), 'utf8')) as ScoreJson;
+    const rows = score.gates.reject.defectiveProofInputs;
+    assert.equal(rows.length, score.gates.reject.defectiveProofs);
+    assert.deepEqual(rows.map((d) => d.statement + ' ' + d.kind), ['public/00', 'fresh/000'].flatMap((s) => Object.keys(owners(inputs)).map((k) => s + ' ' + k)));
+    for (const d of rows) assert.deepEqual(d.rejectingInputs, owners(inputs)[d.kind]!.map((input) => ({ tx: 0, input })), `${d.statement} ${d.kind}`);
+  });
+}

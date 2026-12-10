@@ -491,6 +491,12 @@ transaction sent: `raw/stark-layout-a-1tx-cap5.jsonl`, `raw/stark-b28-p1-1tx-cap
   107,135 B (`tx-size` in relay policy; the block is refused by the script).
 - Each entry was run three times on fresh nodes (harness `acae7cf`, `b02c2b4`, `1c2ca66`): the `node-check.json`
   files differ in the harness commit only. The times above are those of the last run.
+- Run again on 2026-12-10 for the entry files whose encoder gives no verdict (`stark/DEVIATIONS.md` §26; scores of
+  harness `7affb18`): 40 of 40 runs both ways for both entries, no difference between libauth and BCHN. 98 tampered
+  transactions were sent per entry (the sample has had the defective proofs since 2026-12-09) and all were refused;
+  by a failed script 96 (relay) and 97 (block) for the baseline, 97 and 97 for the candidate. Worst input 91.01 % and
+  90.56 %. Verify median 16.07 ms and 14.30 ms. The raw files and the `node-check.json` files are of this run; the
+  table above is the earlier one.
 
 Not covered: plans of more than one transaction; plans with a baked token category; relay between nodes (the node
 has no peers); a boundary test of the op-cost budget (the node reports no op-cost: the DEFINE probes above are the

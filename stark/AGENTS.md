@@ -115,18 +115,19 @@ your first fresh statement, which depend on your code. Your encoder must encode 
 If your script accepts one, it does not make that check.
 
 "Like any proof" means: every value of the proof and every hint computed from them, with no verdict
-of the encoder's own. The baseline's encoder does not do this yet. It runs a model of the verifier,
-and for a proof the model rejects it writes zeroes for the partial sums and the table and paths made
-from empty digests. Its PoW and `fold` cases are then rejected by inputs that do not hold the check,
-so for the baseline, and for a copy of it, these cases do not show that the script checks the PoW or
-compares the fold (RULES §6, `DEVIATIONS.md` §25). Do not read a pass there as proof that a check you
-touched is still in your script.
+of the encoder's own. The baseline's encoder does this. (Until 2026-12-10 it wrote zeroes for a proof
+that its model rejected; `DEVIATIONS.md` §25 and §26.) `score.json` lists the inputs that reject each
+defective proof (`gates.reject.defectiveProofInputs`). For the baseline: a changed trace cell is
+rejected by input 0 (HEAD), a PoW case by inputs 0 to 3 (each replays the transcript), `fold` and the
+wrong batching challenge by the query inputs. Review compares your list with your owner table. If
+every input rejects a case, your encoder is judging the proof. If an input that should hold a check
+is not in the list, the check is gone from that input, even though the gate passed.
 
 **By the maintainer** (the row is declined or withdrawn, whatever its score):
 
 - **A removed check.** The gates do not show soundness. The defective proofs cover the whole
-  constraint check and the reduced opening; they cover a PoW check and the fold comparison only when
-  the encoder does not judge the proof, which the baseline's encoder does (above). They do not cover
+  constraint check, each PoW check, the fold comparison and the reduced opening, and only when the
+  encoder gives no verdict (above). They do not cover
   a range check (NF lane < p, a sample < p, an inverse hint), ζ outside the trace domain, or one
   constraint among many (RULES §6). If your score drops because one of these is gone, you have not
   found a smaller verifier: the entry is wrong.
