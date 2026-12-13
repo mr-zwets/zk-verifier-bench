@@ -27,14 +27,17 @@ const b = loadBenchmark();
 const sandbox = { limits: b.limits.encoder };
 const ENTRY = (id: string) => fileURLToPath(new URL(`../../stark/submission/private-spend.fixed-proof.bch-2026.128/${id}`, import.meta.url));
 
-/** The inputs of a one-transaction plan of layout a′: HEAD, two CODE inputs, FIN, then the query inputs. */
-const roles = (inputs: number) => ({ head: [0], transcript: [0, 1, 2, 3], query: Array.from({ length: inputs - 4 }, (_, i) => 4 + i) });
+/** The inputs of a one-transaction plan: layout a′ (HEAD, 2 CODE, FIN, QRY...) or mfin nc=1 (HEAD+FIN, CODE, QRY...). */
+const roles = (inputs: number, mfin = false) =>
+  mfin
+    ? { head: [0], transcript: [0, 1], query: Array.from({ length: inputs - 2 }, (_, i) => 2 + i) }
+    : { head: [0], transcript: [0, 1, 2, 3], query: Array.from({ length: inputs - 4 }, (_, i) => 4 + i) };
 /** kind -> the inputs that hold the check (the owner table) */
-const owners = (inputs: number): Record<string, number[]> => {
-  const r = roles(inputs);
+const owners = (inputs: number, mfin = false): Record<string, number[]> => {
+  const r = roles(inputs, mfin);
   return {
     'witness#0': r.head, 'witness#1': r.head, 'witness#2': r.head,   // the constraint check at ζ: HEAD combines the partial sums
-    'pow-batch': r.transcript, 'pow-commit': r.transcript, 'pow-query': r.transcript,   // HEAD, CODE 1, CODE 2 and FIN each replay the transcript
+    'pow-batch': r.transcript, 'pow-commit': r.transcript, 'pow-query': r.transcript,   // inputs that replay the transcript
     fold: r.query, deep: r.query,   // every query input folds its own queries down to the final polynomial
   };
 };
@@ -68,12 +71,12 @@ test('the candidate: each defective proof is rejected by the inputs that hold it
 
 // The committed result files: the same table for public statement 0 and for the first fresh statement,
 // whose defective proofs are made in a full scoring run only.
-for (const [id, inputs] of [['layout-a-1tx-cap5', 12], [CANDIDATE, 10]] as const) {
+for (const [id, inputs, mfin] of [['layout-a-1tx-cap5', 12, false], [CANDIDATE, 10, false], ['d28-p2-1tx-cap5', 8, true]] as const) {
   test(`${id}: score.json names, for each of its 16 defective proofs, the owner's inputs and no other`, () => {
     const score = JSON.parse(readFileSync(join(ENTRY(id), 'score.json'), 'utf8')) as ScoreJson;
     const rows = score.gates.reject.defectiveProofInputs;
     assert.equal(rows.length, score.gates.reject.defectiveProofs);
-    assert.deepEqual(rows.map((d) => d.statement + ' ' + d.kind), ['public/00', 'fresh/000'].flatMap((s) => Object.keys(owners(inputs)).map((k) => s + ' ' + k)));
-    for (const d of rows) assert.deepEqual(d.rejectingInputs, owners(inputs)[d.kind]!.map((input) => ({ tx: 0, input })), `${d.statement} ${d.kind}`);
+    assert.deepEqual(rows.map((d) => d.statement + ' ' + d.kind), ['public/00', 'fresh/000'].flatMap((s) => Object.keys(owners(inputs, mfin)).map((k) => s + ' ' + k)));
+    for (const d of rows) assert.deepEqual(d.rejectingInputs, owners(inputs, mfin)[d.kind]!.map((input) => ({ tx: 0, input })), `${d.statement} ${d.kind}`);
   });
 }
