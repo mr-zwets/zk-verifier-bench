@@ -40,7 +40,8 @@
     "stark:fresh": "tsx src/stark/fresh-cli.ts",
     "stark:export": "tsx src/stark/export.ts",
     "stark:node-check": "tsx src/stark/node-check.ts",
-    "stark:triage": "tsx src/stark/triage.ts"
+    "stark:triage": "tsx src/stark/triage.ts",
+    "stark:bounds": "node tools/stark-opcost-bounds.mjs"
   },
   "keywords": [],
   "author": "",
