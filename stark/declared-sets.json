@@ -2,6 +2,10 @@
  "schema": "stark-declared-sets-v1",
  "note": "Vector manifests of the declared parameter sets (RULES §2.3) that committed rows use: SHA-256 of the set's MANIFEST.sha256 as the pinned prover made it on the maintainer's machine. Written by pnpm stark:vectors --declared <set> --record. The export reads it when the set is not in the cache.",
  "sets": {
+  "Z128+cap=5+lb=12+lf=7+arity=4+q=17+qpow=28+cpow=14+bpow=28": {
+   "proverSrcSha256": "9e720645174d7923081ff1377f7bd27c183ae0e31119125c287a21acd2a5ecf3",
+   "manifestSha256": "18ac3545dcc3fe37e0e6526c33960d04250567aa255d371eb534380b69e306a9"
+  },
   "Z128+cap=5+lb=12+q=18+qpow=23+cpow=13+bpow=28": {
    "proverSrcSha256": "9e720645174d7923081ff1377f7bd27c183ae0e31119125c287a21acd2a5ecf3",
    "manifestSha256": "c5be0ffb455dc6a951a56f6c39c35d20482d3e717f0d3b2dca2d3f91f768143c"
