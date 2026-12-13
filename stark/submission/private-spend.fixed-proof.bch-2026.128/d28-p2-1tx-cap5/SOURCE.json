@@ -1,0 +1,103 @@
+{
+ "note": "Written by bch-zk-verifiers stark/plonky3-batch/onchain/layout-x/export-entry-x.mjs. Hashes are SHA-256.",
+ "repo": "bch-zk-verifiers",
+ "exporter": "stark/plonky3-batch/onchain/layout-x/export-entry-x.mjs",
+ "plan": "1tx",
+ "options": "ptree,nc=1,mfin,hpart=24:,dagChunk=75,per,hper,ddf,r50,dag1b,dagfast,perb,pertree,soz,qloop,qch,floop,pert,foldloop,qdeep,qmerkle,dp1,pack18,qtrim,flat,compact=prof,lq=25,lc=250,lh=0,c2p,maxN=24",
+ "differences": "stark/plonky3-batch/CANDIDATE.md",
+ "generator": [
+  {
+   "file": "stark/plonky3-batch/onchain/layout-x/genx.mjs",
+   "sha256": "8c1d2d82ee978aa352ddbdb02501b2b426c6f9d9e30f55dab5eaffd64a2bac92"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/layout-x/layoutx.mjs",
+   "sha256": "0e0c391c3f2126151bd3e768149d387253a6145c37dc3accd7091f3b7d1a76f8"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/layout-x/compact.mjs",
+   "sha256": "5f2a37301f5ac58917f06439ad58b42243253de15acb011290e95f3a78b53667"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/layout-x/exec-profile.json",
+   "sha256": "0b325cd0dd169bed008a260370496efb732367cfad77eb8937ceb61406af31e7"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/genn.mjs",
+   "sha256": "bff1bfae8ea1561563c2aecf4927c9c48f10f5325d49ec9e3e3ff78a81d12dd1"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/gen.mjs",
+   "sha256": "77fc30e490ea2da28a7e8bdee28aeba2e2983b3f7931f88d2802dee69e3b295e"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/ctx.mjs",
+   "sha256": "f9849f0b0370015029b8a6d5796ea93e722b850b962bb38312b729ebcf8586a1"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/lib/asm.mjs",
+   "sha256": "4658e038e27a269afbc10106e9864e87a017f21852447750978f667a33824e22"
+  },
+  {
+   "file": "stark/plonky3-batch/onchain/lib/slp.mjs",
+   "sha256": "546d52d447b18b5db83c91ec063070444b6bd5a9e12c1fa3983d058a3d9b2470"
+  }
+ ],
+ "inputs": [
+  {
+   "file": "<cache>/sets/9e720645174d7923/Z128+cap=5+lb=12+lf=7+arity=4+q=17+qpow=28+cpow=14+bpow=28/vk/Z128+cap=5+lb=12+lf=7+arity=4+q=17+qpow=28+cpow=14+bpow=28.json",
+   "note": "a declared set (RULES §2.3): the vk file the pinned prover and the pinned calculator write; not committed",
+   "sha256": "a95efe5a0edb2d65a913a1df0c9d7b4197454491eb442b77ba605424d3f0b338"
+  },
+  {
+   "file": "stark/statements/private-spend/tree.json",
+   "sha256": "590eb0eb76f847da8cd1d4065ad74f13e42a4cdd4fe33200aa491aa6271c0b9d"
+  }
+ ],
+ "root": [
+  "3641507207672338212",
+  "14608417632614513423",
+  "15668533551871998608",
+  "13199674436785279574"
+ ],
+ "code": [
+  {
+   "name": "R",
+   "bytes": 50,
+   "sha256": "d03fa09034acd2c7bc0e15d594de619910e2e021c6afd3a1c6e7b4c8369d7168"
+  },
+  {
+   "name": "blob1",
+   "bytes": 8122,
+   "sha256": "ac1e42d3e1ddf76e532823ae5100a702f0a16988124cd1ac9d002400d624bb0d"
+  }
+ ],
+ "defineBytes": 15801,
+ "functions": 102,
+ "lib": [
+  {
+   "file": "plonky3-batch/onchain/modela.mjs",
+   "sha256": "2b7956c3c74873874b45447de00ddc70b0dc9efe5f9152ce6f1d140e6aae98a4"
+  },
+  {
+   "file": "plonky3-batch/onchain/modeln.mjs",
+   "sha256": "20841172da1fa7e7287c95baa66442834756092b5bf9f5d9b4d62197eeecf2c6"
+  },
+  {
+   "file": "plonky3-batch/verifier/verify-batch.mjs",
+   "sha256": "8ee88dbc4f7a1689044358aca3f02e2543103f8a456860631220575466124bb7"
+  },
+  {
+   "file": "plonky3-uni/prover/verify.mjs",
+   "sha256": "0668c9cd7173bd74fcefa05d915f4c0e9c10fc4292f71039d018ffed8327f6fd"
+  },
+  {
+   "file": "plonky3-uni/verifier/air.mjs",
+   "sha256": "6a888dcad37f822c6cd53e5147b0105be99ba95816c0a675421599dd018034aa"
+  },
+  {
+   "file": "plonky3-uni/verifier/model.mjs",
+   "sha256": "8af057ce50a0f31e8dcb893d18d0415bf6614e2c3e6e106d8c11cce0d1db2678"
+  }
+ ]
+}

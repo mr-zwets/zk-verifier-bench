@@ -1,0 +1,93 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "d28-p2-1tx-cap5",
+ "board": "private-spend.fixed-proof.bch-2026.128",
+ "set": "Z128+cap=5+lb=12+lf=7+arity=4+q=17+qpow=28+cpow=14+bpow=28",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "R",
+   "file": "code/R.hex",
+   "sha256": "d03fa09034acd2c7bc0e15d594de619910e2e021c6afd3a1c6e7b4c8369d7168"
+  },
+  {
+   "name": "blob1",
+   "file": "code/blob1.hex",
+   "sha256": "ac1e42d3e1ddf76e532823ae5100a702f0a16988124cd1ac9d002400d624bb0d"
+  }
+ ],
+ "funding": [
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 1000000,
+   "statementTokens": true
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    },
+    {
+     "from": "funding:1"
+    },
+    {
+     "from": "funding:2"
+    },
+    {
+     "from": "funding:3"
+    },
+    {
+     "from": "funding:4"
+    },
+    {
+     "from": "funding:5"
+    },
+    {
+     "from": "funding:6"
+    },
+    {
+     "from": "funding:7"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

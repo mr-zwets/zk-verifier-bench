@@ -1,0 +1,103 @@
+{
+ "source": "bch-zk-verifiers stark/plonky3-batch/onchain/layout-x (genx.mjs, layoutx.mjs), options ptree,nc=1,mfin,hpart=24:,dagChunk=75,per,hper,ddf,r50,dag1b,dagfast,perb,pertree,soz,qloop,qch,floop,pert,foldloop,qdeep,qmerkle,dp1,pack18,qtrim,flat,compact=prof,lq=25,lc=250,lh=0,c2p,maxN=24, plan 1tx, set Z128+cap=5+lb=12+lf=7+arity=4+q=17+qpow=28+cpow=14+bpow=28, ROOT of tree T0",
+ "locking": "code/R.hex",
+ "blobs": [
+  "code/blob1.hex"
+ ],
+ "opt": {
+  "ptree": true,
+  "nc": 1,
+  "mfin": true,
+  "hpart": "24:",
+  "dagChunk": 75,
+  "per": true,
+  "hper": true,
+  "ddf": true,
+  "r50": true,
+  "dag1b": true,
+  "dagfast": true,
+  "perb": true,
+  "pertree": true,
+  "soz": true,
+  "qloop": true,
+  "qch": true,
+  "floop": true,
+  "pert": true,
+  "foldloop": true,
+  "qdeep": true,
+  "qmerkle": true,
+  "dp1": true,
+  "pack18": true,
+  "qtrim": true,
+  "flat": true,
+  "compact": "prof",
+  "lq": 25,
+  "lc": 250,
+  "lh": 0,
+  "c2p": true,
+  "maxN": 24
+ },
+ "nc": 1,
+ "parts": [
+  [
+   0,
+   24
+  ]
+ ],
+ "allParts": [
+  [
+   0,
+   24
+  ],
+  [
+   24,
+   53
+  ]
+ ],
+ "txs": [
+  {
+   "qry": [
+    [
+     0,
+     3
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     12,
+     15
+    ],
+    [
+     15,
+     17
+    ]
+   ]
+  }
+ ],
+ "hItems": [
+  "ROOTS",
+  "FIN",
+  "OOD",
+  "FROOTS",
+  "TBL",
+  "NF",
+  "CTXW",
+  "BPOW",
+  "CPOW",
+  "QPOW"
+ ],
+ "pub": false,
+ "pert": true,
+ "mfin": true,
+ "flat": true
+}
