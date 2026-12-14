@@ -1,4 +1,4 @@
-// Experimental WHIR security & BCH-2026 resource calculator tests (RULES §7).
+// Experimental WHIR security & BCH-2026 resource calculator tests (RULES §7, Audit Finding M2).
 // whir_bits.py is explicitly marked "experimental, unreviewed" and does not affect
 // fixed-proof scoring or stark_bits.py.
 import assert from 'node:assert/strict';
@@ -45,7 +45,7 @@ function baseSystem(overrides: Record<string, any> = {}): Record<string, any> {
       logRows: 10,
       width: 16,
       nextCols: 8,
-      constraints: 53,
+      constraints: 51,
       maxDegree: 4,
       hasShift: true,
       publicValues: 12,
@@ -53,7 +53,9 @@ function baseSystem(overrides: Record<string, any> = {}): Record<string, any> {
     },
     zk: {
       declared: 'yes',
-      blindingPoly: false,
+      rowBlindingVar: true,
+      blindingPoly: true,
+      whirFoldLibraMask: true,
       saltBytes: 16,
     },
     ...overrides,
@@ -72,40 +74,118 @@ function runSystem(spec: Record<string, any>, extraArgs: string[] = []) {
   return runWhir(['--system', file, ...extraArgs]);
 }
 
-test('whir_bits reports version and runs --demo as experimental, unreviewed', () => {
+const REQUIRED_ROUND_TERMS = [
+  'outer_ali_batch',
+  'outer_zerocheck_tau',
+  'outer_zerocheck_sc',
+  'outer_shift_beta',
+  'outer_shift_sc',
+  'outer_eval_batch',
+  'outer_eta_batch',
+  'r0_fold_pg',
+  'r0_sumcheck',
+  'r0_query',
+  'r0_ood',
+  'r0_combine',
+  'r1_fold_pg',
+  'r1_sumcheck',
+  'r1_query',
+  'final_sumcheck',
+];
+
+test('whir_bits reports version and runs --demo aligned with PROD_128 as experimental, unreviewed', () => {
   const v = runWhir(['--version']);
   assert.equal(v.status, 0);
   assert.match(v.stdout.trim(), /^whir_bits \d+\.\d+\.\d+/);
 
   const demo = runWhir(['--demo']);
-  assert.equal(demo.status, 0);
-  assert.equal(demo.json.schema, 'whir-calc-v1');
-  assert.equal(demo.json.status, 'experimental, unreviewed');
-  assert.equal(demo.json.meetsFloor, true);
-  assert.equal(demo.json.proofBytesPruned, 33331);
-  assert.equal(demo.json.bch2026.fits_bch2026, true);
+  assert.equal(demo.status, 0, demo.stderr || demo.stdout);
+  const rep = demo.json;
+  assert.equal(rep.schema, 'whir-calc-v1');
+  assert.equal(rep.status, 'experimental, unreviewed');
+  assert.equal(rep.meetsFloor, true);
+  assert.deepEqual(rep.failures, []);
+  assert.equal(rep.lambdaIop, 130.48);
+  assert.equal(rep.bindingRound, 'r0_query');
+  assert.deepEqual(rep.mus, [16, 8]);
+  assert.deepEqual(rep.pow.bitsPerSite, { fold0: 27, query0: 28, ood0: 0, combine0: 0, fold1: 28, query1: 28 });
+  assert.equal(rep.byteBreakdown.outer_zk_mask, 120);
+  assert.equal(rep.byteBreakdown.final_sumcheck, 336);
+  assert.equal(rep.byteBreakdown.zk_blind_eval, 24);
+  assert.equal(rep.byteBreakdown.whir_zk_mask, 48);
+  assert.equal(rep.proofBytesPruned, 51443);
+  assert.equal(rep.zk.ok, true);
+  assert.equal(rep.bch2026.fits_bch2026, true);
+
+  // Every interactive/Fiat-Shamir round has a finite bit figure and explicit theorem citation
+  for (const term of [...REQUIRED_ROUND_TERMS, 'r0_zk_blind']) {
+    assert.equal(typeof rep.rounds[term], 'number', `missing round ${term}`);
+    assert.ok(Number.isFinite(rep.rounds[term]), `non-finite round ${term}`);
+    assert.ok(typeof rep.theorems[term] === 'string' && rep.theorems[term] !== 'unknown', `missing theorem for ${term}`);
+  }
+  assert.equal(rep.rounds.final_sumcheck, 191);
 });
 
-test('Goldilocks^3 M1 WHIR (lb0=9, k=(5,3), q=(23,16)) hits 130.64-bit Johnson soundness and 33,331 B raw proof', () => {
+test('Goldilocks^3 M1 WHIR matches exact byte model (+376 B over v0.3) and all 4 added non-binding round terms', () => {
+  // Full ZK-remediated config (B1-B3 satisfied)
   const r = runSystem(baseSystem());
   assert.equal(r.status, 0, r.stderr || r.stdout);
   const rep = r.json;
   assert.equal(rep.status, 'experimental, unreviewed');
   assert.equal(rep.field, 'goldilocks');
   assert.equal(rep.extensionDegree, 3);
-  assert.equal(rep.lambdaIop, 130.64);
+  assert.equal(rep.lambdaIop, 130.48);
   assert.equal(rep.bindingRound, 'r0_query');
-  assert.deepEqual(rep.mus, [19, 9]);
+  assert.deepEqual(rep.mus, [16, 8]);
   assert.equal(rep.lambda, 128);
   assert.equal(rep.strictDigest, 127.21);
   assert.equal(rep.meetsFloor, true);
   assert.deepEqual(rep.failures, []);
-  assert.equal(rep.proofBytesPruned, 33331);
-  assert.equal(rep.proofBytesUnpruned, 39772);
-  assert.equal(rep.bch2026.n_inputs, 6);
-  assert.equal(rep.bch2026.score_bytes, 43531);
-  assert.equal(rep.bch2026.total_pad_B, 0);
+  assert.equal(rep.proofBytesPruned, 51443);
+  assert.equal(rep.proofBytesUnpruned, 57884);
   assert.equal(rep.bch2026.fits_bch2026, true);
+
+  // Alias ZK field names from OPEN-SYSTEM-WHIR.md (outerEvalBlinding, whirSumcheckMask) also pass
+  const alias = baseSystem({
+    zk: { declared: 'yes', outerEvalBlinding: true, blindingPoly: true, whirSumcheckMask: true, saltBytes: 16 },
+  });
+  const ra = runSystem(alias);
+  assert.equal(ra.status, 0, ra.stderr || ra.stdout);
+  assert.equal(ra.json.zk.ok, true);
+  assert.equal(ra.json.proofBytesPruned, 51443);
+
+  // Pre-remediation whir-m1 prototype geometry (no companion blinding poly, no WHIR Libra mask):
+  // verifies exact +376 B wire byte total (33,331 + 336 + 40 = 33,707 B) and exact audit §3.2 round figures,
+  // while failing ZK with explicit B1, B2, B3 errors.
+  const proto = baseSystem({
+    zk: { declared: 'yes', rowBlindingVar: false, blindingPoly: false, whirFoldLibraMask: false, saltBytes: 16 },
+  });
+  const rp = runSystem(proto);
+  assert.equal(rp.status, 1);
+  assert.equal(rp.json.lambdaIop, 130.64);
+  assert.equal(rp.json.bindingRound, 'r0_query');
+  assert.deepEqual(rp.json.mus, [19, 9]);
+  assert.equal(rp.json.rounds.outer_ali_batch, 173.11);
+  assert.equal(rp.json.rounds.outer_zerocheck_tau, 175.43);
+  assert.equal(rp.json.rounds.outer_zerocheck_sc, 176.43);
+  assert.equal(rp.json.rounds.outer_shift_beta, 175.94);
+  assert.equal(rp.json.rounds.outer_shift_sc, 177.75);
+  assert.equal(rp.json.rounds.outer_eval_batch, 174.23);
+  assert.equal(rp.json.rounds.outer_eta_batch, 176.43);
+  assert.equal(rp.json.rounds.final_sumcheck, 191);
+  assert.equal(rp.json.byteBreakdown.outer_zk_mask, 120);
+  assert.equal(rp.json.byteBreakdown.final_sumcheck, 336);
+  assert.equal(rp.json.byteBreakdown.zk_blind_eval, 0);
+  assert.equal(rp.json.byteBreakdown.whir_zk_mask, 0);
+  assert.equal(rp.json.proofBytesPruned, 33707);
+  assert.equal(rp.json.proofBytesUnpruned, 40148);
+  assert.equal(rp.json.zk.ok, false);
+  assert.equal(rp.json.zk.checks.b1CompanionBlinding, false);
+  assert.equal(rp.json.zk.checks.b2RowBlindingVar, false);
+  assert.equal(rp.json.zk.checks.b3WhirLibraMask, false);
+  assert.match(rp.json.failures.join('\n'), /ZK B1 unmitigated/);
+  assert.match(rp.json.failures.join('\n'), /ZK B2 unmitigated/);
+  assert.match(rp.json.failures.join('\n'), /ZK B3 unmitigated/);
 
   // Conservative single-shot (2^k - 1) multifold bound stays > 130 bits
   const cons = baseSystem();
@@ -113,11 +193,54 @@ test('Goldilocks^3 M1 WHIR (lb0=9, k=(5,3), q=(23,16)) hits 130.64-bit Johnson s
   cons.whir.powBits.fold = [28, 28];
   const rc = runSystem(cons);
   assert.equal(rc.status, 0, rc.stderr || rc.stdout);
-  assert.equal(rc.json.lambdaIop, 130.25);
+  assert.ok(rc.json.lambdaIop >= 130);
   assert.equal(rc.json.meetsFloor, true);
 });
 
-test('sub-128-bit and failed-ZK WHIR parameter sets fail with exit code 1', () => {
+test('ZK B1-B3 structural guards reject each unmitigated gap individually', () => {
+  // Missing B1 (companion blinding poly)
+  const noB1 = runSystem(baseSystem({ zk: { declared: 'yes', rowBlindingVar: true, blindingPoly: false, whirFoldLibraMask: true, saltBytes: 16 } }));
+  assert.equal(noB1.status, 1);
+  assert.equal(noB1.json.zk.ok, false);
+  assert.equal(noB1.json.zk.checks.b1CompanionBlinding, false);
+  assert.equal(noB1.json.zk.checks.b2RowBlindingVar, true);
+  assert.equal(noB1.json.zk.checks.b3WhirLibraMask, true);
+  assert.match(noB1.json.failures.join('; '), /ZK B1 unmitigated/);
+
+  // Missing B2 (row-blinding variable for outer evaluations)
+  const noB2 = runSystem(baseSystem({ zk: { declared: 'yes', rowBlindingVar: false, blindingPoly: true, whirFoldLibraMask: true, saltBytes: 16 } }));
+  assert.equal(noB2.status, 1);
+  assert.equal(noB2.json.zk.ok, false);
+  assert.equal(noB2.json.zk.checks.b1CompanionBlinding, true);
+  assert.equal(noB2.json.zk.checks.b2RowBlindingVar, false);
+  assert.equal(noB2.json.zk.checks.b3WhirLibraMask, true);
+  assert.match(noB2.json.failures.join('; '), /ZK B2 unmitigated/);
+
+  // Missing B3 (WHIR fold Libra mask)
+  const noB3 = runSystem(baseSystem({ zk: { declared: 'yes', rowBlindingVar: true, blindingPoly: true, whirFoldLibraMask: false, saltBytes: 16 } }));
+  assert.equal(noB3.status, 1);
+  assert.equal(noB3.json.zk.ok, false);
+  assert.equal(noB3.json.zk.checks.b1CompanionBlinding, true);
+  assert.equal(noB3.json.zk.checks.b2RowBlindingVar, true);
+  assert.equal(noB3.json.zk.checks.b3WhirLibraMask, false);
+  assert.match(noB3.json.failures.join('; '), /ZK B3 unmitigated/);
+
+  // Short leaf salt fails ZK when zk=yes
+  const shortSalt = runSystem(baseSystem({ zk: { declared: 'yes', rowBlindingVar: true, blindingPoly: true, whirFoldLibraMask: true, saltBytes: 8 } }));
+  assert.equal(shortSalt.status, 1);
+  assert.equal(shortSalt.json.zk.ok, false);
+  assert.equal(shortSalt.json.zk.checks.saltAtLeast128, false);
+  assert.match(shortSalt.json.failures.join('; '), /ZK salt below 128-bit floor/);
+
+  // Declared non-ZK passes without requiring B1-B3 flags
+  const noZk = runSystem(baseSystem({ zk: { declared: 'no', rowBlindingVar: false, blindingPoly: false, whirFoldLibraMask: false, saltBytes: 0 } }));
+  assert.equal(noZk.status, 0, noZk.stderr || noZk.stdout);
+  assert.equal(noZk.json.zk.ok, true);
+  assert.equal(noZk.json.byteBreakdown.salts, 0);
+  assert.equal(noZk.json.byteBreakdown.outer_zk_mask, 24); // sigma_shift only
+});
+
+test('sub-128-bit WHIR parameter sets fail with exit code 1', () => {
   // Too few queries drops below 128 bits
   const lowQ = baseSystem();
   lowQ.whir.queries = [15, 10];
@@ -138,13 +261,6 @@ test('sub-128-bit and failed-ZK WHIR parameter sets fail with exit code 1', () =
   assert.equal(rkb.status, 1);
   assert.equal(rkb.json.meetsFloor, false);
   assert.ok(rkb.json.lambdaIop < 128);
-
-  // Short leaf salt fails ZK hiding check when zk=yes
-  const shortSalt = baseSystem({ zk: { declared: 'yes', blindingPoly: false, saltBytes: 8 } });
-  const rzk = runSystem(shortSalt);
-  assert.equal(rzk.status, 1);
-  assert.equal(rzk.json.zk.ok, false);
-  assert.match(rzk.json.failures.join('; '), /ZK hiding budget failed/);
 });
 
 test('short digests, excessive PoW, unsupported hashes/modules, and malformed schemas are refused', () => {

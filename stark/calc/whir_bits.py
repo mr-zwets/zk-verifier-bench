@@ -32,9 +32,10 @@ from dataclasses import dataclass
 from itertools import product
 from typing import Dict, List, Optional, Tuple
 
-VERSION = '0.3.0-draft'
+VERSION = '0.4.0-draft'
 NAME = 'whir_bits'
 STATUS = 'experimental, unreviewed'
+RESTS_ON = 'published theorems only ([BCIKS20] Thm 7.4 + [ACFY25] Thm 4.8/5.1/5.6/Lem 5.3/5.5); experimental, unreviewed calculator'
 POW_CAP_DEFAULT = 28
 DIGEST_FLOOR_BYTES = {128: 32, 100: 25}
 M_RANGE = tuple(range(3, 25))
@@ -50,17 +51,21 @@ FIELDS = {
 }
 
 ACCEPTED_THEOREMS = {
-    'outer_ali_batch':    '[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel',
-    'outer_zerocheck_sc': '[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)',
-    'outer_shift_sc':     '[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)',
-    'outer_eval_batch':   '[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel',
-    'zk_blind':           '[BCIKS20] Thm 7.4 (Johnson-regime proximity gap for 2-word lines)',
-    'fold_pg':            '[BCIKS20] Thm 7.4 + [ACFY25] Thm 4.8 / 5.1 (Johnson-regime MCA for binary folds)',
-    'sumcheck':           '[ACFY25] Thm 5.1 (WHIR internal degree-2 sumcheck)',
-    'query':              '[ACFY25] Thm 5.1 / 5.6 (Johnson-regime query soundness)',
-    'ood':                '[ACFY25] Lemma 5.3 (OOD sampling uniqueness over Johnson list)',
-    'combine':            '[ACFY25] Lemma 5.5 (CRS constraint combination)',
-    'digest':             '[BGKTTZ] Cor. 5',
+    'outer_ali_batch':     '[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (AIR constraint batch)',
+    'outer_zerocheck_tau': '[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (zerocheck eq_tau)',
+    'outer_zerocheck_sc':  '[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)',
+    'outer_shift_beta':    '[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (shift column batch)',
+    'outer_shift_sc':      '[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)',
+    'outer_eval_batch':    '[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (column eval batch)',
+    'outer_eta_batch':     '[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (multi-claim eta batch)',
+    'zk_blind':            '[BCIKS20] Thm 7.4 (Johnson-regime proximity gap for 2-word lines)',
+    'fold_pg':             '[BCIKS20] Thm 7.4 + [ACFY25] Thm 4.8 / 5.1 (Johnson-regime MCA for binary folds)',
+    'sumcheck':            '[ACFY25] Thm 5.1 (WHIR internal degree-2 sumcheck)',
+    'final_sumcheck':      'Sumcheck (Lund et al., explicit final polynomial, L = 1)',
+    'query':               '[ACFY25] Thm 5.1 / 5.6 (Johnson-regime query soundness)',
+    'ood':                 '[ACFY25] Lemma 5.3 (OOD sampling uniqueness over Johnson list)',
+    'combine':             '[ACFY25] Lemma 5.5 (CRS constraint combination)',
+    'digest':              '[BGKTTZ] Cor. 5',
 }
 
 
@@ -139,7 +144,7 @@ class OuterAirSpec:
     log_rows: int = 10            # 2^10 = 1024 rows
     width: int = 16               # 16 main columns (s0..s7, u0..u7; z is analytic eq((0..0), slot_bits))
     next_cols: int = 8            # s0..s7 need next-row evaluations
-    num_constraints: int = 53     # M1 constraint count
+    num_constraints: int = 51     # M1 multilinear constraint count (analytic z elimination, PROD_128)
     max_deg: int = 4              # M1 AIR max degree (Zerocheck univariate degree = max_deg + 1 = 5)
     has_shift: bool = True        # needs 10-round Shift Sumcheck for next-row values
     public_values: int = 12       # ROOT[4], NF[4], CTX[4]
@@ -158,13 +163,15 @@ class WhirParams:
     domain_shrink: Tuple[int, ...] = (1,)     # s_dom_i for i = 0..M-1: log2(|L_i| / |L_{i+1}|), standard WHIR = 1
     ood_samples: Tuple[int, ...] = (1,)       # s_i OOD points per intermediate commit i = 0..M-1
     queries: Tuple[int, ...] = (23, 16)       # t_i queries per tree i = 0..M
-    fold_pow: Tuple[int, ...] = (26, 28)      # PoW bits per folding sumcheck round
+    fold_pow: Tuple[int, ...] = (27, 28)      # PoW bits per folding sumcheck round (aligned with PROD_128)
     ood_pow: Tuple[int, ...] = (0,)           # PoW bits before OOD sampling (length M)
     query_pow: Tuple[int, ...] = (28, 28)     # PoW bits before each round's shift/final queries (length M+1)
     comb_pow: Tuple[int, ...] = (0,)          # PoW bits before gamma combination (length M)
     caps: Tuple[int, ...] = (0, 0)            # Merkle cap height per tree (length M+1)
-    zk: bool = True                           # zero-knowledge enabled (hiding salts + doubled degree + sumcheck mask)
-    zk_blinding_poly: bool = False            # if True, ALSO add a full D-wide companion blinding MLE in Tree 0
+    zk: bool = True                           # zero-knowledge enabled (requires B1-B3 structural flags + >=128-bit salt)
+    row_blinding_var: bool = True             # B2 guard: row-blinding variable blinds outer Zerocheck/Shift evaluations
+    zk_blinding_poly: bool = True             # B1 guard: full D-wide additive companion blinding MLE in Tree 0
+    whir_fold_libra_mask: bool = True         # B3 guard: dedicated fresh Libra mask for WHIR R0/R1/Final sumchecks
     salt_bytes: int = 16                      # 128-bit Merkle leaf salt when zk=True
     digest_bytes: int = 32                    # SHA-256 digest bytes
     multifold_conservative: bool = False      # if True, charge (2^k_i - 1) curve factor on single-shot folding
@@ -256,11 +263,18 @@ def evaluate_round_soundness(w: WhirParams, air: Optional[OuterAirSpec], mus: Li
 
     if air is not None:
         terms['outer_ali_batch'] = lq - lg(L[0] * max(air.num_constraints - 1, 1))
+        terms['outer_zerocheck_tau'] = lq - lg(L[0] * max(air.log_rows, 1))
         terms['outer_zerocheck_sc'] = lq - lg(L[0] * (air.max_deg + 1))
         if air.has_shift:
+            terms['outer_shift_beta'] = lq - lg(L[0] * max(air.next_cols - 1, 1))
             terms['outer_shift_sc'] = lq - lg(L[0] * 2)
         n_claims = air.width + (air.next_cols if air.has_shift else 0)
         terms['outer_eval_batch'] = lq - lg(L[0] * max(n_claims - 1, 1))
+        n_eta = (2
+                 + (2 if air.has_shift else 0)
+                 + (2 if (w.zk and air.zk_mask_sumcheck and air.has_shift) else (1 if (w.zk and air.zk_mask_sumcheck) else 0))
+                 + (1 if (w.zk and w.whir_fold_libra_mask) else 0))
+        terms['outer_eta_batch'] = lq - lg(L[0] * max(n_eta - 1, 1))
 
     if w.zk and w.zk_blinding_poly:
         g0, mu0 = geom[0], mus[0]
@@ -316,6 +330,11 @@ def evaluate_round_soundness(w: WhirParams, air: Optional[OuterAirSpec], mus: Li
 
             n_comb = s_ood + g['t']
             terms[f'r{i}_combine'] = lq - lg(L_next * max(n_comb, 1)) + g['comb_pow']
+
+    m_final = geom[-1]['m_next']
+    if m_final > 0:
+        # Explicit final polynomial is sent in the clear -> L = 1, degree-2 per-round sumcheck error 2 / |F_ext|
+        terms['final_sumcheck'] = lq - lg(2.0)
 
     return terms
 
@@ -384,7 +403,12 @@ def whir_proof_bytes(w: WhirParams, air: Optional[OuterAirSpec] = None, pruned: 
         zc_bytes = air.log_rows * (air.max_deg + 1) * ext_B
         sh_bytes = (air.log_rows * 2 * ext_B) if air.has_shift else 0
         eval_bytes = (air.width + (air.next_cols if air.has_shift else 0)) * ext_B
-        zk_sc_bytes = (32 + 2 * ext_B) if (w.zk and air.zk_mask_sumcheck) else 0
+        # Exact outer ZK & shift scalars:
+        #   sigma_shift (1 EF when has_shift) + Libra outer masks (h_zc, v_g_zc = 2 EFs; h_sh, v_g_sh = +2 EFs when has_shift).
+        #   For M1 (has_shift=True, zk=True, zk_mask_sumcheck=True): 5 * 24 = 120 B (+40 B vs old 32+48=80 B estimate).
+        shift_scalar_bytes = ext_B if air.has_shift else 0
+        outer_libra_bytes = ((4 if air.has_shift else 2) * ext_B) if (w.zk and air.zk_mask_sumcheck) else 0
+        zk_sc_bytes = shift_scalar_bytes + outer_libra_bytes
         b['outer_zerocheck'] = zc_bytes
         b['outer_shift_sc'] = sh_bytes
         b['outer_evals'] = eval_bytes
@@ -395,9 +419,15 @@ def whir_proof_bytes(w: WhirParams, air: Optional[OuterAirSpec] = None, pruned: 
         b['outer_evals'] = 0
         b['outer_zk_mask'] = 0
 
+    m_final = geom[-1]['m_next']
     b['roots'] = sum((2 ** g['cap']) * w.digest_bytes for g in geom)
+    # Companion blinding MLE evaluation claim sigma_g (1 EF when zk_blinding_poly=True)
     b['zk_blind_eval'] = ext_B if (w.zk and w.zk_blinding_poly) else 0
+    # Dedicated fresh Libra mask scalars (h_whir, v_g_whir = 2 EFs) for WHIR R0/R1/Final sumchecks
+    b['whir_zk_mask'] = (2 * ext_B) if (w.zk and w.whir_fold_libra_mask) else 0
     b['whir_sumchecks'] = sum(g['k'] * 2 * ext_B for g in geom)
+    # Final m_final-round degree-2 sumcheck on explicit a_final (m_final * 2 * ext_B; 7 * 48 = 336 B for m_final=7)
+    b['final_sumcheck'] = m_final * 2 * ext_B
     b['ood_values'] = sum(g['s_ood'] * ext_B for g in geom)
 
     n_pows = 0
@@ -412,7 +442,6 @@ def whir_proof_bytes(w: WhirParams, air: Optional[OuterAirSpec] = None, pruned: 
             n_pows += 1
     b['pow_witnesses'] = 8 * n_pows
 
-    m_final = geom[-1]['m_next']
     b['final_poly'] = (2 ** m_final) * ext_B
 
     leaves_total = 0
@@ -535,7 +564,8 @@ def whir_cashvm_opcost(w: WhirParams, air: Optional[OuterAirSpec] = None, pruned
         op_air = 95 * ext_mul + 140 * ext_add + 350 * fc['base_mul']
         op_outer = op_zc + op_sh + op_air
 
-    op_whir_sc = sum(g['k'] for g in geom) * (3 * ext_mul + 4 * ext_add)
+    m_final = geom[-1]['m_next']
+    op_whir_sc = (sum(g['k'] for g in geom) + m_final) * (3 * ext_mul + 4 * ext_add)
 
     op_weight_eval = 55 * ext_mul
     for g in geom[:-1]:
@@ -544,7 +574,6 @@ def whir_cashvm_opcost(w: WhirParams, air: Optional[OuterAirSpec] = None, pruned
         per_ood = m_next * (2 * ext_mul + ext_add)
         op_weight_eval += g['t'] * per_shift + g['s_ood'] * per_ood
 
-    m_final = geom[-1]['m_next']
     op_final_sc_check = (2 ** m_final) * (ext_mul + ext_add)
 
     fixed_op = op_transcript + op_outer + op_whir_sc + op_weight_eval + op_final_sc_check
@@ -647,8 +676,8 @@ def bch2026_tx_plan(w: WhirParams, air: Optional[OuterAirSpec] = None) -> Dict:
 
     inputs = []
     head_data = (pb['outer_zerocheck'] + pb['outer_shift_sc'] + pb['outer_evals'] + pb['outer_zk_mask'] +
-                 pb['roots'] + pb['zk_blind_eval'] + pb['whir_sumchecks'] + pb['ood_values'] +
-                 pb['pow_witnesses'] + pb['final_poly'] + pb['counts'])
+                 pb['roots'] + pb['zk_blind_eval'] + pb['whir_zk_mask'] + pb['whir_sumchecks'] +
+                 pb['final_sumcheck'] + pb['ood_values'] + pb['pow_witnesses'] + pb['final_poly'] + pb['counts'])
     head_unlock = head_data + loader_B + 350
     head_op_balanced = oc['fixed_op'] + 50_000 - sum(shift_w_per_tree)
 
@@ -755,14 +784,29 @@ def calculate(w: WhirParams, air: Optional[OuterAirSpec] = None, floor: int = 12
     geom = whir_geometry(w)
     opened_f0 = geom[0]['t'] * geom[0]['leaf_elems']
     mask_dof = (2 ** (w.m0 - 1)) if w.zk else 0
-    zk_ok = (not w.zk) or (w.salt_bytes >= 16 and mask_dof >= 2 * (opened_f0 + 2 ** pb['m_final'] + 64))
+    salt_bits = (8 * w.salt_bytes) if w.zk else 0
+    b1_ok = (not w.zk) or bool(w.zk_blinding_poly)
+    b2_ok = (not w.zk) or (air is None) or bool(w.row_blinding_var)
+    b3_ok = (not w.zk) or (bool(w.whir_fold_libra_mask) and ((air is None) or bool(air.zk_mask_sumcheck)))
+    salt_ok = (not w.zk) or (salt_bits >= 128)
+    hiding_budget_ok = (not w.zk) or (mask_dof >= 2 * (opened_f0 + 2 ** pb['m_final'] + 64))
+    zk_ok = b1_ok and b2_ok and b3_ok and salt_ok and hiding_budget_ok
 
     lam_exact = min(jb['lam_iop_exact'], digest_bits(w.digest_bytes))
     failures = []
     if lam_exact < floor:
         failures.append(f'lambda {lam_exact:.2f} < floor {floor}')
-    if w.zk and not zk_ok:
-        failures.append(f'ZK hiding budget failed (mask_dof={mask_dof}, opened_f0={opened_f0})')
+    if w.zk:
+        if not b1_ok:
+            failures.append('ZK B1 unmitigated: zk_blinding_poly must be true (additive companion blinding MLE required to hide a_final)')
+        if not b2_ok:
+            failures.append('ZK B2 unmitigated: row_blinding_var must be true (row-blinding variable required to hide outer evaluations)')
+        if not b3_ok:
+            failures.append('ZK B3 unmitigated: whir_fold_libra_mask and outer zk_mask_sumcheck must be true (fresh Libra mask required for WHIR sumchecks)')
+        if not salt_ok:
+            failures.append(f'ZK salt below 128-bit floor (salt_bits={salt_bits})')
+        if not hiding_budget_ok:
+            failures.append(f'ZK hiding budget failed (mask_dof={mask_dof}, opened_f0={opened_f0})')
 
     def theorem_for(rnd: str) -> str:
         if rnd in ACCEPTED_THEOREMS:
@@ -771,6 +815,21 @@ def calculate(w: WhirParams, air: Optional[OuterAirSpec] = None, floor: int = 12
             if rnd.endswith(suffix):
                 return ACCEPTED_THEOREMS[suffix]
         return 'unknown'
+
+    pow_sites: Dict[str, int] = {}
+    for g in geom:
+        i = g['i']
+        pow_sites[f'fold{i}'] = g['fold_pow']
+        pow_sites[f'query{i}'] = g['query_pow']
+        if not g['is_final']:
+            pow_sites[f'ood{i}'] = g['ood_pow']
+            pow_sites[f'combine{i}'] = g['comb_pow']
+
+    zk_label = (
+        'by construction (row-blinding + companion blinding MLE + WHIR Libra mask); formal simulator review pending'
+        if (w.zk and zk_ok)
+        else ('none' if not w.zk else 'UNMITIGATED ZK GAP (B1/B2/B3 or hiding budget failed)')
+    )
 
     return dict(
         schema='whir-calc-v1',
@@ -785,7 +844,9 @@ def calculate(w: WhirParams, air: Optional[OuterAirSpec] = None, floor: int = 12
         lambdaIop=jb['lam_iop'],
         bindingRound=jb['binding'],
         mus=jb['mus'],
+        m=max(jb['mus']),
         regime='Johnson (list decoding, BCIKS20 Thm 7.4 + ACFY25 Thm 5.1)',
+        restsOn=RESTS_ON,
         rounds=jb['rounds'],
         theorems={k: theorem_for(k) for k in jb['rounds']} | {'digest': ACCEPTED_THEOREMS['digest']},
         **{'lambda': jb['lam']},
@@ -795,8 +856,32 @@ def calculate(w: WhirParams, air: Optional[OuterAirSpec] = None, floor: int = 12
         uniqueDecoding=dict(lambdaIop=uniq['lam_iop'], bindingRound=uniq['binding']),
         quantum=dict(bits=round(8 * w.digest_bytes / 3, 2),
                      label='generic quantum collision search (BHT) on h-byte SHA-256 digest, 8h/3 bits'),
-        zk=dict(declared='yes' if w.zk else 'no', blindingPoly=w.zk_blinding_poly,
-                saltBits=8 * w.salt_bytes if w.zk else 0, maskDof=mask_dof, openedF0=opened_f0, ok=zk_ok),
+        pow=dict(capBitsPerSite=pow_cap, bitsPerSite=pow_sites),
+        digest=dict(bytes=w.digest_bytes, hash='sha256', floorMinBytes=DIGEST_FLOOR_BYTES[floor]),
+        inputs=dict(
+            field=w.field, extensionDegree=w.D, m0=w.m0, logInvRate0=w.log_inv_rate_0,
+            foldFactors=list(w.fold_factors), domainShrink=list(w.domain_shrink),
+            oodSamples=list(w.ood_samples), queries=list(w.queries), caps=list(w.caps),
+            digestBytes=w.digest_bytes, mFinal=pb['m_final'],
+        ),
+        zk=dict(
+            declared='yes' if w.zk else 'no',
+            label=zk_label,
+            rowBlindingVar=w.row_blinding_var,
+            blindingPoly=w.zk_blinding_poly,
+            whirFoldLibraMask=w.whir_fold_libra_mask,
+            saltBits=salt_bits,
+            maskDof=mask_dof,
+            openedF0=opened_f0,
+            checks=dict(
+                b1CompanionBlinding=b1_ok,
+                b2RowBlindingVar=b2_ok,
+                b3WhirLibraMask=b3_ok,
+                saltAtLeast128=salt_ok,
+                hidingBudget=hiding_budget_ok,
+            ),
+            ok=zk_ok,
+        ),
         proofBytesPruned=pb['total'],
         proofBytesUnpruned=pb_unpruned['total'],
         byteBreakdown=pb,
@@ -821,6 +906,7 @@ def load_system(path: str) -> Tuple[WhirParams, Optional[OuterAirSpec]]:
     if x.get('hash', 'sha256') != 'sha256':
         raise Refused(f'unsupported hash {x.get("hash")!r}: only sha256')
     wh = x['whir']
+    zk_cfg = x.get('zk', {}) if isinstance(x.get('zk', {}), dict) else {}
     w = WhirParams(
         name=str(x.get('name', 'declared-whir')),
         field=x['field'],
@@ -836,9 +922,11 @@ def load_system(path: str) -> Tuple[WhirParams, Optional[OuterAirSpec]]:
         query_pow=tuple(wh['powBits']['query']),
         comb_pow=tuple(wh['powBits']['combine']),
         caps=tuple(wh.get('caps', [0] * len(wh['foldFactors']))),
-        zk=bool(x.get('zk', {}).get('declared', 'yes') == 'yes'),
-        zk_blinding_poly=bool(x.get('zk', {}).get('blindingPoly', False)),
-        salt_bytes=int(x.get('zk', {}).get('saltBytes', 16)),
+        zk=bool(zk_cfg.get('declared', 'yes') == 'yes'),
+        row_blinding_var=bool(zk_cfg.get('rowBlindingVar', zk_cfg.get('outerEvalBlinding', False))),
+        zk_blinding_poly=bool(zk_cfg.get('blindingPoly', zk_cfg.get('zkBlindingPoly', False))),
+        whir_fold_libra_mask=bool(zk_cfg.get('whirFoldLibraMask', zk_cfg.get('whirSumcheckMask', False))),
+        salt_bytes=int(zk_cfg.get('saltBytes', 16)),
         digest_bytes=int(x.get('digestBytes', 32)),
         multifold_conservative=bool(wh.get('multifoldConservative', False)),
     )
@@ -869,7 +957,7 @@ def format_text(r: Dict) -> str:
         f"  rounds: " + ", ".join(f"{k}={v:.2f}" for k, v in r['rounds'].items()),
         f"  proof bytes: pruned {r['proofBytesPruned']:,} B | unpruned {r['proofBytesUnpruned']:,} B | m_final={b['m_final']} (final_poly {b['final_poly']:,} B)",
         f"  parts: outer_zc {b['outer_zerocheck']} + shift {b['outer_shift_sc']} + evals {b['outer_evals']} + zk_sc {b['outer_zk_mask']} "
-        f"| roots {b['roots']} + whir_sc {b['whir_sumchecks']} + ood {b['ood_values']} + pow {b['pow_witnesses']} "
+        f"| roots {b['roots']} + zk_blind {b['zk_blind_eval']} + whir_zk {b['whir_zk_mask']} + whir_sc {b['whir_sumchecks']} + final_sc {b['final_sumcheck']} + ood {b['ood_values']} + pow {b['pow_witnesses']} "
         f"| leaves {b['leaves']:,} + salts {b['salts']:,} + sibs {b['siblings']:,}",
         f"  BCH-2026: {p['n_inputs']} inputs, tx {p['tx_bytes']:,} B, score {p['score_bytes']:,} B, "
         f"max_unlock {p['max_unlock_B']:,} B, max_op {p['max_op_pct']}%, pad {p['total_pad_B']:,} B, "
