@@ -1,0 +1,72 @@
+import VerifierSoundness
+
+/-!
+# Axiom Audit & Exact Rational Export
+
+Checks `#print axioms` on EVERY main theorem in `VerifierSoundness` to prove zero `sorry`,
+zero custom axioms, and zero `Lean.ofReduceBool` / `Lean.trustCompiler` usage.
+-/
+
+#print axioms VerifierSoundness.PosRat.reduce_equiv
+#print axioms VerifierSoundness.PosRat.sumList_equiv_raw
+#print axioms VerifierSoundness.PosRat.fractionalBits_of_scaled
+#print axioms VerifierSoundness.sha256_digest_standard_128
+#print axioms VerifierSoundness.sha256_digest_strict_ge_127_2
+
+#print axioms VerifierSoundness.WhirM1V2.v2_geometry_exact
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v2_every_round_ge_128
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v2_every_iop_round_ge_128_9
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v2_conservative_every_round_ge_128
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v2_conservative_every_iop_round_ge_128_1
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v2_union16_ge_127
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v2_union16_ge_127_25
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v2_union16_gt_invPow2_128
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v2_multistep_union_ge_125_8
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v2_conservative_union_ge_126_3
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v3a_union16_ge_128
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v3a_union16_ge_128_25
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v3b_full_multistep_union_ge_128
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v3b_conservative_union_ge_128
+#print axioms VerifierSoundness.WhirM1V2.whir_m1_v2_rbr_soundness
+
+#print axioms VerifierSoundness.WhirZK.FieldOps.affineMask_bijective
+#print axioms VerifierSoundness.WhirZK.v2_cell_partition_exact
+#print axioms VerifierSoundness.WhirZK.v2_block_fresh_sum_exact
+#print axioms VerifierSoundness.WhirZK.whir_zk_b1_afinal_blinded
+#print axioms VerifierSoundness.WhirZK.whir_zk_b2_outer_evals_blinded
+#print axioms VerifierSoundness.WhirZK.whir_zk_b3_fold_masks_and_rank
+#print axioms VerifierSoundness.WhirZK.whir_m1_v2_zk_b1_b2_b3_closed
+
+#print axioms VerifierSoundness.WhirM1D13.d13_geometry_exact
+#print axioms VerifierSoundness.WhirM1D13.fast_q18_every_round_ge_128
+#print axioms VerifierSoundness.WhirM1D13.fast_q18_every_iop_round_ge_131_2
+#print axioms VerifierSoundness.WhirM1D13.fast_q18_std_unions_clear_128
+#print axioms VerifierSoundness.WhirM1D13.fast_q18_cons_every_round_ge_128
+#print axioms VerifierSoundness.WhirM1D13.fast_q18_cons_every_iop_round_ge_129_9
+#print axioms VerifierSoundness.WhirM1D13.fast_q18_cons_unions_clear_128
+#print axioms VerifierSoundness.WhirM1D13.prod_q17_every_round_ge_128
+#print axioms VerifierSoundness.WhirM1D13.prod_q17_every_iop_round_ge_128_9
+#print axioms VerifierSoundness.WhirM1D13.prod_q17_std_union11_clears_128
+#print axioms VerifierSoundness.WhirM1D13.prod_q17_std_union_opt_clears_128
+#print axioms VerifierSoundness.WhirM1D13.prod_q17_cons_every_round_ge_128
+#print axioms VerifierSoundness.WhirM1D13.prod_q17_cons_every_iop_round_ge_128_25
+#print axioms VerifierSoundness.WhirM1D13.prod_q17_cons_union_exact_band
+#print axioms VerifierSoundness.WhirM1D13.d13_fast_q18_rbr_soundness
+#print axioms VerifierSoundness.WhirM1D13.d13_fast_q18_cons_rbr_soundness
+#print axioms VerifierSoundness.WhirM1D13.d13_prod_q17_rbr_soundness
+#print axioms VerifierSoundness.WhirM1D13.d13_prod_q17_full_multistep_soundness
+#print axioms VerifierSoundness.WhirM1D13.d13_cell_partition_exact
+#print axioms VerifierSoundness.WhirM1D13.d13_block_fresh_sum_exact
+#print axioms VerifierSoundness.WhirM1D13.d13_zk_b1_afinal_blinded
+#print axioms VerifierSoundness.WhirM1D13.shiftRowD13_bijection_and_phase3_non_identity
+#print axioms VerifierSoundness.WhirM1D13.d13_zk_b2_phase3_blinding
+#print axioms VerifierSoundness.WhirM1D13.d13_zk_b3_linear_rank_and_hiding_budget
+#print axioms VerifierSoundness.WhirM1D13.d13_zk_b1_b2_b3_closed
+
+#print axioms VerifierSoundness.FixedProofD28.d28_geometry_exact
+#print axioms VerifierSoundness.FixedProofD28.d28_p2_every_round_ge_128
+#print axioms VerifierSoundness.FixedProofD28.d28_p2_query_is_binding
+#print axioms VerifierSoundness.FixedProofD28.d28_p2_union5_exact_band
+#print axioms VerifierSoundness.FixedProofD28.d28_p2_rbr_soundness
+
+#print axioms VerifierSoundness.whir_vs_d28_soundness_contrast

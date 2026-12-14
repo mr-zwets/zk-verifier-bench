@@ -1,0 +1,6 @@
+name = "verifier-soundness"
+version = "0.1.0"
+defaultTargets = ["VerifierSoundness"]
+
+[[lean_lib]]
+name = "VerifierSoundness"

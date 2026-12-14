@@ -335,6 +335,17 @@ export const STARK_REVIEW_STATUS: Record<string, StarkReviewStatus> = {
       `${BENCH}/blob/main/stark/calc/whir_bits.py`,
     ],
   },
+  // open-system candidate: WHIR-M1 D13 (compressed 3-phase M1 AIR, M0=13, 1-round WHIR with Tree 0 only, 1 tx, 5 inputs)
+  'private-spend.open-system.bch-2026.128/whir-m1-d13': {
+    status: 'unreviewed',
+    reason: 'Open-system candidate (claimed, unranked until reviewed per RULES §8): Compressed 3-phase M1 AIR (M0=13, integrated Phase-3 B2 blinding) + 1-round Stacked-MLE WHIR (Tree 0 only, k0=6, lb12, q18, PoW 25/25) over Goldilocks cubic extension with SHA-256 and deterministic WASI prover (1 tx, 5 inputs, 38,586 B, 0 malleable bytes). Security rests on published theorems via whir_bits 0.4.0-draft (experimental, unreviewed; 131.21 bits nominal, 129.94 bits conservative, Lean 4 kernel-checked multi-step union sum > 129.2 bits). RULES §8 items not met: no independent external reviewer, no promotion set.',
+    refs: [
+      `${BENCH}/blob/main/stark/submission/private-spend.open-system.bch-2026.128/whir-m1-d13/ARGUMENT.md`,
+      `${BENCH}/blob/main/formal/soundness/VerifierSoundness/WhirM1D13.lean`,
+      `${BENCH}/blob/main/formal/cashvm/CashVM/WhirLayer2.lean`,
+      `${BENCH}/blob/main/stark/calc/whir_bits.py`,
+    ],
+  },
 };
 
 export const starkReviewStatusOf = (board: string, id: string, table: Record<string, StarkReviewStatus> = STARK_REVIEW_STATUS): StarkReviewStatus => {

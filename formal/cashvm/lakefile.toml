@@ -1,0 +1,10 @@
+name = "cashvm"
+version = "0.1.0"
+defaultTargets = ["CashVM", "cashvm-eval"]
+
+[[lean_lib]]
+name = "CashVM"
+
+[[lean_exe]]
+name = "cashvm-eval"
+root = "Main"
