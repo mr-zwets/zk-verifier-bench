@@ -10,7 +10,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { starkReviewStatusOf, type StarkReviewStatus } from '../harness/review-status.js';
-import { buildBoard, buildSection, collect, compareRows, effectiveStatus, mergeStark, nodeCheckOf, readReferences, readScore, withoutStark, type StarkRow } from './export.js';
+import { buildBoard, buildSection, collect, compareRows, effectiveStatus, mergeStark, nodeCheckOf, readReferences, readScore, scopeOf, withoutStark, type StarkRow } from './export.js';
 import { cacheDir } from './prover.js';
 import { declaredSetDir, declaredSetsText, readDeclaredSetRecords } from './statements.js';
 import { loadBenchmark, parseBoard, STARK_DIR } from './types.js';
@@ -42,19 +42,19 @@ const baselineRow = (): Omit<StarkRow, 'rank' | 'unranked' | 'candidate'> => { c
 const readJson = (file: string): any => JSON.parse(readFileSync(file, 'utf8'));
 const variant = (id: string, score: number, status: StarkReviewStatus, tier = 'fixed-proof') => ({ ...baselineRow(), id, score, status, tier });
 
-test('the baseline entry: one board, an unreviewed row, no record', () => {
+test('the baseline entry: active boards, unreviewed rows, no record', () => {
   const { boards, stale } = collect(b);
   // without the declared set in the cache the candidate's row is refused, and said so; nothing else is stale
   if (needsCache && candidateScored) assert.match(stale.join('\n'), /^.*b28-p1-1tx-cap5: declared set .* not in the cache.*$/);
   else assert.deepEqual(stale, []);
-  assert.equal(boards.length, 1);
-  const board = boards[0]!;
-  assert.equal(board.id, BOARD);
+  assert.ok(boards.length >= 1);
+  const board = boards.find((x) => x.id === BOARD)!;
+  assert.ok(board);
   assert.equal(board.ranked, true);
   assert.equal(board.record, null);
   const row = rowById(ID, { boards, stale, unscored: [], notes: [] });
   assert.equal(row.status.status, 'unreviewed');
-  assert.equal(row.rank, needsCache ? 1 : 2);
+  assert.equal(row.rank, board.entries.length);
   assert.equal(row.score, 100_340);
   assert.equal(row.inputs, 12);
   assert.equal(row.transactions, 1);
@@ -64,13 +64,17 @@ test('the baseline entry: one board, an unreviewed row, no record', () => {
   assert.ok(row.tampers.cases > 50_000);
 });
 
-test('the candidate entry: smaller, a declared set, unreviewed; it is first in the order and is not the record', { skip: needsCache }, () => {
+test('the candidate entries: smaller declared sets, unreviewed; ordered before baseline and not the record', { skip: needsCache }, () => {
   const { boards, stale } = collect(b);
   assert.deepEqual(stale, []);
-  const board = boards[0]!;
-  assert.deepEqual(board.entries.map((e) => [e.id, e.rank, e.status.status, e.candidate]), [[CANDIDATE, 1, 'unreviewed', true], [ID, 2, 'unreviewed', true]]);
+  const board = boards.find((x) => x.id === BOARD)!;
+  assert.deepEqual(board.entries.map((e) => [e.id, e.rank, e.status.status, e.candidate]), [
+    ['d28-p2-1tx-cap5', 1, 'unreviewed', true],
+    [CANDIDATE, 2, 'unreviewed', true],
+    [ID, 3, 'unreviewed', true],
+  ]);
   assert.equal(board.record, null);
-  const row = board.entries[0]!;
+  const row = board.entries.find((e) => e.id === CANDIDATE)!;
   assert.equal(row.score, 83_932);
   assert.deepEqual([row.transactions, row.inputs, row.sizeConstant, row.malleableBytes], [1, 10, true, 0]);
   assert.deepEqual([row.set, row.setKind], [CANDIDATE_SET, 'declared']);
@@ -84,11 +88,29 @@ test('the candidate entry: smaller, a declared set, unreviewed; it is first in t
   for (const r of Object.values(row.security.rounds)) assert.ok(r.bits >= 128 && r.theorem.length > 0);
   assert.deepEqual([row.security.params.logBlowup, row.security.params.queries, row.security.params.capHeight], [12, 18, 5]);
   assert.deepEqual(row.security.params.powBitsPerSite, { batch: 28, commit: 13, lookup: 0, ood: 0, query: 23 });
-  // the maintainer reviews the baseline, not the candidate: the record is the baseline, at the larger score
+  // the maintainer reviews the baseline, not the candidates: the record is the baseline, at the larger score
   const reviewed: StarkReviewStatus = { status: 'reviewed', reason: 'test', entrySha256: rowById(ID).files.entrySha256 };
-  const after = collect(b, { statuses: { [`${BOARD}/${ID}`]: reviewed } }).boards[0]!;
+  const after = collect(b, { statuses: { [`${BOARD}/${ID}`]: reviewed } }).boards.find((x) => x.id === BOARD)!;
   assert.deepEqual(after.record, { id: ID, score: 100_340 });
-  assert.deepEqual(after.entries.map((e) => [e.id, e.rank, e.candidate]), [[CANDIDATE, 1, true], [ID, 2, false]]);
+  assert.deepEqual(after.entries.map((e) => [e.id, e.rank, e.candidate]), [
+    ['d28-p2-1tx-cap5', 1, true],
+    [CANDIDATE, 2, true],
+    [ID, 3, false],
+  ]);
+});
+
+test('scopeOf reflects fixed-proof and open-system boards dynamically', () => {
+  const { boards, stale } = collect(b);
+  assert.deepEqual(stale, []);
+  const fixedOnly = boards.filter((x) => x.tier === 'fixed-proof');
+  const openOnly = boards.filter((x) => x.tier === 'open-system');
+  assert.match(scopeOf(fixedOnly)[0]!, /BATCHING-PROOF\.md, powers batching, internally reviewed only/);
+  assert.doesNotMatch(scopeOf(fixedOnly)[0]!, /whir_bits/);
+  if (openOnly.length > 0) {
+    assert.match(scopeOf(openOnly)[0]!, /whir_bits 0\.4\.0-draft \(experimental, unreviewed\)/);
+    assert.doesNotMatch(scopeOf(openOnly)[0]!, /BATCHING-PROOF\.md/);
+    assert.match(scopeOf(boards)[0]!, /fixed-proof rows rest on published theorems plus one in-repo lemma \(BATCHING-PROOF\.md.*open-system rows rest on published theorems via whir_bits 0\.4\.0-draft \(experimental, unreviewed\)/);
+  }
 });
 
 test('a declared set that is not in the cache: the row is checked against stark/declared-sets.json, and refused without a matching record', { skip: !candidateScored ? 'the candidate entry has no score.json' : false }, () => {

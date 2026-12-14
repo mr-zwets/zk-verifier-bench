@@ -34,8 +34,8 @@ A board is (category, tier, regime, floor). Boards are never merged. Each has it
 `txv5` is the harness's existing `consensusTxv5` profile. `bch-spec` (base 10,000) is a sensitivity
 column only. No limit raise is proposed or scheduled.
 
-Only boards with at least one entry are shown. At opening that is
-`private-spend / fixed-proof / bch-2026 / 128`.
+Only boards with at least one entry are shown. Currently active boards are
+`private-spend / fixed-proof / bch-2026 / 128` and `private-spend / open-system / bch-2026 / 128`.
 
 ## 2. Statements
 
@@ -340,9 +340,12 @@ version is recorded in `score.json`. Every figure is labelled **"calculated, not
 - **Zero knowledge.** Declared as `yes`, `no` or `not at this pin`. The calculator checks the hiding
   budget (random codewords against openings) and salt ≥ 128 bits. No bits are credited. Label: "by
   construction; FRI-layer hiding open".
-- **Open-system.** `claims.json` names a calculator module (FRI/DEEP-FRI only today), every input
-  above, the theorem per round and the transcript order. WHIR, STIR or another field needs a reviewed
-  calculator module first. Until then the row shows "no calculator".
+- **Open-system.** `claims.json` names a calculator module, every input above, the theorem per round and
+  the transcript order. Two calculator modules are currently wired: `fri-deep` (`stark/calc/stark_bits.py`)
+  and `whir-crs` (`stark/calc/whir_bits.py 0.4.0-draft`, currently labelled `experimental, unreviewed` until
+  independently audited under `REVIEW.md` `R1`). Other proof systems (STIR, another field, etc.) need a
+  calculator module first; until then the row shows "no calculator". Open-system rows remain claimed and
+  unranked until independently reviewed (§8).
 
 ## 8. Review statuses
 

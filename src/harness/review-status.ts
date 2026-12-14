@@ -314,6 +314,27 @@ export const STARK_REVIEW_STATUS: Record<string, StarkReviewStatus> = {
     reason: 'Candidate: the baseline\'s verifier rebuilt for a declared parameter set (rate 2^-12, 18 queries, PoW 23/13/28 bits) with six layout changes. Every gate passes. Its argument (SOUNDNESS-T8.md plus addendum 1, with an owner table for every changed value) was written and reviewed inside the project only. It leans more on proof of work than the baseline: to reach 128 bits it needs 22.2 of its 28 PoW bits at the batch site (the cap) and 12.4 of 13 at the commit site, where the baseline needs 11.7 of 20 and 1.9 of 2. RULES §8 items not met: no independent reviewer, no promotion set, no bound on per-input op-cost (measured only).',
     refs: ['https://github.com/mr-zwets/bch-zk-verifiers/blob/main/stark/plonky3-batch/SOUNDNESS-T8.md'],
   },
+  // candidate: set D28 (declared set, arity-16 fold, final poly 2^7, 17 queries) with P2 layout (1 tx, 8 inputs)
+  'private-spend.fixed-proof.bch-2026.128/d28-p2-1tx-cap5': {
+    status: 'unreviewed',
+    reason: 'Candidate: declared parameter set D28 (rate 2^-12, arity-16 fold, final poly 2^7, 17 queries, PoW 28/14/28 bits) with P2 layout (1 tx, 8 inputs, merged HEAD+FIN, single code input, 75,297 B, 0 malleable bytes). Every gate passes and stock BCHN node-check agrees (40 runs + 10 token twins). Internal pre-audit addendum and analytical per-input op-cost bounds (max 94.65%) exist; reviewed inside the project only. RULES §8 items not met: no independent reviewer (R1–R6), no promotion set.',
+    refs: [
+      `${BENCH}/blob/main/stark/reviews/pre-audit/d28-p2-1tx-cap5-addendum.md`,
+      `${BENCH}/blob/main/stark/reviews/pre-audit/R4-d28-p2-bounds.md`,
+      `${SRC}/blob/main/stark/plonky3-batch/SOUNDNESS-T8.md`,
+    ],
+  },
+  // open-system candidate: WHIR-M1 v2 (Multilinear Zerocheck + Shift Sumcheck + Stacked-MLE WHIR, 1 tx, 6 inputs)
+  'private-spend.open-system.bch-2026.128/whir-m1-v2': {
+    status: 'unreviewed',
+    reason: 'Open-system candidate (claimed, unranked until reviewed per RULES §8): Multilinear Zerocheck + Shift Sumcheck + Stacked-MLE WHIR over Goldilocks cubic extension (Fp3) with SHA-256 and deterministic WASI prover (1 tx, 6 inputs, 52,311 B, 0 malleable bytes). Every gate passes and stock BCHN node-check agrees (40 runs + 10 token twins). Security rests on published theorems via whir_bits 0.4.0-draft (experimental, unreviewed; 128.94 bits nominal, 128.11 bits conservative). Internal pre-audit of prototype soundness/ZK and analytical per-input op-cost bounds exist; reviewed inside the project only. RULES §8 items not met: no independent reviewer (R1–R6, including whir_bits.py, AIR⇒M1 relation, ZK simulator, and WASI prover), no promotion set.',
+    refs: [
+      `${BENCH}/blob/main/stark/submission/private-spend.open-system.bch-2026.128/whir-m1-v2/ARGUMENT.md`,
+      `${BENCH}/blob/main/stark/reviews/pre-audit/WHIR-M1-SOUNDNESS-AUDIT.md`,
+      `${BENCH}/blob/main/stark/reviews/pre-audit/R4-whir-m1-v2-bounds.md`,
+      `${BENCH}/blob/main/stark/calc/whir_bits.py`,
+    ],
+  },
 };
 
 export const starkReviewStatusOf = (board: string, id: string, table: Record<string, StarkReviewStatus> = STARK_REVIEW_STATUS): StarkReviewStatus => {

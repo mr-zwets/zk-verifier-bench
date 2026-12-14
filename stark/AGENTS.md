@@ -11,9 +11,16 @@ The rules are `stark/RULES.md` (draft v2). Where the harness differs from them: 
 - **Score.** One integer: the bytes of every transaction of your plan plus the bytes of the coins it
   spends, for the largest of 40 statements (24 public, 16 fresh). Lower is better. Nothing is
   declared: the harness builds the transactions and measures them.
-- **Today.** The baseline `layout-a-1tx-cap5` scores **100,340 B**. The smallest entry is
-  `b28-p1-1tx-cap5` at **83,932 B**. Neither is reviewed, so both are candidates. Only a reviewed row
-  can hold the record, and the board has no record yet.
+- **Today.**
+  - `private-spend.fixed-proof.bch-2026.128`: the baseline `layout-a-1tx-cap5` scores **100,340 B**,
+    `b28-p1-1tx-cap5` scores **83,932 B**, and the smallest candidate is `d28-p2-1tx-cap5` at
+    **75,297 B** (1 tx, 8 inputs, 0 malleable bytes). None is reviewed yet, so all are candidates and
+    the board has no record yet.
+  - `private-spend.open-system.bch-2026.128`: `whir-m1-v2` (Multilinear Zerocheck + Shift Sumcheck +
+    Stacked-MLE WHIR over Goldilocks $\mathbb{F}_{p^3}$ with SHA-256 and deterministic WASI prover)
+    scores **52,311 B** (1 tx, 6 inputs, 0 malleable bytes; `whir_bits 0.4.0-draft`, experimental,
+    unreviewed). Open-system rows are claimed and **unranked until reviewed** (RULES §8), so the board
+    has no record yet.
 
 ## Setup
 

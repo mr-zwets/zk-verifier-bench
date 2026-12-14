@@ -149,11 +149,25 @@ export interface StarkSection {
   references: { note: string; source: string; rows: StarkReference[] };
 }
 
-/** RULES §10 in short. The review line follows the rows: it never claims a review that is not in the table. */
+/** RULES §10 in short. The review and security lines follow the boards/rows present. */
 export function scopeOf(boards: readonly StarkBoard[]): string[] {
-  const reviewed = boards.some((b) => b.entries.some((e) => e.status.status === 'reviewed'));
+  const entries = boards.flatMap((b) => b.entries);
+  const reviewed = entries.some((e) => e.status.status === 'reviewed');
+  const hasFixed = boards.some((b) => b.tier === 'fixed-proof' && b.entries.length > 0);
+  const openCalcs = [...new Set(
+    boards
+      .filter((b) => b.tier === 'open-system')
+      .flatMap((b) => b.entries)
+      .map((e) => `${e.security.calculator}${e.security.calculatorStatus ? ` (${e.security.calculatorStatus})` : ''}`),
+  )];
+  const hasOpen = openCalcs.length > 0;
+  const securityLine = hasFixed && hasOpen
+    ? `Security figures are calculated, not machine-proved: fixed-proof rows rest on published theorems plus one in-repo lemma (BATCHING-PROOF.md, powers batching, internally reviewed only); open-system rows rest on published theorems via ${openCalcs.join(', ')}.`
+    : hasOpen
+      ? `Security figures are calculated from published theorems via ${openCalcs.join(', ')}. They are not machine-proved.`
+      : 'Security figures are calculated from published theorems and one in-repo lemma (BATCHING-PROOF.md, powers batching, internally reviewed only). They are not machine-proved.';
   return [
-    'Security figures are calculated from published theorems and one in-repo lemma (powers batching, internally reviewed only). They are not machine-proved.',
+    securityLine,
     reviewed
       ? 'Rows marked reviewed had one reviewer independent of the building pipeline (RULES §8). Other rows were reviewed inside the project only, or not at all.'
       : 'No row has an independent review. The arguments were reviewed inside the project only.',
