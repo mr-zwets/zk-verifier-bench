@@ -8669,7 +8669,7 @@
   ],
   "stark": {
     "schema": "stark-results-v1",
-    "generatedAt": "2026-12-14T13:56:04.843Z",
+    "generatedAt": "2026-12-14T18:21:23.420Z",
     "rulesVersion": "draft-v2-2026-12-09",
     "scope": [
       "Security figures are calculated, not machine-proved: fixed-proof rows rest on published theorems plus one in-repo lemma (BATCHING-PROOF.md, powers batching, internally reviewed only); open-system rows rest on published theorems via whir_bits 0.4.0-draft (experimental, unreviewed).",
@@ -8680,6 +8680,162 @@
       "The gates catch mistakes and baked proofs. They do not establish soundness. Only a reviewed row can hold a record."
     ],
     "boards": [
+      {
+        "id": "general-program.open-system.bch-2026.128",
+        "category": "general-program",
+        "tier": "open-system",
+        "regime": "bch-2026",
+        "floor": 128,
+        "ranked": true,
+        "record": null,
+        "entries": [
+          {
+            "id": "minivm-v1",
+            "board": "general-program.open-system.bch-2026.128",
+            "set": null,
+            "setKind": "open-system",
+            "tier": "open-system",
+            "regime": "bch-2026",
+            "status": {
+              "status": "unreviewed"
+            },
+            "score": 38631,
+            "transactions": 1,
+            "inputs": 5,
+            "worstInputOpCostPct": 96.7,
+            "maxHashIterations": 406,
+            "deadWeightBytes": 2777,
+            "malleableBytes": 0,
+            "sizeConstant": true,
+            "security": {
+              "label": "calculated, not proved",
+              "bits": 128,
+              "lambdaIop": 131.21,
+              "strictDigest": 127.21,
+              "preprint": 132.46,
+              "quantum": 85.33,
+              "restsOn": "published theorems only ([BCIKS20] Thm 7.4 + [ACFY25] Thm 4.8/5.1/5.6/Lem 5.3/5.5); experimental, unreviewed calculator",
+              "bindingRound": "r0_query",
+              "calculator": "whir_bits 0.4.0-draft",
+              "calculatorStatus": "experimental, unreviewed",
+              "rounds": {
+                "final_sumcheck": {
+                  "bits": 191,
+                  "theorem": "Sumcheck (Lund et al., explicit final polynomial, L = 1)"
+                },
+                "outer_ali_batch": {
+                  "bits": 171.26,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (AIR constraint batch)"
+                },
+                "outer_eta_batch": {
+                  "bits": 174.61,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (multi-claim eta batch)"
+                },
+                "outer_eval_batch": {
+                  "bits": 171.8,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (column eval batch)"
+                },
+                "outer_shift_beta": {
+                  "bits": 173.87,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (shift column batch)"
+                },
+                "outer_shift_sc": {
+                  "bits": 176.19,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)"
+                },
+                "outer_zerocheck_sc": {
+                  "bits": 174.02,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)"
+                },
+                "outer_zerocheck_tau": {
+                  "bits": 174.38,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (zerocheck eq_tau)"
+                },
+                "r0_fold_pg": {
+                  "bits": 132.24,
+                  "theorem": "[BCIKS20] Thm 7.4 + [ACFY25] Thm 4.8 / 5.1 (Johnson-regime MCA for binary folds)"
+                },
+                "r0_query": {
+                  "bits": 131.21,
+                  "theorem": "[ACFY25] Thm 5.1 / 5.6 (Johnson-regime query soundness)"
+                },
+                "r0_sumcheck": {
+                  "bits": 176.19,
+                  "theorem": "[ACFY25] Thm 5.1 (WHIR internal degree-2 sumcheck)"
+                }
+              },
+              "params": {
+                "caps": [
+                  0
+                ],
+                "digestBytes": 32,
+                "domainShrink": [],
+                "extensionDegree": 3,
+                "field": "goldilocks",
+                "foldFactors": [
+                  6
+                ],
+                "logInvRate0": 12,
+                "m0": 13,
+                "mFinal": 7,
+                "oodSamples": [],
+                "queries": [
+                  18
+                ],
+                "powBitsPerSite": {
+                  "fold0": 25,
+                  "query0": 25
+                }
+              }
+            },
+            "warnings": [
+              "Not reviewed: the gates do not show soundness. A script that leaves out a range check or one constraint, or lets its encoder decide, can pass every gate (RULES §6).",
+              "Calculator whir_bits 0.4.0-draft is experimental, unreviewed (RULES §7).",
+              "Open-system row is claimed and unranked until independently reviewed (RULES §8)."
+            ],
+            "zk": "yes; by construction (row-blinding + companion blinding MLE + WHIR Libra mask); formal simulator review pending",
+            "runs": {
+              "public": 24,
+              "fresh": 16,
+              "promotion": 0,
+              "accepted": 40
+            },
+            "tampers": {
+              "cases": 28806,
+              "rejected": 28806,
+              "defectiveProofs": 12
+            },
+            "nodeCheck": {
+              "agreement": "agrees",
+              "column": "agrees: BCHN v29.1.0, 40 of 40 runs accepted by relay policy and by block connect (10 as token twins), 89 tampered transactions refused; op-cost by acceptance only",
+              "node": "Bitcoin Cash Node Daemon version v29.1.0-b31ed10b4",
+              "runs": 40,
+              "tokenTwins": 10,
+              "tampersRefused": 89,
+              "harnessCommit": "b51619d008afca4be0c211e2fca0a51e564cda82"
+            },
+            "partialCheckTransactions": 0,
+            "versions": {
+              "rules": "draft-v2-2026-12-09",
+              "vectorManifest": "f32c4c5039c4e6bebd4bc0136dc63685e9b7b755f3ce33005bd17ba23487cbc8",
+              "harnessCommit": "b51619d008afca4be0c211e2fca0a51e564cda82",
+              "prover": "open-system/wasm sha256 c554cb3e6eb9a10ebffde3dadf7e4e5f412a271fee91c98927e752a17685dd30",
+              "node": "v24.24.0",
+              "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93"
+            },
+            "files": {
+              "entry": "stark/submission/general-program.open-system.bch-2026.128/minivm-v1",
+              "score": "stark/submission/general-program.open-system.bch-2026.128/minivm-v1/score.json",
+              "scoreSha256": "b5391ce1f9219331b0269b3c69e4521b5d681da8e40c7e8ce4e293e25bfc1a17",
+              "argument": "stark/submission/general-program.open-system.bch-2026.128/minivm-v1/ARGUMENT.md",
+              "entrySha256": "c6e63f8cd7f242df34aa08d0a8911f02eea4af7e56ac6944f962de1b555b0de4"
+            },
+            "rank": null,
+            "candidate": true,
+            "unranked": "open-system rows are unranked until reviewed"
+          }
+        ]
+      },
       {
         "id": "private-spend.fixed-proof.bch-2026.128",
         "category": "private-spend",
@@ -9049,6 +9205,151 @@
         "ranked": true,
         "record": null,
         "entries": [
+          {
+            "id": "whir-m1-d13-v2",
+            "board": "private-spend.open-system.bch-2026.128",
+            "set": null,
+            "setKind": "open-system",
+            "tier": "open-system",
+            "regime": "bch-2026",
+            "status": {
+              "status": "unreviewed"
+            },
+            "score": 35925,
+            "transactions": 1,
+            "inputs": 4,
+            "worstInputOpCostPct": 98.25,
+            "maxHashIterations": 515,
+            "deadWeightBytes": 1606,
+            "malleableBytes": 0,
+            "sizeConstant": true,
+            "security": {
+              "label": "calculated, not proved",
+              "bits": 128,
+              "lambdaIop": 129,
+              "strictDigest": 127.21,
+              "preprint": 129.49,
+              "quantum": 85.33,
+              "restsOn": "published theorems only ([BCIKS20] Thm 7.4 + [ACFY25] Thm 4.8/5.1/5.6/Lem 5.3/5.5); experimental, unreviewed calculator",
+              "bindingRound": "r0_query",
+              "calculator": "whir_bits 0.4.0-draft",
+              "calculatorStatus": "experimental, unreviewed",
+              "rounds": {
+                "final_sumcheck": {
+                  "bits": 191,
+                  "theorem": "Sumcheck (Lund et al., explicit final polynomial, L = 1)"
+                },
+                "outer_ali_batch": {
+                  "bits": 169.66,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (AIR constraint batch)"
+                },
+                "outer_eta_batch": {
+                  "bits": 173.83,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (multi-claim eta batch)"
+                },
+                "outer_eval_batch": {
+                  "bits": 170.98,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (column eval batch)"
+                },
+                "outer_shift_beta": {
+                  "bits": 172.95,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (shift column batch)"
+                },
+                "outer_shift_sc": {
+                  "bits": 175.41,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)"
+                },
+                "outer_zerocheck_sc": {
+                  "bits": 173.41,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)"
+                },
+                "outer_zerocheck_tau": {
+                  "bits": 173.6,
+                  "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (zerocheck eq_tau)"
+                },
+                "r0_fold_pg": {
+                  "bits": 129.08,
+                  "theorem": "[BCIKS20] Thm 7.4 + [ACFY25] Thm 4.8 / 5.1 (Johnson-regime MCA for binary folds)"
+                },
+                "r0_query": {
+                  "bits": 129,
+                  "theorem": "[ACFY25] Thm 5.1 / 5.6 (Johnson-regime query soundness)"
+                },
+                "r0_sumcheck": {
+                  "bits": 175.41,
+                  "theorem": "[ACFY25] Thm 5.1 (WHIR internal degree-2 sumcheck)"
+                }
+              },
+              "params": {
+                "caps": [
+                  0
+                ],
+                "digestBytes": 32,
+                "domainShrink": [],
+                "extensionDegree": 3,
+                "field": "goldilocks",
+                "foldFactors": [
+                  6
+                ],
+                "logInvRate0": 12,
+                "m0": 13,
+                "mFinal": 7,
+                "oodSamples": [],
+                "queries": [
+                  17
+                ],
+                "powBitsPerSite": {
+                  "fold0": 27,
+                  "query0": 28
+                }
+              }
+            },
+            "warnings": [
+              "Not reviewed: the gates do not show soundness. A script that leaves out a range check or one constraint, or lets its encoder decide, can pass every gate (RULES §6).",
+              "Calculator whir_bits 0.4.0-draft is experimental, unreviewed (RULES §7).",
+              "Open-system row is claimed and unranked until independently reviewed (RULES §8)."
+            ],
+            "zk": "yes; by construction (row-blinding + companion blinding MLE + WHIR Libra mask); formal simulator review pending",
+            "runs": {
+              "public": 24,
+              "fresh": 16,
+              "promotion": 0,
+              "accepted": 40
+            },
+            "tampers": {
+              "cases": 25758,
+              "rejected": 25758,
+              "defectiveProofs": 12
+            },
+            "nodeCheck": {
+              "agreement": "agrees",
+              "column": "agrees: BCHN v29.1.0, 40 of 40 runs accepted by relay policy and by block connect (10 as token twins), 80 tampered transactions refused; op-cost by acceptance only",
+              "node": "Bitcoin Cash Node Daemon version v29.1.0-b31ed10b4",
+              "runs": 40,
+              "tokenTwins": 10,
+              "tampersRefused": 80,
+              "harnessCommit": "b51619d008afca4be0c211e2fca0a51e564cda82"
+            },
+            "partialCheckTransactions": 0,
+            "versions": {
+              "rules": "draft-v2-2026-12-09",
+              "vectorManifest": "dc6a5d8046928a638126d6456f1a698bb65cf3750f7d46fac659dc2c01f7f05f",
+              "harnessCommit": "b51619d008afca4be0c211e2fca0a51e564cda82",
+              "prover": "open-system/wasm sha256 f9d73d444f257fd760715733efb1a5a00da2d579938146953558ca7ebb92a003",
+              "node": "v24.24.0",
+              "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93"
+            },
+            "files": {
+              "entry": "stark/submission/private-spend.open-system.bch-2026.128/whir-m1-d13-v2",
+              "score": "stark/submission/private-spend.open-system.bch-2026.128/whir-m1-d13-v2/score.json",
+              "scoreSha256": "65aec6a92bd98368ba6d764f3e59ae26f890236212c5690b1867b628d4fadd95",
+              "argument": "stark/submission/private-spend.open-system.bch-2026.128/whir-m1-d13-v2/ARGUMENT.md",
+              "entrySha256": "48f408be63a5e58b9b3727dfb2c9ebbe12385c3817be19d466ec49d0435f79c2"
+            },
+            "rank": null,
+            "candidate": true,
+            "unranked": "open-system rows are unranked until reviewed"
+          },
           {
             "id": "whir-m1-d13",
             "board": "private-spend.open-system.bch-2026.128",
