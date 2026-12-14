@@ -1,0 +1,60 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "whir-m1-d13-v2",
+ "board": "private-spend.open-system.bch-2026.128",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "R",
+   "file": "code/R.hex",
+   "sha256": "0e96350e27e54fedb755847b0cb45d6b4d930266e57e52393eadaf20784a9119"
+  },
+  {
+   "name": "blob1",
+   "file": "code/blob1.hex",
+   "sha256": "157cdeae7401ce0dc93b9042dfa730b70b2dbeb06f2e19a780a847331f0e6f26"
+  }
+ ],
+ "funding": [
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 1000000,
+   "statementTokens": true
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    },
+    {
+     "from": "funding:1"
+    },
+    {
+     "from": "funding:2"
+    },
+    {
+     "from": "funding:3"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

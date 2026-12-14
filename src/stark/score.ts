@@ -37,6 +37,7 @@ import { missingRoundTerms, runCalculator, type CalcColumns, type CalcResult } f
 import { ensureDeclaredSet } from './declared.js';
 import { entryFilesSha256, loadEntry, type LoadedEntry } from './entry.js';
 import { freshDefects, freshPlan, freshStatements } from './fresh.js';
+import { deriveG1Statements, g1PublicSeed } from './g1.js';
 import type { ChainReport, GateReport } from './gates.js';
 import { checkOpenProverDeterminism, openProverOptions, proveOpenDefects, proveOpenStatements, proveRequestOf, type OpenProverOptions } from './open-prover.js';
 import { evaluateEntry, type PipelineResult } from './pipeline.js';
@@ -291,8 +292,9 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         const off = pkgCheck.changed.length + pkgCheck.missing.length + pkgCheck.unlisted.length;
         if (off > 0) throw infrastructure('benchmark', `statement package ${pkgDir}: ${off} file(s) differ from MANIFEST.sha256`);
         versions.vectorManifest = pkgCheck.manifestSha256;
-        const tree = parseTree(readFileSync(join(pkgDir, PKG.tree), 'utf8'));
-        const otherTreeFile = parseTree(readFileSync(join(pkgDir, PKG.otherTree), 'utf8'));
+        const isG1 = plan.board.category === 'general-program';
+        const tree = isG1 ? null : parseTree(readFileSync(join(pkgDir, PKG.tree), 'utf8'));
+        const otherTreeFile = isG1 ? null : parseTree(readFileSync(join(pkgDir, PKG.otherTree), 'utf8'));
         openField = open.field;
         openDigestBytes = open.digestBytes;
 
@@ -307,37 +309,36 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         const proverMeta = { tier: 'open-system', kind: proverKind, sha256: proverHash };
         const openCacheDir = opts.testOpenCounts ? undefined : join(opts.cache ? resolve(opts.cache) : cacheDir(), 'open-system', proverHash.slice(0, 16));
 
-        const pubSeed = publicSeed();
+        const pubSeed = isG1 ? g1PublicSeed() : publicSeed();
         const pubSeedHex = pubSeed.toString('hex');
         const pubCount = opts.testOpenCounts?.public ?? benchmark.counts.public;
-        const pubSpecs = deriveStatements(pubSeed, pubCount);
-        const otherSpec = otherTreeStatement();
+        const pubSpecs = isG1 ? deriveG1Statements(pubSeed, pubCount) : deriveStatements(pubSeed, pubCount);
 
         // Double-run determinism check on public/00 (RULES §3)
         const pub0Req = proveRequestOf(category.statement, pubSpecs[0]!, pubSeedHex);
         const det = await checkOpenProverDeterminism(entry!.dir, proverKind, pub0Req, proverOpts);
 
+        const pubItems = pubSpecs.map((spec, i) => ({
+          name: `public/${String(spec.index).padStart(2, '0')}`,
+          spec,
+          seedHex: pubSeedHex,
+          ...(tree ? { root: tree.root } : {}),
+          ...(i === 0 ? { precomputed: det.raw } : {}),
+        }));
+        const extraItems = isG1
+          ? []
+          : [{ name: 'other-tree/00', spec: otherTreeStatement(), seedHex: pubSeedHex, root: otherTreeFile!.root }];
         const pubAndOther = await proveOpenStatements(
           entry!.dir,
           proverKind,
           category.statement,
-          [
-            ...pubSpecs.map((spec, i) => ({
-              name: `public/${String(spec.index).padStart(2, '0')}`,
-              spec,
-              seedHex: pubSeedHex,
-              root: tree.root,
-              ...(i === 0 ? { precomputed: det.raw } : {}),
-            })),
-            { name: 'other-tree/00', spec: otherSpec, seedHex: pubSeedHex, root: otherTreeFile.root },
-          ],
+          [...pubItems, ...extraItems],
           proverMeta,
           { proverOpts, threads, ...(open.proofFormat !== undefined ? { defaultFormat: open.proofFormat } : {}), ...(openCacheDir ? { cacheDir: openCacheDir } : {}) },
         );
         const pubVectors = pubAndOther.slice(0, pubSpecs.length);
-        const otherTreeVec = pubAndOther[pubSpecs.length]!;
         counts.public = pubVectors.length;
-        foreign = [{ vector: otherTreeVec, kind: 'other-tree' }];
+        foreign = isG1 ? [] : [{ vector: pubAndOther[pubSpecs.length]!, kind: 'other-tree' }];
         referenceConfig = { kind: 'open-prover', format: pubVectors[0]!.format, entryDir: entry!.dir, proverKind, statement: category.statement, proverOpts };
 
         const pubDefect = await proveOpenDefects(entry!.dir, proverKind, 'public/00', pub0Req, pubVectors[0]!, proverOpts);
@@ -348,18 +349,19 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         } else {
           const freshCount = opts.testOpenCounts?.fresh ?? benchmark.counts.fresh;
           const fp = freshPlan(entry!, benchmark, { count: freshCount });
+          const fpSpecs = isG1 ? (fp.g1Specs ?? []) : fp.specs;
           const freshVectors = await proveOpenStatements(
             entry!.dir,
             proverKind,
             category.statement,
-            fp.specs.map((spec) => ({ name: `fresh/${String(spec.index).padStart(3, '0')}`, spec, seedHex: fp.seedHex, root: tree.root })),
+            fpSpecs.map((spec) => ({ name: `fresh/${String(spec.index).padStart(3, '0')}`, spec, seedHex: fp.seedHex, ...(tree ? { root: tree.root } : {}) })),
             proverMeta,
             { proverOpts, threads, defaultFormat: pubVectors[0]!.format, ...(openCacheDir ? { cacheDir: openCacheDir } : {}) },
           );
           freshInfo = { seed: fp.seedHex, count: freshVectors.length };
           counts.fresh = freshVectors.length;
-          if (freshVectors[0] && fp.specs[0]) {
-            const fd = await proveOpenDefects(entry!.dir, proverKind, 'fresh/000', proveRequestOf(category.statement, fp.specs[0], fp.seedHex), freshVectors[0], proverOpts);
+          if (freshVectors[0] && fpSpecs[0]) {
+            const fd = await proveOpenDefects(entry!.dir, proverKind, 'fresh/000', proveRequestOf(category.statement, fpSpecs[0], fp.seedHex), freshVectors[0], proverOpts);
             if (fd) defects.push({ name: 'fresh/000', file: fd });
           }
           add('public', pubVectors[0]!, 2);
@@ -369,11 +371,12 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
           if (opts.promotion) {
             const count = opts.promotion.count ?? benchmark.counts.promotion;
             const pp = freshPlan(entry!, benchmark, { count, saltHex: opts.promotion.saltHex });
+            const ppSpecs = isG1 ? (pp.g1Specs ?? []) : pp.specs;
             const promoVectors = await proveOpenStatements(
               entry!.dir,
               proverKind,
               category.statement,
-              pp.specs.map((spec) => ({ name: `promotion/${String(spec.index).padStart(3, '0')}`, spec, seedHex: pp.seedHex, root: tree.root })),
+              ppSpecs.map((spec) => ({ name: `promotion/${String(spec.index).padStart(3, '0')}`, spec, seedHex: pp.seedHex, ...(tree ? { root: tree.root } : {}) })),
               proverMeta,
               { proverOpts, threads, defaultFormat: pubVectors[0]!.format, ...(openCacheDir ? { cacheDir: openCacheDir } : {}) },
             );

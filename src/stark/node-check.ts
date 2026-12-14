@@ -59,6 +59,7 @@ import { findBchn, NODE_SETTINGS, NotReplayable, Rig, RIG_CATEGORY, RIG_CATEGORY
 import { ensureDeclaredSet } from './declared.js';
 import { entryFilesSha256, loadEntry, type LoadedEntry } from './entry.js';
 import { freshPlan } from './fresh.js';
+import { deriveG1Statement, g1PublicSeed } from './g1.js';
 import { chainCases } from './gates.js';
 import { openProverOptions, proveOpenDefects, proveOpenStatements, proveRequestOf, type OpenProveItem } from './open-prover.js';
 import { cacheDir, openProver, proveStatement, type Prover } from './prover.js';
@@ -247,7 +248,7 @@ export function foreignTokenIn(spec: RunSpec): string | null {
 }
 
 /** The token twin of a statement: every token's category replaced by the rig's. Null when it pays no token. */
-export function tokenTwin(spec: StatementSpec): StatementSpec | null {
+export function tokenTwin<T extends { outputs: import('./types.js').OutputJson[] }>(spec: T): T | null {
   if (!spec.outputs.some((o) => o.token)) return null;
   return { ...spec, outputs: spec.outputs.map((o) => (o.token ? { ...o, token: { ...o.token, category: RIG_CATEGORY_HEX } } : o)) };
 }
@@ -348,9 +349,10 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
 
     const planned: Planned[] = [];
     const notReplayed: NodeCheckJson['notReplayed'] = [];
-    const pubSeed = publicSeed(), pubSeedHex = pubSeed.toString('hex');
+    const isG1 = plan.board.category === 'general-program';
+    const pubSeed = isG1 ? g1PublicSeed() : publicSeed(), pubSeedHex = pubSeed.toString('hex');
     let twinsProved = 0;
-    let foreignOtherTree: StarkVector;
+    let foreignOtherTree: StarkVector | null = null;
     let foreignOtherSet: StarkVector | null = null;
     let publicDefects: StarkDefects | undefined;
 
@@ -364,8 +366,8 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
       const off = pkgCheck.changed.length + pkgCheck.missing.length + pkgCheck.unlisted.length;
       if (off > 0) throw infrastructure('benchmark', `statement package ${pkgDir}: ${off} file(s) differ from MANIFEST.sha256`);
       if (score.versions.vectorManifest !== pkgCheck.manifestSha256) throw infrastructure('benchmark', 'score.json was made for another vector manifest: score the entry again');
-      const tree = parseTree(readFileSync(join(pkgDir, PKG.tree), 'utf8'));
-      const otherTreeFile = parseTree(readFileSync(join(pkgDir, PKG.otherTree), 'utf8'));
+      const tree = isG1 ? null : parseTree(readFileSync(join(pkgDir, PKG.tree), 'utf8'));
+      const otherTreeFile = isG1 ? null : parseTree(readFileSync(join(pkgDir, PKG.otherTree), 'utf8'));
       const proverOpts = openProverOptions(benchmark);
       const proverHash = createHash('sha256').update((entry.proverHashes ?? []).join('\n')).digest('hex');
       const proverMeta = { tier: 'open-system', kind: proverKind, sha256: proverHash };
@@ -380,21 +382,23 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
         if (m[1] !== 'public' && opts.publicOnly && !wanted) { notReplayed.push({ vector: sr.vector, why: `${m[1]} runs were left out (--public)` }); continue; }
         const derived = m[1] === 'fresh' ? fresh : m[1] === 'promotion' ? promo : null;
         const seedHex = derived ? derived.seedHex : pubSeedHex;
-        const spec = m[1] === 'public' ? (k < benchmark.counts.public ? deriveStatement(pubSeed, k) : undefined) : derived?.specs[k];
+        const spec = m[1] === 'public'
+          ? (k < benchmark.counts.public ? (isG1 ? deriveG1Statement(pubSeed, k) : deriveStatement(pubSeed, k)) : undefined)
+          : (isG1 ? derived?.g1Specs?.[k] : derived?.specs[k]);
         if (!spec) throw infrastructure('benchmark', `score.json names run ${sr.vector}, which the entry's statements do not have`);
         const twin = tokenTwin(spec);
         openItems.push({
-          item: { name: sr.vector, spec: twin ?? spec, seedHex, root: tree.root },
+          item: { name: sr.vector, spec: twin ?? spec, seedHex, ...(tree ? { root: tree.root } : {}) },
           kind: twin ? 'token-twin' : 'exact',
           sr,
         });
       }
-      const otherItem: OpenProveItem = { name: 'other-tree/00', spec: otherTreeStatement(), seedHex: pubSeedHex, root: otherTreeFile.root };
+      const extraItems: OpenProveItem[] = isG1 ? [] : [{ name: 'other-tree/00', spec: otherTreeStatement(), seedHex: pubSeedHex, root: otherTreeFile!.root }];
       const allVecs = await proveOpenStatements(
         entry.dir,
         proverKind,
         category.statement,
-        [...openItems.map((x) => x.item), otherItem],
+        [...openItems.map((x) => x.item), ...extraItems],
         proverMeta,
         { proverOpts, threads, ...(open.proofFormat !== undefined ? { defaultFormat: open.proofFormat } : {}), cacheDir: openCacheDir },
       );
@@ -402,10 +406,10 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
         planned.push({ name: x.sr.vector, kind: x.kind, vector: allVecs[i]!, score: x.sr });
         if (x.kind === 'token-twin') twinsProved += 1;
       });
-      foreignOtherTree = allVecs[openItems.length]!;
+      foreignOtherTree = isG1 ? null : allVecs[openItems.length]!;
       const pub0Idx = planned.findIndex((p) => p.name === 'public/00');
       if (pub0Idx >= 0) {
-        const pub0Spec = deriveStatement(pubSeed, 0);
+        const pub0Spec = isG1 ? deriveG1Statement(pubSeed, 0) : deriveStatement(pubSeed, 0);
         const def = await proveOpenDefects(entry.dir, proverKind, 'public/00', proveRequestOf(category.statement, pub0Spec, pubSeedHex), planned[pub0Idx]!.vector, proverOpts);
         if (def) publicDefects = def;
       }
@@ -587,7 +591,7 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
       const first = planned[pick[0]!]!.vector;
       const verdictTx = plan.txs.findIndex((t) => t.verdict);
       const foreign: ForeignProof[] = [
-        { name: `${foreignOtherTree.set}#other-tree`, kind: 'other-tree', request: requestOf(foreignOtherTree) },
+        ...(foreignOtherTree ? [{ name: `${foreignOtherTree.set}#other-tree`, kind: 'other-tree' as const, request: requestOf(foreignOtherTree) }] : []),
         ...(foreignOtherSet ? [{ name: `${foreignOtherSet.set}#${foreignOtherSet.index}`, kind: 'other-set' as const, request: requestOf(foreignOtherSet) }] : []),
         // the defective proofs of public statement 0 (RULES §6): the node must refuse them as the scorer does
         ...(publicDefects ? defectProofs('public/00', publicDefects) : []),

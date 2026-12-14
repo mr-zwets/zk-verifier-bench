@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFi
 import { setPriority } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { executeG1, GENERAL_PROGRAM, g1PublicValues, type G1StatementSpec } from './g1.js';
 import type { ReferenceVerdict } from './reference.js';
 import { bwrapArgs, canDisableUserns, defaultSandboxMode, limitPrefix, type Isolation, type SandboxMode } from './sandbox.js';
 import type { StatementSpec } from './statements.js';
@@ -31,13 +32,31 @@ export interface OpenProverOptions {
   bwrapPath?: string;
 }
 
-export interface OpenProveRequest {
+export interface OpenProveRequestM1 {
   schema: 'stark-open-prove-req-v1';
   statement: string;
   treeId: number;
   noteIndex: number;
   ctxHex: string;
   zkSeedHex: string;
+}
+
+export interface OpenProveRequestG1 {
+  schema: 'stark-open-prove-req-v1';
+  statement: string;
+  programName: string;
+  progBytesHex: string;
+  stateIn: string[];
+  witnesses: string[];
+  ctxHex: string;
+  zkSeedHex: string;
+}
+
+export type OpenProveRequest = OpenProveRequestM1 | OpenProveRequestG1;
+export type AnyOpenSpec = StatementSpec | G1StatementSpec;
+
+export function isG1Spec(spec: AnyOpenSpec): spec is G1StatementSpec {
+  return 'progBytesHex' in spec;
 }
 
 export interface OpenVerifyRequest {
@@ -74,7 +93,19 @@ export function deriveZkSeedHex(seedHex: string, index: number): string {
     .toString('hex');
 }
 
-export function proveRequestOf(statement: string, spec: StatementSpec, seedHex: string): OpenProveRequest {
+export function proveRequestOf(statement: string, spec: AnyOpenSpec, seedHex: string): OpenProveRequest {
+  if (isG1Spec(spec)) {
+    return {
+      schema: 'stark-open-prove-req-v1',
+      statement,
+      programName: spec.programName,
+      progBytesHex: spec.progBytesHex,
+      stateIn: [...spec.stateIn],
+      witnesses: [...spec.witnesses],
+      ctxHex: ctxHash(spec.outputs),
+      zkSeedHex: deriveZkSeedHex(seedHex, spec.index),
+    };
+  }
   return {
     schema: 'stark-open-prove-req-v1',
     statement,
@@ -307,7 +338,7 @@ function validateSections(raw: unknown, proofBytes: number, path: string): Vecto
 
 export function validateOpenProveResponse(
   raw: unknown,
-  expect: { statement: string; spec: StatementSpec; seedHex: string; root: readonly string[]; proverMeta: Json; defaultFormat?: string },
+  expect: { statement: string; spec: AnyOpenSpec; seedHex: string; root?: readonly string[]; proverMeta: Json; defaultFormat?: string },
   path = 'prover.prove()',
 ): StarkVector {
   try {
@@ -328,7 +359,9 @@ export function validateOpenProveResponse(
       return uintBig(p, `${path}.publicValues[${i}]`, U64_MAX).toString();
     });
     const ctx = ctxHash(expect.spec.outputs);
+    let gen: Json;
     if (expect.statement === 'private-spend/M1') {
+      if (isG1Spec(expect.spec) || !expect.root) throw new SchemaError(path, 'M1 validation requires tree root and M1 spec');
       if (publicValues.length !== 12) throw new SchemaError(`${path}.publicValues`, `M1 requires 12 public values, got ${publicValues.length}`);
       for (let i = 0; i < 4; i++) {
         if (publicValues[i] !== expect.root[i]) {
@@ -341,6 +374,33 @@ export function validateOpenProveResponse(
           throw new SchemaError(`${path}.publicValues[${8 + k}]`, `CTX[${k}] does not match statement outputs`);
         }
       }
+      gen = { tree: expect.spec.tree, note: expect.spec.note, zkSeed: expect.spec.zkSeed, profile: expect.spec.profile, seedHex: expect.seedHex };
+    } else if (expect.statement === GENERAL_PROGRAM) {
+      if (!isG1Spec(expect.spec)) throw new SchemaError(path, 'G1 validation requires a G1StatementSpec');
+      if (publicValues.length !== 16) throw new SchemaError(`${path}.publicValues`, `G1 requires 16 public values, got ${publicValues.length}`);
+      const exec = executeG1(hexToBytes(expect.spec.progBytesHex), expect.spec.stateIn, expect.spec.witnesses);
+      for (let k = 0; k < 4; k++) {
+        if (exec.stateOut[k]!.toString() !== expect.spec.stateOut[k]) {
+          throw new SchemaError(path, `G1 spec stateOut[${k}] disagrees with reference interpreter`);
+        }
+      }
+      const want = g1PublicValues(expect.spec);
+      for (let i = 0; i < 16; i++) {
+        if (publicValues[i] !== want[i]) {
+          const field = i < 4 ? `PROG_HASH[${i}]` : i < 8 ? `STATE_IN[${i - 4}]` : i < 12 ? `STATE_OUT[${i - 8}]` : `CTX[${i - 12}]`;
+          throw new SchemaError(`${path}.publicValues[${i}]`, `${field} is ${publicValues[i]}, expected ${want[i]}`);
+        }
+      }
+      gen = {
+        programIndex: expect.spec.programIndex,
+        programName: expect.spec.programName,
+        progHashHex: expect.spec.progHashHex,
+        zkSeed: expect.spec.zkSeed,
+        profile: expect.spec.profile,
+        seedHex: expect.seedHex,
+      };
+    } else {
+      gen = { index: expect.spec.index, profile: expect.spec.profile, seedHex: expect.seedHex };
     }
     return {
       schema: 'stark-vector-v1',
@@ -349,7 +409,7 @@ export function validateOpenProveResponse(
       index: expect.spec.index,
       format,
       prover: expect.proverMeta,
-      gen: { tree: expect.spec.tree, note: expect.spec.note, zkSeed: expect.spec.zkSeed, profile: expect.spec.profile, seedHex: expect.seedHex },
+      gen,
       publicValues,
       outputs: expect.spec.outputs,
       ctx,
@@ -421,9 +481,9 @@ export async function verifyOpenProofs(
 
 export interface OpenProveItem {
   name: string;
-  spec: StatementSpec;
+  spec: AnyOpenSpec;
   seedHex: string;
-  root: readonly string[];
+  root?: readonly string[];
   /** optional precomputed raw prove result (e.g. from the determinism check on public/00) */
   precomputed?: unknown;
 }
@@ -489,7 +549,7 @@ export async function proveOpenStatements(
       statement,
       spec: item.spec,
       seedHex: item.seedHex,
-      root: item.root,
+      ...(item.root !== undefined ? { root: item.root } : {}),
       proverMeta,
       ...(opts.defaultFormat !== undefined ? { defaultFormat: opts.defaultFormat } : {}),
     }, `prover.prove(${item.name})`),

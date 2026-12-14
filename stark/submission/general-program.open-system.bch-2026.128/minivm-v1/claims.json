@@ -1,0 +1,98 @@
+{
+ "schema": "stark-claims-v1",
+ "zeroKnowledge": "yes",
+ "malleablePushes": [],
+ "deploymentPremises": [
+  "Universal verifier: code/R.hex (70 B bare P2S) and code/blob1.hex (9,558 B compacted CashVM code blob) contain ZERO hardcoded program constants. The exact same on-chain scripts verify any 32-instruction G1 / MiniVM-v1 program committed by PROG_HASH = SHA-256(PROG_BYTES).",
+  "Every input of the verdict transaction is locked by R (code/R.hex). R enforces TXINPUTCOUNT == 5, identical UTXO locking bytecode across all 5 inputs, and SHA-256 of code/blob1.hex on input 1.",
+  "G1 is a general-program verification statement, not an application state machine: replay protection and UTXO covenant state threading belong to the surrounding application contract.",
+  "The code does not inspect tokens on its inputs. A CashToken paid out by the statement is carried by the coin of input 0 (plan.json statementTokens)."
+ ],
+ "openSystem": {
+  "calculator": "whir-crs",
+  "proofFormat": "minivm-whir-v1",
+  "field": "goldilocks",
+  "digestBytes": 32,
+  "params": {
+   "name": "MiniVM-v1-M13-GL3-lb12-k6-q18",
+   "field": "goldilocks",
+   "extensionDegree": 3,
+   "hash": "sha256",
+   "digestBytes": 32,
+   "whir": {
+    "m0": 13,
+    "logInvRate0": 12,
+    "foldFactors": [
+     6
+    ],
+    "domainShrink": [],
+    "oodSamples": [],
+    "queries": [
+     18
+    ],
+    "caps": [
+     0
+    ],
+    "powBits": {
+     "fold": [
+      25
+     ],
+     "ood": [],
+     "query": [
+      25
+     ],
+     "combine": []
+    },
+    "multifoldConservative": false
+   },
+   "outerAir": {
+    "name": "MiniVM-v1-64step-32col-row-blinded",
+    "logRows": 7,
+    "width": 32,
+    "nextCols": 11,
+    "constraints": 62,
+    "maxDegree": 8,
+    "hasShift": true,
+    "publicValues": 16,
+    "zkMaskSumcheck": true
+   },
+   "zk": {
+    "declared": "yes",
+    "rowBlindingVar": true,
+    "blindingPoly": false,
+    "foldedSelectorLsb": true,
+    "whirFoldLibraMask": true,
+    "saltBytes": 16
+   }
+  },
+  "theorems": {
+   "outer_ali_batch": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (AIR constraint batch)",
+   "outer_zerocheck_tau": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (zerocheck eq_tau)",
+   "outer_zerocheck_sc": "[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)",
+   "outer_shift_beta": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (shift column batch)",
+   "outer_shift_sc": "[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)",
+   "outer_eval_batch": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (column eval batch)",
+   "outer_eta_batch": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (multi-claim eta batch)",
+   "r0_fold_pg": "[BCIKS20] Thm 7.4 + [ACFY25] Thm 4.8 / 5.1 (Johnson-regime MCA for binary folds)",
+   "r0_sumcheck": "[ACFY25] Thm 5.1 (WHIR internal degree-2 sumcheck)",
+   "r0_query": "[ACFY25] Thm 5.1 / 5.6 (Johnson-regime query soundness)",
+   "final_sumcheck": "Sumcheck (Lund et al., explicit final polynomial, L = 1)",
+   "digest": "[BGKTTZ] Cor. 5"
+  },
+  "transcriptOrder": [
+   "init(SHA256(domainHeader))",
+   "observe(0x00 || PROG_HASH || STATE_IN || STATE_OUT || CTX)",
+   "observe(rt0)",
+   "observe(h_zc) -> squeeze(alpha_air, tau[0..6], rho_zc)",
+   "outer-zerocheck(7 rounds deg-8)",
+   "observe(col_eval[0..32], next_eval[0..11], v_g_zc)",
+   "observe(h_sh) -> squeeze(beta_sh, rho_sh)",
+   "outer-shift-sumcheck(7 rounds deg-2)",
+   "observe(sigma_shift, v_g_sh) -> squeeze(gamma_col, eta)",
+   "whir-r0-sumcheck(6 rounds deg-2 + 25-bit PoW each)",
+   "observe(a_final[0..128])",
+   "whir-final-sumcheck(7 rounds deg-2)",
+   "pow(25-bit) -> squeeze_queries(Q0=18)"
+  ]
+ }
+}

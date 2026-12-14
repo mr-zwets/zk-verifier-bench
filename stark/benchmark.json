@@ -5,7 +5,7 @@
 
   "categories": {
     "private-spend": { "statement": "private-spend/M1", "open": true, "zeroKnowledgeRequired": true, "publicValues": 12, "package": "statements/private-spend" },
-    "general-program": { "statement": "general-program/G1", "open": false, "zeroKnowledgeRequired": false, "publicValues": null }
+    "general-program": { "statement": "general-program/G1", "open": true, "zeroKnowledgeRequired": false, "publicValues": 16, "package": "statements/general-program" }
   },
 
   "tiers": {

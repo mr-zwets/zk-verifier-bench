@@ -58,10 +58,19 @@ export const FIELD_MODULI: Record<string, { laneBytes: number; modulus: bigint }
   babybear: { laneBytes: 4, modulus: 0x7800_0001n },
   m31: { laneBytes: 4, modulus: 0x7fff_ffffn },
 };
-/** Per statement: which public values are the nullifier. ROOT is a script constant and CTX is computed
- * in Script from the outputs (RULES §2.1), so an encoder may ignore both; only NF is a witness item. */
-export const STATEMENTS: Record<string, { nf: [from: number, to: number] }> = {
+/** Per statement: which public values are witness items (outside script constants and CTX). */
+export const STATEMENTS: Record<string, {
+  /** M1: nullifier lanes [from, to), canonical < p */
+  nf?: [from: number, to: number];
+  /** G1: raw u64 hash lanes [from, to) (each < 2^64) */
+  progHash?: [from: number, to: number];
+  /** G1: initial state lanes [from, to), canonical < G1_P */
+  stateIn?: [from: number, to: number];
+  /** G1: final state lanes [from, to), canonical < G1_P */
+  stateOut?: [from: number, to: number];
+}> = {
   'private-spend/M1': { nf: [4, 8] },
+  'general-program/G1': { progHash: [0, 4], stateIn: [4, 8], stateOut: [8, 12] },
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -259,22 +268,47 @@ export function statementCases(
   const layout = STATEMENTS[statement];
   const f = FORMATS[format]
     ?? (opts?.field && Object.hasOwn(FIELD_MODULI, opts.field) ? { ...FIELD_MODULI[opts.field]!, digestBytes: opts.digestBytes ?? 32 }
-      : statement === 'private-spend/M1' ? FORMATS['p3b-v1'] : undefined);
+      : (statement === 'private-spend/M1' || statement === 'general-program/G1') ? FORMATS['p3b-v1'] : undefined);
   if (layout && f) {
     runs.forEach((r, i) => {
-      for (let k = layout.nf[0]; k < layout.nf[1]; k++) {
-        const publicValues = r.request.publicValues.slice();
-        publicValues[k] = ((BigInt(publicValues[k]!) + 1n) % f.modulus).toString();
-        cases.push({ kind: 'request', id: `r${i}/statement/nf#${k - layout.nf[0]}`, family: 'statement:nf-changed', proof: { run: i }, statement: { run: i }, publicValues, differFrom: [i], mayRefuse: false, reference: true });
-      }
-      // an NF lane that is not a residue: every bit set. The statement says "each lane < p" (RULES §2.1),
-      // so Script must reject it. An encoder may refuse it: it is not a statement of the format.
-      const top = (1n << BigInt(8 * f.laneBytes)) - 1n;
-      if (top >= f.modulus) {
+      if (layout.nf) {
         for (let k = layout.nf[0]; k < layout.nf[1]; k++) {
           const publicValues = r.request.publicValues.slice();
-          publicValues[k] = top.toString();
-          cases.push({ kind: 'request', id: `r${i}/statement/nf#${k - layout.nf[0]}/out-of-range`, family: 'statement:nf-out-of-range', proof: { run: i }, statement: { run: i }, publicValues, differFrom: [i], mayRefuse: true, reference: true });
+          publicValues[k] = ((BigInt(publicValues[k]!) + 1n) % f.modulus).toString();
+          cases.push({ kind: 'request', id: `r${i}/statement/nf#${k - layout.nf[0]}`, family: 'statement:nf-changed', proof: { run: i }, statement: { run: i }, publicValues, differFrom: [i], mayRefuse: false, reference: true });
+        }
+        // an NF lane that is not a residue: every bit set. The statement says "each lane < p" (RULES §2.1),
+        // so Script must reject it. An encoder may refuse it: it is not a statement of the format.
+        const top = (1n << BigInt(8 * f.laneBytes)) - 1n;
+        if (top >= f.modulus) {
+          for (let k = layout.nf[0]; k < layout.nf[1]; k++) {
+            const publicValues = r.request.publicValues.slice();
+            publicValues[k] = top.toString();
+            cases.push({ kind: 'request', id: `r${i}/statement/nf#${k - layout.nf[0]}/out-of-range`, family: 'statement:nf-out-of-range', proof: { run: i }, statement: { run: i }, publicValues, differFrom: [i], mayRefuse: true, reference: true });
+          }
+        }
+      }
+      if (layout.progHash) {
+        for (let k = layout.progHash[0]; k < layout.progHash[1]; k++) {
+          const publicValues = r.request.publicValues.slice();
+          publicValues[k] = (BigInt(publicValues[k]!) ^ 1n).toString();
+          cases.push({ kind: 'request', id: `r${i}/statement/prog-hash#${k - layout.progHash[0]}`, family: 'statement:prog-hash-changed', proof: { run: i }, statement: { run: i }, publicValues, differFrom: [i], mayRefuse: false, reference: true });
+        }
+      }
+      const g1Mod = FIELD_MODULI.goldilocks!.modulus;
+      const u64Max = (1n << 64n) - 1n;
+      for (const [range, label, fam] of [
+        [layout.stateIn, 'state-in', 'statement:state-in-changed'],
+        [layout.stateOut, 'state-out', 'statement:state-out-changed'],
+      ] as const) {
+        if (!range) continue;
+        for (let k = range[0]; k < range[1]; k++) {
+          const publicValues = r.request.publicValues.slice();
+          publicValues[k] = ((BigInt(publicValues[k]!) + 1n) % g1Mod).toString();
+          cases.push({ kind: 'request', id: `r${i}/statement/${label}#${k - range[0]}`, family: fam, proof: { run: i }, statement: { run: i }, publicValues, differFrom: [i], mayRefuse: false, reference: true });
+          const hi = r.request.publicValues.slice();
+          hi[k] = u64Max.toString();
+          cases.push({ kind: 'request', id: `r${i}/statement/${label}#${k - range[0]}/out-of-range`, family: 'statement:state-out-of-range', proof: { run: i }, statement: { run: i }, publicValues: hi, differFrom: [i], mayRefuse: true, reference: true });
         }
       }
     });

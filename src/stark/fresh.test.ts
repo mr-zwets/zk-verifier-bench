@@ -107,7 +107,13 @@ test('one changed code byte changes all 16 statements; so does a salt; so does t
   assert.equal(sameSeed.seedHex, base.seedHex);
 });
 
-test('an open-system entry is refused: its prover path is not built', () => {
+test('open-system entries derive fresh statements and mix proverHashes into the seed', () => {
   const entry = entryWith();
-  assert.throws(() => freshPlan({ ...entry, plan: { ...entry.plan, set: null } }, b), (e: unknown) => e instanceof StarkFailure && e.failClass === 'infrastructure');
+  const openEntry = { ...entry, plan: { ...entry.plan, set: null }, proverHashes: ['aa'.repeat(32)] };
+  const p1 = freshPlan(openEntry, b);
+  assert.equal(p1.set, 'open-system');
+  assert.equal(p1.specs.length, 16);
+  const p2 = freshPlan({ ...openEntry, proverHashes: ['bb'.repeat(32)] }, b);
+  assert.notEqual(p1.seedHex, p2.seedHex);
+  allDiffer(p1.specs, p2.specs);
 });

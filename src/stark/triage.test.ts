@@ -120,7 +120,10 @@ test('result files: added, changed or removed, in any letter case', () => {
 
 test('the board directory and the id', () => {
   assert.deepEqual(rulesOf(branch('bad-board', () => { put('stark/submission/my-board/e/plan.json'); })), ['board']);
-  assert.deepEqual(rulesOf(branch('closed-board', () => { put('stark/submission/general-program.fixed-proof.bch-2026.128/e/plan.json'); })), ['board']);
+  const closedBench = { ...benchmark, categories: { ...benchmark.categories, 'closed-cat': { statement: 'closed-cat/X1', open: false, zeroKnowledgeRequired: false, publicValues: null } } };
+  const closedHead = branch('closed-board', () => { put('stark/submission/closed-cat.fixed-proof.bch-2026.128/e/plan.json'); });
+  assert.deepEqual(triage('main', { repo, head: closedHead, benchmark: closedBench }).findings.map((f) => f.rule), ['board']);
+  assert.deepEqual(rulesOf(branch('open-g1-board', () => { put('stark/submission/general-program.open-system.bch-2026.128/e/plan.json'); })), []);
   assert.deepEqual(rulesOf(branch('bad-id', () => { put(`${SUB}/My_Entry/plan.json`); })), ['id']);
 });
 

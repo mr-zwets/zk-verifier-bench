@@ -14,6 +14,7 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LoadedEntry } from './entry.js';
+import { deriveG1Statements, type G1StatementSpec } from './g1.js';
 import { cacheDir, proveStatement, type Prover } from './prover.js';
 import type { Reference } from './reference.js';
 import { deriveStatements, freshSeed, packageDir, parseTree, PKG, validateProvedDefects, validateProvedVector, type StatementSpec } from './statements.js';
@@ -26,6 +27,8 @@ export interface FreshPlan {
   seedHex: string;
   set: string;
   specs: StatementSpec[];
+  /** Populated for `general-program` entries (`general-program/G1`). */
+  g1Specs?: G1StatementSpec[];
 }
 /** The fresh statements of an entry, without proofs. Needs no prover. `count` defaults to
  * `counts.fresh` (16); a promotion run passes `counts.promotion` and a salt. For open-system entries,
@@ -34,7 +37,11 @@ export interface FreshPlan {
 export function freshPlan(entry: Pick<LoadedEntry, 'plan' | 'planSha256' | 'codeHashes'> & { proverHashes?: string[] }, benchmark: Benchmark, opts: { count?: number; saltHex?: string } = {}): FreshPlan {
   const hashes = entry.proverHashes?.length ? [...entry.codeHashes, ...entry.proverHashes] : entry.codeHashes;
   const seed = freshSeed(benchmark.rulesVersion, entry.planSha256, hashes, opts.saltHex ?? '');
-  return { seedHex: seed.toString('hex'), set: entry.plan.set ?? 'open-system', specs: deriveStatements(seed, opts.count ?? benchmark.counts.fresh) };
+  const count = opts.count ?? benchmark.counts.fresh;
+  if (entry.plan.board.category === 'general-program') {
+    return { seedHex: seed.toString('hex'), set: entry.plan.set ?? 'open-system', specs: [], g1Specs: deriveG1Statements(seed, count) };
+  }
+  return { seedHex: seed.toString('hex'), set: entry.plan.set ?? 'open-system', specs: deriveStatements(seed, count) };
 }
 
 export interface FreshOptions {

@@ -50,7 +50,14 @@ test('an unknown board is refused', () => {
 });
 
 test('a closed category is refused', () => {
-  assert.throws(() => parseBoard(b, 'general-program.fixed-proof.bch-2026.128'), /closed/);
+  const withClosed = { ...b, categories: { ...b.categories, 'closed-cat': { statement: 'closed-cat/X1', open: false, zeroKnowledgeRequired: false, publicValues: null } } };
+  assert.throws(() => parseBoard(withClosed, 'closed-cat.fixed-proof.bch-2026.128'), /closed/);
+});
+
+test('general-program open-system board parses and is ranked', () => {
+  const board = parseBoard(b, 'general-program.open-system.bch-2026.128');
+  assert.deepEqual(board, { id: 'general-program.open-system.bch-2026.128', category: 'general-program', tier: 'open-system', regime: 'bch-2026', floor: 128, ranked: true });
+  assert.equal(resolveSet(b, board, undefined), null);
 });
 
 test('an unknown or misplaced set is refused', () => {
@@ -102,7 +109,9 @@ test('the registry names the pinned prover, the calculator and the statement pac
   assert.match(b.prover.srcSha256, /^[0-9a-f]{64}$/);
   assert.deepEqual(b.calc, { script: 'calc/stark_bits.py', version: '1.0.0' });
   assert.equal(b.categories['private-spend']!.package, 'statements/private-spend');
-  assert.equal(b.categories['general-program']!.package, undefined);
+  assert.equal(b.categories['general-program']!.package, 'statements/general-program');
+  assert.equal(b.categories['general-program']!.open, true);
+  assert.equal(b.categories['general-program']!.publicValues, 16);
   for (const [name, set] of Object.entries(b.sets)) assert.equal(set.vk, `statements/private-spend/vk/${name}.json`);
   const bad: [string, (x: any) => void][] = [
     ['no prover', (x) => { delete x.prover; }],

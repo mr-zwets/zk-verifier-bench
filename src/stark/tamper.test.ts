@@ -264,8 +264,8 @@ test('statement cases: NF changed, proof A with statement B only where the state
   }
   const f = cases.filter((c) => c.id.startsWith('foreign/'));
   assert.deepEqual(f.map((c) => [c.family, c.kind === 'request' && c.mayRefuse]), [['statement:other-tree', false], ['statement:other-set', true]]);
-  // no statement layout: no NF case, the rest stays
-  assert.equal(statementCases('general-program/G1', a.format, [run(a)], []).length, 0);
+  // no statement layout: no witness-public-value case, the rest stays
+  assert.equal(statementCases('unknown/X1', a.format, [run(a)], []).length, 0);
 });
 
 test('defective proofs: one case each, a family per kind, never refusable, checked by the reference, and compared with the honest run of their statement', () => {
