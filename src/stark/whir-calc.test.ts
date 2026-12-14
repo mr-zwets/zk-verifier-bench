@@ -154,6 +154,39 @@ test('Goldilocks^3 M1 WHIR matches exact byte model (+376 B over v0.3) and all 4
   assert.equal(ra.json.zk.ok, true);
   assert.equal(ra.json.proofBytesPruned, 51443);
 
+  // whir-m1-v2 exact geometry: LSB X_0 folded at R0 step 0 + row-blinding x_10 (logRows=11, m0=16, lb0=10, k=(5,4), q=(21,15))
+  const v2 = baseSystem({
+    name: 'whir-m1-v2',
+    outerAir: {
+      name: 'M1-private-spend-v2',
+      logRows: 11,
+      width: 16,
+      nextCols: 8,
+      constraints: 51,
+      maxDegree: 4,
+      hasShift: true,
+      publicValues: 12,
+      zkMaskSumcheck: true,
+    },
+    whir: {
+      m0: 16,
+      logInvRate0: 10,
+      foldFactors: [5, 4],
+      domainShrink: [1],
+      oodSamples: [1],
+      queries: [21, 15],
+      caps: [0, 0],
+      powBits: { fold: [27, 28], ood: [0], query: [28, 28], combine: [0] },
+    },
+    zk: { declared: 'yes', rowBlindingVar: true, blindingPoly: false, foldedSelectorLsb: true, whirFoldLibraMask: true, saltBytes: 16 },
+  });
+  const rv2 = runSystem(v2);
+  assert.equal(rv2.status, 0, rv2.stderr || rv2.stdout);
+  assert.equal(rv2.json.meetsFloor, true);
+  assert.equal(rv2.json.zk.ok, true);
+  assert.equal(rv2.json.zk.checks.b1CompanionBlinding, true);
+  assert.ok(rv2.json.lambdaIop >= 131.0, `expected >=131 bits, got ${rv2.json.lambdaIop}`);
+
   // Pre-remediation whir-m1 prototype geometry (no companion blinding poly, no WHIR Libra mask):
   // verifies exact +376 B wire byte total (33,331 + 336 + 40 = 33,707 B) and exact audit §3.2 round figures,
   // while failing ZK with explicit B1, B2, B3 errors.

@@ -171,7 +171,8 @@ class WhirParams:
     zk: bool = True                           # zero-knowledge enabled (requires B1-B3 structural flags + >=128-bit salt)
     row_blinding_var: bool = True             # B2 guard: row-blinding variable blinds outer Zerocheck/Shift evaluations
     zk_blinding_poly: bool = True             # B1 guard: full D-wide additive companion blinding MLE in Tree 0
-    whir_fold_libra_mask: bool = True         # B3 guard: dedicated fresh Libra mask for WHIR R0/R1/Final sumchecks
+    folded_selector_lsb: bool = False         # B1 alt guard (whir-m1-v2): witness/randomizer selector X_0 folded at R0 step 0 + block-spread Libra
+    whir_fold_libra_mask: bool = True         # B3 guard: dedicated fresh Libra mask (or folded X_0 randomizers) for WHIR R0/R1/Final sumchecks
     salt_bytes: int = 16                      # 128-bit Merkle leaf salt when zk=True
     digest_bytes: int = 32                    # SHA-256 digest bytes
     multifold_conservative: bool = False      # if True, charge (2^k_i - 1) curve factor on single-shot folding
@@ -785,7 +786,7 @@ def calculate(w: WhirParams, air: Optional[OuterAirSpec] = None, floor: int = 12
     opened_f0 = geom[0]['t'] * geom[0]['leaf_elems']
     mask_dof = (2 ** (w.m0 - 1)) if w.zk else 0
     salt_bits = (8 * w.salt_bytes) if w.zk else 0
-    b1_ok = (not w.zk) or bool(w.zk_blinding_poly)
+    b1_ok = (not w.zk) or bool(w.zk_blinding_poly) or (bool(w.folded_selector_lsb) and w.fold_factors[0] >= 1)
     b2_ok = (not w.zk) or (air is None) or bool(w.row_blinding_var)
     b3_ok = (not w.zk) or (bool(w.whir_fold_libra_mask) and ((air is None) or bool(air.zk_mask_sumcheck)))
     salt_ok = (not w.zk) or (salt_bits >= 128)
@@ -798,7 +799,7 @@ def calculate(w: WhirParams, air: Optional[OuterAirSpec] = None, floor: int = 12
         failures.append(f'lambda {lam_exact:.2f} < floor {floor}')
     if w.zk:
         if not b1_ok:
-            failures.append('ZK B1 unmitigated: zk_blinding_poly must be true (additive companion blinding MLE required to hide a_final)')
+            failures.append('ZK B1 unmitigated: zk_blinding_poly or folded_selector_lsb must be true to hide a_final')
         if not b2_ok:
             failures.append('ZK B2 unmitigated: row_blinding_var must be true (row-blinding variable required to hide outer evaluations)')
         if not b3_ok:
@@ -869,6 +870,7 @@ def calculate(w: WhirParams, air: Optional[OuterAirSpec] = None, floor: int = 12
             label=zk_label,
             rowBlindingVar=w.row_blinding_var,
             blindingPoly=w.zk_blinding_poly,
+            foldedSelectorLsb=w.folded_selector_lsb,
             whirFoldLibraMask=w.whir_fold_libra_mask,
             saltBits=salt_bits,
             maskDof=mask_dof,
@@ -925,6 +927,7 @@ def load_system(path: str) -> Tuple[WhirParams, Optional[OuterAirSpec]]:
         zk=bool(zk_cfg.get('declared', 'yes') == 'yes'),
         row_blinding_var=bool(zk_cfg.get('rowBlindingVar', zk_cfg.get('outerEvalBlinding', False))),
         zk_blinding_poly=bool(zk_cfg.get('blindingPoly', zk_cfg.get('zkBlindingPoly', False))),
+        folded_selector_lsb=bool(zk_cfg.get('foldedSelectorLsb', False)),
         whir_fold_libra_mask=bool(zk_cfg.get('whirFoldLibraMask', zk_cfg.get('whirSumcheckMask', False))),
         salt_bytes=int(zk_cfg.get('saltBytes', 16)),
         digest_bytes=int(x.get('digestBytes', 32)),
