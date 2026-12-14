@@ -1,0 +1,17 @@
+name = "lean-gate"
+version = "0.1.0"
+defaultTargets = ["LockedSpec", "CheckWhirD13V2"]
+
+[[require]]
+name = "cashvm"
+path = "../cashvm"
+
+[[require]]
+name = "verifier-soundness"
+path = "../soundness"
+
+[[lean_lib]]
+name = "LockedSpec"
+
+[[lean_lib]]
+name = "CheckWhirD13V2"

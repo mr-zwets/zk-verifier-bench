@@ -13,3 +13,9 @@ import CashVM.WhirD13CertArith
 import CashVM.WhirD13CertKron
 import CashVM.WhirD13CertKernels
 import CashVM.WhirD13Cert
+import CashVM.WhirD13V2Bytes
+import CashVM.WhirD13V2CertBase
+import CashVM.WhirD13V2CertArith
+import CashVM.WhirD13V2CertKron
+import CashVM.WhirD13V2CertKernels
+import CashVM.WhirD13V2Cert

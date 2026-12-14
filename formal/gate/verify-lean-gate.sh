@@ -1,0 +1,233 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ==============================================================================
+# verify-lean-gate.sh — Immutable Locked-Spec Lean 4 Anti-Gaming CI Gate
+#
+# Runs 4 deterministic, zero-tolerance checks:
+#   1. Banned-token scan across ALL .lean files in formal/{soundness,cashvm,gate}
+#      (after stripping Lean -- line comments and nested /- ... -/ block comments),
+#      plus disk-vs-Lean SHA-256 parity check on shipped whir-m1-d13-v2 bytes.
+#   2. Clean `lake build` in formal/soundness, formal/cashvm, and formal/gate.
+#   3. `#print axioms` audit on soundness/VerifyAxioms.lean, cashvm/VerifyAxioms.lean,
+#      and gate/CheckWhirD13V2.lean — asserting ONLY subsets of
+#      {propext, Classical.choice, Quot.sound} (ZERO sorryAx, ZERO Lean.ofReduceBool,
+#      ZERO Lean.trustCompiler, ZERO custom axioms).
+#   4. Differential execution via `node formal/cashvm/test/diff-libauth.mjs` verifying
+#      100% bit-exact parity between Lean 4 `cashvm-eval` and patched `@bitauth/libauth`.
+# ==============================================================================
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+FORMAL_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+BENCH_DIR="$(cd "${FORMAL_DIR}/.." && pwd)"
+
+if [[ -d "/tmp/lean4/bin" ]]; then
+  export PATH="/tmp/lean4/bin:${PATH}"
+fi
+
+echo "================================================================"
+echo "  Lean 4 Anti-Gaming Gate — verifier.cash (whir-m1-d13-v2)"
+echo "================================================================"
+echo "Lean: $(lean --version)"
+echo "Lake: $(lake --version)"
+echo ""
+
+# ------------------------------------------------------------------------------
+# Step 1: Banned-token scan + disk byte integrity check
+# ------------------------------------------------------------------------------
+echo "[1/4] Scanning all .lean files for banned tokens & checking shipped bytes..."
+node - "${FORMAL_DIR}" "${BENCH_DIR}" <<'NODE'
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+
+const formalDir = process.argv[2];
+const benchDir = process.argv[3];
+
+function stripLeanComments(src) {
+  let out = "";
+  let i = 0;
+  let blockDepth = 0;
+  let inStr = false;
+  while (i < src.length) {
+    const ch = src[i];
+    const nxt = src[i + 1];
+    if (blockDepth > 0) {
+      if (ch === "/" && nxt === "-") { blockDepth++; out += "  "; i += 2; }
+      else if (ch === "-" && nxt === "/") { blockDepth--; out += "  "; i += 2; }
+      else { out += (ch === "\n" ? "\n" : " "); i++; }
+    } else if (inStr) {
+      if (ch === "\\" && i + 1 < src.length) { out += "  "; i += 2; }
+      else if (ch === "\"") { inStr = false; out += "\""; i++; }
+      else { out += (ch === "\n" ? "\n" : " "); i++; }
+    } else {
+      if (ch === "/" && nxt === "-") { blockDepth = 1; out += "  "; i += 2; }
+      else if (ch === "-" && nxt === "-") {
+        while (i < src.length && src[i] !== "\n") { out += " "; i++; }
+      } else if (ch === "\"") {
+        inStr = true; out += "\""; i++;
+      } else {
+        out += ch; i++;
+      }
+    }
+  }
+  return out;
+}
+
+function walkLean(dir, acc = []) {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name === ".lake" || ent.name === "node_modules") continue;
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) walkLean(p, acc);
+    else if (ent.isFile() && ent.name.endsWith(".lean")) acc.push(p);
+  }
+  return acc;
+}
+
+const files = [
+  ...walkLean(path.join(formalDir, "soundness")),
+  ...walkLean(path.join(formalDir, "cashvm")),
+  ...walkLean(path.join(formalDir, "gate")),
+].sort();
+
+const bannedPatterns = [
+  { name: "sorry", re: /\bsorry\b/ },
+  { name: "admit", re: /\badmit\b/ },
+  { name: "native_decide", re: /\bnative_decide\b/ },
+  { name: "axiom", re: /^\s*(?:private\s+|protected\s+)?axiom\b/m },
+  { name: "unsafe", re: /\bunsafe\b/ },
+  { name: "implemented_by", re: /\bimplemented_by\b/ },
+  { name: "extern", re: /@\[[^\]]*\bextern\b/ },
+];
+
+let violations = 0;
+for (const file of files) {
+  const raw = fs.readFileSync(file, "utf8");
+  const clean = stripLeanComments(raw);
+  const lines = clean.split("\n");
+  for (const { name, re } of bannedPatterns) {
+    lines.forEach((line, idx) => {
+      if (re.test(line)) {
+        console.error(`FAIL: banned token '${name}' in ${path.relative(formalDir, file)}:${idx + 1}: ${line.trim()}`);
+        violations++;
+      }
+    });
+  }
+}
+
+if (violations > 0) {
+  console.error(`Banned-token scan FAILED (${violations} violation(s)).`);
+  process.exit(1);
+}
+console.log(`  PASS: ${files.length} .lean files scanned — 0 banned tokens.`);
+
+// Verify disk shipped whir-m1-d13-v2 R.hex and blob1.hex match locked SHA-256 & sizes
+const subDir = path.join(benchDir, "stark/submission/private-spend.open-system.bch-2026.128/whir-m1-d13-v2/code");
+const rBuf = Buffer.from(fs.readFileSync(path.join(subDir, "R.hex"), "utf8").trim(), "hex");
+const b1Buf = Buffer.from(fs.readFileSync(path.join(subDir, "blob1.hex"), "utf8").trim(), "hex");
+const b1Sha = crypto.createHash("sha256").update(b1Buf).digest("hex");
+const expectedSha = "157cdeae7401ce0dc93b9042dfa730b70b2dbeb06f2e19a780a847331f0e6f26";
+if (rBuf.length !== 70 || b1Buf.length !== 9528 || b1Sha !== expectedSha) {
+  console.error(`FAIL: shipped whir-m1-d13-v2 disk artifact mismatch (R=${rBuf.length}B, blob1=${b1Buf.length}B, sha256=${b1Sha})`);
+  process.exit(1);
+}
+console.log(`  PASS: shipped whir-m1-d13-v2 disk bytes match locked SHA-256 (${b1Sha}).`);
+NODE
+
+# ------------------------------------------------------------------------------
+# Step 2: Build formal/soundness, formal/cashvm, and formal/gate
+# ------------------------------------------------------------------------------
+echo ""
+echo "[2/4] Building Lean 4 packages (soundness, cashvm, gate)..."
+lake -d "${FORMAL_DIR}/soundness" build
+lake -d "${FORMAL_DIR}/cashvm" build
+lake -d "${FORMAL_DIR}/gate" build
+echo "  PASS: all 3 Lake packages built cleanly."
+
+# ------------------------------------------------------------------------------
+# Step 3: Strict #print axioms audit
+# ------------------------------------------------------------------------------
+echo ""
+echo "[3/4] Running strict #print axioms audits..."
+
+audit_axioms() {
+  local pkg_dir="$1"
+  local lean_file="$2"
+  local label="$3"
+  local out
+  out="$(lake -d "${pkg_dir}" env lean "${lean_file}" 2>&1)"
+  printf '%s\n' "${out}" | node -e '
+const fs = require("fs");
+const label = process.argv[1];
+const text = fs.readFileSync(0, "utf8");
+const allowed = new Set(["propext", "Classical.choice", "Quot.sound"]);
+
+// Join multi-line #print axioms outputs into logical lines
+const lines = [];
+for (const raw of text.split(/\r?\n/)) {
+  const trimmed = raw.trim();
+  if (!trimmed) continue;
+  if (trimmed.startsWith("\x27") || trimmed.startsWith("error:") || trimmed.startsWith("warning:")) {
+    lines.push(trimmed);
+  } else if (lines.length > 0) {
+    lines[lines.length - 1] += " " + trimmed;
+  } else {
+    lines.push(trimmed);
+  }
+}
+
+let audited = 0;
+let bad = 0;
+for (const line of lines) {
+  if (line.startsWith("error:")) {
+    console.error("  FAIL (" + label + "): " + line);
+    bad++;
+    continue;
+  }
+  const mNone = line.match(/^\x27([^\x27]+)\x27 does not depend on any axioms$/);
+  if (mNone) { audited++; continue; }
+  const mDep = line.match(/^\x27([^\x27]+)\x27 depends on axioms: \[([^\]]*)\]$/);
+  if (mDep) {
+    audited++;
+    const thm = mDep[1];
+    const axs = mDep[2].split(",").map(s => s.trim()).filter(Boolean);
+    const illegal = axs.filter(a => !allowed.has(a));
+    if (illegal.length > 0) {
+      console.error("  FAIL (" + label + "): theorem " + thm + " uses disallowed axiom(s): " + illegal.join(", "));
+      bad++;
+    }
+    continue;
+  }
+  if (line.startsWith("warning:")) {
+    console.error("  FAIL (" + label + "): unexpected warning: " + line);
+    bad++;
+  }
+}
+
+if (audited === 0) {
+  console.error("  FAIL (" + label + "): 0 theorems audited!");
+  process.exit(1);
+}
+if (bad > 0) {
+  console.error("  FAIL (" + label + "): " + bad + " axiom/build violation(s).");
+  process.exit(1);
+}
+console.log("  PASS (" + label + "): " + audited + " audited theorems — standard Lean axioms only.");
+' "${label}"
+}
+
+audit_axioms "${FORMAL_DIR}/soundness" "${FORMAL_DIR}/soundness/VerifyAxioms.lean" "formal/soundness"
+audit_axioms "${FORMAL_DIR}/cashvm"    "${FORMAL_DIR}/cashvm/VerifyAxioms.lean"    "formal/cashvm"
+audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirD13V2.lean"    "formal/gate (locked spec)"
+
+# ------------------------------------------------------------------------------
+# Step 4: Differential bit-exact parity vs patched @bitauth/libauth
+# ------------------------------------------------------------------------------
+echo ""
+echo "[4/4] Running differential parity test suite vs patched @bitauth/libauth..."
+node "${FORMAL_DIR}/cashvm/test/diff-libauth.mjs"
+
+echo ""
+echo "================================================================"
+echo "  ALL 4 ANTI-GAMING GATE CHECKS PASSED (EXIT 0)"
+echo "================================================================"

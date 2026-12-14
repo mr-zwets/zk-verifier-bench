@@ -62,6 +62,9 @@ zero custom axioms, and zero `Lean.ofReduceBool` / `Lean.trustCompiler` usage.
 #print axioms VerifierSoundness.WhirM1D13.d13_zk_b2_phase3_blinding
 #print axioms VerifierSoundness.WhirM1D13.d13_zk_b3_linear_rank_and_hiding_budget
 #print axioms VerifierSoundness.WhirM1D13.d13_zk_b1_b2_b3_closed
+#print axioms VerifierSoundness.WhirM1D13.whir_m1_d13_v2_claims_exact
+#print axioms VerifierSoundness.WhirM1D13.whir_m1_d13_v2_soundness_and_zk
+#print axioms VerifierSoundness.WhirM1D13.whir_m1_d13_v2_published_rbr_full_multistep
 
 #print axioms VerifierSoundness.FixedProofD28.d28_geometry_exact
 #print axioms VerifierSoundness.FixedProofD28.d28_p2_every_round_ge_128

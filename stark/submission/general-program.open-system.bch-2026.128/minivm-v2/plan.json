@@ -1,0 +1,60 @@
+{
+ "schema": "stark-plan-v1",
+ "id": "minivm-v2",
+ "board": "general-program.open-system.bch-2026.128",
+ "licence": "MIT",
+ "code": [
+  {
+   "name": "R",
+   "file": "code/R.hex",
+   "sha256": "8e12fe428d9a36c032fe2fa38f635b98f75193046a6427ef3456412f0cb9a5db"
+  },
+  {
+   "name": "blob1",
+   "file": "code/blob1.hex",
+   "sha256": "bf8e07e768543236ac6f0b5be3c0c7700c3896e081de63a87f9e1e9f11bdb58f"
+  }
+ ],
+ "funding": [
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 1000000,
+   "statementTokens": true
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  },
+  {
+   "code": "R",
+   "wrap": "p2s",
+   "valueSats": 2000
+  }
+ ],
+ "txs": [
+  {
+   "inputs": [
+    {
+     "from": "funding:0"
+    },
+    {
+     "from": "funding:1"
+    },
+    {
+     "from": "funding:2"
+    },
+    {
+     "from": "funding:3"
+    }
+   ],
+   "verdict": true
+  }
+ ]
+}

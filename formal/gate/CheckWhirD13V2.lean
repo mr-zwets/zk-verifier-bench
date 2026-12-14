@@ -1,0 +1,143 @@
+import LockedSpec
+import CashVM.WhirD13V2Cert
+import VerifierSoundness.WhirM1D13
+
+/-!
+# CheckWhirD13V2 — Immutable Harness-Import Comparator for `whir-m1-d13-v2`
+
+This file is the **`zk.golf` / `sig.golf` / `MathArena`-style immutable gate comparator**.
+It hardcodes the exact cryptographic target parameters of shipped `whir-m1-d13-v2`
+(`70 B` `R.hex`, `9,528 B` `blob1.hex`, literal SHA-256 `codeHash`, `4` inputs,
+dual-shard pad targets `4800 B` / `4352 B`) and explicitly proves the `Prop`-valued
+`LockedSpec.VerifierCertificate` + `LockedSpec.SoundnessCertificate` theorems against
+`CashVM.WhirD13V2Cert` and `VerifierSoundness.WhirM1D13`.
+
+The CI gate script (`verify-lean-gate.sh`) runs `lake env lean CheckWhirD13V2.lean`
+and asserts that EVERY `#print axioms` line below contains ONLY standard Lean 4 axioms
+(`propext`, `Classical.choice`, `Quot.sound` — or no axioms).
+-/
+
+namespace GateCheck
+
+open CashVM
+open CashVM.WhirD13Bytes
+open CashVM.WhirD13V2Bytes
+open CashVM.WhirD13V2Cert
+open VerifierSoundness.WhirM1D13
+
+/-- Hardcoded immutable SHA-256 of shipped `whir-m1-d13-v2/code/blob1.hex` (`9,528 B`):
+    `157cdeae7401ce0dc93b9042dfa730b70b2dbeb06f2e19a780a847331f0e6f26`. -/
+def lockedWhirD13v2CodeHash : ByteArray :=
+  ByteArray.mk #[0x15, 0x7c, 0xde, 0xae, 0x74, 0x01, 0xce, 0x0d,
+                 0xc9, 0x3b, 0x90, 0x42, 0xdf, 0xa7, 0x30, 0xb7,
+                 0x0b, 0x2d, 0xbe, 0xb0, 0x6f, 0x2e, 0x19, 0xa7,
+                 0x80, 0xa8, 0x47, 0x33, 0x1f, 0x0e, 0x6f, 0x26]
+
+/-- Locked target sizes & SHA-256 digest match check. -/
+theorem whirD13v2_locked_artifacts :
+    whirD13v2_R.size = 70 ∧
+    whirD13v2_blob1.size = 9528 ∧
+    Sha256.sha256 whirD13v2_blob1 = lockedWhirD13v2CodeHash := by
+  refine ⟨whirD13v2_R_size, whirD13v2_blob1_size, ?_⟩
+  rw [whirD13v2_sha256_blob1]
+  decide
+
+/-- Concrete witness record for shipped `whir-m1-d13-v2`. -/
+def whirD13v2_artifacts : LockedSpec.VerifierArtifacts where
+  rBytes := whirD13v2_R
+  rOps := whirD13v2_R_ops
+  blob1Bytes := whirD13v2_blob1
+  blob1Ops := whirD13v2_blob1_ops
+  installedFnTable := whirD13v2_fnTable
+  roleBodyOf := v2ExpectedRoleBody
+  blob1PushPrefix := ByteArray.mk #[0x4d, 0x38, 0x25]
+  dispatchSteps := 414
+  blob1ReturnIp := 354
+  rReturnIp := 33
+  unpF_id := ByteArray.mk #[0x60]
+  unpF_body := v2FnBody_96
+  unpF_ops := v2FnOps_96
+  unpF_minFuel := 11
+  unpEF_id := ByteArray.mk #[0x05]
+  unpEF_body := v2FnBody_5
+  unpEF_ops := v2FnOps_5
+  unpEF_minFuel := 24
+  zeroPad_len := 23
+  zeroPad_ops := v2RoleT0_zeroPad_ops
+  zeroPad_minFuel := 19
+  chkPow_id := ByteArray.mk #[0x5c]
+  chkPow_body := v2FnBody_92
+  chkPow_ops := v2FnOps_92
+  chkPow_minFuel := 18
+  ctxLoop_start := 29
+  ctxLoop_end := 82
+  ctxLoop_ops := CashVM.WhirD13Cert.roleHead_ctx_ops
+
+/-- Explicit `LockedSpec.VerifierCertificate` theorem for shipped `whir-m1-d13-v2`! -/
+theorem whirD13v2_verified_cert :
+    LockedSpec.VerifierCertificate
+      whirD13v2_R
+      whirD13v2_blob1
+      lockedWhirD13v2CodeHash
+      4
+      (fun idx => if idx = 2 then 4800 else 4352)
+      (by omega)
+      whirD13v2_artifacts := by
+  refine
+    { r_exact := rfl
+      r_decodes := whirD13v2_decode_R
+      blob1_exact := rfl
+      codeHash_exact := whirD13v2_locked_artifacts.2.2
+      blob1_decodes := whirD13v2_decode_blob1
+      covenant_pinning := ?_
+      n_input_dispatch := ?_
+      unpF_registered := rfl
+      unpF_decodes := decode_v2FnBody_96
+      unpF_canonical_iff := ?_
+      unpEF_registered := rfl
+      unpEF_decodes := decode_v2FnBody_5
+      unpEF_canonical_iff := ?_
+      zeroPad_decodes := decode_v2RoleT0_zeroPad
+      zeroPad_nonmalleable_iff := ?_
+      chkPow_registered := rfl
+      chkPow_decodes := decode_v2FnBody_92
+      chkPow_iff := ?_
+      ctxLoop_decodes := decode_v2RoleHead_ctx
+      ctxLoop_spec := cert_v2_roleHead_CTX_loop }
+  · intro tx cfg fuel hcfg hpos hlock0 hacc
+    have hb := whirD13v2_R_e2e_pinning tx cfg fuel hcfg hpos hlock0 hacc
+    rcases hb with ⟨hN4, hSrc4, hAllR, inp1, codeBlob, hIn1, _, _, _, _, hHash⟩
+    have hCodeEq : whirD13v2_codeHash = lockedWhirD13v2CodeHash := by decide
+    exact ⟨hN4, hSrc4, hAllR, inp1, codeBlob, hIn1, by rw [← hCodeEq]; exact hHash⟩
+  · intro tx inputIdx cfg hcfg sk roleOps u1Tail hN4 hSrc4 hidx hAllR hU1 hU1Sz hdecRole
+    exact whirD13v2_R_e2e_dispatch tx inputIdx cfg hcfg sk roleOps hN4 hSrc4 hidx hAllR u1Tail hU1 hU1Sz hdecRole
+  · intro tx idx cfg hcfg fnTail bs hbsSz rest fuel hfuel
+    exact cert_v2_fn96_UNP_F_iff tx idx cfg hcfg (whirD13v2_fnTable ++ fnTail) ⟨fnTail, rfl⟩ bs hbsSz rest fuel hfuel
+  · intro bs rest tx idx cfg hcfg hsz fuel hfuel
+    exact cert_v2_fn5_UNP_EF_iff bs rest tx idx cfg hcfg hsz fuel hfuel
+  · intro tx idx hidx cfg hcfg pad sibs x hsibsSz fuel hfuel
+    exact cert_v2_roleT0_checked_zero_pad_iff tx idx hidx cfg hcfg pad sibs x hsibsSz fuel hfuel
+  · intro tx idx cfg hcfg fnTail nonce state hstSz hnoSz bound hbdFit rest fuel hfuel
+    exact cert_v2_fn92_CHK_POW_iff tx idx cfg hcfg (whirD13v2_fnTable ++ fnTail) ⟨fnTail, rfl⟩
+      nonce state hstSz hnoSz bound hbdFit rest fuel hfuel
+
+/-- Explicit `LockedSpec.SoundnessCertificate` theorem for shipped `whir-m1-d13-v2`! -/
+theorem whirD13v2_soundness_cert : LockedSpec.SoundnessCertificate :=
+  { std_per_round_ge_128 := whir_m1_d13_v2_soundness_and_zk.1
+    std_union11_ge_128 := whir_m1_d13_v2_soundness_and_zk.2.2.1
+    std_full_multistep_ge_128 := whir_m1_d13_v2_soundness_and_zk.2.2.2.2.2.1
+    cons_per_round_ge_128 := whir_m1_d13_v2_soundness_and_zk.2.2.2.2.2.2.2.1
+    zk_b1_rank := whir_m1_d13_v2_soundness_and_zk.2.2.2.2.2.2.2.2.2.2.1
+    zk_b2_hiding := whir_m1_d13_v2_soundness_and_zk.2.2.2.2.2.2.2.2.2.2.2.1
+    zk_b3_salt := whir_m1_d13_v2_soundness_and_zk.2.2.2.2.2.2.2.2.2.2.2.2 }
+
+-- ============================================================
+-- Immutable Gate Axiom Audits (parsed & enforced by verify-lean-gate.sh)
+-- ============================================================
+#print axioms whirD13v2_locked_artifacts
+#print axioms whirD13v2_verified_cert
+#print axioms whirD13v2_soundness_cert
+#print axioms whir_m1_d13_v2_claims_exact
+#print axioms whir_m1_d13_v2_published_rbr_full_multistep
+
+end GateCheck

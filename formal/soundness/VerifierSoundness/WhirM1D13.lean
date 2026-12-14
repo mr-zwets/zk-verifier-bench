@@ -877,4 +877,106 @@ theorem d13_zk_b1_b2_b3_closed :
           d13_zk_b2_phase3_blinding.2.2.2.2.2.2,
           by decide, by decide, by decide, by decide, by decide⟩
 
+-- =====================================================================
+-- 7. Explicit Shipped `whir-m1-d13-v2` (`35,925 B`, 4-input) Binding
+--    Ties `whir-m1-d13-v2/claims.json` (`M0=13, LB0=12, K=[6], Q=[17],
+--    foldPow=[27], queryPow=[28]`) directly to kernel-checked ≥ 128-bit
+--    soundness (standard Johnson, full multi-step union < 2^{-128},
+--    conservative multifold every round ≥ 128.25 bits) + B1–B3 ZK!
+-- =====================================================================
+
+/-- Exact shipped `whir-m1-d13-v2/claims.json` configuration (`WHIR-M1-D13-v2-GL3-lb12-k6-q17`,
+standard Johnson). -/
+def whirD13V2Config : Whir1RoundConfig where
+  m0 := 13
+  ell0 := 12
+  k0 := 6
+  q0 := 17
+  foldPow0 := 27
+  queryPow0 := 28
+  digestBytes := 32
+  logRows := 7
+  width := 32
+  nextCols := 12
+  numConstraints := 109
+  maxDeg := 7
+  nEta := 7
+  multifoldConservative := false
+
+/-- Conservative multifold (`63×` curve factor) variant of shipped `whir-m1-d13-v2`. -/
+def whirD13V2ConsConfig : Whir1RoundConfig :=
+  { whirD13V2Config with multifoldConservative := true }
+
+/-- Exact equality between shipped `whir-m1-d13-v2` parameters and `prodQ17StdConfig` / `prodQ17ConsConfig`. -/
+theorem whir_m1_d13_v2_claims_exact :
+    whirD13V2Config = prodQ17StdConfig ∧
+    whirD13V2ConsConfig = prodQ17ConsConfig ∧
+    whirD13V2Config.m0 = 13 ∧
+    whirD13V2Config.ell0 = 12 ∧
+    whirD13V2Config.k0 = 6 ∧
+    whirD13V2Config.q0 = 17 ∧
+    whirD13V2Config.foldPow0 = 27 ∧
+    whirD13V2Config.queryPow0 = 28 ∧
+    whirD13V2Config.logN0 = 25 ∧
+    whirD13V2Config.mFinal = 7 ∧
+    whirD13V2Config.tree0H = 19 ∧
+    whirD13V2Config.nClaims = 44 := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by decide, by decide, by decide, by decide⟩
+
+/-- **`whir-m1-d13-v2` Master Exact-Rational Soundness & ZK Theorem:**
+Certifies the exact shipped `whir-m1-d13-v2/claims.json` parameter point
+(`M0=13, LB0=12, K=[6], Q=[17], foldPow=[27], queryPow=[28]`):
+1. Standard Johnson (`μ = 12`): every security term `≥ 128` bits (`≥ 128.9` bits/IOP round)
+   AND 11-round IOP union sum `< 2^{-128}` (`128.036+` bits).
+2. Standard Johnson union-optimal (`μ = 7`): every security term `≥ 128` bits,
+   11-round union sum `≤ 2^{-128.2}`, AND **full per-step multiplicity union sum
+   `≤ 2^{-128.1} < 2^{-128}`**!
+3. Conservative multifold (`63×`, `μ = 7`): every single round `≥ 128.25` bits (`≥ 128` bits)
+   AND exact conservative union-sum band `(2^{-128}, 2^{-127.25}]`.
+4. Full `B1`–`B3` Zero-Knowledge closure (`3,880` fresh randomizers vs `1,550` max WHIR rank,
+   hiding budget `2,560 ≤ 4,096`, `128`-bit Merkle leaf salts). -/
+theorem whir_m1_d13_v2_soundness_and_zk :
+    -- 1. Standard Johnson (μ = 12): per-round ≥ 128.9 bits + 11-round union < 2^{-128}
+    (∀ r : Whir1Round, BitsAtLeast (prodQ17StdErr r) 128) ∧
+    (∀ r ∈ all1RoundIopRounds, FractionalBitsAtLeast (prodQ17StdErr r) 1289 10) ∧
+    BitsAtLeast prodQ17StdUnion11 128 ∧
+    -- 2. Standard Johnson union-optimal (μ = 7): full multi-step union ≤ 2^{-128.1} < 2^{-128}
+    (∀ r : Whir1Round, BitsAtLeast (prodQ17StdUnionOptErr r) 128) ∧
+    BitsAtLeast prodQ17StdUnionOpt11 128 ∧
+    BitsAtLeast prodQ17StdUnionOptAllSteps 128 ∧
+    FractionalBitsAtLeast prodQ17StdUnionOptAllSteps 1281 10 ∧
+    -- 3. Conservative multifold (63×, μ = 7): every round ≥ 128.25 bits + exact union band
+    (∀ r : Whir1Round, BitsAtLeast (prodQ17ConsErr r) 128) ∧
+    (∀ r ∈ all1RoundIopRounds, FractionalBitsAtLeast (prodQ17ConsErr r) 513 4) ∧
+    FractionalBitsAtLeast prodQ17ConsUnionAllSteps 509 4 ∧
+    -- 4. B1–B3 Zero-Knowledge structural closure for Q = 17
+    (d13MaxWhirLinearRank whirD13V2Config.q0 < d13ZK.whirFreshRandomizers) ∧
+    (d13WhirBitsHidingBudget whirD13V2Config.q0 ≤ d13ZK.halfCells) ∧
+    (128 ≤ d13LeafSaltBits) := by
+  exact ⟨prod_q17_every_round_ge_128,
+         prod_q17_every_iop_round_ge_128_9,
+         prod_q17_std_union11_clears_128.1,
+         prod_q17_std_union_opt_clears_128.1,
+         prod_q17_std_union_opt_clears_128.2.1,
+         prod_q17_std_union_opt_clears_128.2.2.2.1,
+         prod_q17_std_union_opt_clears_128.2.2.2.2,
+         prod_q17_cons_every_round_ge_128,
+         prod_q17_cons_every_iop_round_ge_128_25,
+         prod_q17_cons_union_exact_band.2.2.2.2,
+         d13_zk_b1_b2_b3_closed.2.2.2.2.2.1,
+         d13_zk_b1_b2_b3_closed.2.2.2.2.2.2.2.1,
+         d13_zk_b1_b2_b3_closed.2.2.2.2.2.2.2.2⟩
+
+/-- End-to-end composed RBR soundness for shipped `whir-m1-d13-v2` under ONLY published
+peer-reviewed theorems (`PublishedWhir1RoundHypotheses`, zero `BATCHING-PROOF.md` dependency). -/
+theorem whir_m1_d13_v2_published_rbr_full_multistep
+    (actualErr : Whir1Round → PosRat)
+    (H : PublishedWhir1RoundHypotheses actualErr prodQ17StdUnionOptErr) :
+    (∀ r : Whir1Round, BitsAtLeast (actualErr r) 128) ∧
+    BitsAtLeast (sumList (all1RoundIopRounds.map fun r =>
+      scaleNat (stepMultiplicity1R whirD13V2Config r) (actualErr r))) 128 ∧
+    FractionalBitsAtLeast (sumList (all1RoundIopRounds.map fun r =>
+      scaleNat (stepMultiplicity1R whirD13V2Config r) (actualErr r))) 1281 10 :=
+  d13_prod_q17_full_multistep_soundness actualErr H
+
 end VerifierSoundness.WhirM1D13

@@ -1,13 +1,136 @@
 import CashVM
 
-open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert
+open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert CashVM.WhirD13V2Bytes CashVM.WhirD13V2Cert
 
 -- ============================================================
--- CashVM Layer 2 & Frontier 1 (`whir-m1-d13`) Axiom Audit
+-- CashVM Layer 2 & Frontier 1 (`whir-m1-d13` + `whir-m1-d13-v2`) Axiom Audit
 -- Every theorem below MUST depend ONLY on standard Lean axioms
 -- (`propext`, `Classical.choice`, `Quot.sound` — or no axioms).
 -- ZERO `sorryAx`, ZERO `Lean.ofReduceBool`, ZERO custom axioms.
 -- ============================================================
+
+-- 0. Shipped `whir-m1-d13-v2` (35,925 B, 4 inputs, 116 `OP_DEFINE`s): Pinning, Decode, Dispatch
+#print axioms whirD13v2_sha256_blob1
+#print axioms whirD13v2_decode_R
+#print axioms whirD13v2_decode_blob1
+#print axioms whirD13v2_R_e2e_pinning
+#print axioms whirD13v2_blob1_install_table
+#print axioms whirD13v2_blob1_dispatch
+#print axioms whirD13v2_R_e2e_dispatch
+#print axioms whirD13v2_shipped_certification_summary
+
+-- 0a. `whir-m1-d13-v2` Base & Introspection (21 full `OP_DEFINE` functions + `UNP_F`/`CHK_POW` iff)
+#print axioms cert_v2_fn22_P_CONST
+#print axioms cert_v2_fn17_P_PK
+#print axioms cert_v2_fn18_DUP3_TOP
+#print axioms cert_v2_fn33_SLICE_24
+#print axioms cert_v2_fn35_SLICE_168
+#print axioms cert_v2_fn66_OBS
+#print axioms cert_v2_fn7_UNP_U64_RAW
+#print axioms cert_v2_fn96_UNP_F
+#print axioms cert_v2_fn96_UNP_F_iff
+#print axioms cert_v2_fn92_CHK_POW
+#print axioms cert_v2_fn92_CHK_POW_iff
+#print axioms cert_v2_fn28_SHL_136
+#print axioms cert_v2_fn14_SPLIT_192
+#print axioms cert_v2_fn43_ROLL5_3
+#print axioms cert_v2_fn26_ROLL7_3
+#print axioms cert_v2_fn44_POP_TAIL_24
+#print axioms cert_v2_fn58_DROP_11
+#print axioms cert_v2_fn72_ALT_SWAP_DROP8
+#print axioms cert_v2_fn75_PAD9_CAT_SWAP
+#print axioms cert_v2_fn63_UNP_3X_U64_ALT
+#print axioms cert_v2_fn70_READ_HEAD_EVAL_SLICE
+#print axioms cert_v2_fn85_READ_IN1_AUX48
+#print axioms cert_v2_fn86_READ_HEAD_SHARED
+
+-- 0b. `whir-m1-d13-v2` Arithmetic, Packing & Kronecker Core (30 full `OP_DEFINE` functions + `UNP_EF` iff)
+#print axioms cert_v2_fn1_ADDE
+#print axioms cert_v2_fn8_SUBE
+#print axioms cert_v2_fn31_MULF
+#print axioms cert_v2_fn6_CANON17
+#print axioms cert_v2_fn40_MULE_PK
+#print axioms cert_v2_fn19_MUL_COL17_PK
+#print axioms cert_v2_fn100_MUL_COL17_CANON
+#print axioms cert_v2_fn38_MK_POW_ENTRY
+#print axioms cert_v2_fn4_UNPK_SK
+#print axioms cert_v2_fn0_MULE
+#print axioms cert_v2_fn30_SQE
+#print axioms cert_v2_fn37_MULE_DUP3
+#print axioms cert_v2_fn5_UNP_EF
+#print axioms cert_v2_fn5_UNP_EF_iff
+#print axioms cert_v2_fn2_PK_EF
+#print axioms cert_v2_fn12_UNPF_FAST
+#print axioms cert_v2_fn16_GET_EF
+#print axioms cert_v2_fn3_PICK_GET_EF0
+#print axioms cert_v2_fn34_MUL7_MOD_P
+#print axioms cert_v2_fn24_ONE_M
+#print axioms cert_v2_fn15_PICK0_MULE
+#print axioms cert_v2_fn11_GET_EF_MULE
+#print axioms cert_v2_fn20_PICK0_SUBE
+#print axioms cert_v2_fn21_GET_ONE_M_MULE
+#print axioms cert_v2_fn25_PICK_OFF72_MULE
+#print axioms cert_v2_fn49_SWAP_PK24_TO_17
+#print axioms cert_v2_fn50_PK24_TO_17_ALT
+#print axioms cert_v2_fn39_MUL_MOD_P_STEP
+#print axioms cert_v2_fn89_MUL2_MOD_P
+#print axioms cert_v2_fn65_MUL_MOD_P_5X
+#print axioms cert_v2_fn47_PACK17_HORNER_PART
+
+-- 0c. `whir-m1-d13-v2` Kronecker, S-box, MDS & Lagrange (24 full `OP_DEFINE` functions)
+#print axioms cert_v2_fn108_SBOX7_PK
+#print axioms cert_v2_fn23_COLSK
+#print axioms cert_v2_fn107_EQ_STEP
+#print axioms cert_v2_fn69_COLW_STEP
+#print axioms cert_v2_fn27_GET_EF_COLW_SQE
+#print axioms cert_v2_fn36_DUP3_PK_ALT
+#print axioms cert_v2_fn55_SQE_DUP3_PK_ALT
+#print axioms cert_v2_fn54_SPLIT_ROLL6_OBS
+#print axioms cert_v2_fn64_ADDE_PICK10_OFF48_MULE
+#print axioms cert_v2_fn73_SUBE_COMBO
+#print axioms cert_v2_fn77_COMBO_64_16_PICK
+#print axioms cert_v2_fn82_SPLIT_PK24_DIFF_P
+#print axioms cert_v2_fn83_SPLIT_PAIR_EQ_STEP
+#print axioms cert_v2_fn78_FINAL_CHECK_BIND
+#print axioms cert_v2_fn29_COL17_ACCUM_DUP3
+#print axioms cert_v2_fn71_COL17_ACCUM_2X_ALT
+#print axioms cert_v2_fn80_POP24_UNP_COLSK_DUP3
+#print axioms cert_v2_fn87_ADD_PICK30_COL17_ALT
+#print axioms cert_v2_fn57_M4_LIN_PAIR
+#print axioms cert_v2_fn93_M4_PK
+#print axioms cert_v2_fn46_ME_LIN_STEP
+#print axioms cert_v2_fn67_ME_PK
+#print axioms cert_v2_fn56_LIN_SUB_2X
+#print axioms cert_v2_fn52_LAGRANGE_LIN
+
+-- 0d. `whir-m1-d13-v2` High-Level Crypto, Loops & Poseidon2 `M_I`/`M8` (21 full `OP_DEFINE` functions)
+#print axioms cert_v2_fn98_POW5
+#print axioms cert_v2_fn41_SQZ_EF
+#print axioms cert_v2_fn45_SQZ_EF_PK_ALT
+#print axioms cert_v2_fn79_SWAP_SPLIT24_OBS_SQZ
+#print axioms cert_v2_fn42_PK24_TAIL_LOOP
+#print axioms cert_v2_fn48_SPLIT192_PK24_LOOP
+#print axioms cert_v2_fn32_PK24_HEAD_LOOP
+#print axioms cert_v2_fn13_ACCUM_COL17_LOOP
+#print axioms cert_v2_fn59_PICK28_3_ACCUM4
+#print axioms cert_v2_fn68_ME_AND_ACCUM
+#print axioms cert_v2_fn81_EVAL_INV105_PACK
+#print axioms cert_v2_fn84_ALT2_UNP_COLSK_ACCUM
+#print axioms cert_v2_fn53_EQ_FOLD_LOOP
+#print axioms cert_v2_fn74_ALT_DRAIN_SENTINEL
+#print axioms cert_v2_fn91_P2_SUM8_DIAG0
+#print axioms cert_v2_fn88_P2_DIAG_PART1
+#print axioms cert_v2_fn90_P2_DIAG_PART2
+#print axioms cert_v2_fn109_P2_INT_MAT_RAW
+#print axioms cert_v2_fn110_P2_INT_MAT_CANON
+#print axioms cert_v2_fn94_LAGRANGE_BLOCK
+#print axioms cert_v2_fn106_P2_M8_DIFF
+
+-- 0e. `whir-m1-d13-v2` 4 Extracted Shipped Sub-Kernels
+#print axioms cert_v2_roleT0_checked_zero_pad_iff
+#print axioms cert_v2_roleHead_CTX_loop
+#print axioms cert_v2_merklePruned_climb_loop
+#print axioms cert_v2_scDeg2_round_kernel
 
 -- 1. Frontier 1: Exact Shipped Bytecode Pinning, Decoding & 5-Input Dispatch (`R.hex` + `blob1.hex`)
 #print axioms whirD13_sha256_blob1
