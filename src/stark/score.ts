@@ -40,7 +40,7 @@ import { freshDefects, freshPlan, freshStatements } from './fresh.js';
 import type { ChainReport, GateReport } from './gates.js';
 import { checkOpenProverDeterminism, openProverOptions, proveOpenDefects, proveOpenStatements, proveRequestOf, type OpenProverOptions } from './open-prover.js';
 import { evaluateEntry, type PipelineResult } from './pipeline.js';
-import { openProver, type Prover } from './prover.js';
+import { cacheDir, openProver, type Prover } from './prover.js';
 import { loadReference, type ReferenceConfig } from './reference.js';
 import type { Isolation } from './sandbox.js';
 import { checkManifest, deriveStatements, loadPublicSet, otherTreeStatement, packageDir, parseTree, PKG, publicSeed } from './statements.js';
@@ -305,6 +305,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         const proverHash = createHash('sha256').update((entry!.proverHashes ?? []).join('\n')).digest('hex');
         versions.prover = `open-system/${proverKind} sha256 ${proverHash}`;
         const proverMeta = { tier: 'open-system', kind: proverKind, sha256: proverHash };
+        const openCacheDir = opts.testOpenCounts ? undefined : join(opts.cache ? resolve(opts.cache) : cacheDir(), 'open-system', proverHash.slice(0, 16));
 
         const pubSeed = publicSeed();
         const pubSeedHex = pubSeed.toString('hex');
@@ -331,7 +332,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
             { name: 'other-tree/00', spec: otherSpec, seedHex: pubSeedHex, root: otherTreeFile.root },
           ],
           proverMeta,
-          { proverOpts, threads, ...(open.proofFormat !== undefined ? { defaultFormat: open.proofFormat } : {}) },
+          { proverOpts, threads, ...(open.proofFormat !== undefined ? { defaultFormat: open.proofFormat } : {}), ...(openCacheDir ? { cacheDir: openCacheDir } : {}) },
         );
         const pubVectors = pubAndOther.slice(0, pubSpecs.length);
         const otherTreeVec = pubAndOther[pubSpecs.length]!;
@@ -353,7 +354,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
             category.statement,
             fp.specs.map((spec) => ({ name: `fresh/${String(spec.index).padStart(3, '0')}`, spec, seedHex: fp.seedHex, root: tree.root })),
             proverMeta,
-            { proverOpts, threads, defaultFormat: pubVectors[0]!.format },
+            { proverOpts, threads, defaultFormat: pubVectors[0]!.format, ...(openCacheDir ? { cacheDir: openCacheDir } : {}) },
           );
           freshInfo = { seed: fp.seedHex, count: freshVectors.length };
           counts.fresh = freshVectors.length;
@@ -374,7 +375,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
               category.statement,
               pp.specs.map((spec) => ({ name: `promotion/${String(spec.index).padStart(3, '0')}`, spec, seedHex: pp.seedHex, root: tree.root })),
               proverMeta,
-              { proverOpts, threads, defaultFormat: pubVectors[0]!.format },
+              { proverOpts, threads, defaultFormat: pubVectors[0]!.format, ...(openCacheDir ? { cacheDir: openCacheDir } : {}) },
             );
             for (const v of promoVectors) add('promotion', v, 3);
             promotion = { seed: pp.seedHex, salt: opts.promotion.saltHex, count: promoVectors.length };

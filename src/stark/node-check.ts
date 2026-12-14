@@ -49,6 +49,7 @@
 // node-check.json is written next to score.json only for an unfiltered run (no --runs); a result file,
 // not part of the entry (entry.ts `RESULT_FILES`).
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { getPriority, setPriority } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -59,16 +60,18 @@ import { ensureDeclaredSet } from './declared.js';
 import { entryFilesSha256, loadEntry, type LoadedEntry } from './entry.js';
 import { freshPlan } from './fresh.js';
 import { chainCases } from './gates.js';
+import { openProverOptions, proveOpenDefects, proveOpenStatements, proveRequestOf, type OpenProveItem } from './open-prover.js';
 import { cacheDir, openProver, proveStatement, type Prover } from './prover.js';
 import { assembleRun, evaluateRun, freeVm, planSpec, regimeVms, type BuiltRun, type BuiltTx, type RunResult, type RunSpec } from './run.js';
 import { encodeChecked, expectEncodings, runEncoder } from './sandbox.js';
 import type { ScoreJson, ScoreRun } from './score.js';
-import { deriveStatement, loadPublicSet, publicSeed, validateProvedVector, type StatementSpec } from './statements.js';
+import { checkManifest, deriveStatement, loadPublicSet, otherTreeStatement, packageDir, parseTree, PKG, publicSeed, validateProvedVector, type StatementSpec } from './statements.js';
 import {
   defectProofs, editSpec, judge, outputCases, proofCases, pushCases, shapeCases, statementCases, swapCases, tamperRequest,
   type ForeignProof, type HonestRun, type TamperCase,
 } from './tamper.js';
 import { bytesToHex, infrastructure, loadBenchmark, setInfo, StarkFailure, type Benchmark, type EncodeRequest, type StarkVector } from './types.js';
+import type { StarkDefects } from './vectors.js';
 
 // ---------------------------------------------------------------------------------------------
 // the result
@@ -315,7 +318,6 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
     const { plan } = entry;
     const regime = benchmark.regimes[plan.board.regime]!;
     if (!regime.nodeCheckable) throw infrastructure('benchmark', `regime ${plan.board.regime} is not valid on BCH today: there is no node to check it on (RULES §1)`);
-    if (plan.set === null) throw infrastructure('benchmark', 'open-system entries cannot be scored yet, so there is no score to check');
     if (plan.txs.length !== 1) throw infrastructure('benchmark', `the node check is built for plans of one transaction; this plan has ${plan.txs.length}`);
     if (plan.funding.some((f) => f.token)) throw infrastructure('benchmark', 'the plan bakes a token category into a funding output. On a node that category must be a real genesis: such a plan is run from a rebuild for the rig\'s category, supplied by the entrant with identical lengths (HARNESS-CHANGES task 15). Not built');
     const set = plan.set;
@@ -338,57 +340,122 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
 
     // ---- statements ----
     const cacheRoot = opts.cache ? resolve(opts.cache) : cacheDir();
-    let prover: Prover | null = null;
-    const getProver = (): Prover => (prover ??= openProver(benchmark, { ...(opts.proverBin ? { bin: opts.proverBin } : {}), threads }));
-    const reg = setInfo(benchmark, set);
-    if (reg.declared) await ensureDeclaredSet(benchmark, set, { prover: getProver, log, cacheRoot });
-    const pub = loadPublicSet(benchmark, set, undefined, { cacheRoot });
-    if (score.versions.vectorManifest !== pub.manifestSha256) throw infrastructure('benchmark', 'score.json was made for another vector manifest: score the entry again');
     const fresh = freshPlan(entry, benchmark);
     if (score.fresh.seed !== fresh.seedHex) throw infrastructure('benchmark', 'score.json was made for another fresh seed: score the entry again');
     // a promotion run (RULES §2.1) added statements whose seed holds the salt score.json records
     const promo = score.promotion ? freshPlan(entry, benchmark, { saltHex: score.promotion.salt, count: score.promotion.count }) : null;
     if (promo && promo.seedHex !== score.promotion!.seed) throw infrastructure('benchmark', 'score.json was made for another promotion seed: score the entry again');
-    const freshDir = (seedHex: string) => join(cacheRoot, 'fresh', benchmark.prover.srcSha256.slice(0, 16), set, seedHex);
-    const twinDir = (seedHex: string) => join(cacheRoot, 'node-check', benchmark.prover.srcSha256.slice(0, 16), set, RIG_CATEGORY_HEX.slice(0, 16), seedHex);
-    const root = pub.tree.root;
-    const fileOf = (dir: string, k: number) => join(dir, `${String(k).padStart(3, '0')}.json`);
-    /** a proved vector for `spec`: from `file`, or by the prover into `file` */
-    const proved = (spec: StatementSpec, seedHex: string, file: string): StarkVector => {
-      const check = (text: string) => validateProvedVector(JSON.parse(text), { benchmark, set, spec, seedHex, root }, file);
-      if (existsSync(file)) { try { return check(readFileSync(file, 'utf8')); } catch { /* not this statement's vector: prove it again */ } }
-      return check(proveStatement(getProver(), set, spec, seedHex, file));
-    };
 
     const planned: Planned[] = [];
     const notReplayed: NodeCheckJson['notReplayed'] = [];
     const pubSeed = publicSeed(), pubSeedHex = pubSeed.toString('hex');
     let twinsProved = 0;
-    for (const sr of score.runs) {
-      if (wanted && !wanted.has(sr.vector)) continue;
-      const m = /^(public|fresh|promotion)\/(\d+)$/.exec(sr.vector);
-      if (!m) throw infrastructure('benchmark', `score.json names a run "${sr.vector}"`);
-      const k = Number(m[2]);
-      if (m[1] !== 'public' && opts.publicOnly && !wanted) { notReplayed.push({ vector: sr.vector, why: `${m[1]} runs were left out (--public)` }); continue; }
-      const derived = m[1] === 'fresh' ? fresh : m[1] === 'promotion' ? promo : null;
-      const seedHex = derived ? derived.seedHex : pubSeedHex;
-      const spec = m[1] === 'public' ? (k < pub.vectors.length ? deriveStatement(pubSeed, k) : undefined) : derived?.specs[k];
-      if (!spec) throw infrastructure('benchmark', `score.json names run ${sr.vector}, which the entry's statements do not have`);
-      try {
+    let foreignOtherTree: StarkVector;
+    let foreignOtherSet: StarkVector | null = null;
+    let publicDefects: StarkDefects | undefined;
+
+    if (set === null) {
+      const open = entry.claims.openSystem;
+      const proverKind = entry.proverKind;
+      if (!open || !proverKind) throw infrastructure('entry', 'open-system entry missing validated openSystem claims or prover');
+      const category = benchmark.categories[plan.board.category]!;
+      const pkgDir = packageDir(benchmark, plan.board.category);
+      const pkgCheck = checkManifest(pkgDir);
+      const off = pkgCheck.changed.length + pkgCheck.missing.length + pkgCheck.unlisted.length;
+      if (off > 0) throw infrastructure('benchmark', `statement package ${pkgDir}: ${off} file(s) differ from MANIFEST.sha256`);
+      if (score.versions.vectorManifest !== pkgCheck.manifestSha256) throw infrastructure('benchmark', 'score.json was made for another vector manifest: score the entry again');
+      const tree = parseTree(readFileSync(join(pkgDir, PKG.tree), 'utf8'));
+      const otherTreeFile = parseTree(readFileSync(join(pkgDir, PKG.otherTree), 'utf8'));
+      const proverOpts = openProverOptions(benchmark);
+      const proverHash = createHash('sha256').update((entry.proverHashes ?? []).join('\n')).digest('hex');
+      const proverMeta = { tier: 'open-system', kind: proverKind, sha256: proverHash };
+      const openCacheDir = join(cacheRoot, 'open-system', proverHash.slice(0, 16));
+
+      const openItems: { item: OpenProveItem; kind: 'exact' | 'token-twin'; sr: ScoreRun }[] = [];
+      for (const sr of score.runs) {
+        if (wanted && !wanted.has(sr.vector)) continue;
+        const m = /^(public|fresh|promotion)\/(\d+)$/.exec(sr.vector);
+        if (!m) throw infrastructure('benchmark', `score.json names a run "${sr.vector}"`);
+        const k = Number(m[2]);
+        if (m[1] !== 'public' && opts.publicOnly && !wanted) { notReplayed.push({ vector: sr.vector, why: `${m[1]} runs were left out (--public)` }); continue; }
+        const derived = m[1] === 'fresh' ? fresh : m[1] === 'promotion' ? promo : null;
+        const seedHex = derived ? derived.seedHex : pubSeedHex;
+        const spec = m[1] === 'public' ? (k < benchmark.counts.public ? deriveStatement(pubSeed, k) : undefined) : derived?.specs[k];
+        if (!spec) throw infrastructure('benchmark', `score.json names run ${sr.vector}, which the entry's statements do not have`);
         const twin = tokenTwin(spec);
-        if (twin) {
-          const file = fileOf(twinDir(seedHex), k);
-          const had = existsSync(file);
-          planned.push({ name: sr.vector, kind: 'token-twin', vector: proved(twin, seedHex, file), score: sr });
-          if (!had) { twinsProved += 1; log(`  token twin of ${sr.vector} proved (${wall()} s)`); }
-        } else {
-          planned.push({ name: sr.vector, kind: 'exact', vector: m[1] === 'public' ? pub.vectors[k]! : proved(spec, seedHex, fileOf(freshDir(seedHex), k)), score: sr });
-        }
-      } catch (e) {
-        // no prover and no cached proof: the run is left out and named, the others go on
-        if (!(e instanceof StarkFailure) || e.failClass !== 'infrastructure') throw e;
-        notReplayed.push({ vector: sr.vector, why: `no proof: ${e.message}` });
+        openItems.push({
+          item: { name: sr.vector, spec: twin ?? spec, seedHex, root: tree.root },
+          kind: twin ? 'token-twin' : 'exact',
+          sr,
+        });
       }
+      const otherItem: OpenProveItem = { name: 'other-tree/00', spec: otherTreeStatement(), seedHex: pubSeedHex, root: otherTreeFile.root };
+      const allVecs = await proveOpenStatements(
+        entry.dir,
+        proverKind,
+        category.statement,
+        [...openItems.map((x) => x.item), otherItem],
+        proverMeta,
+        { proverOpts, threads, ...(open.proofFormat !== undefined ? { defaultFormat: open.proofFormat } : {}), cacheDir: openCacheDir },
+      );
+      openItems.forEach((x, i) => {
+        planned.push({ name: x.sr.vector, kind: x.kind, vector: allVecs[i]!, score: x.sr });
+        if (x.kind === 'token-twin') twinsProved += 1;
+      });
+      foreignOtherTree = allVecs[openItems.length]!;
+      const pub0Idx = planned.findIndex((p) => p.name === 'public/00');
+      if (pub0Idx >= 0) {
+        const pub0Spec = deriveStatement(pubSeed, 0);
+        const def = await proveOpenDefects(entry.dir, proverKind, 'public/00', proveRequestOf(category.statement, pub0Spec, pubSeedHex), planned[pub0Idx]!.vector, proverOpts);
+        if (def) publicDefects = def;
+      }
+    } else {
+      let prover: Prover | null = null;
+      const getProver = (): Prover => (prover ??= openProver(benchmark, { ...(opts.proverBin ? { bin: opts.proverBin } : {}), threads }));
+      const reg = setInfo(benchmark, set);
+      if (reg.declared) await ensureDeclaredSet(benchmark, set, { prover: getProver, log, cacheRoot });
+      const pub = loadPublicSet(benchmark, set, undefined, { cacheRoot });
+      if (score.versions.vectorManifest !== pub.manifestSha256) throw infrastructure('benchmark', 'score.json was made for another vector manifest: score the entry again');
+      const freshDir = (seedHex: string) => join(cacheRoot, 'fresh', benchmark.prover.srcSha256.slice(0, 16), set, seedHex);
+      const twinDir = (seedHex: string) => join(cacheRoot, 'node-check', benchmark.prover.srcSha256.slice(0, 16), set, RIG_CATEGORY_HEX.slice(0, 16), seedHex);
+      const root = pub.tree.root;
+      const fileOf = (dir: string, k: number) => join(dir, `${String(k).padStart(3, '0')}.json`);
+      /** a proved vector for `spec`: from `file`, or by the prover into `file` */
+      const proved = (spec: StatementSpec, seedHex: string, file: string): StarkVector => {
+        const check = (text: string) => validateProvedVector(JSON.parse(text), { benchmark, set, spec, seedHex, root }, file);
+        if (existsSync(file)) { try { return check(readFileSync(file, 'utf8')); } catch { /* not this statement's vector: prove it again */ } }
+        return check(proveStatement(getProver(), set, spec, seedHex, file));
+      };
+
+      for (const sr of score.runs) {
+        if (wanted && !wanted.has(sr.vector)) continue;
+        const m = /^(public|fresh|promotion)\/(\d+)$/.exec(sr.vector);
+        if (!m) throw infrastructure('benchmark', `score.json names a run "${sr.vector}"`);
+        const k = Number(m[2]);
+        if (m[1] !== 'public' && opts.publicOnly && !wanted) { notReplayed.push({ vector: sr.vector, why: `${m[1]} runs were left out (--public)` }); continue; }
+        const derived = m[1] === 'fresh' ? fresh : m[1] === 'promotion' ? promo : null;
+        const seedHex = derived ? derived.seedHex : pubSeedHex;
+        const spec = m[1] === 'public' ? (k < pub.vectors.length ? deriveStatement(pubSeed, k) : undefined) : derived?.specs[k];
+        if (!spec) throw infrastructure('benchmark', `score.json names run ${sr.vector}, which the entry's statements do not have`);
+        try {
+          const twin = tokenTwin(spec);
+          if (twin) {
+            const file = fileOf(twinDir(seedHex), k);
+            const had = existsSync(file);
+            planned.push({ name: sr.vector, kind: 'token-twin', vector: proved(twin, seedHex, file), score: sr });
+            if (!had) { twinsProved += 1; log(`  token twin of ${sr.vector} proved (${wall()} s)`); }
+          } else {
+            planned.push({ name: sr.vector, kind: 'exact', vector: m[1] === 'public' ? pub.vectors[k]! : proved(spec, seedHex, fileOf(freshDir(seedHex), k)), score: sr });
+          }
+        } catch (e) {
+          // no prover and no cached proof: the run is left out and named, the others go on
+          if (!(e instanceof StarkFailure) || e.failClass !== 'infrastructure') throw e;
+          notReplayed.push({ vector: sr.vector, why: `no proof: ${e.message}` });
+        }
+      }
+      foreignOtherTree = pub.otherTree;
+      foreignOtherSet = pub.otherSet;
+      publicDefects = pub.defects;
     }
     if (planned.length === 0) throw infrastructure('benchmark', 'no run can be replayed');
     log(`${planned.length} run(s) to replay: ${planned.filter((p) => p.kind === 'exact').length} exact, ${planned.filter((p) => p.kind === 'token-twin').length} token twin(s) (${twinsProved} proved now); ${notReplayed.length} not replayed`);
@@ -520,10 +587,10 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
       const first = planned[pick[0]!]!.vector;
       const verdictTx = plan.txs.findIndex((t) => t.verdict);
       const foreign: ForeignProof[] = [
-        { name: `${pub.otherTree.set}#other-tree`, kind: 'other-tree', request: requestOf(pub.otherTree) },
-        ...(pub.otherSet ? [{ name: `${pub.otherSet.set}#${pub.otherSet.index}`, kind: 'other-set' as const, request: requestOf(pub.otherSet) }] : []),
+        { name: `${foreignOtherTree.set}#other-tree`, kind: 'other-tree', request: requestOf(foreignOtherTree) },
+        ...(foreignOtherSet ? [{ name: `${foreignOtherSet.set}#${foreignOtherSet.index}`, kind: 'other-set' as const, request: requestOf(foreignOtherSet) }] : []),
         // the defective proofs of public statement 0 (RULES §6): the node must refuse them as the scorer does
-        ...defectProofs('public/00', pub.defects),
+        ...(publicDefects ? defectProofs('public/00', publicDefects) : []),
       ];
       const all: TamperCase[] = [];
       pick.forEach((x, r) => {

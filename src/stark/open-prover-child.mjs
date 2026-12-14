@@ -209,9 +209,18 @@ function proverThread() {
 // ---- main thread ----
 const input = JSON.parse(fs.readFileSync(0, 'utf8'));
 const mark = '@@' + input.nonce + ' ';
+const writeAll = (fd, buf) => {
+  for (let off = 0; off < buf.length;) {
+    try {
+      off += fs.writeSync(fd, buf, off, buf.length - off);
+    } catch (e) {
+      if (e?.code !== 'EAGAIN') throw e;
+    }
+  }
+};
 const send = (type, payload) => {
   const line = mark + type + (payload === undefined ? '' : ' ' + JSON.stringify(payload)) + '\n';
-  fs.writeSync(1, line);
+  writeAll(1, Buffer.from(line, 'utf8'));
 };
 
 const worker = new Worker(`(${proverThread.toString()})();`, {

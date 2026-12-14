@@ -4,7 +4,7 @@
 // independent statement/public-value verification.
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { setPriority } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -438,14 +438,29 @@ export async function proveOpenStatements(
   statement: string,
   items: OpenProveItem[],
   proverMeta: Json,
-  opts: { proverOpts?: OpenProverOptions; threads?: number; defaultFormat?: string } = {},
+  opts: { proverOpts?: OpenProverOptions; threads?: number; defaultFormat?: string; cacheDir?: string } = {},
 ): Promise<StarkVector[]> {
   if (items.length === 0) return [];
   const rawResults: unknown[] = new Array(items.length);
+  const reqs: OpenProveRequest[] = items.map((item) => proveRequestOf(statement, item.spec, item.seedHex));
+  const cacheFiles: (string | null)[] = items.map((_, i) => {
+    if (!opts.cacheDir) return null;
+    const key = createHash('sha256').update(JSON.stringify(reqs[i])).digest('hex').slice(0, 32);
+    return join(opts.cacheDir, `${key}.json`);
+  });
   const todo: number[] = [];
   items.forEach((item, i) => {
-    if (item.precomputed !== undefined) rawResults[i] = item.precomputed;
-    else todo.push(i);
+    if (item.precomputed !== undefined) {
+      rawResults[i] = item.precomputed;
+      const cf = cacheFiles[i];
+      if (cf) { mkdirSync(opts.cacheDir!, { recursive: true }); writeFileSync(cf, JSON.stringify(item.precomputed)); }
+      return;
+    }
+    const cf = cacheFiles[i];
+    if (cf && existsSync(cf)) {
+      try { rawResults[i] = JSON.parse(readFileSync(cf, 'utf8')); return; } catch { /* corrupt cache entry: re-prove */ }
+    }
+    todo.push(i);
   });
 
   if (todo.length > 0) {
@@ -456,13 +471,15 @@ export async function proveOpenStatements(
       if (chunk.length === 0) return;
       const calls: ProverCall[] = chunk.map((idx) => ({
         cmd: 'prove',
-        payload: proveRequestOf(statement, items[idx]!.spec, items[idx]!.seedHex),
+        payload: reqs[idx]!,
       }));
       const run = await runOpenProverCalls(entryDir, proverKind, calls, opts.proverOpts);
       run.outcomes.forEach((o, j) => {
         const idx = chunk[j]!;
         if (!o.ok) throw candidate('entry', `open-system prover failed on ${items[idx]!.name}: ${o.error}`);
         rawResults[idx] = o.value;
+        const cf = cacheFiles[idx];
+        if (cf) { mkdirSync(opts.cacheDir!, { recursive: true }); writeFileSync(cf, JSON.stringify(o.value)); }
       });
     }));
   }
