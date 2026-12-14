@@ -5,3 +5,11 @@ import CashVM.Opcodes
 import CashVM.Eval
 import CashVM.Groth16Calibration
 import CashVM.WhirLayer2
+import CashVM.Hoare
+import CashVM.WhirD13Bytes
+import CashVM.WhirD13Spec
+import CashVM.WhirD13CertBase
+import CashVM.WhirD13CertArith
+import CashVM.WhirD13CertKron
+import CashVM.WhirD13CertKernels
+import CashVM.WhirD13Cert

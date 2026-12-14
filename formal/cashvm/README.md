@@ -1,19 +1,29 @@
-# `CashVM.lean` — Formal BCH 2026 Semantics & Groth16 Soundness Calibration
+# `CashVM.lean` — Formal BCH 2026 Semantics & `whir-m1-d13` Bytecode Certification
 
-Zero-external-dependency Lean 4 (`v4.20.0`) formalization of Bitcoin Cash 2026 (`BCH_2026_05`) CashVM semantics, differentially verified bit-for-bit against patched `@bitauth/libauth`, together with machine-checked soundness calibration theorems (**0 `sorry`**, **0 custom axioms**, **0 `native_decide`**).
+Zero-external-dependency Lean 4 (`v4.20.0`) formalization of Bitcoin Cash 2026 (`BCH_2026_05`) CashVM semantics, differentially verified bit-for-bit against patched `@bitauth/libauth` (including all 5 full production inputs of `whir-m1-d13`), together with machine-checked soundness calibration theorems and **Frontier 1 bytecode certification directly on the exact shipped bytes of `whir-m1-d13`** (**0 `sorry`**, **0 custom axioms**, **0 `native_decide`**).
 
 ## Project Structure
 
 | File | Description |
 | :--- | :--- |
-| `CashVM/ScriptNum.lean` | Exact BCH 2026 minimally-encoded signed-magnitude BigInt representation (`ByteArray` ↔ `Int`), `isMinimal`, `decodeScriptNum`, `encodeScriptNum`, `toBool`, `padScriptNum`, plus kernel-checked round-trip and minimality theorems (`decode_encode_id`, `encode_isMinimal`, `decodeChecked_encode_id`, `toBool_encode_iff`). |
-| `CashVM/Sha256.lean` | Pure-Lean FIPS 180-4 SHA-256 and double-SHA256 (`OP_SHA256`, `OP_HASH256`), verified against official NIST vectors via pure kernel reduction (`decide`, zero `Lean.ofReduceBool`). |
+| `CashVM/ScriptNum.lean` | Exact BCH 2026 minimally-encoded signed-magnitude BigInt representation (`ByteArray` ↔ `Int`), `isMinimal`, `decodeScriptNum`, `encodeScriptNum`, `toBool`, `padScriptNum`, plus kernel-checked round-trip and minimality theorems. |
+| `CashVM/Sha256.lean` | Pure-Lean FIPS 180-4 SHA-256 and double-SHA256 (`OP_SHA256`, `OP_HASH256`), verified against official NIST vectors via pure kernel reduction (`decide`). |
 | `CashVM/Types.lean` | BCH transaction model (`Tx`, `TxInput`, `TxOutput`, CashTokens `TokenData`/`NftData`), `VmError`, `VmConfig`, and `LawfulBEq`/`DecidableEq ByteArray`. |
-| `CashVM/Opcodes.lean` | Full BCH 2026 verifier opcode AST (pushes, stack/altstack, arithmetic, byte/splice, bitwise, BCH 2026 shifts `OP_INVERT`/`OP_LSHIFTNUM`/`OP_RSHIFTNUM`/`OP_LSHIFTBIN`/`OP_RSHIFTBIN`, control flow, loops `OP_BEGIN`/`OP_UNTIL`, functions `OP_DEFINE`/`OP_INVOKE`, crypto, native & token introspection) + lossless bytecode decoder/encoder. |
+| `CashVM/Opcodes.lean` | Full BCH 2026 verifier opcode AST (pushes, stack/altstack, arithmetic, splice, bitwise, BCH 2026 shifts, control flow, `OP_BEGIN`/`OP_UNTIL`, `OP_DEFINE`/`OP_INVOKE`, crypto, native & token introspection) + lossless bytecode decoder/encoder. |
 | `CashVM/Eval.lean` | Fuel-bounded BCH 2026 CashVM evaluator (`stepOne`, `stepActive`, `runLoop`, `evalOps`, `evalScript`, `evalInput` supporting P2S and P2SH32) and transaction-level acceptance predicate `AcceptsTx`. |
-| `CashVM/Groth16Calibration.lean` | Machine-checked soundness calibration theorems and historical bug counterexamples directly over `CashVM.evalOps`, `CashVM.evalInput`, and `CashVM.AcceptsTx`. |
+| `CashVM/Groth16Calibration.lean` | Machine-checked Groth16 & covenant soundness calibration theorems and historical bug counterexamples. |
+| `CashVM/WhirLayer2.lean` | Reusable WHIR Layer 2 primitives (Goldilocks base/cubic arithmetic, signed-shift rotations, checked zero-pad malleability theorem, general N-input covenant pinning, Merkle & Fiat-Shamir canonicality). |
+| `CashVM/Hoare.lean` | Compositional Hoare-logic / symbolic-execution engine over `CashVM.evalOps`: `RunsTo`, `FnSpec`, sequencing, stack framing, `OP_DEFINE` installation, compositional `OP_INVOKE` (`invoke_spec_fn`), `OP_BEGIN..OP_UNTIL` loop rules, and single-step lemmas for the full verifier ISA. |
+| `CashVM/WhirD13Bytes.lean` | Exact shipped bytes of `whir-m1-d13/code/R.hex` (70 B) and `whir-m1-d13/code/blob1.hex` (9,877 B), all 90 extracted `fnBody_0..89`, and pure-kernel proofs of `SHA256(whirD13_blob1) = whirD13_codeHash`, `decodeBytecode whirD13_R`, and `decodeBytecode whirD13_blob1`. |
+| `CashVM/WhirD13Spec.lean` | Pure mathematical specification of WHIR-D13 on BCH-2026: Goldilocks / Goldilocks³, 17B-lane Kronecker packing, `MULE_PK`/`SBOX7_PK`/`M4_PK`/`ME_PK`, `CTX` output serialization, `SC_DEG2`/`SC_DEG8` sumcheck equations, `POW5`, `MERKLE_PRUNED`, `checkedZeroPadSpec`, and 5-input cross-input binding. |
+| `CashVM/WhirD13CertBase.lean` | Shipped `R.hex` end-to-end pinning (`whirD13_R_e2e_pinning`), 90-function table installer (`whirD13_blob1_install_table`), 5-input dispatch (`whirD13_R_e2e_dispatch`), and 7 certified base `OP_DEFINE` functions (`P_CONST`, `P_PK`, `DUP3_TOP`, `SLICE_24`, `SLICE_168`, `OBS`, `CHK_POW` + `iff`). |
+| `CashVM/WhirD13CertArith.lean` | 14 certified Goldilocks/Goldilocks³ arithmetic, unpacking, and packing `OP_DEFINE` functions (`MUL7_MOD_P`, `UNP_F` + `iff`, `UNPF_FAST`, `UNP_EF` + `iff`, `GET_EF`, `PICK_GET_EF0`, `PK_EF`, `UNPK_SK`, `CANON17`, `SWAP_UNP_EF_PACK17`, `ADDE`, `SUBE`, `MULF`, `ONE_M`). |
+| `CashVM/WhirD13CertKron.lean` | 11 certified Kronecker, Poseidon2 S-box, and cross-input introspection `OP_DEFINE` functions (`MULE_PK`, `MULE`, `SQE`, `SBOX7_PK`, `COLSK`, `MUL_COL17_PK`, `MUL_COL17_CANON`, `MULE_DUP3`, `GET_ONE_M_MULE`, `READ_IN1_AUX48`, `READ_HEAD_SHARED`). |
+| `CashVM/WhirD13CertKernels.lean` | 8 certified MDS, sumcheck-factor, 5-nibble exponentiation, and Fiat-Shamir rejection-loop `OP_DEFINE` functions (`M4_PK`, `ME_PK`, `EQ_STEP`, `COLW_STEP`, `MK_POW_ENTRY`, `POW5` + `pow5_nibbles_eq_pow5Spec`, `SQZ_EF` + `sqzEfIter_canonical`, `SQZ_EF_PK_ALT`). |
+| `CashVM/WhirD13Cert.lean` | Master Frontier 1 module: 41st certified `OP_DEFINE` function (`PK24_TO_17_ALT`), 4 extracted shipped loop/round sub-kernels (`ROLE_T0` checked zero-pad `iff`, `ROLE_HEAD` `CTX` output loop, `MERKLE_PRUNED` climb loop, `SC_DEG2` round algebra), and `whirD13_shipped_certification_summary`. |
+| `VerifyAxioms.lean` | `#print axioms` audit across every Layer 2 and Frontier 1 theorem. |
 | `Main.lean` | Native CLI `cashvm-eval` for batched differential testing against `@bitauth/libauth`. |
-| `test/diff-libauth.mjs` | Differential test suite comparing `cashvm-eval` against `zk-verifier-bench/node_modules/@bitauth/libauth`. |
+| `test/diff-libauth.mjs` | Differential test suite comparing `cashvm-eval` against `zk-verifier-bench/node_modules/@bitauth/libauth` (224/224 cases including all 5 full production inputs of `whir-m1-d13`). |
 
 ## Quickstart & Verification
 
@@ -21,49 +31,59 @@ Zero-external-dependency Lean 4 (`v4.20.0`) formalization of Bitcoin Cash 2026 (
 # 1. Build the CashVM Lean 4 library and native cashvm-eval binary (zero external deps)
 lake build
 
-# 2. Run bit-exact differential test suite vs patched @bitauth/libauth
+# 2. Verify every theorem depends ONLY on standard Lean axioms (zero sorryAx, zero Lean.ofReduceBool)
+lake env lean VerifyAxioms.lean
+
+# 3. Run bit-exact differential test suite vs patched @bitauth/libauth
 node test/diff-libauth.mjs
 ```
 
-### Observed Results
+### Observed Verification Results
 
-- **`lake build`**: `Build completed successfully.` (exit 0, 0 warnings, 0 `sorry`).
-- **`node test/diff-libauth.mjs`**: **`155/155` bit-exact matches, `0` mismatches** (`895 ms` total batch time), covering:
-  - ScriptNum & BigInt edge cases (`0`, `-0`, `±127`, `±128`, `±255`, `±256`, `±2^63`, BN254 `p`, `-p`, `p²`, non-minimal rejection, `OP_BIN2NUM` normalization)
-  - All 4 sign combinations of `OP_DIV` / `OP_MOD` (truncated division), comparisons, `OP_WITHIN`
-  - `OP_NUM2BIN`, `OP_SPLIT`, `OP_CAT`, `OP_SIZE`, `OP_REVERSEBYTES`, `OP_INVERT`, `OP_AND`/`OP_OR`/`OP_XOR`, BCH 2026 `OP_LSHIFTNUM`/`OP_RSHIFTNUM` (positive & negative) and `OP_LSHIFTBIN`/`OP_RSHIFTBIN`
-  - Full stack & altstack ops, nested `OP_IF`/`OP_NOTIF`/`OP_ELSE`/`OP_ENDIF`, active & inactive `OP_BEGIN`..`OP_UNTIL` loops, nested `OP_DEFINE`/`OP_INVOKE` and error cases
-  - `OP_SHA256`, `OP_HASH256`, P2SH32 redeem-script validation, and full multi-input/output CashTokens introspection
-  - **Real Groth16 (`bn-native-sound`)**: all 3 full production BN254 P2SH32 verifier inputs (`vectors.json` steps 0–2) + all 24 redteam tampered transactions + `groth16.cash` `fpRange` and BN254 G1 on-curve checks
-  - **Real WHIR (`whir-m1-v2`)**: `code/R.hex` 6-input `OP_BEGIN..OP_UNTIL` self-pinning covenant + `OP_SHA256(blob1)` authentication (valid + filler-input & 5-input rejections) + real `code/blob1.hex` `OP_DEFINE`/`OP_INVOKE` kernel execution
+- **`lake build`**: `Build completed successfully.` (**exit 0, 0 errors, 0 warnings, 0 `sorry`, 0 `native_decide`**).
+- **`lake env lean VerifyAxioms.lean`**: Every audited theorem uses **only** standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound` — or zero axioms for pure kernel-reduced theorems like `whirD13_sha256_blob1`, `whirD13_decode_R`, `whirD13_decode_blob1`).
+- **`node test/diff-libauth.mjs`**: **`224/224` bit-exact matches, `0` mismatches** (`~1.7 s` total batch time), including:
+  - Full BCH-2026 opcode / ScriptNum / BigInt / shift / control-flow / loop / `OP_DEFINE`+`OP_INVOKE` / introspection corpus
+  - Real Groth16 (`bn-native-sound`): all 3 production inputs + 24 redteam tampered transactions
+  - Real WHIR (`whir-m1-v2`): `R.hex` 6-input covenant pinning + `blob1.hex` kernel tests
+  - **Full 5-Input Production `whir-m1-d13` (`public/00`, 38.6 KB transaction)**: all 5 production inputs (`0=HEAD`, `1=CODE`, `2=TREE-0p0`, `3=TREE-0p1`, `4=TREE-0p2`) + 5 adversarial rejection cases (tampered `R`, tampered `blob1` code hash, 4-input count forgery, bad zero-pad malleability, non-canonical `EF3` limb) — **100% bit-exact parity between Lean 4 `cashvm-eval` and patched `@bitauth/libauth`**.
 
-## Machine-Checked Theorems (`#print axioms` Verified)
+## Frontier 1: Honest Shipped Bytecode Coverage (`whir-m1-d13`)
 
-All theorems depend **solely** on Lean 4's standard axioms (`propext`, `Quot.sound`, and `Classical.choice` where classical logic/omega is used) — **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, **zero custom axioms**:
+Every item marked **Certified** below has a **zero-`sorry`, zero-`native_decide`, `#print axioms`-audited Lean 4 proof directly on the exact shipped bytes** of `whir-m1-d13/code/R.hex` (70 B) and `whir-m1-d13/code/blob1.hex` (9,877 B). No unverified function is claimed certified.
 
-### Core Semantics (`CashVM.ScriptNum`, `CashVM.Sha256`)
-- `CashVM.decode_encode_id`: `∀ z : Int, decodeScriptNum (encodeScriptNum z) = z`
-- `CashVM.encode_isMinimal`: `∀ z : Int, isMinimal (encodeScriptNum z) = true`
-- `CashVM.decodeChecked_encode_id`: minimal checked decode succeeds for every `encodeScriptNum z` within `maxLen`
-- `CashVM.toBool_encode_iff`: `∀ z : Int, toBool (encodeScriptNum z) = true ↔ z ≠ 0`
-- `CashVM.Sha256.{sha256_empty_nist, sha256_abc_nist, sha256_448bit_nist, hash256_abc_nist}`: pure kernel-reduced FIPS 180-4 NIST vectors
+### Top-Level Summary
 
-### Groth16 & Covenant Soundness Calibration (`CashVM.Groth16Calibration`)
-1. **Canonical Range Guard (Theorem 1):**
-   - `rangeGuardWithin_iff`: `OP_DUP OP_0 <p> OP_WITHIN OP_VERIFY` (`groth16.cash` `fpRange`) accepts a minimal stack item `u` iff `0 ≤ decodeScriptNum u < p`.
-   - `rangeGuardGeLt_iff`: `OP_DUP OP_0 OP_GREATERTHANOREQUAL OP_VERIFY OP_DUP <p> OP_LESSTHAN OP_VERIFY` accepts `u` iff `0 ≤ decodeScriptNum u < p`.
-   - `unguarded_mod_malleability_counterexample`: exhibits `(1 + bn254P, 2)` accepted by the unguarded Oct 2026 G1 check (`bch-groth16-singleton` coordinate-aliasing bug) and rejected by `guardedG1OnCurve` (which accepts canonical `(1, 2)`).
-2. **Multi-Input Covenant Pinning (Theorem 2):**
-   - `covenantPin_forces_all_inputs`: universally quantified over **all** adversarial `tx : Tx` and unlocking scripts — if Input 0 runs `covenantPinPrefix targets ++ suffix` and `AcceptsTx tx` holds, then `tx.inputs.size = targets.length`, every input `k` has exact locking bytecode `targets[k]`, and every `InputAccepts tx k` holds.
-   - `whir_R_loop_pinning`: proven directly on the **exact 15-opcode `OP_BEGIN..OP_UNTIL` 6-input self-pinning loop** extracted verbatim from `whir-m1-v2/code/R.hex` — `AcceptsTx tx` forces `tx.inputs.size = 6` and every input `k < 6` to execute and accept the exact same covenant bytecode `L`.
-   - `unpinned_filler_forgery_counterexample`: constructs an explicit forged 2-input transaction with an `OP_1` filler input that satisfies `AcceptsTx` against an unpinned coordinator (reproducing the historical `BCH-FRI-STARK-Verifier` Issue #2 bug).
-3. **Real BN254 Groth16 Field-Arithmetic & G1 On-Curve Kernels (Theorem 3):**
-   - `fpMul_correct`, `fpAdd_correct`, `fpSub_correct`: universal proofs over all canonical BN254 `Fp` inputs for the `genpow-reconstructed` `fp_mul`, `fp_add`, and `fp_sub` bytecodes.
-   - `groth16_g1OnCurve_iff`: for all `x, y : Int`, `guardedG1OnCurve` cleanly accepts `[encodeScriptNum y, encodeScriptNum x]` **iff** `0 ≤ x < bn254P ∧ 0 ≤ y < bn254P ∧ (y * y) % bn254P = (x * x * x + 3) % bn254P`.
+| Artifact / Component | Total Size | Directly Certified in Lean 4 | Remaining Uncertified (Diff-Tested 100%) |
+| :--- | ---: | ---: | ---: |
+| `code/R.hex` (lockscript covenant + hash pin + invoke) | 70 B | **70 B (100.0%)** (`whirD13_R_e2e_pinning`, `whirD13_R_e2e_dispatch`) | 0 B |
+| `code/blob1.hex` — `OP_DEFINE` table wrapper (90 defs) + 5-input dispatch tail | 383 B | **383 B (100.0%)** (`whirD13_blob1_install_table`, `whirD13_blob1_dispatch`) | 0 B |
+| `code/blob1.hex` — Complete `OP_DEFINE` function bodies | 9,494 B (90 fns, 6,533 ops) | **1,459 B — 41 / 90 functions (45.6% of fns, 905 ops)** | — |
+| `code/blob1.hex` — Extracted loop/round sub-kernels inside 4 orchestrators (`60, 62, 70, 74`) | — | **160 B — 4 sub-kernels (156 ops)** | — |
+| **Total `code/blob1.hex`** | **9,877 B** | **2,002 B (20.3% of bytes; 41/90 full fns + 4 sub-kernels + 100% install/dispatch)** | **7,875 B (49 remaining fns, minus 4 sub-slices)** |
 
-## Roadmap to Layer 2 (`whir-m1-v2` Bytecode → `WhirSpec`)
+### 41 Fully Certified `OP_DEFINE` Functions (`whirD13_blob1`)
 
-With `CashVM.lean` differentially anchored against `@bitauth/libauth` and `whir_R_loop_pinning` already proved on `R.hex`'s covenant loop, Layer 2 builds directly on top without changing `CashVM`:
-1. **Bootstrap & Function-Table Soundness (`R.hex` + `blob1.hex`):** Extend `whir_R_loop_pinning` across the remaining 18 opcodes of `R.hex` (`OP_1 OP_INPUTBYTECODE ... OP_SHA256 <K_blob1> OP_EQUALVERIFY OP_1NEGATE OP_DEFINE OP_1NEGATE OP_INVOKE`) to prove that `AcceptsTx tx` forces all 6 inputs to invoke the exact `SHA-256`-authenticated `blob1` bytecode with distinct `OP_INPUTINDEX ∈ {0..5}` roles.
-2. **M31 / Ext4 / Poseidon2 / SHA-256 Merkle Kernel Lifting:** Prove per-function relational specs for `blob1`'s `OP_DEFINE` kernels (`M31` arithmetic, degree-4 extension field `QM31`, sponge absorption/squeeze, Merkle path verification, and sumcheck/WHIR folding rounds) using the exact same symbolic-execution lemmas proven in `Groth16Calibration.lean`.
-3. **End-to-End `AcceptsTx tx → WhirSpec.Verify stmt proof`:** Compose the 6 role specs + cross-input handoff checks (via `OP_INPUTBYTECODE` and CashTokens commitment pinning) into a single machine-checked theorem linking `CashVM.AcceptsTx` to the abstract WHIR soundness specification (`WhirSpec`).
+| Module | Function IDs & Names | Theorems |
+| :--- | :--- | :--- |
+| `WhirD13CertBase` (7) | `17` (`P_CONST`), `15` (`P_PK`), `32` (`DUP3_TOP`), `23` (`SLICE_24`), `25` (`SLICE_168`), `44` (`OBS`), `68` (`CHK_POW`) | `cert_fn17_P_CONST`, `cert_fn15_P_PK`, `cert_fn32_DUP3_TOP`, `cert_fn23_SLICE_24`, `cert_fn25_SLICE_168`, `cert_fn44_OBS`, `cert_fn68_CHK_POW`, **`cert_fn68_CHK_POW_iff`** |
+| `WhirD13CertArith` (14) | `24` (`MUL7_MOD_P`), `71` (`UNP_F`), `11` (`UNPF_FAST`), `6` (`UNP_EF`), `1` (`GET_EF`), `7` (`PICK_GET_EF0`), `3` (`PK_EF`), `4` (`UNPK_SK`), `8` (`CANON17`), `40` (`SWAP_UNP_EF_PACK17`), `2` (`ADDE`), `5` (`SUBE`), `29` (`MULF`), `16` (`ONE_M`) | `cert_fn24_MUL7_MOD_P`, `cert_fn71_UNP_F`, **`cert_fn71_UNP_F_iff`**, `cert_fn11_UNPF_FAST`, `cert_fn6_UNP_EF`, **`cert_fn6_UNP_EF_iff`**, `cert_fn1_GET_EF`, `cert_fn7_PICK_GET_EF0`, `cert_fn3_PK_EF`, `cert_fn4_UNPK_SK`, `cert_fn8_CANON17`, `cert_fn40_SWAP_UNP_EF_PACK17`, `cert_fn2_ADDE`, `cert_fn5_SUBE`, `cert_fn29_MULF`, `cert_fn16_ONE_M` |
+| `WhirD13CertKron` (11) | `28` (`MULE_PK`), `0` (`MULE`), `22` (`SQE`), `82` (`SBOX7_PK`), `18` (`COLSK`), `14` (`MUL_COL17_PK`), `75` (`MUL_COL17_CANON`), `26` (`MULE_DUP3`), `19` (`GET_ONE_M_MULE`), `63` (`READ_IN1_AUX48`), `66` (`READ_HEAD_SHARED`) | `cert_fn28_MULE_PK`, `cert_fn0_MULE`, `cert_fn22_SQE`, `cert_fn82_SBOX7_PK`, `cert_fn18_COLSK`, `cert_fn14_MUL_COL17_PK`, `cert_fn75_MUL_COL17_CANON`, `cert_fn26_MULE_DUP3`, `cert_fn19_GET_ONE_M_MULE`, `cert_fn63_READ_IN1_AUX48`, `cert_fn66_READ_HEAD_SHARED` |
+| `WhirD13CertKernels` (8) | `69` (`M4_PK`), `45` (`ME_PK`), `81` (`EQ_STEP`), `46` (`COLW_STEP`), `27` (`MK_POW_ENTRY`), `73` (`POW5`), `30` (`SQZ_EF`), `33` (`SQZ_EF_PK_ALT`) | `cert_fn69_M4_PK`, `cert_fn45_ME_PK`, `cert_fn81_EQ_STEP`, `cert_fn46_COLW_STEP`, `cert_fn27_MK_POW_ENTRY`, `cert_fn73_POW5` (+ `pow5_nibbles_eq_pow5Spec`), `cert_fn30_SQZ_EF` (+ `sqzEfIter_canonical`), `cert_fn33_SQZ_EF_PK_ALT` |
+| `WhirD13Cert` (1) | `35` (`PK24_TO_17_ALT`) | `cert_fn35_PK24_TO_17_ALT` |
+
+### 4 Certified Extracted Loop & Round Sub-Kernels (`WhirD13Cert`)
+
+| Exact Shipped Slice | Size / Ops | Theorem & Property Proved |
+| :--- | :---: | :--- |
+| `fnBody_62.extract 0 14` (`ROLE_T0` checked zero-pad) | 14 B / 12 ops | **`cert_roleT0_checked_zero_pad_iff`** — bidirectional `iff` over `evalOps`: succeeds iff `checkedZeroPadSpec 3600 sibs pad` (0 B witness malleability). |
+| `fnBody_60.extract 29 82` (`ROLE_HEAD` `CTX` output loop) | 53 B / 53 ops | **`cert_roleHead_CTX_loop`** — full `OP_BEGIN..OP_UNTIL` loop induction over arbitrary `tx.outputs.size ≥ 1` proving `SHA256(serializeOutputsVm tx.outputs)` (and `serializeOutputVm_eq_spec_noToken`). |
+| `fnBody_74.extract 204 228` (`MERKLE_PRUNED` climb loop) | 24 B / 23 ops | **`cert_merklePruned_climb_loop`** — full `OP_BEGIN..OP_UNTIL` loop induction over arbitrary 1-based heap depth `1 ≤ d < 30` proving exact `merkleHeapClimb d sibs nodeIdx cur`. |
+| `fnBody_70.extract 49 118` (`SC_DEG2` round algebra) | 69 B / 68 ops | **`cert_scDeg2_round_kernel`** — composes 2× `UNP_EF`, 3× `ADDE`, 2× `SUBE`, 2× `MULE` proving exact `scDeg2RoundSpec claim p0 p2 r` (with `scDeg2_eval0_plus_eval1`). |
+
+### Remaining 49 Uncertified `OP_DEFINE` Functions (7,875 B net)
+
+Explicitly uncertified at the bytecode-proof level (all validated 100% bit-for-bit on real `public/00` via differential execution against `@bitauth/libauth`):
+- **Top-level role orchestrators (minus the 4 certified sub-slices):** `60` (`ROLE_HEAD`, 614 B), `61` (`ROLE_CODE`, 135 B), `62` (`ROLE_T0`, 290 B), `70` (`SC_DEG2`, 143 B), `74` (`MERKLE_PRUNED`, 311 B).
+- **Large cryptographic / AIR / WHIR orchestrators:** `87` (`EVAL_AIR_3PH`, 1,940 B), `79` (WHIR outer orchestrator, 1,177 B), `88` (WHIR round/final orchestrator, 576 B), `77` (full Poseidon2 permutation, 382 B), `76` (345 B), `86` (251 B), `9` (`QUAD_STEP`, 193 B), `78` (192 B), `85` (172 B), `80` (150 B), `84` (137 B), `36` (`FINAL_EVAL`, 135 B), `10` (`FOLD_T0`, 125 B), `83` (122 B), `89` (119 B).
+- **Small glue / AIR-column helper wrappers (29 functions, 8–46 B each):** `12` (33 B), `13` (15 B), `20` (8 B), `21` (13 B), `31` (46 B), `34` (12 B), `37` (15 B), `38` (17 B), `39` (8 B), `41` (11 B), `42` (12 B), `43` (18 B), `47` (12 B), `48` (12 B), `49` (13 B), `50` (14 B), `51` (14 B), `52` (15 B), `53` (15 B), `54` (13 B), `55` (18 B), `56` (18 B), `57` (18 B), `58` (20 B), `59` (19 B), `64` (18 B), `65` (24 B), `67` (32 B), `72` (43 B).

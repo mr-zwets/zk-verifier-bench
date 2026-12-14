@@ -1,4 +1,4 @@
-import CashVM
+import CashVM.Eval
 
 /-!
 # cashvm-eval CLI

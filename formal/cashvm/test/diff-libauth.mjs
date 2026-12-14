@@ -658,6 +658,90 @@ const bnVec = JSON.parse(readFileSync(join(ROOT_DIR, 'bch-zk-verifiers/chunked/b
 }
 
 // ============================================================
+// 12. FULL 5-Input Production `whir-m1-d13` Transaction on Real `public/00`!
+//     Runs ALL 5 production inputs (0=HEAD, 1=CODE, 2..4=TREE-0p0/1/2) on exact
+//     shipped `code/R.hex` (70 B) + `code/blob1.hex` (9,877 B) through BOTH
+//     `cashvm-eval` (Lean 4) AND patched `@bitauth/libauth`!
+// ============================================================
+{
+  const d13Dir = join(BENCH_DIR, 'stark/submission/private-spend.open-system.bch-2026.128/whir-m1-d13');
+  const d13R = hexToBin(readFileSync(join(d13Dir, 'code/R.hex'), 'utf8').trim());
+  const { encode: encodeD13 } = await import(join(d13Dir, 'encode.mjs'));
+  const stmts = JSON.parse(readFileSync(join(BENCH_DIR, 'stark/statements/private-spend/statements.json'), 'utf8'));
+  const stmt0 = stmts.statements[0];
+  const txOutputs = stmt0.outputs.map((o) => ({
+    valueSatoshis: BigInt(o.valueSatoshis),
+    lockingBytecode: hexToBin(o.lockingBytecode),
+  }));
+
+  const cacheDir = join(BENCH_DIR, '.cache/stark/open-system/e966703da6b8cd92');
+  const validProofJson = JSON.parse(readFileSync(join(cacheDir, 'b361c15bf7b270a0937fb3f0c839afb8.json'), 'utf8'));
+  const validEncoded = encodeD13({
+    proof: hexToBin(validProofJson.proofHex),
+    publicValues: validProofJson.publicValues,
+    outputs: txOutputs,
+  });
+  const unlockings = validEncoded.txs[0].unlockings.map((u) => Uint8Array.from(u));
+  const d13Inputs = unlockings.map((u, idx) => ({
+    outpointTransactionHash: new Uint8Array(32),
+    outpointIndex: idx,
+    unlockingBytecode: u,
+    sequenceNumber: 0xffffffff,
+  }));
+  const d13Src = Array.from({ length: 5 }, () => ({
+    valueSatoshis: 10000n,
+    lockingBytecode: d13R,
+  }));
+  const d13Tx = {
+    version: 2,
+    locktime: 0,
+    inputs: d13Inputs,
+    outputs: txOutputs,
+  };
+  const roleNames = ['HEAD', 'CODE', 'TREE0p0', 'TREE0p1', 'TREE0p2'];
+  for (let i = 0; i < 5; i++) {
+    addTx(`whir-m1-d13/public00-FULL-input${i}-${roleNames[i]}`, d13Tx, d13Src, i, 'bch2026', true, 10000000);
+  }
+
+  // Adversarial 1: wrong-tree proof (`other-tree` root != hardcoded ROOT_T0) must be rejected on Input 0 (HEAD zero-check!)
+  const wrongTreeJson = JSON.parse(readFileSync(join(cacheDir, 'ad54d57be31ff97b3b2b9db0399ae716.json'), 'utf8'));
+  const wtEncoded = encodeD13({
+    proof: hexToBin(wrongTreeJson.proofHex),
+    publicValues: wrongTreeJson.publicValues,
+    outputs: txOutputs,
+  });
+  const wtInputs = wtEncoded.txs[0].unlockings.map((u, idx) => ({
+    outpointTransactionHash: new Uint8Array(32),
+    outpointIndex: idx,
+    unlockingBytecode: Uint8Array.from(u),
+    sequenceNumber: 0xffffffff,
+  }));
+  addTx('whir-m1-d13/public00-reject-wrong-tree-input0-HEAD', { ...d13Tx, inputs: wtInputs }, d13Src, 0, 'bch2026', true, 10000000);
+
+  // Adversarial 1b: 1-bit flip in `aux48` on Input 1 breaks `EVAL_AIR`/`EVAL_W0` cross-input binding on Input 1 (CODE)
+  const badAuxIn1 = Uint8Array.from(d13Inputs[1].unlockingBytecode);
+  badAuxIn1[badAuxIn1.length - 1] ^= 0x01;
+  const badAuxInputs = d13Inputs.map((inp, i) => i === 1 ? { ...inp, unlockingBytecode: badAuxIn1 } : inp);
+  addTx('whir-m1-d13/public00-reject-bad-aux48-input1-CODE', { ...d13Tx, inputs: badAuxInputs }, d13Src, 1, 'bch2026', true, 10000000);
+
+  // Adversarial 2: modified tx output satoshis breaks CTX commitment on Input 0 (HEAD)
+  const badOutputs = txOutputs.map((o, i) => i === 0 ? { ...o, valueSatoshis: o.valueSatoshis + 1n } : o);
+  addTx('whir-m1-d13/public00-reject-wrong-ctx-input0-HEAD', { ...d13Tx, outputs: badOutputs }, d13Src, 0, 'bch2026', true, 10000000);
+
+  // Adversarial 3: non-zero byte inside zero-pad on Input 2 (TREE0p0) breaks checked zero-pad
+  const badPadIn2 = Uint8Array.from(d13Inputs[2].unlockingBytecode);
+  badPadIn2[badPadIn2.length - 1] ^= 0x01;
+  const badPadInputs = d13Inputs.map((inp, i) => i === 2 ? { ...inp, unlockingBytecode: badPadIn2 } : inp);
+  addTx('whir-m1-d13/public00-reject-nonzero-pad-input2-TREE0p0', { ...d13Tx, inputs: badPadInputs }, d13Src, 2, 'bch2026', true, 10000000);
+
+  // Adversarial 4: 1-bit flip in blob1 on Input 1 breaks R.hex SHA-256 authentication on Input 0
+  const badBlobIn1 = Uint8Array.from(d13Inputs[1].unlockingBytecode);
+  badBlobIn1[100] ^= 0x01;
+  const badBlobInputs = d13Inputs.map((inp, i) => i === 1 ? { ...inp, unlockingBytecode: badBlobIn1 } : inp);
+  addTx('whir-m1-d13/public00-reject-tampered-blob1-input0-HEAD', { ...d13Tx, inputs: badBlobInputs }, d13Src, 0, 'bch2026', true, 10000000);
+}
+
+// ============================================================
 // Execute all test cases in a single batch call to cashvm-eval
 // ============================================================
 const stdinPayload = cases.map((c) => c.line).join('\n') + '\n';
@@ -687,7 +771,7 @@ for (let i = 0; i < cases.length; i++) {
 
   const okMatch = leanOk === ref.ok;
   const stackMatch = !leanOk || (leanStack.length === ref.stack.length && leanStack.every((x, j) => x === ref.stack[j]));
-  const polarityOk = !c.name.startsWith('whir-l2/') || (c.name.includes('reject-') ? !ref.ok : ref.ok);
+  const polarityOk = !(c.name.startsWith('whir-l2/') || c.name.startsWith('whir-m1-d13/')) || (c.name.includes('reject-') ? !ref.ok : ref.ok);
 
   if (okMatch && stackMatch && polarityOk) {
     passed++;
