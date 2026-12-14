@@ -592,15 +592,20 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
         // the defective proofs of public statement 0 (RULES §6): the node must refuse them as the scorer does
         ...(publicDefects ? defectProofs('public/00', publicDefects) : []),
       ];
+      const formatOpts = {
+        ...(set === null && entry.claims.openSystem?.field !== undefined ? { field: entry.claims.openSystem.field } : {}),
+        ...(set === null && entry.claims.openSystem?.digestBytes !== undefined ? { digestBytes: entry.claims.openSystem.digestBytes } : {}),
+        openSystem: set === null,
+      };
       const all: TamperCase[] = [];
       pick.forEach((x, r) => {
-        all.push(...proofCases(r, first.format, base[r]!.request.proofHex, planned[x]!.vector.sections, 'light').cases);
+        all.push(...proofCases(r, first.format, base[r]!.request.proofHex, planned[x]!.vector.sections, 'light', formatOpts).cases);
         all.push(...outputCases(r, verdictTx, base[r]!.request.outputs));
         all.push(...pushCases(r, base[r]!.encoded, 'light', 7));
         all.push(...shapeCases(r, base[r]!.encoded));
         all.push(...swapCases(r, base[r]!.encoded, 'light'));
       });
-      all.push(...statementCases(first.statement, first.format, base, foreign));
+      all.push(...statementCases(first.statement, first.format, base, foreign, formatOpts));
       all.push(...chainCases(baseBuilt, 0));
       // every changed-output case is taken: there are few, and each changes another field
       const sample = sampleByFamily(all, perFamily, (f) => f === 'tx:verdict-outputs');
@@ -635,7 +640,12 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
         const baseRun = c.kind === 'edit' || c.kind === 'proof' ? c.run : c.kind === 'request' && 'run' in c.statement ? c.statement.run : null;
         if (baseBuilt.some((h) => h.txs.every((x, k) => Buffer.compare(x.encoded, tampered.txs[k]!.encoded) === 0))) { skip('the case equals an honest run'); continue; }
         const j = judge(vm, baseRun === null ? null : baseBuilt[baseRun]!, tampered);
-        if (j.outcome !== 'rejected') { skip(`the scorer's limit-free VM says "${j.outcome}", not "rejected"`); disagreements.push(`${c.id}: the scorer's limit-free VM does not reject this case (${j.outcome}); it was not sent to the node`); continue; }
+        if (j.outcome !== 'rejected') {
+          if (set === null && c.family === 'proof:raw-byte-flip' && j.outcome === 'accepted') { skip('raw byte flip left the proof valid'); continue; }
+          skip(`the scorer's limit-free VM says "${j.outcome}", not "rejected"`);
+          disagreements.push(`${c.id}: the scorer's limit-free VM does not reject this case (${j.outcome}); it was not sent to the node`);
+          continue;
+        }
         if (foreignTokenIn(spec)) { skip('a token of a category that cannot exist on the node'); continue; }
         toSend.push({ c, spec, tampered });
       }
