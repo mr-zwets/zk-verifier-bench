@@ -1,0 +1,2693 @@
+{
+ "schema": "stark-score-v1",
+ "id": "whir-m1-d13",
+ "board": "private-spend.open-system.bch-2026.128",
+ "set": null,
+ "setKind": "open-system",
+ "score": 38586,
+ "scoreRun": "public/03",
+ "transactions": 1,
+ "inputs": 5,
+ "worstInputOpCostPct": 97.5,
+ "maxHashIterations": 409,
+ "deadWeightBytes": 2841,
+ "malleableBytes": 0,
+ "sizeConstant": true,
+ "runs": [
+  {
+   "vector": "public/00",
+   "totalBytes": 38460,
+   "txBytes": [
+    38065
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2329,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5909580,
+     "budget": 6069600,
+     "hashIterations": 350
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7644011,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5222670,
+     "budget": 5454400,
+     "hashIterations": 385
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5233945,
+     "budget": 5454400,
+     "hashIterations": 397
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5243407,
+     "budget": 5454400,
+     "hashIterations": 405
+    }
+   ]
+  },
+  {
+   "vector": "fresh/000",
+   "totalBytes": 38460,
+   "txBytes": [
+    38065
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2169,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5910469,
+     "budget": 6069600,
+     "hashIterations": 350
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7648613,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5249815,
+     "budget": 5454400,
+     "hashIterations": 403
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5236169,
+     "budget": 5454400,
+     "hashIterations": 405
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5217856,
+     "budget": 5454400,
+     "hashIterations": 389
+    }
+   ]
+  },
+  {
+   "vector": "public/01",
+   "totalBytes": 38494,
+   "txBytes": [
+    38099
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2137,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5915995,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7647156,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5241977,
+     "budget": 5454400,
+     "hashIterations": 405
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5228854,
+     "budget": 5454400,
+     "hashIterations": 391
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5241449,
+     "budget": 5454400,
+     "hashIterations": 403
+    }
+   ]
+  },
+  {
+   "vector": "public/02",
+   "totalBytes": 38504,
+   "txBytes": [
+    38109
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2489,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5917004,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7648307,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5229338,
+     "budget": 5454400,
+     "hashIterations": 397
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5229959,
+     "budget": 5454400,
+     "hashIterations": 397
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5204534,
+     "budget": 5454400,
+     "hashIterations": 383
+    }
+   ]
+  },
+  {
+   "vector": "public/03",
+   "totalBytes": 38586,
+   "txBytes": [
+    38145
+   ],
+   "fundingBytes": 441,
+   "deadWeightBytes": 2201,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5918043,
+     "budget": 6069600,
+     "hashIterations": 352
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7645161,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5248851,
+     "budget": 5454400,
+     "hashIterations": 401
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5217728,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5243124,
+     "budget": 5454400,
+     "hashIterations": 401
+    }
+   ]
+  },
+  {
+   "vector": "public/04",
+   "totalBytes": 38460,
+   "txBytes": [
+    38065
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2585,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5910623,
+     "budget": 6069600,
+     "hashIterations": 350
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7647546,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5241880,
+     "budget": 5454400,
+     "hashIterations": 401
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5194832,
+     "budget": 5454400,
+     "hashIterations": 375
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5231885,
+     "budget": 5454400,
+     "hashIterations": 395
+    }
+   ]
+  },
+  {
+   "vector": "public/05",
+   "totalBytes": 38494,
+   "txBytes": [
+    38099
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2425,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5916829,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7644202,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5223398,
+     "budget": 5454400,
+     "hashIterations": 391
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5243929,
+     "budget": 5454400,
+     "hashIterations": 403
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5220709,
+     "budget": 5454400,
+     "hashIterations": 387
+    }
+   ]
+  },
+  {
+   "vector": "public/06",
+   "totalBytes": 38504,
+   "txBytes": [
+    38109
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2425,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5916027,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7644923,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5231941,
+     "budget": 5454400,
+     "hashIterations": 389
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5242043,
+     "budget": 5454400,
+     "hashIterations": 403
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5224238,
+     "budget": 5454400,
+     "hashIterations": 389
+    }
+   ]
+  },
+  {
+   "vector": "public/07",
+   "totalBytes": 38586,
+   "txBytes": [
+    38145
+   ],
+   "fundingBytes": 441,
+   "deadWeightBytes": 2393,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5913201,
+     "budget": 6069600,
+     "hashIterations": 352
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7645850,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5223025,
+     "budget": 5454400,
+     "hashIterations": 389
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5235227,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5239417,
+     "budget": 5454400,
+     "hashIterations": 401
+    }
+   ]
+  },
+  {
+   "vector": "public/08",
+   "totalBytes": 38460,
+   "txBytes": [
+    38065
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2329,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5911760,
+     "budget": 6069600,
+     "hashIterations": 350
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7645761,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5222892,
+     "budget": 5454400,
+     "hashIterations": 401
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5230156,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5235923,
+     "budget": 5454400,
+     "hashIterations": 393
+    }
+   ]
+  },
+  {
+   "vector": "public/09",
+   "totalBytes": 38494,
+   "txBytes": [
+    38099
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2617,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5915292,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7643680,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5189043,
+     "budget": 5454400,
+     "hashIterations": 371
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5233581,
+     "budget": 5454400,
+     "hashIterations": 399
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5235177,
+     "budget": 5454400,
+     "hashIterations": 399
+    }
+   ]
+  },
+  {
+   "vector": "public/10",
+   "totalBytes": 38504,
+   "txBytes": [
+    38109
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2265,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5915418,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7645552,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5224749,
+     "budget": 5454400,
+     "hashIterations": 397
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5240449,
+     "budget": 5454400,
+     "hashIterations": 401
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5215080,
+     "budget": 5454400,
+     "hashIterations": 393
+    }
+   ]
+  },
+  {
+   "vector": "public/11",
+   "totalBytes": 38586,
+   "txBytes": [
+    38145
+   ],
+   "fundingBytes": 441,
+   "deadWeightBytes": 2361,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5915179,
+     "budget": 6069600,
+     "hashIterations": 352
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7646700,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5209583,
+     "budget": 5454400,
+     "hashIterations": 383
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5235534,
+     "budget": 5454400,
+     "hashIterations": 397
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5252469,
+     "budget": 5454400,
+     "hashIterations": 405
+    }
+   ]
+  },
+  {
+   "vector": "public/12",
+   "totalBytes": 38460,
+   "txBytes": [
+    38065
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2489,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5910931,
+     "budget": 6069600,
+     "hashIterations": 350
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7645880,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5224146,
+     "budget": 5454400,
+     "hashIterations": 391
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5207613,
+     "budget": 5454400,
+     "hashIterations": 383
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5240820,
+     "budget": 5454400,
+     "hashIterations": 403
+    }
+   ]
+  },
+  {
+   "vector": "public/13",
+   "totalBytes": 38494,
+   "txBytes": [
+    38099
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2265,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5916884,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7644210,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5218692,
+     "budget": 5454400,
+     "hashIterations": 395
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5220201,
+     "budget": 5454400,
+     "hashIterations": 395
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5233018,
+     "budget": 5454400,
+     "hashIterations": 401
+    }
+   ]
+  },
+  {
+   "vector": "public/14",
+   "totalBytes": 38504,
+   "txBytes": [
+    38109
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2585,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5911904,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7642556,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5239170,
+     "budget": 5454400,
+     "hashIterations": 401
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5228978,
+     "budget": 5454400,
+     "hashIterations": 399
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5190673,
+     "budget": 5454400,
+     "hashIterations": 371
+    }
+   ]
+  },
+  {
+   "vector": "public/15",
+   "totalBytes": 38586,
+   "txBytes": [
+    38145
+   ],
+   "fundingBytes": 441,
+   "deadWeightBytes": 2841,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5916535,
+     "budget": 6069600,
+     "hashIterations": 352
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7639763,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5197883,
+     "budget": 5454400,
+     "hashIterations": 375
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5227408,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5220182,
+     "budget": 5454400,
+     "hashIterations": 387
+    }
+   ]
+  },
+  {
+   "vector": "public/16",
+   "totalBytes": 38460,
+   "txBytes": [
+    38065
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2233,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5907173,
+     "budget": 6069600,
+     "hashIterations": 350
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7643448,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5234419,
+     "budget": 5454400,
+     "hashIterations": 403
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5226763,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5236941,
+     "budget": 5454400,
+     "hashIterations": 397
+    }
+   ]
+  },
+  {
+   "vector": "public/17",
+   "totalBytes": 38494,
+   "txBytes": [
+    38099
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2425,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5917103,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7650326,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5209352,
+     "budget": 5454400,
+     "hashIterations": 387
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5226149,
+     "budget": 5454400,
+     "hashIterations": 397
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5223939,
+     "budget": 5454400,
+     "hashIterations": 397
+    }
+   ]
+  },
+  {
+   "vector": "public/18",
+   "totalBytes": 38504,
+   "txBytes": [
+    38109
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2233,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5912645,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7645440,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5233058,
+     "budget": 5454400,
+     "hashIterations": 397
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5234213,
+     "budget": 5454400,
+     "hashIterations": 399
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5244438,
+     "budget": 5454400,
+     "hashIterations": 397
+    }
+   ]
+  },
+  {
+   "vector": "public/19",
+   "totalBytes": 38586,
+   "txBytes": [
+    38145
+   ],
+   "fundingBytes": 441,
+   "deadWeightBytes": 2297,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5916619,
+     "budget": 6069600,
+     "hashIterations": 352
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7644269,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5234480,
+     "budget": 5454400,
+     "hashIterations": 397
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5217121,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5237762,
+     "budget": 5454400,
+     "hashIterations": 399
+    }
+   ]
+  },
+  {
+   "vector": "public/20",
+   "totalBytes": 38460,
+   "txBytes": [
+    38065
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2425,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5911181,
+     "budget": 6069600,
+     "hashIterations": 350
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7647473,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5242236,
+     "budget": 5454400,
+     "hashIterations": 403
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5203431,
+     "budget": 5454400,
+     "hashIterations": 385
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5231492,
+     "budget": 5454400,
+     "hashIterations": 393
+    }
+   ]
+  },
+  {
+   "vector": "public/21",
+   "totalBytes": 38494,
+   "txBytes": [
+    38099
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2265,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5913768,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7646119,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5236961,
+     "budget": 5454400,
+     "hashIterations": 399
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5228110,
+     "budget": 5454400,
+     "hashIterations": 397
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5235263,
+     "budget": 5454400,
+     "hashIterations": 395
+    }
+   ]
+  },
+  {
+   "vector": "public/22",
+   "totalBytes": 38504,
+   "txBytes": [
+    38109
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2457,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5914222,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7642421,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5242393,
+     "budget": 5454400,
+     "hashIterations": 399
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5195126,
+     "budget": 5454400,
+     "hashIterations": 383
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5229506,
+     "budget": 5454400,
+     "hashIterations": 397
+    }
+   ]
+  },
+  {
+   "vector": "public/23",
+   "totalBytes": 38586,
+   "txBytes": [
+    38145
+   ],
+   "fundingBytes": 441,
+   "deadWeightBytes": 2489,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5913432,
+     "budget": 6069600,
+     "hashIterations": 352
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7644545,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5234365,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5230403,
+     "budget": 5454400,
+     "hashIterations": 407
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5200001,
+     "budget": 5454400,
+     "hashIterations": 377
+    }
+   ]
+  },
+  {
+   "vector": "fresh/001",
+   "totalBytes": 38494,
+   "txBytes": [
+    38099
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2585,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5913842,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7640974,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5203861,
+     "budget": 5454400,
+     "hashIterations": 383
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5192728,
+     "budget": 5454400,
+     "hashIterations": 387
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5230154,
+     "budget": 5454400,
+     "hashIterations": 401
+    }
+   ]
+  },
+  {
+   "vector": "fresh/002",
+   "totalBytes": 38504,
+   "txBytes": [
+    38109
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2361,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5914954,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7640684,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5208959,
+     "budget": 5454400,
+     "hashIterations": 381
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5226271,
+     "budget": 5454400,
+     "hashIterations": 403
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5244642,
+     "budget": 5454400,
+     "hashIterations": 401
+    }
+   ]
+  },
+  {
+   "vector": "fresh/003",
+   "totalBytes": 38586,
+   "txBytes": [
+    38145
+   ],
+   "fundingBytes": 441,
+   "deadWeightBytes": 2393,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5915929,
+     "budget": 6069600,
+     "hashIterations": 352
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7647355,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5229167,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5208224,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5229997,
+     "budget": 5454400,
+     "hashIterations": 397
+    }
+   ]
+  },
+  {
+   "vector": "fresh/004",
+   "totalBytes": 38460,
+   "txBytes": [
+    38065
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2201,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5908915,
+     "budget": 6069600,
+     "hashIterations": 350
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7644495,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5224326,
+     "budget": 5454400,
+     "hashIterations": 395
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5235287,
+     "budget": 5454400,
+     "hashIterations": 405
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5228335,
+     "budget": 5454400,
+     "hashIterations": 395
+    }
+   ]
+  },
+  {
+   "vector": "fresh/005",
+   "totalBytes": 38494,
+   "txBytes": [
+    38099
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2457,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5913860,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7646698,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5196151,
+     "budget": 5454400,
+     "hashIterations": 379
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5241523,
+     "budget": 5454400,
+     "hashIterations": 401
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5226309,
+     "budget": 5454400,
+     "hashIterations": 399
+    }
+   ]
+  },
+  {
+   "vector": "fresh/006",
+   "totalBytes": 38504,
+   "txBytes": [
+    38109
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2425,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5917474,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7647259,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5240548,
+     "budget": 5454400,
+     "hashIterations": 409
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5225986,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5205181,
+     "budget": 5454400,
+     "hashIterations": 379
+    }
+   ]
+  },
+  {
+   "vector": "fresh/007",
+   "totalBytes": 38586,
+   "txBytes": [
+    38145
+   ],
+   "fundingBytes": 441,
+   "deadWeightBytes": 2265,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5914965,
+     "budget": 6069600,
+     "hashIterations": 352
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7646351,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5210608,
+     "budget": 5454400,
+     "hashIterations": 383
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5246353,
+     "budget": 5454400,
+     "hashIterations": 407
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5242756,
+     "budget": 5454400,
+     "hashIterations": 401
+    }
+   ]
+  },
+  {
+   "vector": "fresh/008",
+   "totalBytes": 38460,
+   "txBytes": [
+    38065
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2233,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5908896,
+     "budget": 6069600,
+     "hashIterations": 350
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7643770,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5231796,
+     "budget": 5454400,
+     "hashIterations": 399
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5207206,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5226230,
+     "budget": 5454400,
+     "hashIterations": 401
+    }
+   ]
+  },
+  {
+   "vector": "fresh/009",
+   "totalBytes": 38494,
+   "txBytes": [
+    38099
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2617,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5914735,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7647098,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5223879,
+     "budget": 5454400,
+     "hashIterations": 389
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5226299,
+     "budget": 5454400,
+     "hashIterations": 391
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5221310,
+     "budget": 5454400,
+     "hashIterations": 389
+    }
+   ]
+  },
+  {
+   "vector": "fresh/010",
+   "totalBytes": 38504,
+   "txBytes": [
+    38109
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2233,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5916074,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7642333,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5225695,
+     "budget": 5454400,
+     "hashIterations": 399
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5235529,
+     "budget": 5454400,
+     "hashIterations": 401
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5239890,
+     "budget": 5454400,
+     "hashIterations": 393
+    }
+   ]
+  },
+  {
+   "vector": "fresh/011",
+   "totalBytes": 38586,
+   "txBytes": [
+    38145
+   ],
+   "fundingBytes": 441,
+   "deadWeightBytes": 2457,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5916544,
+     "budget": 6069600,
+     "hashIterations": 352
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7648155,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5193794,
+     "budget": 5454400,
+     "hashIterations": 379
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5238916,
+     "budget": 5454400,
+     "hashIterations": 405
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5226188,
+     "budget": 5454400,
+     "hashIterations": 395
+    }
+   ]
+  },
+  {
+   "vector": "fresh/012",
+   "totalBytes": 38460,
+   "txBytes": [
+    38065
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2393,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5911721,
+     "budget": 6069600,
+     "hashIterations": 350
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7646540,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5212693,
+     "budget": 5454400,
+     "hashIterations": 395
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5218939,
+     "budget": 5454400,
+     "hashIterations": 389
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5234305,
+     "budget": 5454400,
+     "hashIterations": 399
+    }
+   ]
+  },
+  {
+   "vector": "fresh/013",
+   "totalBytes": 38494,
+   "txBytes": [
+    38099
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2713,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5916295,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7646843,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5239099,
+     "budget": 5454400,
+     "hashIterations": 399
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5208228,
+     "budget": 5454400,
+     "hashIterations": 383
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5205118,
+     "budget": 5454400,
+     "hashIterations": 381
+    }
+   ]
+  },
+  {
+   "vector": "fresh/014",
+   "totalBytes": 38504,
+   "txBytes": [
+    38109
+   ],
+   "fundingBytes": 395,
+   "deadWeightBytes": 2553,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5915535,
+     "budget": 6069600,
+     "hashIterations": 351
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7646337,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5228827,
+     "budget": 5454400,
+     "hashIterations": 389
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5236991,
+     "budget": 5454400,
+     "hashIterations": 397
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5213680,
+     "budget": 5454400,
+     "hashIterations": 387
+    }
+   ]
+  },
+  {
+   "vector": "fresh/015",
+   "totalBytes": 38586,
+   "txBytes": [
+    38145
+   ],
+   "fundingBytes": 441,
+   "deadWeightBytes": 2393,
+   "inputs": [
+    {
+     "tx": 0,
+     "index": 0,
+     "unlocking": 7546,
+     "opCost": 5914830,
+     "budget": 6069600,
+     "hashIterations": 352
+    },
+    {
+     "tx": 0,
+     "index": 1,
+     "unlocking": 9929,
+     "opCost": 7638618,
+     "budget": 7976000,
+     "hashIterations": 155
+    },
+    {
+     "tx": 0,
+     "index": 2,
+     "unlocking": 6777,
+     "opCost": 5220010,
+     "budget": 5454400,
+     "hashIterations": 393
+    },
+    {
+     "tx": 0,
+     "index": 3,
+     "unlocking": 6777,
+     "opCost": 5210456,
+     "budget": 5454400,
+     "hashIterations": 391
+    },
+    {
+     "tx": 0,
+     "index": 4,
+     "unlocking": 6777,
+     "opCost": 5242792,
+     "budget": 5454400,
+     "hashIterations": 399
+    }
+   ]
+  }
+ ],
+ "gates": {
+  "accept": {
+   "passed": true,
+   "runs": 40
+  },
+  "standard": {
+   "passed": true
+  },
+  "opcost": {
+   "passed": true
+  },
+  "chain": {
+   "passed": true,
+   "cases": 910,
+   "byFamily": {
+    "chain:add-input": {
+     "cases": 166,
+     "rejected": 166,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "chain:drop-input": {
+     "cases": 200,
+     "rejected": 200,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "chain:foreign-coin": {
+     "cases": 86,
+     "rejected": 86,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "chain:mix-unlocking": {
+     "cases": 200,
+     "rejected": 200,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "chain:swap-inputs": {
+     "cases": 172,
+     "rejected": 172,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "chain:swap-unlockings": {
+     "cases": 46,
+     "rejected": 46,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "honest": {
+     "cases": 40,
+     "rejected": 0,
+     "accepted": 40,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    }
+   }
+  },
+  "reject": {
+   "passed": true,
+   "cases": 26927,
+   "byFamily": {
+    "honest": {
+     "cases": 40,
+     "rejected": 0,
+     "accepted": 40,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-air": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-pow-fold": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-pow-query": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-sh": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-witness": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:defect-zc": {
+     "cases": 2,
+     "rejected": 2,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:fin_sc": {
+     "cases": 160,
+     "rejected": 160,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:final_poly": {
+     "cases": 844,
+     "rejected": 844,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:h_sh": {
+     "cases": 82,
+     "rejected": 82,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:h_zc": {
+     "cases": 82,
+     "rejected": 82,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:non-canonical-lane": {
+     "cases": 2840,
+     "rejected": 2840,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:outer_evals": {
+     "cases": 346,
+     "rejected": 346,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:q0_pow": {
+     "cases": 40,
+     "rejected": 40,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:r0_pow[]": {
+     "cases": 240,
+     "rejected": 240,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:r0_sc[]": {
+     "cases": 528,
+     "rejected": 528,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:rt0": {
+     "cases": 40,
+     "rejected": 40,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:sh_evals": {
+     "cases": 88,
+     "rejected": 88,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:sh_sc": {
+     "cases": 160,
+     "rejected": 160,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:sib0": {
+     "cases": 590,
+     "rejected": 590,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:t0_leaf[]": {
+     "cases": 3672,
+     "rejected": 3672,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:t0_salt[]": {
+     "cases": 1944,
+     "rejected": 1944,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "proof:zc_sc": {
+     "cases": 412,
+     "rejected": 412,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "statement:nf-changed": {
+     "cases": 160,
+     "rejected": 160,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "statement:nf-out-of-range": {
+     "cases": 160,
+     "rejected": 160,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "statement:other-tree": {
+     "cases": 1,
+     "rejected": 1,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "statement:proof-A-statement-B": {
+     "cases": 40,
+     "rejected": 40,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "tx:push-bit-flip": {
+     "cases": 12558,
+     "rejected": 12558,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "tx:push-length": {
+     "cases": 1120,
+     "rejected": 1120,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "tx:push-swap": {
+     "cases": 88,
+     "rejected": 88,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "tx:stack-depth": {
+     "cases": 200,
+     "rejected": 200,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    },
+    "tx:verdict-outputs": {
+     "cases": 480,
+     "rejected": 480,
+     "accepted": 0,
+     "refused": 0,
+     "sameBytes": 0,
+     "skipped": 0
+    }
+   },
+   "fullRuns": [
+    "public/00",
+    "fresh/000"
+   ],
+   "referenceChecked": 12400,
+   "defectiveProofs": 12,
+   "defectiveProofInputs": [
+    {
+     "statement": "public/00",
+     "kind": "witness",
+     "rejectedBy": "outer zerocheck terminal check",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "pow-fold",
+     "rejectedBy": "WHIR R0 fold PoW 5",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      },
+      {
+       "tx": 0,
+       "input": 2
+      },
+      {
+       "tx": 0,
+       "input": 3
+      },
+      {
+       "tx": 0,
+       "input": 4
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "pow-query",
+     "rejectedBy": "WHIR query PoW",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      },
+      {
+       "tx": 0,
+       "input": 2
+      },
+      {
+       "tx": 0,
+       "input": 3
+      },
+      {
+       "tx": 0,
+       "input": 4
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "air",
+     "rejectedBy": "outer zerocheck terminal check",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "zc",
+     "rejectedBy": "outer zerocheck terminal check",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "public/00",
+     "kind": "sh",
+     "rejectedBy": "outer shift sumcheck terminal check",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "witness",
+     "rejectedBy": "outer zerocheck terminal check",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "pow-fold",
+     "rejectedBy": "WHIR R0 fold PoW 5",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      },
+      {
+       "tx": 0,
+       "input": 2
+      },
+      {
+       "tx": 0,
+       "input": 3
+      },
+      {
+       "tx": 0,
+       "input": 4
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "pow-query",
+     "rejectedBy": "WHIR query PoW",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      },
+      {
+       "tx": 0,
+       "input": 2
+      },
+      {
+       "tx": 0,
+       "input": 3
+      },
+      {
+       "tx": 0,
+       "input": 4
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "air",
+     "rejectedBy": "outer zerocheck terminal check",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "zc",
+     "rejectedBy": "outer zerocheck terminal check",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    },
+    {
+     "statement": "fresh/000",
+     "kind": "sh",
+     "rejectedBy": "outer shift sumcheck terminal check",
+     "rejectingInputs": [
+      {
+       "tx": 0,
+       "input": 0
+      }
+     ]
+    }
+   ],
+   "malleablePushes": []
+  },
+  "security": {
+   "passed": true,
+   "floor": 128,
+   "label": "calculated, not proved"
+  }
+ },
+ "partialCheckTransactions": [],
+ "calc": {
+  "version": "whir_bits 0.4.0-draft",
+  "module": "whir-crs",
+  "calculatorStatus": "experimental, unreviewed",
+  "lambdaIop": 131.21,
+  "lambda": 128,
+  "strictDigest": 127.21,
+  "bindingRound": "r0_query",
+  "restsOn": "published theorems only ([BCIKS20] Thm 7.4 + [ACFY25] Thm 4.8/5.1/5.6/Lem 5.3/5.5); experimental, unreviewed calculator",
+  "preprint": 132.46,
+  "quantum": 85.33,
+  "zk": "yes; by construction (row-blinding + companion blinding MLE + WHIR Libra mask); formal simulator review pending",
+  "rounds": {
+   "final_sumcheck": {
+    "bits": 191,
+    "theorem": "Sumcheck (Lund et al., explicit final polynomial, L = 1)"
+   },
+   "outer_ali_batch": {
+    "bits": 170.44,
+    "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (AIR constraint batch)"
+   },
+   "outer_eta_batch": {
+    "bits": 174.61,
+    "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (multi-claim eta batch)"
+   },
+   "outer_eval_batch": {
+    "bits": 171.76,
+    "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (column eval batch)"
+   },
+   "outer_shift_beta": {
+    "bits": 173.73,
+    "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (shift column batch)"
+   },
+   "outer_shift_sc": {
+    "bits": 176.19,
+    "theorem": "[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)"
+   },
+   "outer_zerocheck_sc": {
+    "bits": 174.19,
+    "theorem": "[ACFY25] Thm 5.1 list-size union bound + Sumcheck (Lund et al.)"
+   },
+   "outer_zerocheck_tau": {
+    "bits": 174.38,
+    "theorem": "[ACFY25] Thm 5.1 list-size union bound + Schwartz-Zippel (zerocheck eq_tau)"
+   },
+   "r0_fold_pg": {
+    "bits": 132.24,
+    "theorem": "[BCIKS20] Thm 7.4 + [ACFY25] Thm 4.8 / 5.1 (Johnson-regime MCA for binary folds)"
+   },
+   "r0_query": {
+    "bits": 131.21,
+    "theorem": "[ACFY25] Thm 5.1 / 5.6 (Johnson-regime query soundness)"
+   },
+   "r0_sumcheck": {
+    "bits": 176.19,
+    "theorem": "[ACFY25] Thm 5.1 (WHIR internal degree-2 sumcheck)"
+   }
+  },
+  "regime": "Johnson (list decoding, BCIKS20 Thm 7.4 + ACFY25 Thm 5.1)",
+  "m": 7,
+  "powBitsPerSite": {
+   "fold0": 25,
+   "query0": 25
+  },
+  "params": {
+   "caps": [
+    0
+   ],
+   "digestBytes": 32,
+   "domainShrink": [],
+   "extensionDegree": 3,
+   "field": "goldilocks",
+   "foldFactors": [
+    6
+   ],
+   "logInvRate0": 12,
+   "m0": 13,
+   "mFinal": 7,
+   "oodSamples": [],
+   "queries": [
+    18
+   ]
+  }
+ },
+ "fresh": {
+  "seed": "5364b0066982a5ea778564e8eda42719de7c449eccfb5833575fb42f12ffd1d1",
+  "count": 16
+ },
+ "entrySha256": "da91e222fedae2e3ec379eb6dcdc98c91f80abe2d7288c7edcc61a94ab2069ae",
+ "statements": {
+  "public": 24,
+  "fresh": 16,
+  "promotion": 0
+ },
+ "versions": {
+  "rules": "draft-v2-2026-12-09",
+  "harnessCommit": "ea149aad2a4e661a87f3127ca44bccfb93fea983",
+  "vectorManifest": "dc6a5d8046928a638126d6456f1a698bb65cf3750f7d46fac659dc2c01f7f05f",
+  "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
+  "node": "v24.24.0",
+  "prover": "open-system/wasm sha256 e966703da6b8cd922f750c7504da8aad2ae5b72415afa57b8ababd5cff87bd34",
+  "calc": "whir_bits 0.4.0-draft",
+  "sandbox": "bwrap+node-permission"
+ }
+}
