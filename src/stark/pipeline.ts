@@ -21,6 +21,9 @@ export interface PipelineOptions {
   defects?: { name: string; file: StarkDefects }[];
   /** check the proof-level tampers against the reference verifier */
   reference?: ReferenceConfig;
+  /** open-system only: base field and digest bytes for format-agnostic tampering */
+  field?: string;
+  digestBytes?: number;
   /** runs that get the full sweeps of G-chain and G-reject. Default 2. 0 is the `--fast` setting. */
   fullRuns?: number;
   pushStride?: number;
@@ -91,6 +94,8 @@ export async function evaluateEntry(entry: LoadedEntry, benchmark: Benchmark, ve
       ...(opts.defects ?? []).flatMap(({ name, file }) => defectProofs(name, file)),
     ],
     ...(opts.reference ? { reference: opts.reference } : {}),
+    ...(opts.field !== undefined ? { field: opts.field } : {}),
+    ...(opts.digestBytes !== undefined ? { digestBytes: opts.digestBytes } : {}),
     ...(opts.fullRuns !== undefined ? { fullRuns: opts.fullRuns } : {}),
     ...(opts.pushStride !== undefined ? { pushStride: opts.pushStride } : {}),
     ...(opts.onProgress ? { onProgress: (d, t) => opts.onProgress!('reject', d, t) } : {}),

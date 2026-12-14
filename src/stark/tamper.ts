@@ -33,6 +33,7 @@
 import { Worker } from 'node:worker_threads';
 import { decodeAuthenticationInstructions, authenticationInstructionIsMalformed, encodeAuthenticationInstruction, encodeDataPush, sha256, type Output } from '@bitauth/libauth';
 import type { LoadedEntry } from './entry.js';
+import { verifyOpenProofs } from './open-prover.js';
 import { loadReference, type Reference, type ReferenceConfig } from './reference.js';
 import { assembleRun, buildRun, carryStatementToken, FREE_VM_FACTOR, freeVm, isResourceLimitError, outputFromJson, planSpec, type BuiltRun, type RunSpec, type Vm } from './run.js';
 import { runEncoder, type EncodeOutcome, type SandboxOptions } from './sandbox.js';
@@ -49,6 +50,13 @@ import {
  * and the digest size. An `ext` section is a run of lanes, so the extension degree is not needed. */
 export const FORMATS: Record<string, { laneBytes: number; modulus: bigint; digestBytes: number }> = {
   'p3b-v1': { laneBytes: 8, modulus: 0xffff_ffff_0000_0001n, digestBytes: 32 },
+};
+/** Base-field moduli for open-system entries that declare their own proof format. */
+export const FIELD_MODULI: Record<string, { laneBytes: number; modulus: bigint }> = {
+  goldilocks: { laneBytes: 8, modulus: 0xffff_ffff_0000_0001n },
+  koalabear: { laneBytes: 4, modulus: 0x7f00_0001n },
+  babybear: { laneBytes: 4, modulus: 0x7800_0001n },
+  m31: { laneBytes: 4, modulus: 0x7fff_ffffn },
 };
 /** Per statement: which public values are the nullifier. ROOT is a script constant and CTX is computed
  * in Script from the outputs (RULES §2.1), so an encoder may ignore both; only NF is a witness item. */
@@ -167,14 +175,44 @@ export interface ProofCases {
  * non-canonical value (all bits set, which is at least p). The rules ask for value-changing mutations
  * only; a format that says "a lane must be below p, else reject" makes this an invalid proof as well.
  */
-export function proofCases(run: number, format: string, proofHex: string, sections: VectorSection[], mode: 'full' | 'light'): ProofCases {
-  const f = FORMATS[format];
-  if (!f) throw infrastructure('reject', `no tamper rules for proof format "${format}"`);
+export function proofCases(
+  run: number,
+  format: string,
+  proofHex: string,
+  sections: VectorSection[],
+  mode: 'full' | 'light',
+  opts?: { field?: string; digestBytes?: number; openSystem?: boolean },
+): ProofCases {
+  const builtin = FORMATS[format];
   const proof = hexToBytes(proofHex);
-  const deltas = [1n, f.modulus - 1n, 1n << 32n, (1n << 63n) % f.modulus];
   const cases: TamperCase[] = [];
-  const nonCanonical: TamperCase[] = [];
   const skipped: ProofCases['skipped'] = [];
+
+  // Open-system format-agnostic fallback: when sections are omitted, sweep raw proof bytes directly
+  // (filtered through `prover verify` so only invalid proofs are expected to reject).
+  if (!builtin && opts?.openSystem && sections.length === 0) {
+    if (proof.length === 0) return { cases, skipped };
+    const positions = mode === 'full'
+      ? (() => {
+        const stride = Math.max(1, Math.floor(proof.length / 256));
+        const pos = new Set<number>();
+        for (let b = 0; b < proof.length; b += stride) pos.add(b);
+        pos.add(proof.length - 1);
+        return [...pos];
+      })()
+      : [...new Set([0, proof.length >> 1, proof.length - 1])];
+    positions.forEach((at, idx) => {
+      const flipped = Uint8Array.of(proof[at]! ^ (1 << (idx % 8)));
+      cases.push({ kind: 'proof', id: `r${run}/proof/raw#b${at}`, family: 'proof:raw-byte-flip', run, at, hex: bytesToHex(flipped) });
+    });
+    return { cases, skipped };
+  }
+
+  const fieldSpec = opts?.field && Object.hasOwn(FIELD_MODULI, opts.field) ? FIELD_MODULI[opts.field]! : FIELD_MODULI.goldilocks!;
+  const f = builtin ?? (opts?.openSystem ? { ...fieldSpec, digestBytes: opts.digestBytes ?? 32 } : undefined);
+  if (!f) throw infrastructure('reject', `no tamper rules for proof format "${format}"`);
+  const deltas = [1n, f.modulus - 1n, ...(f.laneBytes >= 8 ? [1n << 32n, (1n << 63n) % f.modulus] : [1n << 16n, (1n << 30n) % f.modulus])];
+  const nonCanonical: TamperCase[] = [];
   for (const s of sections) {
     if (s.unit === 'count') { skipped.push({ section: s.name, reason: 'a changed count is a container malformed by length' }); continue; }
     const size = s.unit === 'digest' ? f.digestBytes : s.unit === 'bytes' ? 1 : f.laneBytes;
@@ -210,10 +248,18 @@ export function proofCases(run: number, format: string, proofHex: string, sectio
 /** A statement is the public values and the outputs. */
 const sameStatement = (a: EncodeRequest, b: EncodeRequest) => JSON.stringify([a.publicValues, a.outputs]) === JSON.stringify([b.publicValues, b.outputs]);
 
-export function statementCases(statement: string, format: string, runs: HonestRun[], foreign: ForeignProof[]): TamperCase[] {
+export function statementCases(
+  statement: string,
+  format: string,
+  runs: HonestRun[],
+  foreign: ForeignProof[],
+  opts?: { field?: string; digestBytes?: number },
+): TamperCase[] {
   const cases: TamperCase[] = [];
   const layout = STATEMENTS[statement];
-  const f = FORMATS[format];
+  const f = FORMATS[format]
+    ?? (opts?.field && Object.hasOwn(FIELD_MODULI, opts.field) ? { ...FIELD_MODULI[opts.field]!, digestBytes: opts.digestBytes ?? 32 }
+      : statement === 'private-spend/M1' ? FORMATS['p3b-v1'] : undefined);
   if (layout && f) {
     runs.forEach((r, i) => {
       for (let k = layout.nf[0]; k < layout.nf[1]; k++) {
@@ -634,12 +680,36 @@ export function createProcessor(ctx: ProcessorContext): (cases: TamperCase[]) =>
     // the reference first: a tamper it accepts is not sent to the entry at all
     const refAccepts = new Set<number>();
     if (ctx.reference) {
-      const ref = await (reference ??= loadReference(ctx.reference));
-      encoding.forEach((c, n) => {
-        if (c.kind === 'request' && !c.reference) return;
-        const v = timed('referenceMs', () => ref.verify(requests[n]!.publicValues, hexToBytes(requests[n]!.proofHex)));
-        if (v.accept) refAccepts.add(n);
-      });
+      if (ctx.reference.kind === 'open-prover') {
+        const toCheck: number[] = [];
+        encoding.forEach((c, n) => {
+          if (c.kind === 'request' && !c.reference) return;
+          toCheck.push(n);
+        });
+        if (toCheck.length > 0) {
+          const t0 = performance.now();
+          const verdicts = await verifyOpenProofs(
+            ctx.reference.entryDir,
+            ctx.reference.proverKind,
+            toCheck.map((n) => ({
+              schema: 'stark-open-verify-req-v1' as const,
+              statement: ctx.reference!.kind === 'open-prover' ? ctx.reference!.statement : '',
+              publicValues: requests[n]!.publicValues,
+              proofHex: requests[n]!.proofHex,
+            })),
+            ctx.reference.proverOpts,
+          );
+          timing.referenceMs += performance.now() - t0;
+          verdicts.forEach((v, i) => { if (v.accept) refAccepts.add(toCheck[i]!); });
+        }
+      } else {
+        const ref = await (reference ??= loadReference(ctx.reference));
+        encoding.forEach((c, n) => {
+          if (c.kind === 'request' && !c.reference) return;
+          const v = timed('referenceMs', () => ref.verify(requests[n]!.publicValues, hexToBytes(requests[n]!.proofHex)));
+          if (v.accept) refAccepts.add(n);
+        });
+      }
     }
     let outcomes: EncodeOutcome[] = [];
     if (encoding.length) {
@@ -788,6 +858,9 @@ export interface RejectOptions {
   /** the statement and proof format of the runs */
   statement: string;
   format: string;
+  /** open-system only: base field and digest size for proof/statement tampers */
+  field?: string;
+  digestBytes?: number;
   /** per run, the `sections` of its vector */
   sections: VectorSection[][];
   foreign?: ForeignProof[];
@@ -914,12 +987,18 @@ export async function gateReject(entry: LoadedEntry, benchmark: Benchmark, runs:
   const verdictTx = entry.plan.txs.findIndex((t) => t.verdict);
   const foreign = opts.foreign ?? [];
 
+  const openSystem = entry.plan.set === null;
+  const formatOpts = {
+    ...(opts.field !== undefined ? { field: opts.field } : {}),
+    ...(opts.digestBytes !== undefined ? { digestBytes: opts.digestBytes } : {}),
+    openSystem,
+  };
   const cases: TamperCase[] = [];
   const skippedSections: RejectReport['skippedSections'] = [];
   runs.forEach((r, i) => {
     const mode = i < fullRuns ? 'full' : 'light';
     cases.push({ kind: 'honest', id: `r${i}/honest`, family: 'honest', run: i });
-    const p = proofCases(i, opts.format, r.request.proofHex, opts.sections[i]!, mode);
+    const p = proofCases(i, opts.format, r.request.proofHex, opts.sections[i]!, mode, formatOpts);
     cases.push(...p.cases);
     for (const s of p.skipped) skippedSections.push({ run: r.name, ...s });
     cases.push(...outputCases(i, verdictTx, r.request.outputs));
@@ -927,19 +1006,31 @@ export async function gateReject(entry: LoadedEntry, benchmark: Benchmark, runs:
     cases.push(...shapeCases(i, r.encoded));
     cases.push(...swapCases(i, r.encoded, mode));
   });
-  cases.push(...statementCases(opts.statement, opts.format, runs, foreign));
+  cases.push(...statementCases(opts.statement, opts.format, runs, foreign, formatOpts));
 
   const ctx: ProcessorContext = { entry, benchmark, runs, foreign, sandbox: opts.sandbox, ...(opts.reference ? { reference: opts.reference } : {}) };
   const pool = await runCases(ctx, cases, { threads: opts.threads, ...(opts.encodeBatch ? { encodeBatch: opts.encodeBatch } : {}), ...(opts.onProgress ? { onProgress: opts.onProgress } : {}) });
   const results = cases.map((c) => pool.results.get(c.id)!);
   const runName = (id: string) => { const m = /^r(\d+)\//.exec(id); return m ? runs[Number(m[1])]!.name : undefined; };
 
-  // the harness's own preconditions
+  // the harness's own preconditions: for built-in formats every generated tamper must be rejected by
+  // the reference verifier; for open-system raw byte-flip sweeps, `prover verify` filters out any
+  // byte-flip that remains a valid proof (recorded as skipped), while unexpected acceptance of a
+  // structured statement/defect tamper is reported as a finding.
   const refAccepted = results.filter((r) => r.outcome === 'reference-accepts');
-  if (refAccepted.length) throw infrastructure('reject', `the reference verifier accepts ${refAccepted.length} generated tamper(s), first ${refAccepted[0]!.id}: the tamper generator is wrong for this vector`);
+  if (refAccepted.length && opts.reference?.kind !== 'open-prover') {
+    throw infrastructure('reject', `the reference verifier accepts ${refAccepted.length} generated tamper(s), first ${refAccepted[0]!.id}: the tamper generator is wrong for this vector`);
+  }
 
   const findings: Finding[] = [];
   const find = (id: string, detail: string, where: { tx?: number; input?: number } = {}) => { const run = runName(id); findings.push({ gate: 'reject', ...(run ? { run } : {}), ...where, detail }); };
+  if (opts.reference?.kind === 'open-prover') {
+    for (const r of refAccepted) {
+      if (r.family !== 'proof:raw-byte-flip') {
+        find(r.id, `open-system prover verify accepted non-raw tamper ${r.id} (${r.family})`);
+      }
+    }
+  }
   const pushes = new Map<string, MalleablePush>();
   const tried = new Map<string, { flips: number; lengths: number }>();
   const sizes = runs.map((r) => r.encoded.txs.map((t) => t.unlockings.map((u) => decodePushes(hexToBytes(u)))));

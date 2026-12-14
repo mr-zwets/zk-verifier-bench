@@ -28,11 +28,13 @@ export interface FreshPlan {
   specs: StatementSpec[];
 }
 /** The fresh statements of an entry, without proofs. Needs no prover. `count` defaults to
- * `counts.fresh` (16); a promotion run passes `counts.promotion` and a salt. */
-export function freshPlan(entry: Pick<LoadedEntry, 'plan' | 'planSha256' | 'codeHashes'>, benchmark: Benchmark, opts: { count?: number; saltHex?: string } = {}): FreshPlan {
-  if (entry.plan.set === null) throw infrastructure('benchmark', 'fresh statements for an open-system entry need its own prover: not built');
-  const seed = freshSeed(benchmark.rulesVersion, entry.planSha256, entry.codeHashes, opts.saltHex ?? '');
-  return { seedHex: seed.toString('hex'), set: entry.plan.set, specs: deriveStatements(seed, opts.count ?? benchmark.counts.fresh) };
+ * `counts.fresh` (16); a promotion run passes `counts.promotion` and a salt. For open-system entries,
+ * `proverHashes` (when present) are mixed into the seed alongside `codeHashes` so changing `prover/`
+ * re-draws fresh statements (fixed-proof entries have no `proverHashes`, keeping their seeds identical). */
+export function freshPlan(entry: Pick<LoadedEntry, 'plan' | 'planSha256' | 'codeHashes'> & { proverHashes?: string[] }, benchmark: Benchmark, opts: { count?: number; saltHex?: string } = {}): FreshPlan {
+  const hashes = entry.proverHashes?.length ? [...entry.codeHashes, ...entry.proverHashes] : entry.codeHashes;
+  const seed = freshSeed(benchmark.rulesVersion, entry.planSha256, hashes, opts.saltHex ?? '');
+  return { seedHex: seed.toString('hex'), set: entry.plan.set ?? 'open-system', specs: deriveStatements(seed, opts.count ?? benchmark.counts.fresh) };
 }
 
 export interface FreshOptions {

@@ -6,8 +6,8 @@ import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import {
-  arr, candidate, hexStr, infrastructure, int, obj, oneOf, parseBoard, resolveSet, SchemaError, str, tokenJson, uintBig, WRAPS, ZK_CLAIMS,
-  type Benchmark, type Json, type PlanCode, type PlanFunding, type PlanSource, type PlanTx, type StarkClaims, type StarkPlan,
+  arr, candidate, hexStr, infrastructure, int, isObj, obj, oneOf, parseBoard, record, resolveSet, SchemaError, str, tokenJson, uintBig, WRAPS, ZK_CLAIMS,
+  type Benchmark, type Json, type OpenSystemDecl, type PlanCode, type PlanFunding, type PlanSource, type PlanTx, type StarkClaims, type StarkPlan,
 } from './types.js';
 
 export interface EntryFile {
@@ -24,6 +24,10 @@ export interface LoadedEntry {
   code: Map<string, Uint8Array>;
   /** the declared code hashes, sorted (input of the fresh-statement seed, RULES §2.1) */
   codeHashes: string[];
+  /** open-system only: deterministic prover kind (`prover/prover.wasm` or `prover/prover.mjs`) */
+  proverKind?: 'wasm' | 'js';
+  /** open-system only: sorted SHA-256 hashes of every file under `prover/` (absent for fixed-proof) */
+  proverHashes?: string[];
   /** SHA-256 of plan.json as stored */
   planSha256: string;
   files: EntryFile[];
@@ -163,10 +167,65 @@ export function validatePlan(x: unknown, benchmark: Benchmark): StarkPlan {
   return { schema: 'stark-plan-v1', id, board, set: set?.name ?? null, licence: 'MIT', code, funding, txs };
 }
 
+/** Open-system block in claims.json (`openSystem` or `system`, RULES §3 & §7). Throws SchemaError. */
+export function validateOpenSystem(x: unknown, path: string): OpenSystemDecl {
+  const top = obj(
+    x,
+    path,
+    ['calculator', 'theorems', 'transcriptOrder'],
+    ['schema', 'params', 'name', 'proofFormat', 'field', 'extensionDegree', 'hash', 'digestBytes', 'whir', 'outerAir', 'zk', 'fri', 'tables'],
+  );
+  const calculator = str(top.calculator, `${path}.calculator`).trim();
+  if (calculator.length === 0) throw new SchemaError(`${path}.calculator`, 'must be a non-empty calculator name');
+
+  const theorems: Record<string, string> = {};
+  for (const [k, v] of record(top.theorems, `${path}.theorems`)) {
+    const val = str(v, `${path}.theorems.${k}`).trim();
+    if (val.length === 0) throw new SchemaError(`${path}.theorems.${k}`, 'theorem citation must be non-empty');
+    theorems[k] = val;
+  }
+  if (Object.keys(theorems).length === 0) throw new SchemaError(`${path}.theorems`, 'must name at least one round theorem');
+
+  const transcriptOrder = arr(top.transcriptOrder, `${path}.transcriptOrder`).map((s, i) => {
+    const v = str(s, `${path}.transcriptOrder[${i}]`).trim();
+    if (v.length === 0) throw new SchemaError(`${path}.transcriptOrder[${i}]`, 'transcript step must be non-empty');
+    return v;
+  });
+  if (transcriptOrder.length === 0) throw new SchemaError(`${path}.transcriptOrder`, 'must list at least one transcript step');
+
+  let params: Record<string, Json>;
+  if (top.params !== undefined) {
+    if (!isObj(top.params)) throw new SchemaError(`${path}.params`, 'expected an object');
+    params = top.params as Record<string, Json>;
+  } else {
+    // Allow flat OPEN-SYSTEM-WHIR.md layout (`whir`, `outerAir`, `field`, `extensionDegree`, ...)
+    const flat: Record<string, Json> = {};
+    for (const k of ['name', 'proofFormat', 'field', 'extensionDegree', 'hash', 'digestBytes', 'whir', 'outerAir', 'zk', 'fri', 'tables'] as const) {
+      if (top[k] !== undefined) flat[k] = top[k] as Json;
+    }
+    if (Object.keys(flat).length === 0) throw new SchemaError(`${path}.params`, 'missing "params" object');
+    params = flat;
+  }
+
+  const proofFormat = top.proofFormat !== undefined ? str(top.proofFormat, `${path}.proofFormat`) : typeof params.proofFormat === 'string' ? params.proofFormat : undefined;
+  const field = top.field !== undefined ? str(top.field, `${path}.field`) : typeof params.field === 'string' ? params.field : undefined;
+  const digestBytes = top.digestBytes !== undefined ? int(top.digestBytes, `${path}.digestBytes`, 1, 64) : typeof params.digestBytes === 'number' ? int(params.digestBytes, `${path}.params.digestBytes`, 1, 64) : undefined;
+
+  return {
+    calculator,
+    ...(proofFormat !== undefined ? { proofFormat } : {}),
+    ...(field !== undefined ? { field } : {}),
+    ...(digestBytes !== undefined ? { digestBytes } : {}),
+    params,
+    theorems,
+    transcriptOrder,
+  };
+}
+
 /** claims.json. RULES §3 names its content; the field names are fixed here (stark/DEVIATIONS.md). */
 export function validateClaims(x: unknown): StarkClaims {
   const p = 'claims.json';
-  const top = obj(x, p, ['schema', 'zeroKnowledge', 'malleablePushes', 'deploymentPremises'], ['baseline', 'system']);
+  const top = obj(x, p, ['schema', 'zeroKnowledge', 'malleablePushes', 'deploymentPremises'], ['baseline', 'system', 'openSystem']);
   if (top.schema !== 'stark-claims-v1') throw new SchemaError(`${p}.schema`, 'expected "stark-claims-v1"');
   const claims: StarkClaims = {
     schema: 'stark-claims-v1',
@@ -184,7 +243,16 @@ export function validateClaims(x: unknown): StarkClaims {
     const o = obj(top.baseline, `${p}.baseline`, ['id', 'changedFiles']);
     claims.baseline = { id: str(o.id, `${p}.baseline.id`), changedFiles: arr(o.changedFiles, `${p}.baseline.changedFiles`).map((s, i) => str(s, `${p}.baseline.changedFiles[${i}]`)) };
   }
-  if (top.system !== undefined) claims.system = top.system as Json;
+  if (top.openSystem !== undefined && top.system !== undefined) {
+    throw new SchemaError(p, 'supply either "openSystem" or "system", not both');
+  }
+  if (top.openSystem !== undefined) {
+    claims.openSystem = validateOpenSystem(top.openSystem, `${p}.openSystem`);
+  }
+  if (top.system !== undefined) {
+    claims.system = top.system as Json;
+    claims.openSystem = validateOpenSystem(top.system, `${p}.system`);
+  }
   return claims;
 }
 
@@ -251,8 +319,24 @@ export function loadEntry(entryDir: string, benchmark: Benchmark, opts: LoadOpti
 
   if (basename(dir) !== plan.id) throw candidate('entry', `plan.json id "${plan.id}" is not the directory name "${basename(dir)}"`);
   if ((opts.requireBoardDir ?? true) && basename(dirname(dir)) !== plan.board.id) throw candidate('entry', `plan.json board "${plan.board.id}" is not the parent directory "${basename(dirname(dir))}" (RULES §3)`);
-  if (!benchmark.tiers[plan.board.tier].ownProver && files.some((f) => f.path.startsWith('prover/'))) throw candidate('entry', `prover/ is for open-system entries only (RULES §3)`);
+  const ownProver = benchmark.tiers[plan.board.tier].ownProver;
+  if (!ownProver && files.some((f) => f.path.startsWith('prover/'))) throw candidate('entry', `prover/ is for open-system entries only (RULES §3)`);
   if (benchmark.categories[plan.board.category]!.zeroKnowledgeRequired && claims.zeroKnowledge !== 'yes') throw candidate('entry', `category "${plan.board.category}" requires zero knowledge; claims.json says "${claims.zeroKnowledge}" (RULES §2.1)`);
+
+  let proverKind: 'wasm' | 'js' | undefined;
+  let proverHashes: string[] = [];
+  if (ownProver) {
+    if (!claims.openSystem) throw candidate('entry', 'open-system entry requires an openSystem (or system) block in claims.json (RULES §3 & §7)');
+    const hasWasm = has('prover/prover.wasm');
+    const hasJs = has('prover/prover.mjs');
+    if (!hasWasm && !hasJs) throw candidate('entry', 'open-system entry requires prover/prover.wasm or prover/prover.mjs (RULES §3)');
+    if (hasWasm && hasJs) throw candidate('entry', 'open-system entry must supply either prover/prover.wasm or prover/prover.mjs, not both');
+    proverKind = hasWasm ? 'wasm' : 'js';
+    proverHashes = files
+      .filter((f) => f.path.startsWith('prover/'))
+      .map((f) => sha256Hex(readFileSync(join(dir, f.path))))
+      .sort();
+  }
 
   // code: every declared file exists and hashes to its declaration; nothing else lives under code/
   const declared = new Set(plan.code.map((c) => c.file));
@@ -265,5 +349,9 @@ export function loadEntry(entryDir: string, benchmark: Benchmark, opts: LoadOpti
     if (got !== c.sha256) throw candidate('entry', `${c.file}: SHA-256 of the script is ${got}, plan.json says ${c.sha256}`);
     code.set(c.name, bytes);
   }
-  return { dir, plan, claims, code, codeHashes: plan.code.map((c) => c.sha256).sort(), planSha256: sha256Hex(planBytes), files, totalBytes };
+  return {
+    dir, plan, claims, code, codeHashes: plan.code.map((c) => c.sha256).sort(),
+    ...(proverKind !== undefined ? { proverKind, proverHashes } : {}),
+    planSha256: sha256Hex(planBytes), files, totalBytes,
+  };
 }

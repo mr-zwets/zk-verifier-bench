@@ -112,6 +112,10 @@
   },
 
   "calc": { "script": "calc/stark_bits.py", "version": "1.0.0" },
+  "calculators": {
+    "fri-deep": { "script": "calc/stark_bits.py", "version": "1.0.0", "reviewed": true },
+    "whir-crs": { "script": "calc/whir_bits.py", "version": "0.4.0-draft", "reviewed": false }
+  },
 
   "transaction": {
     "note": "Fields the plan runner fixes for every plan transaction. See stark/DEVIATIONS.md.",

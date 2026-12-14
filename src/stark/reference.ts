@@ -13,14 +13,30 @@
 // `statements.ts` `loadPublicSet` gives the path). The older fixture form
 // `{set, shape, dag, preprocessed_commitment}` is read as well.
 import { readFileSync } from 'node:fs';
+import type { OpenProverOptions } from './open-prover.js';
 import { infrastructure } from './types.js';
 
-export interface ReferenceConfig {
-  /** proof format of the vectors, `benchmark.json` sets[...].format */
-  format: string;
-  /** verifying-key data of the set */
-  vkPath: string;
-}
+export type ReferenceConfig =
+  | {
+    kind?: 'builtin';
+    /** proof format of the vectors, `benchmark.json` sets[...].format */
+    format: string;
+    /** verifying-key data of the set */
+    vkPath: string;
+  }
+  | {
+    kind: 'open-prover';
+    /** proof format of the open-system entry */
+    format: string;
+    /** real path of the open-system entry directory */
+    entryDir: string;
+    /** deterministic prover implementation kind */
+    proverKind: 'wasm' | 'js';
+    /** statement id (e.g. "private-spend/M1") */
+    statement: string;
+    /** sandbox options for the prover */
+    proverOpts?: OpenProverOptions;
+  };
 export type ReferenceVerdict = { accept: true } | { accept: false; why: string };
 /** One element of a proof as the reference parser reads it: a digest, a list count, a base lane, an
  * extension element (several lanes) or a PoW witness. */
@@ -58,6 +74,7 @@ interface P3bModule {
 }
 
 export async function loadReference(cfg: ReferenceConfig): Promise<Reference> {
+  if (cfg.kind === 'open-prover') throw infrastructure('reject', 'open-prover reference verifiers run via batch verifyOpenProofs');
   if (cfg.format !== 'p3b-v1') throw infrastructure('reject', `no reference verifier for proof format "${cfg.format}"`);
   let mod: P3bModule, vk: ReturnType<P3bModule['vkFromVector']>;
   try {

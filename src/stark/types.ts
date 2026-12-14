@@ -183,6 +183,13 @@ export interface SetFamily {
   /** in the order a canonical name writes them */
   keys: DeclaredKey[];
 }
+export interface CalculatorModule {
+  /** path relative to stark/ */
+  script: string;
+  version: string;
+  /** RULES §7: whether this calculator module has completed independent external review */
+  reviewed: boolean;
+}
 export interface Benchmark {
   schema: 'stark-benchmark-v1';
   rulesVersion: string;
@@ -209,12 +216,14 @@ export interface Benchmark {
   prover: { crate: string; version: string; plonky3: string; srcSha256: string; repo: string; path: string; commit: string; referenceBinarySha256: string };
   /** the security calculator, path relative to stark/ */
   calc: { script: string; version: string };
+  /** open-system calculator modules by name (e.g. "fri-deep", "whir-crs") */
+  calculators: Record<string, CalculatorModule>;
   transaction: { version: number; locktime: number; sequenceNumber: number };
 }
 
 export function validateBenchmark(x: unknown): Benchmark {
   const p = 'benchmark.json';
-  const top = obj(x, p, ['schema', 'rulesVersion', 'categories', 'tiers', 'regimes', 'floors', 'sets', 'counts', 'limits', 'powCapBitsPerSite', 'prover', 'calc', 'transaction'], ['note', 'setFamilies', 'declaredSets']);
+  const top = obj(x, p, ['schema', 'rulesVersion', 'categories', 'tiers', 'regimes', 'floors', 'sets', 'counts', 'limits', 'powCapBitsPerSite', 'prover', 'calc', 'transaction'], ['note', 'setFamilies', 'declaredSets', 'calculators']);
   if (top.schema !== 'stark-benchmark-v1') throw new SchemaError(`${p}.schema`, 'expected "stark-benchmark-v1"');
   const rulesVersion = str(top.rulesVersion, `${p}.rulesVersion`);
 
@@ -297,6 +306,17 @@ export function validateBenchmark(x: unknown): Benchmark {
   const t = obj(top.transaction, `${p}.transaction`, ['version', 'locktime', 'sequenceNumber'], ['note']);
   const pr = obj(top.prover, `${p}.prover`, ['crate', 'version', 'plonky3', 'srcSha256', 'repo', 'path', 'commit', 'referenceBinarySha256'], ['note']);
   const ca = obj(top.calc, `${p}.calc`, ['script', 'version'], ['note']);
+  const calc = { script: relPath(ca.script, `${p}.calc.script`), version: str(ca.version, `${p}.calc.version`) };
+  const calculators: Record<string, CalculatorModule> = {
+    'fri-deep': { script: calc.script, version: calc.version, reviewed: true },
+  };
+  if (top.calculators !== undefined) {
+    for (const [k, v] of record(top.calculators, `${p}.calculators`)) {
+      const q = `${p}.calculators.${k}`;
+      const o = obj(v, q, ['script', 'version', 'reviewed'], ['note']);
+      calculators[k] = { script: relPath(o.script, `${q}.script`), version: str(o.version, `${q}.version`), reviewed: bool(o.reviewed, `${q}.reviewed`) };
+    }
+  }
   return {
     schema: 'stark-benchmark-v1', rulesVersion, categories, tiers, regimes, floors, sets, declaredSets,
     counts: { public: int(c.public, `${p}.counts.public`, 1), fresh: int(c.fresh, `${p}.counts.fresh`), promotion: int(c.promotion, `${p}.counts.promotion`) },
@@ -313,7 +333,8 @@ export function validateBenchmark(x: unknown): Benchmark {
       srcSha256: hexStr(pr.srcSha256, `${p}.prover.srcSha256`, 32), repo: str(pr.repo, `${p}.prover.repo`), path: str(pr.path, `${p}.prover.path`),
       commit: str(pr.commit, `${p}.prover.commit`), referenceBinarySha256: hexStr(pr.referenceBinarySha256, `${p}.prover.referenceBinarySha256`, 32),
     },
-    calc: { script: relPath(ca.script, `${p}.calc.script`), version: str(ca.version, `${p}.calc.version`) },
+    calc,
+    calculators,
     transaction: { version: int(t.version, `${p}.transaction.version`, 1, 2), locktime: int(t.locktime, `${p}.transaction.locktime`, 0, 0xffffffff), sequenceNumber: int(t.sequenceNumber, `${p}.transaction.sequenceNumber`, 0, 0xffffffff) },
   };
 }
@@ -501,6 +522,23 @@ export interface StarkPlan {
 }
 
 export const ZK_CLAIMS = ['yes', 'no', 'not at this pin'] as const;
+/** Validated open-system declaration in claims.json (`openSystem` or `system`, RULES §3 & §7). */
+export interface OpenSystemDecl {
+  /** calculator module name (e.g. "whir-crs", "fri-deep", or another module name) */
+  calculator: string;
+  /** optional proof format identifier (defaults to entry id / prover response format) */
+  proofFormat?: string;
+  /** base field name (e.g. "goldilocks", "koalabear", "babybear", "m31") */
+  field?: string;
+  /** digest bytes (default 32) */
+  digestBytes?: number;
+  /** calculator-specific parameter object */
+  params: Record<string, Json>;
+  /** theorem citation per round */
+  theorems: Record<string, string>;
+  /** Fiat-Shamir transcript order */
+  transcriptOrder: string[];
+}
 export interface StarkClaims {
   schema: 'stark-claims-v1';
   zeroKnowledge: (typeof ZK_CLAIMS)[number];
@@ -509,7 +547,9 @@ export interface StarkClaims {
   deploymentPremises: string[];
   /** a reviewed entry this one is a change of, and the files that differ (RULES §8) */
   baseline?: { id: string; changedFiles: string[] };
-  /** open-system declarations; kept as given, read by the calculator task */
+  /** open-system declarations (`claims.json` `openSystem` or legacy `system`) */
+  openSystem?: OpenSystemDecl;
+  /** raw `system` key kept for backwards compatibility when present */
   system?: Json;
 }
 
