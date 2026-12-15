@@ -45,14 +45,29 @@ and cross-examine each other's findings.
 | **R5: Parameter/PoW Non-Amortization & Calculator Cross-Check** | *Fixed-proof:* `vk.json`, `plan.json` (`set`), `stark/calc/stark_bits.py`; *Open-system:* `claims.json` (`openSystem`), `stark/calc/whir_bits.py`; plus `score.json` (`calc`), `ARGUMENT.md` | Entry `entrySha256` + `calc` version | §2.3, §7, §8 item 2 | (a) Verify `stark_bits.py --vk vk.json` (or `whir_bits.py` for open-system WHIR) reproduces `score.json` round terms and ≥ 128 bits (`h ≥ 32`, PoW ≤ 28/site), and confirm every declared parameter matches the deployed CashVM bytecode; (b) independently cross-check round terms against `ethereum/soundcalc` or an independent script; (c) audit the written PoW non-amortization argument (nonce hashes full prior transcript state, checked on-chain at the right round, cannot amortize across sites or proofs). | `stark/reviews/<board>/<id>/R5-<handle>.md` |
 | **R6: Independent BCHN Replay & 100-Statement Promotion** | Maintainer + independent node operator (stock BCHN 29.1.0), `node-check.json`, promotion salt | Entry `entrySha256` + post-submission BCH block hash | §2.1, §8 item 7 | (a) Maintainer selects a BCH mainnet block hash mined *after* the entry commit as `--salt` and runs the 100-statement promotion set (including WASI prover determinism verification for open-system entries); (b) independent reviewer replays `pnpm stark:score` and `pnpm stark:node-check` on unmodified BCHN (`testmempoolaccept` + block connect), confirming byte- and verdict-exact agreement with libauth. | `stark/reviews/<board>/<id>/R6-<handle>.md` |
 
-### Internal pre-audit reference reports (not independent)
+### Active review candidates & internal pre-audit dossiers (not independent)
+
+> **1-Command Lean 4 Machine-Checked Baseline (`whir-m1-d13-v2`):** Before starting an independent review, run **`./formal/gate/verify-lean-gate.sh`** from the `zk-verifier-bench/` root. It runs a zero-tolerance banned-token scan (`0 sorry`, `0 native_decide`, `0 custom axioms`), builds `formal/{soundness,cashvm,gate}`, audits **`#print axioms` across 265 theorems** (`61` soundness + `199` CashVM + `5` immutable locked-spec comparator; `96/116` `OP_DEFINE` functions + `4` extracted loop/round sub-kernels + `100%` of `R.hex` & install/dispatch directly certified on shipped bytes), and verifies **`235/235` bit-exact parity** between Lean 4 `cashvm-eval` and patched `@bitauth/libauth`. Independent `R1`–`R6` review is still required for promotion (`RULES.md` §8).
+
+#### Active top candidates awaiting independent `R1`–`R6` review
+
+| Candidate | Board | Score | Shape | Stock BCHN v29.1.0 | `entrySha256` (prefix) | Pre-Audit Dossier |
+|---|---|--:|---|---|---|--|
+| **`whir-m1-d13-v2`** | `private-spend.open-system.bch-2026.128` | **`35,925 B`** | 1 tx, 4 inputs, ZK (`B1`–`B3`), 1-rd WHIR (`Q0=17`) | `40/40` ok, `80/80` tampers refused, **`9.12 ms`** median | `48f408be...` | [`WHIR-D13-V2-DOSSIER.md`](reviews/pre-audit/WHIR-D13-V2-DOSSIER.md) |
+| **`minivm-v2`** | `general-program.open-system.bch-2026.128` | **`35,595 B`** | 1 tx, 4 inputs, **universal 4-program zkVM** (`G1`), ZK (`B1`–`B3`) | `40/40` ok, `85/85` tampers refused, **`9.61 ms`** median | `9e08a55c...` | [`MINIVM-V2-DOSSIER.md`](reviews/pre-audit/MINIVM-V2-DOSSIER.md) |
+| **`d28-p2-1tx-cap5`** | `private-spend.fixed-proof.bch-2026.128` | **`75,297 B`** | 1 tx, 8 inputs, Plonky3 FRI (`cap=5`, `q=17`) | `40/40` ok, `98/98` tampers refused | `5c5a2aef...` | [`d28-p2-1tx-cap5-addendum.md`](reviews/pre-audit/d28-p2-1tx-cap5-addendum.md), [`R4-d28-p2-bounds.md`](reviews/pre-audit/R4-d28-p2-bounds.md) |
+
+*Superseded / reference entries on disk (not primary review targets): `whir-m1-d13` (`38,586 B`, 5 inputs) and `whir-m1-v2` (`52,311 B`, 6 inputs) are superseded by `whir-m1-d13-v2`; `minivm-v1` (`38,631 B`, 5 inputs) is superseded by `minivm-v2`; `b28-p1-1tx-cap5` and `layout-a-1tx-cap5` are superseded by `d28-p2-1tx-cap5`.*
+
+#### Internal pre-audit reference reports (not independent)
 
 The following internal pre-audit reports live under `stark/reviews/pre-audit/` as starting points for independent reviewers (they do **not** satisfy `RULES.md` §8 independence):
 
-- Fixed-proof `R1`: [`R1-batching-preaudit.md`](reviews/pre-audit/R1-batching-preaudit.md)
-- Fixed-proof `d28-p2-1tx-cap5`: [`d28-p2-1tx-cap5-addendum.md`](reviews/pre-audit/d28-p2-1tx-cap5-addendum.md), [`R4-d28-p2-bounds.md`](reviews/pre-audit/R4-d28-p2-bounds.md)
-- Fixed-proof `b28-p1-1tx-cap5`: [`R4-b28-p1-bounds.md`](reviews/pre-audit/R4-b28-p1-bounds.md)
-- Open-system `whir-m1-v2`: [`WHIR-M1-SOUNDNESS-AUDIT.md`](reviews/pre-audit/WHIR-M1-SOUNDNESS-AUDIT.md) (prototype soundness & ZK audit whose `B1`–`B3`, `M1`–`M4`, `m3` findings motivated `whir-m1-v2`), [`R4-whir-m1-v2-bounds.md`](reviews/pre-audit/R4-whir-m1-v2-bounds.md)
+- **Active open-system `whir-m1-d13-v2`:** [`WHIR-D13-V2-DOSSIER.md`](reviews/pre-audit/WHIR-D13-V2-DOSSIER.md) (complete `R1`–`R6` dossier, Lean 4 coverage vs. 20 remaining orchestrators, worst-case odd-sibling Merkle & CTX bounds)
+- **Active universal zkVM `minivm-v2`:** [`MINIVM-V2-DOSSIER.md`](reviews/pre-audit/MINIVM-V2-DOSSIER.md) (complete `R1`–`R6` dossier, `G1` zero-hardcoded-program check across all 4 programs, worst-case Merkle & CTX bounds)
+- **Active fixed-proof `d28-p2-1tx-cap5`:** [`d28-p2-1tx-cap5-addendum.md`](reviews/pre-audit/d28-p2-1tx-cap5-addendum.md), [`R4-d28-p2-bounds.md`](reviews/pre-audit/R4-d28-p2-bounds.md)
+- **Shared fixed-proof `R1`:** [`R1-batching-preaudit.md`](reviews/pre-audit/R1-batching-preaudit.md)
+- **Superseded / reference pre-audits:** [`WHIR-M1-SOUNDNESS-AUDIT.md`](reviews/pre-audit/WHIR-M1-SOUNDNESS-AUDIT.md) (prototype WHIR soundness & ZK audit whose `B1`–`B3`, `M1`–`M4`, `m3` findings motivated `whir-m1-v2` and the `d13` family), [`R4-whir-m1-v2-bounds.md`](reviews/pre-audit/R4-whir-m1-v2-bounds.md), [`R4-b28-p1-bounds.md`](reviews/pre-audit/R4-b28-p1-bounds.md)
 
 ---
 
@@ -112,4 +127,4 @@ when:
    entry's exact current `entrySha256`, and
 2. `R1` status is reflected transparently:
    - *Fixed-proof FRI rows:* if `R1` (`BATCHING-PROOF.md`) holds an independent `PASS`, `"powers batching, internally reviewed only"` is upgraded in the board's `restsOn` column. Until then, a `reviewed` fixed-proof entry keeps the mandatory `RULES.md` §7 caveat prominently displayed so Script/encoder/bound reviews are not blocked while `R1` remains open.
-   - *Open-system WHIR rows:* `whir-m1-v2` rests on published theorems (`[BCIKS20]` Thm 7.4 + `[ACFY25]`) rather than `BATCHING-PROOF.md`, but requires an independent `PASS` on `stark/calc/whir_bits.py` (`R1`) before its calculator leaves `experimental, unreviewed` status and before an open-system WHIR entry can be promoted to `reviewed` and ranked (`RULES.md` §7–§8).
+   - *Open-system WHIR rows:* `whir-m1-d13-v2` and `minivm-v2` (and earlier `whir-m1-d13` / `whir-m1-v2`) rest on published theorems (`[BCIKS20]` Thm 7.4 + `[ACFY25]`) rather than `BATCHING-PROOF.md`, but require an independent `PASS` on `stark/calc/whir_bits.py` (`R1`) before their calculator leaves `experimental, unreviewed` status and before an open-system WHIR entry can be promoted to `reviewed` and ranked (`RULES.md` §7–§8).

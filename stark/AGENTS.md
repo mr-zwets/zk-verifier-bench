@@ -201,3 +201,16 @@ requests per account per board. A new row is `unreviewed`. Only the maintainer c
 
 The query inputs use 91 % of their op-cost budget, so a query input cannot simply hold more queries.
 The proof itself is 73,520 to 77,104 B and its format is fixed on this board.
+
+## Ruled-out dead ends (graveyard)
+
+Before spending cycles re-testing ideas that already hit hard BCH-2026 VM or soundness walls (modeled on `shrincs.review`'s `GRV-` log), check these measured results in `bch-zk-verifiers/stark/`:
+
+- **`GRV-01` — 3-level fused WHIR butterfly (`OCTET_STEP`):** Works cryptographically, but 7-constant `OP_PICK` depth + `3 × MULE_PK` precompute adds `+18k` op-cost/leaf over 2-level negated-butterfly `QUAD_STEP` (`whir-m1-d13`).
+- **`GRV-02` — Lattice PCS (`LaBRADOR` / `Greyhound` / `Symphony`) on CashVM:** Even with 11.9× faster Kronecker `OP_MUL`, hits a $d$-invariant `>= 121M` op-cost floor and `230–335 KB` on BCH-2026 (`research-clean-sheet`).
+- **`GRV-03` — Binius binary-tower PCS on CashVM:** `224–246 KB` on BCH-2026 (`research-clean-sheet`), though spaced 1-bit/byte `OP_MUL`+`OP_AND`+`OP_XOR` cuts `GF(2^{128})` mul to `26.1K` op-cost (useful for FAEST/NAEST signatures, not compact STARKs).
+- **`GRV-04` — Ligerito & STIR vs. 1-round `Goldilocks³` WHIR:** Measured `56.9–186.7 KB` (Ligerito) and `81.6–177.4 KB` (STIR) vs. `35.6–35.9 KB` for `Goldilocks³` 1-round WHIR (`research-clean-sheet`).
+- **`GRV-05` — 2-phase LogUp (`Tree 0a + Tree 0b`) for hash-only BLAKE3/SHA-256 AIRs:** Costs `+4.2–7.7 KB` over 1-phase GKR-LogUp (`[PH23]`, `whir-m2-blake3` `92.8 KB` tx).
+- **`GRV-06` — FIPS 180-4 2-block padded SHA-256 inside `M2` (`44` compressions):** Hits `105.8 KB` at `2.3 GB` prover RAM (exceeds 100 KB standard tx cap) vs. unmodified 64-byte single-chunk BLAKE3 (`22` compressions, `92.8 KB` tx on stock BCHN v29.1.0).
+- **`GRV-07` — Conjectured capacity-bound query counts (`Q`):** Do **not** submit capacity-conjectured parameters; `better.codes` (`koalaIRS12`: `69.78` provable vs `116.13` attack bits) and `starks.provably.fast` explicit bad-challenge families (`~2.92n` at `n=1024`) confirm capacity bounds are unproved. All ranked 128-bit entries use provable Johnson-regime bounds (`whir_bits.py` / `stark_bits.py`).
+
