@@ -1,0 +1,38 @@
+{
+ "schema": "stark-tree-v1",
+ "statement": "private-spend-blake3/M2",
+ "tree": 0,
+ "domain": "verifier.cash/stark/private-spend-blake3/tree/v1",
+ "seedHex": "dfd1f69b5b9eb84facca6ea19c263dcc1a3f140fb614abbfd3d0627e8ead2749",
+ "depth": 20,
+ "noteCount": 1024,
+ "emptyLeaf": [
+  "0",
+  "0",
+  "0",
+  "0"
+ ],
+ "root": [
+  "9147892909272729141",
+  "10687394482914665122",
+  "12084677751873869347",
+  "12333670145241793229"
+ ],
+ "rootHex": "3506842422d8f37ea2229970a8405194231682516366b5a7cd42fa87a6ff29ab",
+ "rootWords": [
+  612632117,
+  2129909794,
+  1889084066,
+  2488352936,
+  1367479843,
+  2813683299,
+  2281325261,
+  2871656358
+ ],
+ "selfCheck": {
+  "everyNoteGivesRoot": true,
+  "leafIndicesDistinct": true,
+  "notes": 1024,
+  "nullifiersDistinct": true
+ }
+}

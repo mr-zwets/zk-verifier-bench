@@ -60,6 +60,7 @@ import { ensureDeclaredSet } from './declared.js';
 import { entryFilesSha256, loadEntry, type LoadedEntry } from './entry.js';
 import { freshPlan } from './fresh.js';
 import { deriveG1Statement, g1PublicSeed } from './g1.js';
+import { deriveM2Statement, m2OtherTreeStatement, m2PublicSeed } from './m2.js';
 import { chainCases } from './gates.js';
 import { openProverOptions, proveOpenDefects, proveOpenStatements, proveRequestOf, type OpenProveItem } from './open-prover.js';
 import { cacheDir, openProver, proveStatement, type Prover } from './prover.js';
@@ -350,7 +351,8 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
     const planned: Planned[] = [];
     const notReplayed: NodeCheckJson['notReplayed'] = [];
     const isG1 = plan.board.category === 'general-program';
-    const pubSeed = isG1 ? g1PublicSeed() : publicSeed(), pubSeedHex = pubSeed.toString('hex');
+    const isM2 = plan.board.category === 'private-spend-blake3';
+    const pubSeed = isG1 ? g1PublicSeed() : isM2 ? m2PublicSeed() : publicSeed(), pubSeedHex = pubSeed.toString('hex');
     let twinsProved = 0;
     let foreignOtherTree: StarkVector | null = null;
     let foreignOtherSet: StarkVector | null = null;
@@ -383,7 +385,7 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
         const derived = m[1] === 'fresh' ? fresh : m[1] === 'promotion' ? promo : null;
         const seedHex = derived ? derived.seedHex : pubSeedHex;
         const spec = m[1] === 'public'
-          ? (k < benchmark.counts.public ? (isG1 ? deriveG1Statement(pubSeed, k) : deriveStatement(pubSeed, k)) : undefined)
+          ? (k < benchmark.counts.public ? (isG1 ? deriveG1Statement(pubSeed, k) : isM2 ? deriveM2Statement(pubSeed, k) : deriveStatement(pubSeed, k)) : undefined)
           : (isG1 ? derived?.g1Specs?.[k] : derived?.specs[k]);
         if (!spec) throw infrastructure('benchmark', `score.json names run ${sr.vector}, which the entry's statements do not have`);
         const twin = tokenTwin(spec);
@@ -393,7 +395,7 @@ export async function nodeCheck(opts: NodeCheckOptions): Promise<NodeCheckOutcom
           sr,
         });
       }
-      const extraItems: OpenProveItem[] = isG1 ? [] : [{ name: 'other-tree/00', spec: otherTreeStatement(), seedHex: pubSeedHex, root: otherTreeFile!.root }];
+      const extraItems: OpenProveItem[] = isG1 ? [] : [{ name: 'other-tree/00', spec: isM2 ? m2OtherTreeStatement() : otherTreeStatement(), seedHex: pubSeedHex, root: otherTreeFile!.root }];
       const allVecs = await proveOpenStatements(
         entry.dir,
         proverKind,

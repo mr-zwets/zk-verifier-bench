@@ -9,6 +9,7 @@ import { setPriority } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { executeG1, GENERAL_PROGRAM, g1PublicValues, type G1StatementSpec } from './g1.js';
+import { m2PublicValues, PRIVATE_SPEND_BLAKE3 } from './m2.js';
 import type { ReferenceVerdict } from './reference.js';
 import { bwrapArgs, canDisableUserns, defaultSandboxMode, limitPrefix, type Isolation, type SandboxMode } from './sandbox.js';
 import type { StatementSpec } from './statements.js';
@@ -372,6 +373,24 @@ export function validateOpenProveResponse(
       for (let k = 0; k < 4; k++) {
         if (BigInt(publicValues[8 + k]!) !== lanes[k]) {
           throw new SchemaError(`${path}.publicValues[${8 + k}]`, `CTX[${k}] does not match statement outputs`);
+        }
+      }
+      gen = { tree: expect.spec.tree, note: expect.spec.note, zkSeed: expect.spec.zkSeed, profile: expect.spec.profile, seedHex: expect.seedHex };
+    } else if (expect.statement === PRIVATE_SPEND_BLAKE3) {
+      if (isG1Spec(expect.spec)) throw new SchemaError(path, 'M2 validation requires an M2 StatementSpec');
+      if (publicValues.length !== 12) throw new SchemaError(`${path}.publicValues`, `M2 requires 12 public values, got ${publicValues.length}`);
+      const want = m2PublicValues(expect.spec);
+      if (expect.root) {
+        for (let i = 0; i < 4; i++) {
+          if (want[i] !== expect.root[i]) {
+            throw new SchemaError(path, `M2 tree ${expect.spec.tree} root[${i}] disagrees with statement package tree.json`);
+          }
+        }
+      }
+      for (let i = 0; i < 12; i++) {
+        if (publicValues[i] !== want[i]) {
+          const field = i < 4 ? `ROOT[${i}]` : i < 8 ? `NF[${i - 4}]` : `CTX[${i - 8}]`;
+          throw new SchemaError(`${path}.publicValues[${i}]`, `${field} is ${publicValues[i]}, expected ${want[i]}`);
         }
       }
       gen = { tree: expect.spec.tree, note: expect.spec.note, zkSeed: expect.spec.zkSeed, profile: expect.spec.profile, seedHex: expect.seedHex };

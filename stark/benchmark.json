@@ -5,7 +5,8 @@
 
   "categories": {
     "private-spend": { "statement": "private-spend/M1", "open": true, "zeroKnowledgeRequired": true, "publicValues": 12, "package": "statements/private-spend" },
-    "general-program": { "statement": "general-program/G1", "open": true, "zeroKnowledgeRequired": false, "publicValues": 16, "package": "statements/general-program" }
+    "general-program": { "statement": "general-program/G1", "open": true, "zeroKnowledgeRequired": false, "publicValues": 16, "package": "statements/general-program" },
+    "private-spend-blake3": { "statement": "private-spend-blake3/M2", "open": true, "zeroKnowledgeRequired": true, "publicValues": 12, "package": "statements/private-spend-blake3" }
   },
 
   "tiers": {

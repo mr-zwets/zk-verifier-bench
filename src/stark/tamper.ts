@@ -62,6 +62,8 @@ export const FIELD_MODULI: Record<string, { laneBytes: number; modulus: bigint }
 export const STATEMENTS: Record<string, {
   /** M1: nullifier lanes [from, to), canonical < p */
   nf?: [from: number, to: number];
+  /** M2: raw 256-bit BLAKE3 nullifier lanes [from, to) (each < 2^64) */
+  nfHash?: [from: number, to: number];
   /** G1: raw u64 hash lanes [from, to) (each < 2^64) */
   progHash?: [from: number, to: number];
   /** G1: initial state lanes [from, to), canonical < G1_P */
@@ -70,6 +72,7 @@ export const STATEMENTS: Record<string, {
   stateOut?: [from: number, to: number];
 }> = {
   'private-spend/M1': { nf: [4, 8] },
+  'private-spend-blake3/M2': { nfHash: [4, 8] },
   'general-program/G1': { progHash: [0, 4], stateIn: [4, 8], stateOut: [8, 12] },
 };
 
@@ -268,7 +271,7 @@ export function statementCases(
   const layout = STATEMENTS[statement];
   const f = FORMATS[format]
     ?? (opts?.field && Object.hasOwn(FIELD_MODULI, opts.field) ? { ...FIELD_MODULI[opts.field]!, digestBytes: opts.digestBytes ?? 32 }
-      : (statement === 'private-spend/M1' || statement === 'general-program/G1') ? FORMATS['p3b-v1'] : undefined);
+      : (statement === 'private-spend/M1' || statement === 'private-spend-blake3/M2' || statement === 'general-program/G1') ? FORMATS['p3b-v1'] : undefined);
   if (layout && f) {
     runs.forEach((r, i) => {
       if (layout.nf) {
@@ -286,6 +289,13 @@ export function statementCases(
             publicValues[k] = top.toString();
             cases.push({ kind: 'request', id: `r${i}/statement/nf#${k - layout.nf[0]}/out-of-range`, family: 'statement:nf-out-of-range', proof: { run: i }, statement: { run: i }, publicValues, differFrom: [i], mayRefuse: true, reference: true });
           }
+        }
+      }
+      if (layout.nfHash) {
+        for (let k = layout.nfHash[0]; k < layout.nfHash[1]; k++) {
+          const publicValues = r.request.publicValues.slice();
+          publicValues[k] = (BigInt(publicValues[k]!) ^ 1n).toString();
+          cases.push({ kind: 'request', id: `r${i}/statement/nf#${k - layout.nfHash[0]}`, family: 'statement:nf-changed', proof: { run: i }, statement: { run: i }, publicValues, differFrom: [i], mayRefuse: false, reference: true });
         }
       }
       if (layout.progHash) {

@@ -34,7 +34,9 @@ const candidateRecorded = readDeclaredSetRecords()[CANDIDATE_SET]?.proverSrcSha2
 const needsCache = !candidateScored ? 'the candidate entry has no score.json' : candidateCached || candidateRecorded ? false : `the declared set ${CANDIDATE_SET} is not in the cache (pnpm stark:vectors --declared)`;
 
 const rowById = (id: string, c = collect(b)): StarkRow => {
-  const row = c.boards[0]!.entries.find((e) => e.id === id);
+  const board = c.boards.find((x) => x.id === BOARD);
+  assert.ok(board, `no board ${BOARD}`);
+  const row = board.entries.find((e) => e.id === id);
   assert.ok(row, `no row ${id}`);
   return row;
 };
@@ -296,9 +298,9 @@ test('a reviewed status pins the entry\'s files: a change returns the row to unr
   // through collect: a reviewed pin that no longer matches gives no record
   const table = { [`${BOARD}/${ID}`]: { ...reviewed, entrySha256: other } };
   const pinned = collect(b, { statuses: table });
-  assert.equal(pinned.boards[0]!.record, null);
+  assert.equal(pinned.boards.find((x) => x.id === BOARD)!.record, null);
   assert.equal(rowById(ID, pinned).status.status, 'unreviewed');
-  assert.deepEqual(collect(b, { statuses: { [`${BOARD}/${ID}`]: reviewed } }).boards[0]!.record, { id: ID, score: 100_340 });
+  assert.deepEqual(collect(b, { statuses: { [`${BOARD}/${ID}`]: reviewed } }).boards.find((x) => x.id === BOARD)!.record, { id: ID, score: 100_340 });
   assert.throws(() => starkReviewStatusOf(BOARD, ID, { [`${BOARD}/${ID}`]: { status: 'reviewed', entrySha256: 'xyz' } }), /64 lowercase hex/);
 });
 

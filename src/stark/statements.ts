@@ -179,7 +179,7 @@ export function validateProvedDefects(x: unknown, expect: { benchmark: Benchmark
 export interface TreeFile { tree: number; seedHex: string; noteCount: number; depth: number; root: string[] }
 /** A `stark-tree-v1` file as the prover's `tree` command writes it. */
 export function parseTree(text: string): TreeFile {
-  const t = obj(JSON.parse(text), 'tree', ['schema', 'statement', 'tree', 'domain', 'seedHex', 'depth', 'noteCount', 'emptyLeaf', 'root', 'selfCheck'], ['notes']);
+  const t = obj(JSON.parse(text), 'tree', ['schema', 'statement', 'tree', 'domain', 'seedHex', 'depth', 'noteCount', 'emptyLeaf', 'root', 'selfCheck'], ['notes', 'rootHex', 'rootWords']);
   if (t.schema !== 'stark-tree-v1') throw new SchemaError('tree.schema', 'expected "stark-tree-v1"');
   const root = arr(t.root, 'tree.root').map((r, i) => str(r, `tree.root[${i}]`));
   if (root.length !== 4) throw new SchemaError('tree.root', 'expected 4 lanes');

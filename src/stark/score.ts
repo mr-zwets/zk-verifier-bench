@@ -38,6 +38,7 @@ import { ensureDeclaredSet } from './declared.js';
 import { entryFilesSha256, loadEntry, type LoadedEntry } from './entry.js';
 import { freshDefects, freshPlan, freshStatements } from './fresh.js';
 import { deriveG1Statements, g1PublicSeed } from './g1.js';
+import { deriveM2Statements, m2OtherTreeStatement, m2PublicSeed } from './m2.js';
 import type { ChainReport, GateReport } from './gates.js';
 import { checkOpenProverDeterminism, openProverOptions, proveOpenDefects, proveOpenStatements, proveRequestOf, type OpenProverOptions } from './open-prover.js';
 import { evaluateEntry, type PipelineResult } from './pipeline.js';
@@ -293,6 +294,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         if (off > 0) throw infrastructure('benchmark', `statement package ${pkgDir}: ${off} file(s) differ from MANIFEST.sha256`);
         versions.vectorManifest = pkgCheck.manifestSha256;
         const isG1 = plan.board.category === 'general-program';
+        const isM2 = plan.board.category === 'private-spend-blake3';
         const tree = isG1 ? null : parseTree(readFileSync(join(pkgDir, PKG.tree), 'utf8'));
         const otherTreeFile = isG1 ? null : parseTree(readFileSync(join(pkgDir, PKG.otherTree), 'utf8'));
         openField = open.field;
@@ -309,10 +311,10 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         const proverMeta = { tier: 'open-system', kind: proverKind, sha256: proverHash };
         const openCacheDir = opts.testOpenCounts ? undefined : join(opts.cache ? resolve(opts.cache) : cacheDir(), 'open-system', proverHash.slice(0, 16));
 
-        const pubSeed = isG1 ? g1PublicSeed() : publicSeed();
+        const pubSeed = isG1 ? g1PublicSeed() : isM2 ? m2PublicSeed() : publicSeed();
         const pubSeedHex = pubSeed.toString('hex');
         const pubCount = opts.testOpenCounts?.public ?? benchmark.counts.public;
-        const pubSpecs = isG1 ? deriveG1Statements(pubSeed, pubCount) : deriveStatements(pubSeed, pubCount);
+        const pubSpecs = isG1 ? deriveG1Statements(pubSeed, pubCount) : isM2 ? deriveM2Statements(pubSeed, pubCount) : deriveStatements(pubSeed, pubCount);
 
         // Double-run determinism check on public/00 (RULES §3)
         const pub0Req = proveRequestOf(category.statement, pubSpecs[0]!, pubSeedHex);
@@ -327,7 +329,7 @@ export async function scoreEntry(opts: ScoreOptions): Promise<ScoreOutcome> {
         }));
         const extraItems = isG1
           ? []
-          : [{ name: 'other-tree/00', spec: otherTreeStatement(), seedHex: pubSeedHex, root: otherTreeFile!.root }];
+          : [{ name: 'other-tree/00', spec: isM2 ? m2OtherTreeStatement() : otherTreeStatement(), seedHex: pubSeedHex, root: otherTreeFile!.root }];
         const pubAndOther = await proveOpenStatements(
           entry!.dir,
           proverKind,

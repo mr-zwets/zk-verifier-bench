@@ -15,6 +15,7 @@ import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LoadedEntry } from './entry.js';
 import { deriveG1Statements, type G1StatementSpec } from './g1.js';
+import { deriveM2Statements } from './m2.js';
 import { cacheDir, proveStatement, type Prover } from './prover.js';
 import type { Reference } from './reference.js';
 import { deriveStatements, freshSeed, packageDir, parseTree, PKG, validateProvedDefects, validateProvedVector, type StatementSpec } from './statements.js';
@@ -40,6 +41,9 @@ export function freshPlan(entry: Pick<LoadedEntry, 'plan' | 'planSha256' | 'code
   const count = opts.count ?? benchmark.counts.fresh;
   if (entry.plan.board.category === 'general-program') {
     return { seedHex: seed.toString('hex'), set: entry.plan.set ?? 'open-system', specs: [], g1Specs: deriveG1Statements(seed, count) };
+  }
+  if (entry.plan.board.category === 'private-spend-blake3') {
+    return { seedHex: seed.toString('hex'), set: entry.plan.set ?? 'open-system', specs: deriveM2Statements(seed, count) };
   }
   return { seedHex: seed.toString('hex'), set: entry.plan.set ?? 'open-system', specs: deriveStatements(seed, count) };
 }
