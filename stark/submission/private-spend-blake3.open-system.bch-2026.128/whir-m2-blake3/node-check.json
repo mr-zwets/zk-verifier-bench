@@ -1,0 +1,1421 @@
+{
+ "schema": "stark-node-check-v1",
+ "id": "whir-m2-blake3",
+ "board": "private-spend-blake3.open-system.bch-2026.128",
+ "set": null,
+ "agreement": "agrees",
+ "column": "agrees: BCHN v29.1.0, 40 of 40 runs accepted by relay policy and by block connect (10 as token twins), 149 tampered transactions refused; op-cost by acceptance only",
+ "node": {
+  "version": "Bitcoin Cash Node Daemon version v29.1.0-b31ed10b4",
+  "chain": "regtest",
+  "settings": [
+   "regtest=1",
+   "rpcbind=127.0.0.1",
+   "rpcallowip=127.0.0.1",
+   "listen=0",
+   "dnsseed=0",
+   "connect=0",
+   "disablewallet=1",
+   "server=1",
+   "upgrade12activationheight=0",
+   "acceptnonstdtxn=0",
+   "maxscriptcachesize=0",
+   "maxsigcachesize=0",
+   "par=1",
+   "debug=bench",
+   "logtimemicros=1",
+   "printtoconsole=0",
+   "persistmempool=0",
+   "rpcservertimeout=3600"
+  ],
+  "minRelayFeeSatsPerKb": 1000,
+  "bareLockingProbe": [
+   {
+    "bytes": 201,
+    "allowed": true,
+    "reason": ""
+   },
+   {
+    "bytes": 202,
+    "allowed": false,
+    "reason": "64: scriptpubkey"
+   }
+  ]
+ },
+ "score": {
+  "entrySha256": "faa30bb4d045aafb76a6c4fe70b78bccdf01c20983da0d61576ac6b9dd3dc023",
+  "score": 89161,
+  "scoreRun": "public/03",
+  "runs": 40,
+  "harnessCommit": "c7b4058d07756420696815e8785e76c7b6d4e258"
+ },
+ "honest": {
+  "replayed": 40,
+  "exact": 30,
+  "tokenTwins": 10,
+  "acceptedByPolicy": 40,
+  "minedByNode": 40,
+  "acceptedByBlock": 40,
+  "bytesEqualScore": 40,
+  "figuresEqualScore": 30,
+  "worstInputOpCostPct": 98.71,
+  "runs": [
+   {
+    "vector": "public/00",
+    "kind": "exact",
+    "txBytes": 88166,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88166,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/000",
+    "kind": "exact",
+    "txBytes": 88166,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.69
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88166,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/01",
+    "kind": "exact",
+    "txBytes": 88200,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88200,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/02",
+    "kind": "exact",
+    "txBytes": 88210,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.69
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88210,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/03",
+    "kind": "token-twin",
+    "txBytes": 88246,
+    "bytesEqualScore": true,
+    "figuresEqualScore": null,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88246,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/04",
+    "kind": "exact",
+    "txBytes": 88166,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.69
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88166,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/05",
+    "kind": "exact",
+    "txBytes": 88200,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88200,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/06",
+    "kind": "exact",
+    "txBytes": 88210,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.64
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88210,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/07",
+    "kind": "token-twin",
+    "txBytes": 88246,
+    "bytesEqualScore": true,
+    "figuresEqualScore": null,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.7
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88246,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/08",
+    "kind": "exact",
+    "txBytes": 88166,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88166,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/09",
+    "kind": "exact",
+    "txBytes": 88200,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88200,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/10",
+    "kind": "exact",
+    "txBytes": 88210,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88210,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/11",
+    "kind": "token-twin",
+    "txBytes": 88246,
+    "bytesEqualScore": true,
+    "figuresEqualScore": null,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.69
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88246,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/12",
+    "kind": "exact",
+    "txBytes": 88166,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.7
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88166,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/13",
+    "kind": "exact",
+    "txBytes": 88200,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88200,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/14",
+    "kind": "exact",
+    "txBytes": 88210,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.69
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88210,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/15",
+    "kind": "token-twin",
+    "txBytes": 88246,
+    "bytesEqualScore": true,
+    "figuresEqualScore": null,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.67
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88246,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/16",
+    "kind": "exact",
+    "txBytes": 88166,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.69
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88166,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/17",
+    "kind": "exact",
+    "txBytes": 88200,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.66
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88200,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/18",
+    "kind": "exact",
+    "txBytes": 88210,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.66
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88210,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/19",
+    "kind": "token-twin",
+    "txBytes": 88246,
+    "bytesEqualScore": true,
+    "figuresEqualScore": null,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.69
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88246,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/20",
+    "kind": "exact",
+    "txBytes": 88166,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.7
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88166,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/21",
+    "kind": "exact",
+    "txBytes": 88200,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.66
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88200,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/22",
+    "kind": "exact",
+    "txBytes": 88210,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.71
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88210,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "public/23",
+    "kind": "token-twin",
+    "txBytes": 88246,
+    "bytesEqualScore": true,
+    "figuresEqualScore": null,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.67
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88246,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/001",
+    "kind": "exact",
+    "txBytes": 88200,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88200,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/002",
+    "kind": "exact",
+    "txBytes": 88210,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88210,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/003",
+    "kind": "token-twin",
+    "txBytes": 88246,
+    "bytesEqualScore": true,
+    "figuresEqualScore": null,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.65
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88246,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/004",
+    "kind": "exact",
+    "txBytes": 88166,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88166,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/005",
+    "kind": "exact",
+    "txBytes": 88200,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88200,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/006",
+    "kind": "exact",
+    "txBytes": 88210,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.71
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88210,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/007",
+    "kind": "token-twin",
+    "txBytes": 88246,
+    "bytesEqualScore": true,
+    "figuresEqualScore": null,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.67
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88246,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/008",
+    "kind": "exact",
+    "txBytes": 88166,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88166,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/009",
+    "kind": "exact",
+    "txBytes": 88200,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.67
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88200,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/010",
+    "kind": "exact",
+    "txBytes": 88210,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.7
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88210,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/011",
+    "kind": "token-twin",
+    "txBytes": 88246,
+    "bytesEqualScore": true,
+    "figuresEqualScore": null,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.69
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88246,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/012",
+    "kind": "exact",
+    "txBytes": 88166,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88166,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/013",
+    "kind": "exact",
+    "txBytes": 88200,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.71
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88200,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/014",
+    "kind": "exact",
+    "txBytes": 88210,
+    "bytesEqualScore": true,
+    "figuresEqualScore": true,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.68
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88210,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   },
+   {
+    "vector": "fresh/015",
+    "kind": "token-twin",
+    "txBytes": 88246,
+    "bytesEqualScore": true,
+    "figuresEqualScore": null,
+    "libauth": {
+     "standard": true,
+     "consensus": true,
+     "worstInputOpCostPct": 98.69
+    },
+    "node": {
+     "fundingAllowed": true,
+     "testmempoolaccept": true,
+     "broadcast": true,
+     "mempoolBytes": 88246,
+     "minedByNode": true,
+     "blockConnect": true,
+     "reasons": []
+    }
+   }
+  ]
+ },
+ "notReplayed": [],
+ "rejections": {
+  "from": [
+   "public/00",
+   "public/03 (token twin)"
+  ],
+  "perFamily": 2,
+  "cases": 149,
+  "policyRefused": 149,
+  "blockRefused": 149,
+  "policyByScript": 148,
+  "blockByScript": 148,
+  "byFamily": {
+   "chain:add-input": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "chain:drop-input": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "chain:foreign-coin": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "chain:mix-unlocking": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "chain:swap-inputs": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "chain:swap-unlockings": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:defect-final-sc": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "proof:defect-ood": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "proof:defect-pow-fold": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "proof:defect-pow-query": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "proof:defect-witness": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "proof:final_poly": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:final_sc": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:gkr_logup": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:non-canonical-lane": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:ood_0": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:ood_1": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:outer_evals": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:outer_h_sh": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:outer_h_zc": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:outer_sh_evals": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:outer_sh_sc": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:outer_zc_sc": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:qpow_0": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:qpow_1": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:qpow_2": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:rt0": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:rt1": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:rt2": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:tree0_leaf[]": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:tree0_salt[]": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:tree0_sibs": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:tree1_leaf[]": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:tree1_salt[]": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:tree1_sibs": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:tree2_leaf[]": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:tree2_salt[]": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:tree2_sibs": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r0_pow_0": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r0_pow_1": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r0_pow_2": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r0_pow_3": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r0_pow_4": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r0_sc_0": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r0_sc_1": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r0_sc_2": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r0_sc_3": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r0_sc_4": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r1_pow_0": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r1_pow_1": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r1_pow_2": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r1_pow_3": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r1_sc_0": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r1_sc_1": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r1_sc_2": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r1_sc_3": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r2_pow_0": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r2_pow_1": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r2_pow_2": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r2_sc_0": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r2_sc_1": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "proof:whir_r2_sc_2": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "statement:nf-changed": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "statement:other-tree": {
+    "cases": 1,
+    "policyRefused": 1,
+    "blockRefused": 1,
+    "policyByScript": 1,
+    "blockByScript": 1
+   },
+   "statement:proof-A-statement-B": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "tx:push-bit-flip": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "tx:push-length": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "tx:push-swap": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "tx:stack-depth": {
+    "cases": 2,
+    "policyRefused": 2,
+    "blockRefused": 2,
+    "policyByScript": 2,
+    "blockByScript": 2
+   },
+   "tx:verdict-outputs": {
+    "cases": 17,
+    "policyRefused": 17,
+    "blockRefused": 17,
+    "policyByScript": 17,
+    "blockByScript": 17
+   }
+  },
+  "notSent": {
+   "a token of a category that cannot exist on the node": 5
+  }
+ },
+ "disagreements": [],
+ "versions": {
+  "rules": "draft-v2-2026-12-09",
+  "harnessCommit": "c7b4058d07756420696815e8785e76c7b6d4e258",
+  "libauth": "3.1.0-next.8 + patch bb4b230b6352fc93",
+  "node": "v24.24.0",
+  "rigCategory": "9d91d6506649f86b32ada075b082e3a9b186018e0670017c32736cc7cf963416"
+ }
+}
