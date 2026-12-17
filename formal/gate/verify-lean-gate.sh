@@ -8,10 +8,11 @@ set -euo pipefail
 #   1. Banned-token scan across ALL .lean files in formal/{soundness,cashvm,gate}
 #      (after stripping Lean -- line comments and nested /- ... -/ block comments),
 #      plus disk-vs-Lean SHA-256 parity check on shipped whir-m1-d13-v2, minivm-v2,
-#      and d28-p2-1tx-cap5 bytes.
+#      d28-p2-1tx-cap5, and whir-m2-blake3 bytes.
 #   2. Clean `lake build` in formal/soundness, formal/cashvm, and formal/gate.
 #   3. `#print axioms` audit on soundness/VerifyAxioms.lean, cashvm/VerifyAxioms.lean,
-#      gate/CheckWhirD13V2.lean, gate/CheckMiniVmV2.lean, and gate/CheckPlonky3D28.lean —
+#      gate/CheckWhirD13V2.lean, gate/CheckMiniVmV2.lean, gate/CheckPlonky3D28.lean,
+#      and gate/CheckWhirM2Blake3.lean —
 #      asserting ONLY subsets of
 #      {propext, Classical.choice, Quot.sound} (ZERO sorryAx, ZERO Lean.ofReduceBool,
 #      ZERO Lean.trustCompiler, ZERO custom axioms).
@@ -28,7 +29,7 @@ if [[ -d "/tmp/lean4/bin" ]]; then
 fi
 
 echo "================================================================"
-echo "  Lean 4 Anti-Gaming Gate — verifier.cash (whir-m1-d13-v2 + minivm-v2 + d28-p2-1tx-cap5)"
+echo "  Lean 4 Anti-Gaming Gate — verifier.cash (whir-m1-d13-v2 + minivm-v2 + d28-p2-1tx-cap5 + whir-m2-blake3)"
 echo "================================================================"
 echo "Lean: $(lean --version)"
 echo "Lake: $(lake --version)"
@@ -165,6 +166,24 @@ if (p3RBuf.length !== 50 || p3B1Buf.length !== 8122 || p3RSha !== expectedP3RSha
   process.exit(1);
 }
 console.log(`  PASS: shipped d28-p2-1tx-cap5 disk bytes match locked SHA-256 (R=${p3RSha}, blob1=${p3B1Sha}, pref=${p3PrefSha}).`);
+
+// Verify disk shipped whir-m2-blake3 R.hex, blob1.hex, and blob2.hex match locked SHA-256 & sizes
+const m2Dir = path.join(benchDir, "stark/submission/private-spend-blake3.open-system.bch-2026.128/whir-m2-blake3/code");
+const m2RBuf = Buffer.from(fs.readFileSync(path.join(m2Dir, "R.hex"), "utf8").trim(), "hex");
+const m2B1Buf = Buffer.from(fs.readFileSync(path.join(m2Dir, "blob1.hex"), "utf8").trim(), "hex");
+const m2B2Buf = Buffer.from(fs.readFileSync(path.join(m2Dir, "blob2.hex"), "utf8").trim(), "hex");
+const m2RSha = crypto.createHash("sha256").update(m2RBuf).digest("hex");
+const m2B1Sha = crypto.createHash("sha256").update(m2B1Buf).digest("hex");
+const m2B2Sha = crypto.createHash("sha256").update(m2B2Buf).digest("hex");
+const expectedM2RSha = "0d5a9f8de9d7a76ca4b5cf59fd7c3794939ef21f1040e3c280db67aa39a18247";
+const expectedM2B1Sha = "6d62a4a5e0174d97a8b07fcf1c973e957f003f0996c62e3712d9f17c8caa200a";
+const expectedM2B2Sha = "4e32c8d5c0bfcc5143dd1de9e7b25077a281a663a635b2201033d226d4390003";
+if (m2RBuf.length !== 70 || m2B1Buf.length !== 9399 || m2B2Buf.length !== 5329 ||
+    m2RSha !== expectedM2RSha || m2B1Sha !== expectedM2B1Sha || m2B2Sha !== expectedM2B2Sha) {
+  console.error(`FAIL: shipped whir-m2-blake3 disk artifact mismatch (R=${m2RBuf.length}B sha=${m2RSha}, blob1=${m2B1Buf.length}B sha=${m2B1Sha}, blob2=${m2B2Buf.length}B sha=${m2B2Sha})`);
+  process.exit(1);
+}
+console.log(`  PASS: shipped whir-m2-blake3 disk bytes match locked SHA-256 (R=${m2RSha}, blob1=${m2B1Sha}, blob2=${m2B2Sha}).`);
 NODE
 
 # ------------------------------------------------------------------------------
@@ -254,6 +273,7 @@ audit_axioms "${FORMAL_DIR}/cashvm"    "${FORMAL_DIR}/cashvm/VerifyAxioms.lean" 
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirD13V2.lean"    "formal/gate (whir-m1-d13-v2 locked spec)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckMiniVmV2.lean"     "formal/gate (minivm-v2 locked spec)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckPlonky3D28.lean"   "formal/gate (d28-p2-1tx-cap5 locked spec)"
+audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirM2Blake3.lean" "formal/gate (whir-m2-blake3 locked spec)"
 
 # ------------------------------------------------------------------------------
 # Step 4: Differential bit-exact parity vs patched @bitauth/libauth
