@@ -1,6 +1,6 @@
 import CashVM
 
-open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert CashVM.WhirD13V2Bytes CashVM.WhirD13V2Cert CashVM.MiniVmV2Bytes CashVM.MiniVmV2Spec CashVM.MiniVmV2Cert
+open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert CashVM.WhirD13V2Bytes CashVM.WhirD13V2Cert CashVM.MiniVmV2Bytes CashVM.MiniVmV2Spec CashVM.MiniVmV2Cert CashVM.Plonky3D28Bytes CashVM.Plonky3D28Spec CashVM.Plonky3D28Decode CashVM.Plonky3D28Cert
 
 -- ============================================================
 -- CashVM Layer 2 & Frontier 1 (`whir-m1-d13` + `whir-m1-d13-v2`) Axiom Audit
@@ -256,6 +256,128 @@ open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes Cash
 #print axioms cert_mv2_fn80_EVAL_AIR
 #print axioms cert_mv2_fn81_EVAL_W0
 #print axioms cert_mv2_fn82_EVAL_FINAL_MLE
+
+-- 0c. Shipped `d28-p2-1tx-cap5` (75,297 B, 1 tx, 8 inputs, 8,172 B bytecode, 102/102 `OP_DEFINE`s):
+--     Exact Bytecode Pinning, SHA-256 Commitments, Decode, 8-Input Dispatch & ALL 102/102 Functions
+#print axioms plonky3D28_R_size
+#print axioms plonky3D28_blob1_size
+#print axioms plonky3D28_sha256_R
+#print axioms plonky3D28_sha256_blob1
+#print axioms plonky3D28_sha256_pref
+#print axioms plonky3D28_decode_R
+#print axioms plonky3D28_decode_blob1
+#print axioms plonky3D28_R_run_to_blob1
+#print axioms plonky3D28_blob1_install_table
+#print axioms plonky3D28_blob1_dispatch
+#print axioms plonky3D28_R_e2e_dispatch
+#print axioms plonky3D28_R_auth_code
+#print axioms plonky3D28_R_e2e_pinning
+#print axioms plonky3D28_shipped_certification_summary
+#print axioms plonky3D28_full_102_certification
+#print axioms cert_p3_fn83_rejects_ge_P
+#print axioms cert_p3_fn58_rejects_invalid
+#print axioms cert_p3_fn0
+#print axioms cert_p3_fn1
+#print axioms cert_p3_fn2
+#print axioms cert_p3_fn3
+#print axioms cert_p3_fn4
+#print axioms cert_p3_fn5
+#print axioms cert_p3_fn6
+#print axioms cert_p3_fn7
+#print axioms cert_p3_fn8
+#print axioms cert_p3_fn9
+#print axioms cert_p3_fn10
+#print axioms cert_p3_fn11
+#print axioms cert_p3_fn12
+#print axioms cert_p3_fn13
+#print axioms cert_p3_fn14
+#print axioms cert_p3_fn15
+#print axioms cert_p3_fn16
+#print axioms cert_p3_fn17
+#print axioms cert_p3_fn18
+#print axioms cert_p3_fn19
+#print axioms cert_p3_fn20
+#print axioms cert_p3_fn21
+#print axioms cert_p3_fn22
+#print axioms cert_p3_fn23
+#print axioms cert_p3_fn24
+#print axioms cert_p3_fn25
+#print axioms cert_p3_fn26
+#print axioms cert_p3_fn27
+#print axioms cert_p3_fn28
+#print axioms cert_p3_fn29
+#print axioms cert_p3_fn30
+#print axioms cert_p3_fn31
+#print axioms cert_p3_fn32
+#print axioms cert_p3_fn33
+#print axioms cert_p3_fn34
+#print axioms cert_p3_fn35
+#print axioms cert_p3_fn36
+#print axioms cert_p3_fn37
+#print axioms cert_p3_fn38
+#print axioms cert_p3_fn39
+#print axioms cert_p3_fn40
+#print axioms cert_p3_fn41
+#print axioms cert_p3_fn42
+#print axioms cert_p3_fn43
+#print axioms cert_p3_fn44
+#print axioms cert_p3_fn45
+#print axioms cert_p3_fn46
+#print axioms cert_p3_fn47
+#print axioms cert_p3_fn48
+#print axioms cert_p3_fn49
+#print axioms cert_p3_fn50
+#print axioms cert_p3_fn51
+#print axioms cert_p3_fn52
+#print axioms cert_p3_fn53
+#print axioms cert_p3_fn54
+#print axioms cert_p3_fn55
+#print axioms cert_p3_fn56
+#print axioms cert_p3_fn57
+#print axioms cert_p3_fn58
+#print axioms cert_p3_fn59
+#print axioms cert_p3_fn60
+#print axioms cert_p3_fn61
+#print axioms cert_p3_fn62
+#print axioms cert_p3_fn63
+#print axioms cert_p3_fn64
+#print axioms cert_p3_fn65
+#print axioms cert_p3_fn66
+#print axioms cert_p3_fn67
+#print axioms cert_p3_fn68
+#print axioms cert_p3_fn69
+#print axioms cert_p3_fn70
+#print axioms cert_p3_fn71
+#print axioms cert_p3_fn72
+#print axioms cert_p3_fn73
+#print axioms cert_p3_fn74
+#print axioms cert_p3_fn75
+#print axioms cert_p3_fn76
+#print axioms cert_p3_fn77
+#print axioms cert_p3_fn78
+#print axioms cert_p3_fn79
+#print axioms cert_p3_fn80
+#print axioms cert_p3_fn81
+#print axioms cert_p3_fn82
+#print axioms cert_p3_fn83
+#print axioms cert_p3_fn84
+#print axioms cert_p3_fn85
+#print axioms cert_p3_fn86
+#print axioms cert_p3_fn87
+#print axioms cert_p3_fn88
+#print axioms cert_p3_fn89
+#print axioms cert_p3_fn90
+#print axioms cert_p3_fn91
+#print axioms cert_p3_fn92
+#print axioms cert_p3_fn93
+#print axioms cert_p3_fn94
+#print axioms cert_p3_fn95
+#print axioms cert_p3_fn96
+#print axioms cert_p3_fn97
+#print axioms cert_p3_fn98
+#print axioms cert_p3_fn99
+#print axioms cert_p3_fn100
+#print axioms cert_p3_fn101
 
 -- 1. Frontier 1: Exact Shipped Bytecode Pinning, Decoding & 5-Input Dispatch (`R.hex` + `blob1.hex`)
 #print axioms whirD13_sha256_blob1
