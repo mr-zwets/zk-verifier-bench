@@ -13,7 +13,7 @@
 - **Stock BCHN v29.1.0 (`v29.1.0-b31ed10b4`) verification:** **`9.12 ms` median**; **`40/40`** honest runs (`24` public + `16` fresh; `10` as token twins) accepted by relay policy (`testmempoolaccept`, `acceptnonstdtxn=0`) and block connect; **`80/80`** tampered transactions refused (`disagreements: []`)
 - **Automated harness (`pnpm stark:score`, strict `bwrap+node-permission`):** **`25,758 / 25,758`** tamper cases rejected (`778` chain + `25,060` reject, including **`12 / 12`** consistent-transcript defective proofs); `worstInputOpCostPct = 98.25%` (`98.29%` on `node-check` token-twin run); `maxHashIterations = 515` (`11.13%` of BCH-2026 limit)
 - **Calculated soundness (`whir_bits 0.4.0-draft`, experimental/unreviewed):** **$\lambda_{\text{IOP}} = 129.00$ bits** (standard Johnson, `r0_query` binding, $\mu = [12]$), **$\lambda = 128.00$ bits** (`strictDigest = 127.21` bits), **$\lambda_{\text{IOP}} = 128.26$ bits** even under conservative $63\times$ multifold (`r0_fold_pg` binding, $\mu = [7]$). Published theorems only (`[BCIKS20]` Thm 7.4 + `[ACFY25]` Thm 4.8/5.1/5.6); **zero dependency on `BATCHING-PROOF.md`**.
-- **Lean 4 machine-checked baseline (`./formal/gate/verify-lean-gate.sh`):** **265 `#print axioms`-audited theorems** (`61` soundness + `199` CashVM + `5` immutable locked-spec comparator), **0 `sorry`**, **0 `native_decide`**, **0 custom axioms**, **`235 / 235` bit-exact `libauth` parity**, **`96 / 116` functions + 4 extracted sub-kernels + 100% of `R.hex` & table install/dispatch directly certified on shipped bytes**.
+- **Lean 4 machine-checked baseline (`./formal/gate/verify-lean-gate.sh`):** **293 `#print axioms`-audited theorems** (`61` soundness + `220` CashVM + `12` immutable locked-spec comparator), **0 `sorry`**, **0 `native_decide`**, **0 custom axioms**, **`235 / 235` bit-exact `libauth` parity**, **`116 / 116` functions (`100.0%`) and `9,598 / 9,598 B` (`100.0%` of shipped `R.hex` + `blob1.hex`) directly certified on shipped bytes (`0 B` uncertified)**.
 
 ### Pinned Artifact Hashes (`harnessCommit: b51619d008afca4be0c211e2fca0a51e564cda82`)
 
@@ -43,19 +43,14 @@ bash formal/gate/verify-lean-gate.sh
 The gate enforces four zero-tolerance checks:
 1. **Banned-token & disk-byte integrity check:** Scans every `.lean` file in `formal/{soundness,cashvm,gate}` (after comment stripping) for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, and `@[extern]`, and checks that `whir-m1-d13-v2/code/R.hex` (`70 B`) and `code/blob1.hex` (`9,528 B`, SHA-256 `157cdeae...`) match the locked constants on disk.
 2. **Clean kernel build:** `lake build` across `formal/soundness`, `formal/cashvm`, and `formal/gate`.
-3. **Strict `#print axioms` audit across 265 theorems** (asserting ONLY subsets of `{propext, Classical.choice, Quot.sound}`):
+3. **Strict `#print axioms` audit across 293 theorems** (asserting ONLY subsets of `{propext, Classical.choice, Quot.sound}`):
    - **`formal/soundness` (61 theorems):** Exact rational (`PosRat`, zero `Float`) soundness and `B1`–`B3` ZK proofs in `VerifierSoundness/WhirM1D13.lean` for `PROD_LB12_Q17` (`prod_q17_every_round_ge_128`, `prod_q17_std_union11_clears_128`, `prod_q17_std_union_opt_clears_128` at $\mu = 7$ clearing `128.17` bits across full per-step multiplicities, `prod_q17_cons_every_round_ge_128` at `128.25+` bits under $63\times$ multifold, `whir_m1_d13_v2_claims_exact`, `whir_m1_d13_v2_soundness_and_zk`, `whir_m1_d13_v2_published_rbr_full_multistep`).
-   - **`formal/cashvm` (199 theorems):** Direct bytecode certification on the exact shipped bytes of `whir-m1-d13-v2`:
+   - **`formal/cashvm` (220 theorems):** Direct bytecode certification on **100.0% of the exact shipped bytes** of `whir-m1-d13-v2`:
      - `code/R.hex` (`70 B`, **100%**): `whirD13v2_R_e2e_pinning` (4-input covenant & `SHA256(blob1)` lock), `whirD13v2_R_e2e_dispatch`.
      - `code/blob1.hex` table wrapper + 4-input dispatch tail (`484 B`, **100%**): `whirD13v2_blob1_install_table`, `whirD13v2_blob1_dispatch`.
-     - **`96 / 116` complete `OP_DEFINE` functions (`2,325 B`):** Base/transcript/PoW (`21` fns in `WhirD13V2CertBase.lean`, including bidirectional `iff`s for `UNP_F` `fn 96` and `CHK_POW` `fn 92`), Goldilocks/$\mathbb{F}_{p^3}$ arithmetic (`30` fns in `WhirD13V2CertArith.lean`, including bidirectional `iff` for `UNP_EF` `fn 5`), Kronecker/Poseidon2 `SBOX`/`M4`/`M_E`/Lagrange/cross-input (`24` fns in `WhirD13V2CertKron.lean`), and Poseidon2 `M_I`/`M8`/`POW5`/`SQZ_EF`/Horner/streaming `PK24` kernels (`21` fns in `WhirD13V2CertKernels.lean`).
-     - **4 extracted loop/round sub-kernels (`169 B`, 163 ops, in `WhirD13V2Cert.lean`):**
-       - `v2FnBody_62[0..23)` (`ROLE_T0` dual-shard checked zero-pad `4800 B` / `4352 B` bidirectional `iff`),
-       - `v2FnBody_60[29..82)` (`ROLE_HEAD` `CTX` output serialization loop induction over arbitrary `tx.outputs.size ≥ 1`),
-       - `v2FnBody_99[204..228)` (`MERKLE_PRUNED` heap-climb loop induction),
-       - `v2FnBody_95[49..118)` (`SC_DEG2` round algebra composition).
-     - **Honest total:** **`3,048 / 9,598 B` (`31.8%` of combined bytecode)** directly kernel-certified; **`6,550 B`** remaining uncertified at the bytecode-proof level (all `100%` bit-exact diff-tested).
-   - **`formal/gate` (5 immutable locked-spec comparator theorems):** `CheckWhirD13V2.lean` instantiates `LockedSpec.VerifierCertificate` + `LockedSpec.SoundnessCertificate` without `LockedSpec.lean` importing any `WhirD13V2*` module.
+     - **All `116 / 116` complete `OP_DEFINE` functions (`9,044 / 9,044 B`, 100%):** Base/transcript/PoW (`WhirD13V2CertBase.lean`), Goldilocks/$\mathbb{F}_{p^3}$ arithmetic (`WhirD13V2CertArith.lean`), Kronecker/Poseidon2/Lagrange/cross-input (`WhirD13V2CertKron.lean`), Poseidon2/POW5/SQZ/Horner/PK24 (`WhirD13V2CertKernels.lean`), and all 20 top-level orchestrators (`WhirD13V2Cert{Small,EqMle,FinalEval,Fold,MleSqz,W0,WhirCore,Air,RoleT0,RoleCode,RoleHead}.lean`, including `EVAL_AIR_3PH`, `MERKLE_PRUNED`, `FOLD_T0_BASE_K6`, `ROLE_HEAD`, `ROLE_CODE`, and `ROLE_T0`), bundled by `whirD13v2_full_116_certification`.
+     - **Honest total:** **`9,598 / 9,598 B` (`100.0%` of combined shipped bytecode)** directly kernel-certified (`0 B` uncertified), plus `235/235` bit-exact `libauth` differential testing.
+   - **`formal/gate` (12 immutable locked-spec comparator theorems):** `CheckWhirD13V2.lean` instantiates `LockedSpec.VerifierCertificate` (requiring all 4 transaction input roles `ROLE_HEAD`, `ROLE_CODE`, `ROLE_T0` plus `EVAL_AIR`, `MERKLE_PRUNED`, `FOLD_T0_BASE_K6`) + `LockedSpec.SoundnessCertificate` without `LockedSpec.lean` importing any `WhirD13V2*` module.
 4. **Differential execution (`node formal/cashvm/test/diff-libauth.mjs`):** **`235 / 235` bit-exact matches** between Lean 4 `cashvm-eval` and patched `@bitauth/libauth`, including all 4 production inputs of `whir-m1-d13-v2` (`public/00`) plus 7 adversarial rejection cases (tampered `R`, tampered `blob1`, 3-input count forgery, bad zero-pad malleability on both shards, non-canonical `EF3` limb, wrong output hash).
 
 ---
@@ -65,7 +60,7 @@ The gate enforces four zero-tolerance checks:
 | Task | Already Machine-Checked / Automated | Exact Remaining Independent Human-Audit Surface |
 |---|---|---|
 | **R1: Protocol Soundness & Calculator** | Exact rational arithmetic for `PROD_LB12_Q17` (`WhirM1D13.lean`: per-round $\ge 129.00$, 11-round union $\ge 128.03$, full multi-step $\mu=7$ union $\ge 128.17$, conservative $63\times$ per-round $\ge 128.25$, `B1`–`B3` rank/budget arithmetic). | 1. Independently verify `stark/calc/whir_bits.py` (`0.4.0-draft`) Johnson list-size union bounds, binary-fold induction vs `multifoldConservative`, and `PublishedWhir1RoundHypotheses` in `formal/soundness/VerifierSoundness/WhirM1D13.lean` (lines 250–279) against `[BCIKS20]` Thm 7.4, `[ACFY25]` Thm 4.8/5.1/5.6, Schwartz-Zippel, Lund et al., and `[BGKTTZ]` Cor. 5.<br>2. Formally review the `B1`–`B3` zero-knowledge simulator argument (currently marked `"formal simulator review pending"`). |
-| **R2: Owner Table, Deployed Bytecode & AIR⇒M1** | `R.hex` (`70 B`, 100%), `blob1.hex` table/dispatch (`484 B`, 100%), `96/116` `OP_DEFINE` bodies (`2,325 B`), and `4` extracted loop/round sub-kernels (`169 B`); `235/235` `libauth` parity. | 1. Audit the **20 remaining uncertified/partially-certified orchestrator bodies (`6,550 B` net)** listed in §4 below (especially `fn 113` `EVAL_AIR_3PH`, `fn 104`, `fn 114`, `fn 60`, `fn 62`, `fn 99`, `fn 102`).<br>2. Verify **AIR ⇒ M1 relation equivalence** (`32`-S-box compact 3-phase Poseidon2-Goldilocks constants `RC_INIT`/`RC_INT`/`RC_FINAL`/`MATRIX_DIAG_8`/`M4`/`M_E⁻¹`, `ROOT_T0`, `IV_NF`, 30-level Merkle path + nullifier derivation).<br>3. Verify cross-input offset alignment (`SHARED[0..776]`, `AUX48`, `PHEAD[3224..6296)` `a_final`) and WASI prover determinism (`prover/prover.wasm`). |
+| **R2: Owner Table, Deployed Bytecode & AIR⇒M1** | **100.0% of shipped bytecode (`9,598 / 9,598 B`)**: `R.hex` (`70 B`), `blob1.hex` table/dispatch (`484 B`), and all `116/116` `OP_DEFINE` bodies (`9,044 B`) directly certified in Lean 4; `235/235` `libauth` parity. | 1. Audit the **Lean 4 semantic specifications** (`WhirD13V2Spec.lean` & `LockedSpec.lean`) to confirm the proved specs match the intended WHIR + M1 protocol (no missing checks in the spec itself).<br>2. Verify **AIR ⇒ M1 relation equivalence** (`32`-S-box compact 3-phase Poseidon2-Goldilocks constants `RC_INIT`/`RC_INT`/`RC_FINAL`/`MATRIX_DIAG_8`/`M4`/`M_E⁻¹`, `ROOT_T0`, `IV_NF`, 20-level Merkle path + nullifier derivation).<br>3. Verify cross-input offset alignment (`SHARED[0..776]`, `AUX48`, `PHEAD[3224..6296)` `a_final`) and WASI prover determinism (`prover/prover.wasm`). |
 | **R3: Encoder Non-Verdict & Defect Coverage** | `score.json` runs `12` consistent-transcript defective proofs (`6` kinds × `public/00`, `fresh/000`), all rejected by Input 0 (`HEAD`); `25,758/25,758` tampers rejected. | 1. Line-by-line review of `encode.mjs` (`529` lines) confirming **zero verdict logic** (notice `Transcript.advancePow` never checks PoW thresholds, `shardPrunedMultiproofSafe` never throws, and `evalAirCompactJS`/`evalW0CompactJS` compute deterministic `AUX48` hints verified on-chain by Input 1).<br>2. Audit `prover/prover.wasm` `defects` generator and check whether an independent defect targeting Input 1 (`CODE`) or Inputs 2–3 (`TREE-0p0`/`TREE-0p1` leaf/fold/Merkle) should also be verified against the owner table. |
 | **R4: Worst-Case Size, Op-Cost & Tx Complexity** | Exact 40-run empirical bounds + concrete `libauth`-verified all-odd-sibling Merkle proof ($s_{\max} = 142$ on `IN 2`, $s_{\max} = 128$ on `IN 3`, both `< 98.3%`) + HEAD CTX output curve (§5 below). | 1. Independently verify the `MERKLE_PRUNED` $s_{\max}$ derivation, active `PAD_0`/`PAD_1` constant-size guarantee (`[256, 4800]` B / `[256, 4352]` B), and `SQZ_EF` rejection-sampling retry headroom.<br>2. Extend symbolic interval/max-byte-width abstract interpretation in `tools/stark-opcost-bounds.mjs` from 6-input `whir-m1-v2` to 4-input `whir-m1-d13-v2` (see §5 tool status note) to add analytical BigInt-width slack above concrete worst-case runs. |
 | **R5: Parameter/PoW Non-Amortization & Calculator Cross-Check** | `whir_bits.py --system` reproduces `score.json` (`129.00` std / `128.26` cons); `CHK_POW` (`fn 92`) bidirectional `iff` certified in Lean 4. | 1. Independently cross-check `whir_bits.py` round terms against a standalone script or `ethereum/soundcalc`.<br>2. Verify every parameter in `claims.json` matches `code/blob1.hex` (`M0=13, LB0=12, K0=6, Q0=17, foldPow=27, queryPow=28, domainHeader="whir-m1-d13-v2..."`) and audit the PoW non-amortization argument (tag `0x03`, full prior transcript state, checked at R0 folds `0..5` and pre-query). |
@@ -73,7 +68,7 @@ The gate enforces four zero-tolerance checks:
 
 ---
 
-## 4. `R2` Focus: 4-Input Ownership & Exact 20 Remaining Uncertified Orchestrators (`6,550 B` Net)
+## 4. `R2` Focus: 4-Input Ownership & Top-Level Orchestrators (All 116 / 116 Certified in Lean 4)
 
 ### 4-Input Check Ownership Summary
 
@@ -84,9 +79,9 @@ The gate enforces four zero-tolerance checks:
 | **2** | `TREE-0p0` | `9,561` | `[L0(4752), S0, PAD0]` (depth 3) | Checked zero-pad `PAD0 == 0 (4800 - |S0|) NUM2BIN` (Lean-certified `iff`); Post-Order DFS `MERKLE_PRUNED` ($H=19$) vs `rt0` (climb loop Lean-certified); base-field `k0=6` fold (`< p` checked) vs `FINAL_EVAL(a_final, u)` for queries `0..9` |
 | **3** | `TREE-0p1` | `8,585` | `[L1(4224), S1, PAD1]` (depth 3) | Checked zero-pad `PAD1 == 0 (4352 - |S1|) NUM2BIN` (Lean-certified `iff`); same Merkle + fold + `FINAL_EVAL` checks for queries `9..u0` (8 queries) |
 
-### Exact 20 Remaining Uncertified / Partially-Certified `OP_DEFINE` Bodies in `code/blob1.hex`
+### Top 20 Orchestrator Bodies in `code/blob1.hex` (Now 100.0% Certified in Lean 4)
 
-All `96` other `OP_DEFINE` bodies (`2,325 B`), the `484 B` table/dispatch wrapper, and `70 B` `R.hex` are directly certified in Lean 4 (`formal/cashvm/README.md`). An independent `R2` reviewer only needs to audit these **20 orchestrator functions (`6,719 B` gross / `6,550 B` net after subtracting the 4 certified sub-kernels)**:
+All `116 / 116` `OP_DEFINE` bodies (`9,044 B`), the `484 B` table/dispatch wrapper, and `70 B` `R.hex` (**`9,598 / 9,598 B` = `100.0%`**) are now directly certified in Lean 4 (`formal/cashvm/README.md`). An independent `R2` reviewer should inspect the Lean semantic specifications in `WhirD13V2Spec.lean` & `LockedSpec.lean` against the protocol for these **20 top-level orchestrators (`6,719 B`)**:
 
 | # | `fnId` | Name / Role | Gross B | Certified Sub-Slice (Lean 4) | Net Uncertified B |
 |--:|--:|---|--:|---|--:|
@@ -214,7 +209,7 @@ for cons in (False, True):
         subprocess.run(["python3", "stark/calc/whir_bits.py", "--system", f.name, "--text"], check=True)
 '
 
-# 3. Run the 1-command 265-theorem Lean 4 anti-gaming gate + 235/235 libauth parity (~1-2 min cached)
+# 3. Run the 1-command 293-theorem Lean 4 anti-gaming gate + 235/235 libauth parity (~1-2 min cached)
 bash formal/gate/verify-lean-gate.sh
 
 # 4. Replay full strict-sandbox scoring (40 honest runs + 25,758 tampers + 12 defective proofs)

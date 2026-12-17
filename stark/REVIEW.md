@@ -47,7 +47,7 @@ and cross-examine each other's findings.
 
 ### Active review candidates & internal pre-audit dossiers (not independent)
 
-> **1-Command Lean 4 Machine-Checked Baseline (`whir-m1-d13-v2`):** Before starting an independent review, run **`./formal/gate/verify-lean-gate.sh`** from the `zk-verifier-bench/` root. It runs a zero-tolerance banned-token scan (`0 sorry`, `0 native_decide`, `0 custom axioms`), builds `formal/{soundness,cashvm,gate}`, audits **`#print axioms` across 265 theorems** (`61` soundness + `199` CashVM + `5` immutable locked-spec comparator; `96/116` `OP_DEFINE` functions + `4` extracted loop/round sub-kernels + `100%` of `R.hex` & install/dispatch directly certified on shipped bytes), and verifies **`235/235` bit-exact parity** between Lean 4 `cashvm-eval` and patched `@bitauth/libauth`. Independent `R1`–`R6` review is still required for promotion (`RULES.md` §8).
+> **1-Command Lean 4 Machine-Checked Baseline (`whir-m1-d13-v2`):** Before starting an independent review, run **`./formal/gate/verify-lean-gate.sh`** from the `zk-verifier-bench/` root. It runs a zero-tolerance banned-token scan (`0 sorry`, `0 native_decide`, `0 custom axioms` across `48` `.lean` files), builds `formal/{soundness,cashvm,gate}`, audits **`#print axioms` across 293 theorems** (`61` soundness + `220` CashVM + `12` immutable locked-spec comparator; **`116/116` `OP_DEFINE` functions and `9,598/9,598 B` = `100.0%` of shipped `R.hex` + `blob1.hex` directly certified**), and verifies **`235/235` bit-exact parity** between Lean 4 `cashvm-eval` and patched `@bitauth/libauth`. Independent `R1`–`R6` review (spec equivalence, AIR⇒M1, calculator, and promotion replay) is still required for promotion (`RULES.md` §8).
 
 #### Active top candidates awaiting independent `R1`–`R6` review
 
@@ -63,7 +63,7 @@ and cross-examine each other's findings.
 
 The following internal pre-audit reports live under `stark/reviews/pre-audit/` as starting points for independent reviewers (they do **not** satisfy `RULES.md` §8 independence):
 
-- **Active open-system `whir-m1-d13-v2`:** [`WHIR-D13-V2-DOSSIER.md`](reviews/pre-audit/WHIR-D13-V2-DOSSIER.md) (complete `R1`–`R6` dossier, Lean 4 coverage vs. 20 remaining orchestrators, worst-case odd-sibling Merkle & CTX bounds)
+- **Active open-system `whir-m1-d13-v2`:** [`WHIR-D13-V2-DOSSIER.md`](reviews/pre-audit/WHIR-D13-V2-DOSSIER.md) (complete `R1`–`R6` dossier, 100.0% `116/116` Lean 4 bytecode certification + locked-spec gate, worst-case odd-sibling Merkle & CTX bounds)
 - **Active universal zkVM `minivm-v2`:** [`MINIVM-V2-DOSSIER.md`](reviews/pre-audit/MINIVM-V2-DOSSIER.md) (complete `R1`–`R6` dossier, `G1` zero-hardcoded-program check across all 4 programs, worst-case Merkle & CTX bounds)
 - **Active fixed-proof `d28-p2-1tx-cap5`:** [`d28-p2-1tx-cap5-addendum.md`](reviews/pre-audit/d28-p2-1tx-cap5-addendum.md), [`R4-d28-p2-bounds.md`](reviews/pre-audit/R4-d28-p2-bounds.md)
 - **Shared fixed-proof `R1`:** [`R1-batching-preaudit.md`](reviews/pre-audit/R1-batching-preaudit.md)

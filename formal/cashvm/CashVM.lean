@@ -6,6 +6,7 @@ import CashVM.Eval
 import CashVM.Groth16Calibration
 import CashVM.WhirLayer2
 import CashVM.Hoare
+import CashVM.HoareStep
 import CashVM.WhirD13Bytes
 import CashVM.WhirD13Spec
 import CashVM.WhirD13CertBase
@@ -18,4 +19,16 @@ import CashVM.WhirD13V2CertBase
 import CashVM.WhirD13V2CertArith
 import CashVM.WhirD13V2CertKron
 import CashVM.WhirD13V2CertKernels
+import CashVM.WhirD13V2Spec
+import CashVM.WhirD13V2CertSmall
+import CashVM.WhirD13V2CertEqMle
+import CashVM.WhirD13V2CertFinalEval
+import CashVM.WhirD13V2CertFold
+import CashVM.WhirD13V2CertMleSqz
+import CashVM.WhirD13V2CertW0
+import CashVM.WhirD13V2CertWhirCore
+import CashVM.WhirD13V2CertAir
+import CashVM.WhirD13V2CertRoleT0
+import CashVM.WhirD13V2CertRoleCode
+import CashVM.WhirD13V2CertRoleHead
 import CashVM.WhirD13V2Cert

@@ -126,7 +126,30 @@ open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes Cash
 #print axioms cert_v2_fn94_LAGRANGE_BLOCK
 #print axioms cert_v2_fn106_P2_M8_DIFF
 
--- 0e. `whir-m1-d13-v2` 4 Extracted Shipped Sub-Kernels
+-- 0e. `whir-m1-d13-v2` All 20 Orchestrators & Top-Level 4-Input Roles (Completing 116 / 116 = 100.0%!)
+#print axioms cert_v2_fn97_MK_POW
+#print axioms cert_v2_fn103_PACK_FP
+#print axioms cert_v2_fn95_SC_DEG2
+#print axioms cert_v2_fn76_SC_DEG2_WRAP
+#print axioms cert_v2_fn51_EXPAND_EQ
+#print axioms cert_v2_fn104_FINAL_EVAL
+#print axioms cert_v2_fn10_PAIRK
+#print axioms cert_v2_fn9_QUAD_STEP
+#print axioms cert_v2_fn101_T0_FOLD4
+#print axioms cert_v2_fn102_FOLD_T0_BASE_K6
+#print axioms cert_v2_fn115_EVAL_FINAL_MLE
+#print axioms cert_v2_fn105_SQZ_Q_VERIFY
+#print axioms cert_v2_fn114_EVAL_W0
+#print axioms cert_v2_fn99_MERKLE_PRUNED
+#print axioms cert_v2_fn111_SC_DEG8
+#print axioms cert_v2_fn112_EVAL_SHIFT_T
+#print axioms cert_v2_fn113_EVAL_AIR
+#print axioms cert_v2_fn62_ROLE_T0
+#print axioms cert_v2_fn61_ROLE_CODE
+#print axioms cert_v2_fn60_ROLE_HEAD
+#print axioms whirD13v2_full_116_certification
+
+-- 0f. `whir-m1-d13-v2` 4 Extracted Shipped Sub-Kernels
 #print axioms cert_v2_roleT0_checked_zero_pad_iff
 #print axioms cert_v2_roleHead_CTX_loop
 #print axioms cert_v2_merklePruned_climb_loop

@@ -72,6 +72,18 @@ def whirD13v2_artifacts : LockedSpec.VerifierArtifacts where
   ctxLoop_start := 29
   ctxLoop_end := 82
   ctxLoop_ops := CashVM.WhirD13Cert.roleHead_ctx_ops
+  roleHead_ops := v2FnOps_60
+  roleCode_ops := v2FnOps_61
+  roleT0_ops := v2FnOps_62
+  evalAir_id := ByteArray.mk #[0x71]
+  evalAir_body := v2FnBody_113
+  evalAir_ops := v2FnOps_113
+  merklePruned_id := ByteArray.mk #[0x63]
+  merklePruned_body := v2FnBody_99
+  merklePruned_ops := v2FnOps_99
+  foldT0BaseK6_id := ByteArray.mk #[0x66]
+  foldT0BaseK6_body := v2FnBody_102
+  foldT0BaseK6_ops := v2FnOps_102
 
 /-- Explicit `LockedSpec.VerifierCertificate` theorem for shipped `whir-m1-d13-v2`! -/
 theorem whirD13v2_verified_cert :
@@ -103,7 +115,23 @@ theorem whirD13v2_verified_cert :
       chkPow_decodes := decode_v2FnBody_92
       chkPow_iff := ?_
       ctxLoop_decodes := decode_v2RoleHead_ctx
-      ctxLoop_spec := cert_v2_roleHead_CTX_loop }
+      ctxLoop_spec := cert_v2_roleHead_CTX_loop
+      roleHead_decodes := decode_v2FnBody_60
+      roleHead_spec := cert_v2_fn60_ROLE_HEAD
+      roleCode_decodes := decode_v2FnBody_61
+      roleCode_spec := cert_v2_fn61_ROLE_CODE
+      roleT0_in2_decodes := decode_v2FnBody_62
+      roleT0_in3_decodes := decode_v2FnBody_62
+      roleT0_spec := cert_v2_fn62_ROLE_T0
+      evalAir_registered := v2FnLookup_113
+      evalAir_decodes := decode_v2FnBody_113
+      evalAir_spec := cert_v2_fn113_EVAL_AIR
+      merklePruned_registered := v2FnLookup_99
+      merklePruned_decodes := decode_v2FnBody_99
+      merklePruned_spec := cert_v2_fn99_MERKLE_PRUNED
+      foldT0BaseK6_registered := v2FnLookup_102
+      foldT0BaseK6_decodes := decode_v2FnBody_102
+      foldT0BaseK6_spec := cert_v2_fn102_FOLD_T0_BASE_K6 }
   · intro tx cfg fuel hcfg hpos hlock0 hacc
     have hb := whirD13v2_R_e2e_pinning tx cfg fuel hcfg hpos hlock0 hacc
     rcases hb with ⟨hN4, hSrc4, hAllR, inp1, codeBlob, hIn1, _, _, _, _, hHash⟩
@@ -137,6 +165,13 @@ theorem whirD13v2_soundness_cert : LockedSpec.SoundnessCertificate :=
 #print axioms whirD13v2_locked_artifacts
 #print axioms whirD13v2_verified_cert
 #print axioms whirD13v2_soundness_cert
+#print axioms whirD13v2_full_116_certification
+#print axioms cert_v2_fn60_ROLE_HEAD
+#print axioms cert_v2_fn61_ROLE_CODE
+#print axioms cert_v2_fn62_ROLE_T0
+#print axioms cert_v2_fn113_EVAL_AIR
+#print axioms cert_v2_fn99_MERKLE_PRUNED
+#print axioms cert_v2_fn102_FOLD_T0_BASE_K6
 #print axioms whir_m1_d13_v2_claims_exact
 #print axioms whir_m1_d13_v2_published_rbr_full_multistep
 

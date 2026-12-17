@@ -2,6 +2,12 @@ import CashVM.Hoare
 import CashVM.WhirLayer2
 import CashVM.WhirD13Spec
 import CashVM.WhirD13Cert
+import CashVM.WhirD13V2Spec
+import CashVM.WhirD13V2CertFold
+import CashVM.WhirD13V2CertAir
+import CashVM.WhirD13V2CertRoleT0
+import CashVM.WhirD13V2CertRoleCode
+import CashVM.WhirD13V2CertRoleHead
 import VerifierSoundness.WhirM1D13
 
 /-!
@@ -30,6 +36,7 @@ open CashVM.Hoare
 open CashVM.WhirLayer2
 open CashVM.WhirD13Spec
 open CashVM.WhirD13Cert
+open CashVM.WhirD13V2Spec
 open VerifierSoundness
 open VerifierSoundness.PosRat
 open VerifierSoundness.WhirM1D13
@@ -74,6 +81,18 @@ structure VerifierArtifacts where
   ctxLoop_start : Nat
   ctxLoop_end : Nat
   ctxLoop_ops : Array Opcode
+  roleHead_ops : Array Opcode
+  roleCode_ops : Array Opcode
+  roleT0_ops : Array Opcode
+  evalAir_id : ByteArray
+  evalAir_body : ByteArray
+  evalAir_ops : Array Opcode
+  merklePruned_id : ByteArray
+  merklePruned_body : ByteArray
+  merklePruned_ops : Array Opcode
+  foldT0BaseK6_id : ByteArray
+  foldT0BaseK6_body : ByteArray
+  foldT0BaseK6_ops : Array Opcode
 
 /-- Requirement 1: Covenant pinning & SHA-256 code-blob authentication. -/
 def CovenantPinningProp (numInputs : Nat) (rBytes expectedCodeHash : ByteArray) : Prop :=
@@ -165,9 +184,87 @@ def CtxLoopSpecProp (a : VerifierArtifacts) : Prop :=
     cost = 10 + 43 * tx.outputs.size ∧
     sout = Sha256.sha256 (serializeOutputsVm tx.outputs) :: sin)
 
+/-- Requirement 8: Full top-level Input 0 (`ROLE_HEAD`) orchestrator semantic certification. -/
+def RoleHeadSpecProp (a : VerifierArtifacts) : Prop :=
+  FnSpec a.roleHead_ops (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
+    OkCfg cfg ∧ (∃ fnTail, fn = a.installedFnTable ++ fnTail) ∧ altOut = alt ∧ fnOut = fn ∧
+    ∃ (pub phead shared : ByteArray) (w : RoleHeadWitness),
+      RoleHeadValid tx pub phead shared w ∧
+      cost = roleHeadCost tx pub w ∧
+      sin = [shared, phead, pub] ∧
+      sout = [encodeScriptNum 1])
+
+/-- Requirement 9: Full top-level Input 1 (`ROLE_CODE`) orchestrator semantic certification. -/
+def RoleCodeSpecProp (a : VerifierArtifacts) : Prop :=
+  FnSpec a.roleCode_ops (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
+    OkCfg cfg ∧ (∃ fnTail, fn = a.installedFnTable ++ fnTail) ∧ cost = 50668 ∧ altOut = alt ∧ fnOut = fn ∧
+    ∃ (aux48 codeBlob : ByteArray),
+      RoleCodeValid tx aux48 ∧
+      sin = [aux48, codeBlob] ∧
+      sout = [encodeScriptNum 1])
+
+/-- Requirement 10: Full top-level Inputs 2 & 3 (`ROLE_T0`) orchestrator semantic certification. -/
+def RoleT0SpecProp (a : VerifierArtifacts) : Prop :=
+  FnSpec a.roleT0_ops (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
+    OkCfg cfg ∧ (∃ fnTail, fn = a.installedFnTable ++ fnTail) ∧ altOut = alt ∧ fnOut = fn ∧
+    ∃ (pad sibs leaves : ByteArray),
+      RoleT0Valid tx idx pad sibs leaves ∧
+      cost = roleT0CostOf tx idx sibs leaves ∧
+      sin = [pad, sibs, leaves] ∧
+      sout = [encodeScriptNum 1])
+
+/-- Requirement 11: Full 109-constraint 3-phase Poseidon2 AIR evaluator (`EVAL_AIR`) certification. -/
+def EvalAirSpecProp (a : VerifierArtifacts) : Prop :=
+  FnSpec a.evalAir_ops (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
+    OkCfg cfg ∧ (∃ fnTail, fn = a.installedFnTable ++ fnTail) ∧ cost = 31844 ∧ altOut = alt ∧ fnOut = fn ∧
+    ∃ (r col nxt nf : ByteArray) (alpha : EF3) (rest : List ByteArray),
+      r.size = 168 ∧ col.size = 768 ∧ nxt.size = 288 ∧ nf.size = 32 ∧
+      alpha.canonical ∧
+      (∀ i < 7, (decodeEF3_24 (r.extract (24 * i) (24 * (i + 1)))).canonical) ∧
+      (∀ i < 32, (decodeEF3_24 (col.extract (24 * i) (24 * (i + 1)))).canonical) ∧
+      (∀ i < 12, (decodeEF3_24 (nxt.extract (24 * i) (24 * (i + 1)))).canonical) ∧
+      (∀ j < 4, decodeNatLE (nf.extract (8 * j) (8 * (j + 1))).data.toList < CashVM.WhirD13V2Cert.PNat) ∧
+      let rArr   := Array.ofFn (n := 7)  fun i => decodeEF3_24 (r.extract (24 * i.val) (24 * (i.val + 1)))
+      let colArr := Array.ofFn (n := 32) fun i => decodeEF3_24 (col.extract (24 * i.val) (24 * (i.val + 1)))
+      let nxtArr := Array.ofFn (n := 12) fun i => decodeEF3_24 (nxt.extract (24 * i.val) (24 * (i.val + 1)))
+      let nfArr  := Array.ofFn (n := 4)  fun j => Int.ofNat (decodeNatLE (nf.extract (8 * j.val) (8 * (j.val + 1))).data.toList)
+      let res := evalAirV2Spec rArr colArr nxtArr nfArr alpha
+      sin = encodeScriptNum alpha.c2 :: encodeScriptNum alpha.c1 :: encodeScriptNum alpha.c0 ::
+            nf :: nxt :: col :: r :: rest ∧
+      sout = encodeScriptNum res.c2 :: encodeScriptNum res.c1 :: encodeScriptNum res.c0 :: rest)
+
+/-- Requirement 12: Full post-order DFS pruned Merkle multiproof verifier (`MERKLE_PRUNED`) certification. -/
+def MerklePrunedSpecProp (a : VerifierArtifacts) : Prop :=
+  FnSpec a.merklePruned_ops (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
+    OkCfg cfg ∧ altOut = alt ∧ fnOut = fn ∧
+    ∃ (root32 : ByteArray) (height : Nat) (leaves : List (Nat × ByteArray))
+      (sibsBlob : ByteArray) (rest : List ByteArray),
+      merklePrunedSpec root32 height leaves sibsBlob ∧
+      cost = merklePrunedCost height leaves sibsBlob ∧
+      sin = sibsBlob :: encodeMerkleLeaves leaves :: encodeScriptNum (Int.ofNat height) :: root32 :: rest ∧
+      sout = rest)
+
+/-- Requirement 13: Full 64-element base-field WHIR leaf folder (`FOLD_T0_BASE_K6`) certification. -/
+def FoldT0BaseK6SpecProp (a : VerifierArtifacts) : Prop :=
+  FnSpec a.foldT0BaseK6_ops (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
+    OkCfg cfg ∧ (∃ fnTail, fn = a.installedFnTable ++ fnTail) ∧ cost = 2765 ∧ altOut = alt ∧ fnOut = fn ∧
+    ∃ (a0 a1 a2 a3 a4 a5 : EF3) (leaf : ByteArray) (ybi : Int) (rest : List ByteArray),
+      a0.canonical ∧ a1.canonical ∧ a2.canonical ∧ a3.canonical ∧ a4.canonical ∧ a5.canonical ∧
+      leaf.size = 512 ∧ (∀ j < 64, FpCanon (readU64LE leaf (8 * j))) ∧ FpCanon ybi ∧
+      let hoisted := encodeScriptNum (colsk a5).2.2 :: encodeScriptNum (colsk a5).2.1 :: encodeScriptNum (colsk a5).1 ::
+                     encodeScriptNum (colsk a4).2.2 :: encodeScriptNum (colsk a4).2.1 :: encodeScriptNum (colsk a4).1 ::
+                     encodeScriptNum (colsk a3).2.2 :: encodeScriptNum (colsk a3).2.1 :: encodeScriptNum (colsk a3).1 ::
+                     encodeScriptNum (colsk a2).2.2 :: encodeScriptNum (colsk a2).2.1 :: encodeScriptNum (colsk a2).1 ::
+                     encodeScriptNum (pack17 a1) :: encodeScriptNum (pack17 a0) :: rest
+      let (finalPk, u) := foldT0BaseK6Spec a0 a1 a2 a3 a4 a5 leaf ybi
+      sin = encodeScriptNum ybi :: leaf :: hoisted ∧
+      sout = encodeScriptNum u :: encodeScriptNum finalPk :: hoisted)
+
 /-- **Immutable Locked Verifier Bytecode Certificate (`Prop`):**
     Requires machine-checked proofs directly over the exact shipped `R` and `blob1` bytecode,
-    preventing hypothesis weakening, dummy-script substitution, or witness-malleability regressions. -/
+    including all 4 top-level transaction input roles (`ROLE_HEAD`, `ROLE_CODE`, `ROLE_T0` ×2)
+    plus `EVAL_AIR`, `MERKLE_PRUNED`, and `FOLD_T0_BASE_K6`, preventing hypothesis weakening,
+    dummy-script substitution, or witness-malleability regressions. -/
 structure VerifierCertificate
     (expectedR : ByteArray)
     (expectedBlob1 : ByteArray)
@@ -197,6 +294,22 @@ structure VerifierCertificate
   ctxLoop_decodes :
     decodeBytecode ((a.roleBodyOf 0).extract a.ctxLoop_start a.ctxLoop_end) = some a.ctxLoop_ops
   ctxLoop_spec : CtxLoopSpecProp a
+  roleHead_decodes : decodeBytecode (a.roleBodyOf 0) = some a.roleHead_ops
+  roleHead_spec : RoleHeadSpecProp a
+  roleCode_decodes : decodeBytecode (a.roleBodyOf 1) = some a.roleCode_ops
+  roleCode_spec : RoleCodeSpecProp a
+  roleT0_in2_decodes : decodeBytecode (a.roleBodyOf 2) = some a.roleT0_ops
+  roleT0_in3_decodes : decodeBytecode (a.roleBodyOf 3) = some a.roleT0_ops
+  roleT0_spec : RoleT0SpecProp a
+  evalAir_registered : fnLookup a.installedFnTable a.evalAir_id = some a.evalAir_body
+  evalAir_decodes : decodeBytecode a.evalAir_body = some a.evalAir_ops
+  evalAir_spec : EvalAirSpecProp a
+  merklePruned_registered : fnLookup a.installedFnTable a.merklePruned_id = some a.merklePruned_body
+  merklePruned_decodes : decodeBytecode a.merklePruned_body = some a.merklePruned_ops
+  merklePruned_spec : MerklePrunedSpecProp a
+  foldT0BaseK6_registered : fnLookup a.installedFnTable a.foldT0BaseK6_id = some a.foldT0BaseK6_body
+  foldT0BaseK6_decodes : decodeBytecode a.foldT0BaseK6_body = some a.foldT0BaseK6_ops
+  foldT0BaseK6_spec : FoldT0BaseK6SpecProp a
 
 /-- **Immutable Locked Cryptographic Soundness & ZK Certificate (`Prop`, `≥ 128`-bit exact rational):**
     Prevents any parameter-gaming regression below 128 bits (per-round, 11-round union,

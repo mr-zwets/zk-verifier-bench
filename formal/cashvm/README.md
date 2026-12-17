@@ -14,13 +14,26 @@ Zero-external-dependency Lean 4 (`v4.20.0`) formalization of Bitcoin Cash 2026 (
 | `CashVM/Groth16Calibration.lean` | Machine-checked Groth16 & covenant soundness calibration theorems and historical bug counterexamples. |
 | `CashVM/WhirLayer2.lean` | Reusable WHIR Layer 2 primitives (Goldilocks base/cubic arithmetic, signed-shift rotations, checked zero-pad malleability theorem, general N-input covenant pinning, Merkle & Fiat-Shamir canonicality). |
 | `CashVM/Hoare.lean` | Compositional Hoare-logic / symbolic-execution engine over `CashVM.evalOps`: `RunsTo`, `FnSpec`, sequencing, stack framing, `OP_DEFINE` installation, compositional `OP_INVOKE` (`invoke_spec_fn`), `OP_BEGIN..OP_UNTIL` loop rules, and single-step lemmas for the full verifier ISA. |
+| `CashVM/HoareStep.lean` | Continuation-passing `RunsTo` combinators (`rt_*`), additional single-step lemmas (`DIV`, `GT`, `LE`, `OR`, `XOR`), pure-kernel chunked bytecode decoding (`decode_of_chunks_eq`), and O(1)-depth chunk lookup helpers. |
 | `CashVM/WhirD13Bytes.lean` .. `WhirD13Cert.lean` | Direct bytecode certification of shipped `whir-m1-d13` (70 B `R.hex` 100%, 9,877 B `blob1.hex` 41/90 full `OP_DEFINE`s + 4 sub-kernels + 100% install/dispatch). |
 | `CashVM/WhirD13V2Bytes.lean` | Exact shipped bytes of `whir-m1-d13-v2/code/R.hex` (70 B) and `whir-m1-d13-v2/code/blob1.hex` (9,528 B), all 116 extracted `v2FnBody_0..115`, and pure-kernel proofs of `SHA256(whirD13v2_blob1) = whirD13v2_codeHash`, `decodeBytecode whirD13v2_R`, and `decodeBytecode whirD13v2_blob1`. |
+| `CashVM/WhirD13V2Spec.lean` | Pure mathematical specifications for all `whir-m1-d13-v2` orchestrators (`mkPowTableSpec`, `expandEqSpec`, `evalMleEF3`, `scDeg2Run`, `scDeg8Spec`, `evalShiftTSpec`, `sqzQVerifySpec`, `merklePrunedSpec`, `evalW0Spec`). |
 | `CashVM/WhirD13V2CertBase.lean` | Shipped `whir-m1-d13-v2` `R.hex` 4-input covenant pinning (`whirD13v2_R_e2e_pinning`), 116-function table installer (`whirD13v2_blob1_install_table`), 4-input dispatch (`whirD13v2_R_e2e_dispatch`), and 21 certified base `OP_DEFINE` functions (including `UNP_F` & `CHK_POW` bidirectional `iff`s). |
 | `CashVM/WhirD13V2CertArith.lean` | 30 certified Goldilocks/Goldilocks³ arithmetic, unpacking/packing (`UNP_EF` bidirectional `iff`), and Kronecker-core `OP_DEFINE` functions of `whir-m1-d13-v2`. |
 | `CashVM/WhirD13V2CertKron.lean` | 24 certified Kronecker, Poseidon2 S-box / `M4` / `M_E`, equality/column-weight, Lagrange linear, and cross-input `OP_DEFINE` functions of `whir-m1-d13-v2`. |
 | `CashVM/WhirD13V2CertKernels.lean` | 21 certified high-level cryptographic, Poseidon2 internal matrix `M_I` (raw & canonical) + `M8`, degree-4 Lagrange block, `POW5`, Fiat-Shamir `SQZ_EF`, streaming `PK24` head/tail loops, Horner polynomial evaluation (`ACCUM_COL17_LOOP`), `EQ_FOLD_LOOP`, and sentinel altstack drain `OP_DEFINE` functions of `whir-m1-d13-v2`. |
-| `CashVM/WhirD13V2Cert.lean` | Master `whir-m1-d13-v2` certification module: 4 extracted shipped sub-kernels (`ROLE_T0` dual-shard `4800 B`/`4352 B` checked zero-pad `iff`, `ROLE_HEAD` `CTX` output loop, `MERKLE_PRUNED` climb loop, `SC_DEG2` round algebra) and `whirD13v2_shipped_certification_summary`. |
+| `CashVM/WhirD13V2CertSmall.lean` | 4 certified orchestrators: `fn 97` (`MK_POW`), `fn 103` (`PACK_FP`), `fn 95` (`SC_DEG2`), and `fn 76` (`SC_DEG2_WRAP`). |
+| `CashVM/WhirD13V2CertEqMle.lean` | Certified `fn 51` (`EXPAND_EQ`, 4-bit equality table expansion). |
+| `CashVM/WhirD13V2CertFinalEval.lean` | Certified `fn 104` (`FINAL_EVAL`, 128-point univariate polynomial evaluation with Kronecker batching). |
+| `CashVM/WhirD13V2CertFold.lean` | 4 certified WHIR leaf folding orchestrators: `fn 10` (`PAIRK`), `fn 9` (`QUAD_STEP`), `fn 101` (`T0_FOLD4`), and `fn 102` (`FOLD_T0_BASE_K6`). |
+| `CashVM/WhirD13V2CertMleSqz.lean` | 2 certified orchestrators: `fn 115` (`EVAL_FINAL_MLE`) and `fn 105` (`SQZ_Q_VERIFY`, deduplicated Fiat-Shamir query index verification). |
+| `CashVM/WhirD13V2CertW0.lean` | Certified `fn 114` (`EVAL_W0`, WHIR `W0` combination weight evaluator). |
+| `CashVM/WhirD13V2CertWhirCore.lean` | 3 certified WHIR core orchestrators: `fn 99` (`MERKLE_PRUNED`), `fn 111` (`SC_DEG8`), and `fn 112` (`EVAL_SHIFT_T`). |
+| `CashVM/WhirD13V2CertAir.lean` | Certified `fn 113` (`EVAL_AIR`, full 109-constraint degree-7 3-phase Poseidon2 AIR evaluator, 1,750 B). |
+| `CashVM/WhirD13V2CertRoleT0.lean` | Certified top-level `fn 62` (`ROLE_T0`, Inputs 2 & 3 dual-shard Merkle + WHIR fold verifier, 300 B). |
+| `CashVM/WhirD13V2CertRoleCode.lean` | Certified top-level `fn 61` (`ROLE_CODE`, Input 1 AIR + W0 cross-input `AUX48` verifier, 135 B). |
+| `CashVM/WhirD13V2CertRoleHead.lean` | Certified top-level `fn 60` (`ROLE_HEAD`, Input 0 full Fiat-Shamir / sumcheck / PoW / query / final-MLE verifier, 600 B). |
+| `CashVM/WhirD13V2Cert.lean` | Master **100.0% (`116 / 116`)** `whir-m1-d13-v2` certification module: imports all 116 function certifications, retains the 4 extracted sub-kernels, and exposes `whirD13v2_shipped_certification_summary` and `whirD13v2_full_116_certification`. |
 | `VerifyAxioms.lean` | `#print axioms` audit across every Layer 2, `whir-m1-d13`, and `whir-m1-d13-v2` theorem. |
 | `Main.lean` | Native CLI `cashvm-eval` for batched differential testing against `@bitauth/libauth`. |
 | `test/diff-libauth.mjs` | Differential test suite comparing `cashvm-eval` against `zk-verifier-bench/node_modules/@bitauth/libauth` (235/235 cases including all 5 full production inputs of `whir-m1-d13` and all 4 full production inputs of `whir-m1-d13-v2`). |
@@ -50,16 +63,15 @@ Every item marked **Certified** below has a **zero-`sorry`, zero-`native_decide`
 
 ### Top-Level Summary (`whir-m1-d13-v2`)
 
-| Artifact / Component | Total Size | Directly Certified in Lean 4 | Remaining Uncertified (Diff-Tested 100%) |
+| Artifact / Component | Total Size | Directly Certified in Lean 4 | Remaining Uncertified |
 | :--- | ---: | ---: | ---: |
-| `code/R.hex` (4-input covenant pin + SHA-256 hash pin + invoke) | 70 B | **70 B (100.0%)** (`whirD13v2_R_e2e_pinning`, `whirD13v2_R_e2e_dispatch`) | 0 B |
-| `code/blob1.hex` — `OP_DEFINE` table wrapper (116 defs) + 4-input dispatch tail | 484 B | **484 B (100.0%)** (`whirD13v2_blob1_install_table`, `whirD13v2_blob1_dispatch`) | 0 B |
-| `code/blob1.hex` — Complete `OP_DEFINE` function bodies | 9,044 B (116 fns) | **2,325 B — 96 / 116 functions (82.8% of fns)** | — |
-| `code/blob1.hex` — Extracted loop/round sub-kernels inside 4 orchestrators (`60, 62, 95, 99`) | — | **169 B — 4 sub-kernels (163 ops)** | — |
-| **Total `code/blob1.hex`** | **9,528 B** | **2,978 B (31.3% of bytes; 96/116 full fns + 4 sub-kernels + 100% install/dispatch)** | **6,550 B (20 remaining orchestrators, minus 4 sub-slices)** |
-| **Combined `R.hex` + `blob1.hex`** | **9,598 B** | **3,048 B (31.8% of bytes)** | **6,550 B** |
+| `code/R.hex` (4-input covenant pin + SHA-256 hash pin + invoke) | 70 B | **70 B (100.0%)** (`whirD13v2_R_e2e_pinning`, `whirD13v2_R_e2e_dispatch`) | **0 B** |
+| `code/blob1.hex` — `OP_DEFINE` table wrapper (116 defs) + 4-input dispatch tail | 484 B | **484 B (100.0%)** (`whirD13v2_blob1_install_table`, `whirD13v2_blob1_dispatch`) | **0 B** |
+| `code/blob1.hex` — Complete `OP_DEFINE` function bodies | 9,044 B (116 fns) | **9,044 B — 116 / 116 functions (100.0%)** | **0 B** |
+| **Total `code/blob1.hex`** | **9,528 B** | **9,528 B (100.0% — 116/116 full fns + 100% install/dispatch)** | **0 B** |
+| **Combined `R.hex` + `blob1.hex`** | **9,598 B** | **9,598 B (100.0%)** | **0 B** |
 
-### 96 Fully Certified `OP_DEFINE` Functions (`whirD13v2_blob1`)
+### All 116 Fully Certified `OP_DEFINE` Functions (`whirD13v2_blob1`, 100.0%)
 
 | Module | Count | Certified Function IDs |
 | :--- | ---: | :--- |
@@ -67,8 +79,20 @@ Every item marked **Certified** below has a **zero-`sorry`, zero-`native_decide`
 | `WhirD13V2CertArith` | 30 | `0, 1, 2, 3, 4, 5 (+iff), 6, 8, 11, 12, 15, 16, 19, 20, 21, 24, 25, 30, 31, 34, 37, 38, 39, 40, 47, 49, 50, 65, 89, 100` |
 | `WhirD13V2CertKron` | 24 | `23, 27, 29, 36, 46, 52, 54, 55, 56, 57, 64, 67, 69, 71, 73, 77, 78, 80, 82, 83, 87, 93, 107, 108` |
 | `WhirD13V2CertKernels` | 21 | `13, 32, 41, 42, 45, 48, 53, 59, 68, 74, 79, 81, 84, 88, 90, 91, 94, 98, 106, 109, 110` |
+| `WhirD13V2CertSmall` | 4 | `76` (`SC_DEG2_WRAP`), `95` (`SC_DEG2`), `97` (`MK_POW`), `103` (`PACK_FP`) |
+| `WhirD13V2CertEqMle` | 1 | `51` (`EXPAND_EQ`) |
+| `WhirD13V2CertFinalEval` | 1 | `104` (`FINAL_EVAL`) |
+| `WhirD13V2CertFold` | 4 | `9` (`QUAD_STEP`), `10` (`PAIRK`), `101` (`T0_FOLD4`), `102` (`FOLD_T0_BASE_K6`) |
+| `WhirD13V2CertMleSqz` | 2 | `105` (`SQZ_Q_VERIFY`), `115` (`EVAL_FINAL_MLE`) |
+| `WhirD13V2CertW0` | 1 | `114` (`EVAL_W0`) |
+| `WhirD13V2CertWhirCore` | 3 | `99` (`MERKLE_PRUNED`), `111` (`SC_DEG8`), `112` (`EVAL_SHIFT_T`) |
+| `WhirD13V2CertAir` | 1 | `113` (`EVAL_AIR`) |
+| `WhirD13V2CertRoleT0` | 1 | `62` (`ROLE_T0` — Inputs 2 & 3) |
+| `WhirD13V2CertRoleCode` | 1 | `61` (`ROLE_CODE` — Input 1) |
+| `WhirD13V2CertRoleHead` | 1 | `60` (`ROLE_HEAD` — Input 0) |
+| **Total** | **116** | **116 / 116 functions (100.0%), 9,598 / 9,598 B (100.0%), 0 B uncertified** |
 
-### 4 Certified Extracted Sub-Kernels (`WhirD13V2Cert`)
+### 4 Additional Extracted Bidirectional / Sub-Kernel Theorems (`WhirD13V2Cert`)
 
 | Exact Shipped Slice | Size / Ops | Theorem & Property Proved |
 | :--- | :---: | :--- |
@@ -76,12 +100,6 @@ Every item marked **Certified** below has a **zero-`sorry`, zero-`native_decide`
 | `v2FnBody_60.extract 29 82` (`ROLE_HEAD` `CTX` output loop) | 53 B / 53 ops | **`cert_v2_roleHead_CTX_loop`** — exact byte match (`v2RoleHead_ctx_bytes_eq_d13`) inheriting full `OP_BEGIN..OP_UNTIL` loop induction proving `SHA256(serializeOutputsVm tx.outputs)`. |
 | `v2FnBody_99.extract 204 228` (`MERKLE_PRUNED` climb loop) | 24 B / 23 ops | **`cert_v2_merklePruned_climb_loop`** — exact byte match (`v2MerklePruned_climb_bytes_eq_d13`) inheriting full `OP_BEGIN..OP_UNTIL` loop induction proving `merkleHeapClimb`. |
 | `v2FnBody_95.extract 49 118` (`SC_DEG2` round algebra) | 69 B / 68 ops | **`cert_v2_scDeg2_round_kernel`** — composes v2 `5` (`UNP_EF`, ×2), `1` (`ADDE`, ×3), `8` (`SUBE`, ×2), `0` (`MULE`, ×2) proving `scDeg2RoundSpec claim p0 p2 r`. |
-
-### Remaining 20 Uncertified / Partially-Certified Orchestrator Functions (`6,550 B` net)
-
-Explicitly uncertified at the full-body bytecode-proof level (all validated 100% bit-for-bit on real `public/00` via differential execution against `@bitauth/libauth`):
-- **Top-level role & loop orchestrators (4 partially certified via extracted sub-kernels above):** `60` (`ROLE_HEAD`, 600 B — 53 B CTX loop certified), `62` (`ROLE_T0`, 300 B — 23 B dual-shard zero-pad `iff` certified), `99` (`MERKLE_PRUNED`, 311 B — 24 B climb loop certified), `95` (`SC_DEG2`, 143 B — 69 B round algebra certified), `61` (`ROLE_CODE`, 135 B).
-- **Large AIR / Poseidon2-full-permutation / WHIR-fold orchestrators (15 functions):** `113` (`EVAL_AIR_3PH`, 1,750 B), `104` (WHIR outer orchestrator, 974 B), `114` (WHIR round/final orchestrator, 570 B), `102` (full Poseidon2 permutation + round constants, 370 B), `101` (345 B), `112` (251 B), `9` (`QUAD_STEP`, 191 B), `111` (175 B), `105` (150 B), `10` (`FOLD_T0`, 125 B), `115` (119 B), `51` (88 B), `103` (64 B), `97` (`POW_TABLE_BUILD`, 43 B), `76` (`SC_DEG2` caller wrapper, 15 B).
 
 ---
 
