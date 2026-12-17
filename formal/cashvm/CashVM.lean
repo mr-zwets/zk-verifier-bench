@@ -32,3 +32,17 @@ import CashVM.WhirD13V2CertRoleT0
 import CashVM.WhirD13V2CertRoleCode
 import CashVM.WhirD13V2CertRoleHead
 import CashVM.WhirD13V2Cert
+import CashVM.MiniVmV2Bytes
+import CashVM.MiniVmV2Spec
+import CashVM.MiniVmV2CertBase
+import CashVM.MiniVmV2Bisim
+import CashVM.MiniVmV2CertBisim
+import CashVM.MiniVmV2CertHelpers
+import CashVM.MiniVmV2CertAirMacros
+import CashVM.MiniVmV2CertEqShift
+import CashVM.MiniVmV2CertFlexBisim
+import CashVM.MiniVmV2CertW0
+import CashVM.MiniVmV2CertAir
+import CashVM.MiniVmV2CertRoleCode
+import CashVM.MiniVmV2CertRoleHead
+import CashVM.MiniVmV2Cert

@@ -1,6 +1,6 @@
 import CashVM
 
-open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert CashVM.WhirD13V2Bytes CashVM.WhirD13V2Cert
+open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert CashVM.WhirD13V2Bytes CashVM.WhirD13V2Cert CashVM.MiniVmV2Bytes CashVM.MiniVmV2Spec CashVM.MiniVmV2Cert
 
 -- ============================================================
 -- CashVM Layer 2 & Frontier 1 (`whir-m1-d13` + `whir-m1-d13-v2`) Axiom Audit
@@ -154,6 +154,108 @@ open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes Cash
 #print axioms cert_v2_roleHead_CTX_loop
 #print axioms cert_v2_merklePruned_climb_loop
 #print axioms cert_v2_scDeg2_round_kernel
+
+-- 0g. Shipped `minivm-v2` (8,904 B deployed, 4 inputs, 83 `OP_DEFINE`s = 100.0%): Pinning, Decode, Dispatch, All 83 Functions
+#print axioms miniVmV2_R_size
+#print axioms miniVmV2_blob1_size
+#print axioms miniVmV2_sha256_blob1
+#print axioms miniVmV2_decode_R
+#print axioms miniVmV2_decode_blob1
+#print axioms miniVmV2_R_e2e_pinning
+#print axioms miniVmV2_blob1_install_table
+#print axioms miniVmV2_blob1_dispatch
+#print axioms miniVmV2_R_e2e_dispatch
+#print axioms miniVmV2_shipped_certification_summary
+#print axioms miniVmV2_full_83_certification
+#print axioms cert_mv2_roleT0_checked_zero_pad_iff
+#print axioms cert_mv2_roleHead_CTX_loop
+#print axioms cert_mv2_fn0_GET_EF
+#print axioms cert_mv2_fn1_MULE
+#print axioms cert_mv2_fn2_ADDE
+#print axioms cert_mv2_fn3_PK_EF
+#print axioms cert_mv2_fn4_UNPF_FAST
+#print axioms cert_mv2_fn5_SUBE
+#print axioms cert_mv2_fn6_ONE_M
+#print axioms cert_mv2_fn7_UNP_EF
+#print axioms cert_mv2_fn7_UNP_EF_iff
+#print axioms cert_mv2_fn8_ACC_STEP
+#print axioms cert_mv2_fn9_UNPK_SK
+#print axioms cert_mv2_fn10_QUAD_STEP
+#print axioms cert_mv2_fn11_MUL_COL17_PK
+#print axioms cert_mv2_fn12_PAIRK
+#print axioms cert_mv2_fn13_SQE
+#print axioms cert_mv2_fn14_UNP_U64_RAW
+#print axioms cert_mv2_fn15_P_CONST
+#print axioms cert_mv2_fn16_COLSK
+#print axioms cert_mv2_fn17_CANON17
+#print axioms cert_mv2_fn18_MULF
+#print axioms cert_mv2_fn19_SQZ_EF
+#print axioms cert_mv2_fn20_COLW_STEP
+#print axioms cert_mv2_fn21_SHL_136
+#print axioms cert_mv2_fn22_AIR_GET_RES_PICK
+#print axioms cert_mv2_fn23_SLICE_24
+#print axioms cert_mv2_fn24_MK_POW_ENTRY
+#print axioms cert_mv2_fn25_MUL_MOD_P_STEP
+#print axioms cert_mv2_fn26_PACK17_HORNER_PART
+#print axioms cert_mv2_fn27_ADD_MOD_P_ROT2
+#print axioms cert_mv2_fn28_AIR_ACC_ISZOP
+#print axioms cert_mv2_fn29_SWAP_PK24_TO_17
+#print axioms cert_mv2_fn30_SPLIT_ROLL6_OBS
+#print axioms cert_mv2_fn31_UNP_ADD_DUP3_MUL
+#print axioms cert_mv2_fn32_AIR_GET_RES_SUB_VALDST
+#print axioms cert_mv2_fn33_MUL_MOD_P_5X
+#print axioms cert_mv2_fn34_OBS
+#print axioms cert_mv2_fn35_EXPAND_EQ
+#print axioms cert_mv2_fn36_EQ_STEP
+#print axioms cert_mv2_fn37_AIR_BOOL_CHK
+#print axioms cert_mv2_fn38_EXPAND_EQ_BYTES
+#print axioms cert_mv2_fn39_EQ_FOLD_LOOP
+#print axioms cert_mv2_fn40_READ_HEAD_EVAL_SLICE
+#print axioms cert_mv2_fn41_CHK_U64_LOOP
+#print axioms cert_mv2_fn42_AIR_SUB_IMM_MUL_ADD
+#print axioms cert_mv2_fn43_AIR_SUB_VALSRC_MUL_ADD
+#print axioms cert_mv2_fn44_ALT_DRAIN_SENTINEL
+#print axioms cert_mv2_fn45_SC_DEG2_WRAP
+#print axioms cert_mv2_fn46_SWAP_SPLIT24_OBS_SQZ
+#print axioms cert_mv2_fn47_UNP_3X_U64_ALT
+#print axioms cert_mv2_fn48_SPLIT_PAIR_EQ_STEP
+#print axioms cert_mv2_fn49_SPLIT_UNP_MUL_ADD_EQ
+#print axioms cert_mv2_fn50_AIR_MUL_ACC_ISOP11_AUX
+#print axioms cert_mv2_fn51_ALT2_UNP_COLSK_ACCUM
+#print axioms cert_mv2_fn52_READ_IN1_AUX48
+#print axioms cert_mv2_fn53_AIR_ACC_OP32
+#print axioms cert_mv2_fn54_READ_HEAD_SHARED
+#print axioms cert_mv2_fn55_MUL2_MOD_P
+#print axioms cert_mv2_fn56_AIR_HORNER_BIT
+#print axioms cert_mv2_fn57_AIR_STATE_LOOP
+#print axioms cert_mv2_fn58_CHK_POW
+#print axioms cert_mv2_fn58_CHK_POW_iff
+#print axioms cert_mv2_fn59_P_PK
+#print axioms cert_mv2_fn60_ROLE_HEAD
+#print axioms cert_mv2_fn61_ROLE_CODE
+#print axioms cert_mv2_fn62_ROLE_T0
+#print axioms cert_mv2_fn63_PK24_HEAD_LOOP
+#print axioms cert_mv2_fn64_DOT_EF_8
+#print axioms cert_mv2_fn65_SC_DEG2
+#print axioms cert_mv2_fn66_MULE_PK
+#print axioms cert_mv2_fn67_UNP_F
+#print axioms cert_mv2_fn67_UNP_F_iff
+#print axioms cert_mv2_fn68_MK_POW
+#print axioms cert_mv2_fn69_POW5
+#print axioms cert_mv2_fn70_MERKLE_PRUNED
+#print axioms cert_mv2_fn71_MUL_COL17_CANON
+#print axioms cert_mv2_fn71_MUL_COL17_CANON_packed
+#print axioms cert_mv2_fn72_T0_FOLD4
+#print axioms cert_mv2_fn73_FOLD_T0_BASE_K6
+#print axioms cert_mv2_fn74_PACK_FP
+#print axioms cert_mv2_fn75_FINAL_EVAL
+#print axioms cert_mv2_fn76_SQZ_Q_VERIFY
+#print axioms cert_mv2_fn77_ACCUM_COL17_LOOP
+#print axioms cert_mv2_fn78_SC_DEG8
+#print axioms cert_mv2_fn79_EVAL_SHIFT_T
+#print axioms cert_mv2_fn80_EVAL_AIR
+#print axioms cert_mv2_fn81_EVAL_W0
+#print axioms cert_mv2_fn82_EVAL_FINAL_MLE
 
 -- 1. Frontier 1: Exact Shipped Bytecode Pinning, Decoding & 5-Input Dispatch (`R.hex` + `blob1.hex`)
 #print axioms whirD13_sha256_blob1

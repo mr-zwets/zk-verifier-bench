@@ -26,7 +26,7 @@ if [[ -d "/tmp/lean4/bin" ]]; then
 fi
 
 echo "================================================================"
-echo "  Lean 4 Anti-Gaming Gate — verifier.cash (whir-m1-d13-v2)"
+echo "  Lean 4 Anti-Gaming Gate — verifier.cash (whir-m1-d13-v2 + minivm-v2)"
 echo "================================================================"
 echo "Lean: $(lean --version)"
 echo "Lake: $(lake --version)"
@@ -132,6 +132,20 @@ if (rBuf.length !== 70 || b1Buf.length !== 9528 || b1Sha !== expectedSha) {
   process.exit(1);
 }
 console.log(`  PASS: shipped whir-m1-d13-v2 disk bytes match locked SHA-256 (${b1Sha}).`);
+
+// Verify disk shipped minivm-v2 R.hex and blob1.hex match locked SHA-256 & sizes
+const mv2Dir = path.join(benchDir, "stark/submission/general-program.open-system.bch-2026.128/minivm-v2/code");
+const mv2RBuf = Buffer.from(fs.readFileSync(path.join(mv2Dir, "R.hex"), "utf8").trim(), "hex");
+const mv2B1Buf = Buffer.from(fs.readFileSync(path.join(mv2Dir, "blob1.hex"), "utf8").trim(), "hex");
+const mv2RSha = crypto.createHash("sha256").update(mv2RBuf).digest("hex");
+const mv2B1Sha = crypto.createHash("sha256").update(mv2B1Buf).digest("hex");
+const expectedMv2RSha = "8e12fe428d9a36c032fe2fa38f635b98f75193046a6427ef3456412f0cb9a5db";
+const expectedMv2B1Sha = "bf8e07e768543236ac6f0b5be3c0c7700c3896e081de63a87f9e1e9f11bdb58f";
+if (mv2RBuf.length !== 70 || mv2B1Buf.length !== 8834 || mv2RSha !== expectedMv2RSha || mv2B1Sha !== expectedMv2B1Sha) {
+  console.error(`FAIL: shipped minivm-v2 disk artifact mismatch (R=${mv2RBuf.length}B sha=${mv2RSha}, blob1=${mv2B1Buf.length}B sha=${mv2B1Sha})`);
+  process.exit(1);
+}
+console.log(`  PASS: shipped minivm-v2 disk bytes match locked SHA-256 (R=${mv2RSha}, blob1=${mv2B1Sha}).`);
 NODE
 
 # ------------------------------------------------------------------------------
@@ -218,7 +232,8 @@ console.log("  PASS (" + label + "): " + audited + " audited theorems — standa
 
 audit_axioms "${FORMAL_DIR}/soundness" "${FORMAL_DIR}/soundness/VerifyAxioms.lean" "formal/soundness"
 audit_axioms "${FORMAL_DIR}/cashvm"    "${FORMAL_DIR}/cashvm/VerifyAxioms.lean"    "formal/cashvm"
-audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirD13V2.lean"    "formal/gate (locked spec)"
+audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirD13V2.lean"    "formal/gate (whir-m1-d13-v2 locked spec)"
+audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckMiniVmV2.lean"     "formal/gate (minivm-v2 locked spec)"
 
 # ------------------------------------------------------------------------------
 # Step 4: Differential bit-exact parity vs patched @bitauth/libauth
