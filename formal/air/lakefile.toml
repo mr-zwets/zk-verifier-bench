@@ -1,0 +1,6 @@
+name = "verifier-air"
+version = "0.1.0"
+defaultTargets = ["Air"]
+
+[[lean_lib]]
+name = "Air"

@@ -10,3 +10,5 @@ __pycache__/
 
 # STARK harness: prover binary and proofs of fresh statements (regenerable, see src/stark/prover.ts)
 /.cache/
+
+formal/air/.lake/

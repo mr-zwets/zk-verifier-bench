@@ -90,6 +90,7 @@ function walkLean(dir, acc = []) {
 const files = [
   ...walkLean(path.join(formalDir, "soundness")),
   ...walkLean(path.join(formalDir, "cashvm")),
+  ...walkLean(path.join(formalDir, "air")),
   ...walkLean(path.join(formalDir, "gate")),
 ].sort();
 
@@ -187,14 +188,15 @@ console.log(`  PASS: shipped whir-m2-blake3 disk bytes match locked SHA-256 (R=$
 NODE
 
 # ------------------------------------------------------------------------------
-# Step 2: Build formal/soundness, formal/cashvm, and formal/gate
+# Step 2: Build formal/soundness, formal/cashvm, formal/air, and formal/gate
 # ------------------------------------------------------------------------------
 echo ""
-echo "[2/4] Building Lean 4 packages (soundness, cashvm, gate)..."
+echo "[2/4] Building Lean 4 packages (soundness, cashvm, air, gate)..."
 lake -d "${FORMAL_DIR}/soundness" build
 lake -d "${FORMAL_DIR}/cashvm" build
+lake -d "${FORMAL_DIR}/air" build
 lake -d "${FORMAL_DIR}/gate" build
-echo "  PASS: all 3 Lake packages built cleanly."
+echo "  PASS: all 4 Lake packages built cleanly."
 
 # ------------------------------------------------------------------------------
 # Step 3: Strict #print axioms audit
@@ -270,6 +272,7 @@ console.log("  PASS (" + label + "): " + audited + " audited theorems — standa
 
 audit_axioms "${FORMAL_DIR}/soundness" "${FORMAL_DIR}/soundness/VerifyAxioms.lean" "formal/soundness"
 audit_axioms "${FORMAL_DIR}/cashvm"    "${FORMAL_DIR}/cashvm/VerifyAxioms.lean"    "formal/cashvm"
+audit_axioms "${FORMAL_DIR}/air"       "${FORMAL_DIR}/air/VerifyAxioms.lean"       "formal/air (Layer 3 AIR => G1/M1)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirD13V2.lean"    "formal/gate (whir-m1-d13-v2 locked spec)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckMiniVmV2.lean"     "formal/gate (minivm-v2 locked spec)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckPlonky3D28.lean"   "formal/gate (d28-p2-1tx-cap5 locked spec)"
