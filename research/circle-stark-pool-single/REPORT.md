@@ -31,6 +31,12 @@ This uses the same SecureField as Stwo: base field M31 on the circle and challen
 
 This builds on the earlier ShieldKit Circle STARK work by CyberAshven and toorik2 (the @toorik2 branch of ShieldKit-Circle-STARK: Rust circle-fri-worker split and prover-side Poseidon2-M31/Grain notes), continued and finished at https://github.com/CyberAshven/ShieldKit-Circle-STARK/pull/1. Poseidon2-M31 remains optional prover-side only; SHA-256 is the lock hash.
 
+## Relay and out of band
+
+Single-tx B was accepted by a Knuth 1.10 node under its default policy (Knuth uses consensus-equivalent limits up to 1,000,000 bytes, with the 1 sat/B fee floor and known parent transactions) and confirmed at height 385751. A default BCHN node does not relay a transaction above 100,000 bytes.
+
+For miners that do not run Knuth, the out-of-band route discussed for P2Poolv2 (proposal https://github.com/CyberAshven/BitcoinCash-p2poolv2/issues/194) is a small announcement carrying the txid, claimed fee and size, and expiry. A pool node that finds the fee worthwhile fetches the full transaction, checks it, and may include it in its block template. It changes neither relay policy nor consensus. It is still a draft proposal, not a deployed release. The chained form avoids this route: all 19 hops are below 100,000 bytes and were relayed on public Electrum.
+
 ## Verifier
 
 The lock verifies the same full-soundness object as the chained form: Circle FRI v12 standard fold on the shifted Laurent code, constant final-layer checks in JS and Script, degree-30 x-coordinate witness mask, exact booleanity quotient, note Merkle/nullifier/amount-auth AIR, commitment and payout binding, and SHA-256 for the internal hash (CashVM `OP_SHA256`).
