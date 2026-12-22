@@ -14,6 +14,23 @@ One Chipnet transaction, confirmed at height 385751:
 
 This form does **not** pass the 100,000-byte standard gate, so I am not asking for a ranked row. I am submitting it as the single-tx form and asking how you want to list it, for example as a research report or in a separate above-size section. The chained form is submitted separately.
 
+## Single transaction vs chained form
+
+| Form | Transactions | Serialized bytes | Largest tx | Relay path | Confirmation |
+|---|---:|---:|---:|---|---|
+| Single-tx B | 1 | 133,481 | 133,481 | Knuth JSON-RPC (non-standard for BCHN) | height 385751 |
+| Chained C | 19 | 1,318,453 | 87,158 (pay hop) | public Electrum, every hop <= 100,000 B | heights 385754-385763 |
+
+Both forms run the full-soundness checks. The chained form is not a weaker substitute: it spreads the same 36 FRI query orbits across 18 tape hops (2 queries per hop) and puts the remaining completeness kernels on the standard pay hop. The single-tx form puts all 36 orbits in one consensus transaction. The trade is atomicity and 133 KB non-standard delivery versus 19 relay-safe standard transactions totaling 1.32 MB.
+
+## Relation to Stwo and StarkWare
+
+This uses the same SecureField as Stwo: base field M31 on the circle and challenge/post-fold field QM31 (~124 bits). It uses the same security-accounting shape as Stwo `FriConfig` (`pow_bits + log_blowup * n_queries`): effective rate 1/8, so 36 * 3 + 20 = 128 query/grind bits, capped by the ~124-bit QM31 field. It is not a Starknet/Cairo proof and does not claim smaller proof bytes than StarkWare systems. Stwo targets a general Rust prover/verifier stack on Starknet; this is a BCH Script verifier with SHA-256 (`OP_SHA256`) as the internal hash, chosen because BCH exposes it as a native opcode. The comparison is the security worksheet and field, not marketing byte counts across different chains.
+
+## Prior work
+
+This continues the earlier ShieldKit Circle STARK work with toorik2 (@toorik2 branch of ShieldKit-Circle-STARK: Rust circle-fri-worker split and prover-side Poseidon2-M31/Grain notes), now maintained at https://github.com/CyberAshven/ShieldKit-Circle-STARK/pull/1. Poseidon2-M31 remains optional prover-side only; SHA-256 is the lock hash.
+
 ## Verifier
 
 The lock verifies the same full-soundness object as the chained form: Circle FRI v12 standard fold on the shifted Laurent code, constant final-layer checks in JS and Script, degree-30 x-coordinate witness mask, exact booleanity quotient, note Merkle/nullifier/amount-auth AIR, commitment and payout binding, and SHA-256 for the internal hash (CashVM `OP_SHA256`).
