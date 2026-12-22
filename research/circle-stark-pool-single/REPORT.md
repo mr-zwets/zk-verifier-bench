@@ -29,7 +29,7 @@ This uses the same SecureField as Stwo: base field M31 on the circle and challen
 
 ## Prior work
 
-This continues the earlier ShieldKit Circle STARK work with toorik2 (@toorik2 branch of ShieldKit-Circle-STARK: Rust circle-fri-worker split and prover-side Poseidon2-M31/Grain notes), now maintained at https://github.com/CyberAshven/ShieldKit-Circle-STARK/pull/1. Poseidon2-M31 remains optional prover-side only; SHA-256 is the lock hash.
+This builds on the earlier ShieldKit Circle STARK work by CyberAshven and toorik2 (the @toorik2 branch of ShieldKit-Circle-STARK: Rust circle-fri-worker split and prover-side Poseidon2-M31/Grain notes), continued and finished at https://github.com/CyberAshven/ShieldKit-Circle-STARK/pull/1. Poseidon2-M31 remains optional prover-side only; SHA-256 is the lock hash.
 
 ## Verifier
 
