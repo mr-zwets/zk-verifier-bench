@@ -1,6 +1,6 @@
-# Circle STARK shielded-pool verifier: chained standard transactions
+# Circle STARK pool verifier: chained standard transactions
 
-Status: research submission, unranked. This is not a fixed-proof M1 Plonky3 entry. It verifies a Circle FRI v12 shielded-pool statement with a SHA-256 note-auth AIR in the Script lock.
+Status: research submission, unranked. This is not a fixed-proof M1 Plonky3 entry. It verifies a Circle FRI v12 pool statement with a SHA-256 note-auth AIR in the Script lock.
 
 ## Result
 
@@ -34,11 +34,24 @@ Status: research submission, unranked. This is not a fixed-proof M1 Plonky3 entr
 | 17 | tape | 66,289 | 385951 | `121fa0e61e54581c610926c6178fce6d514607e3547ff3d355030554de2fe95f` |
 | 18 | pay | 82,647 | 385952 | `b3426721ffda8e59590cc7a77df276e9809ea76a0e9648cb4a6f53394e2fcb19` |
 
+## Privacy
+
+Spends in this version are public. The unlocking shows the spent note amount, its rho and the owner public key, and for a partial withdrawal also the change amount and change rho. Anyone can link a spend to its deposit, so a spent note has an anonymity set of 1. Only the owner secret stays off chain. This is a pool with on-chain note checks, not a private shielded pool.
+
 ## Verifier
 
-The chained form runs the same full-soundness checks as the single-tx form, with the 36 FRI query orbits split across 18 tape hops (2 queries per hop) and a standard pay hop carrying the remaining completeness kernels. Every hop, its proof carrier and its kernels are pinned at genesis. The pay hop opens the note on chain: it recomputes the amount commitment, leaf and nullifier with `OP_SHA256`, checks the leaf against the pool root, clears it, and requires a Schnorr signature from the note owner over the whole transaction; deposit and withdraw amounts are tied to the change in pool value (ShieldKit-Circle-STARK PR #3, merge `8f79cf71`).
+The chained form runs the same checks as the single-tx form, with the 36 FRI query orbits split across 18 tape hops (2 queries per hop) and a standard pay hop carrying the remaining completeness kernels. Every hop, its proof carrier and its kernels are pinned at genesis. The pay hop opens the note on chain: it recomputes the amount commitment, leaf and nullifier with `OP_SHA256`, checks the leaf against the pool root, clears it, and requires a Schnorr signature from the note owner over the whole transaction; deposit and withdraw amounts are tied to the change in pool value (ShieldKit-Circle-STARK PR #3, merge `8f79cf71`). The amount, rho and owner public key are public in that opening (see Privacy).
 
-Parameters: base field M31, challenge and post-fold field QM31 (~124 bits), trace 64, blowup 16, 36 unique first-fold queries, 20-bit grind, QA/rate 2/16. The common STARK worksheet gives `36 * (log2(16) - 1) + 20 = 128` query/grind bits and a ~124-bit field cap, so the conservative classical figure is **124 bits**. The internal hash is SHA-256 (`OP_SHA256`) throughout the lock.
+Parameters: base field M31, challenge and post-fold field QM31 (~124 bits), trace 64, blowup 16, 36 unique first-fold queries, 20-bit grind, QA/rate 2/16. The internal hash is SHA-256 (`OP_SHA256`) throughout the lock.
+
+Soundness estimate, from the parameters only:
+
+| Accounting | Per query | Query + grind | Status |
+|---|---:|---:|---|
+| Stwo formula, effective rate 1/8 | 3 bits | 36 * 3 + 20 = 128, capped at ~124 by the field | conjectured, not proven |
+| Johnson bound | 1.5 bits | 36 * 1.5 + 20 = **74** | more cautious, before commit-phase terms |
+
+An earlier version of this report called 124 bits the conservative figure. That was wrong: it is the conjectured figure. Under Johnson-bound accounting these parameters are below 100 bits.
 
 ## Single transaction vs chained form
 
@@ -47,11 +60,11 @@ Parameters: base field M31, challenge and post-fold field QM31 (~124 bits), trac
 | Single-tx B | 1 | 131,901 | 131,901 | Knuth JSON-RPC (non-standard for BCHN) | height 385941 |
 | Chained C | 19 | 1,298,277 | 82,647 (pay hop) | public Electrum, every hop <= 100,000 B | heights 385943-385952 |
 
-Both forms run the full-soundness checks. The chained form spreads the same 36 FRI query orbits across 18 tape hops (2 queries per hop), with the remaining completeness kernels on the standard pay hop. The single-tx form puts all 36 orbits in one consensus transaction. The trade is 19 relay-safe standard transactions totaling 1.30 MB versus one 131.9 KB non-standard transaction.
+Both forms run the same checks. The chained form spreads the same 36 FRI query orbits across 18 tape hops (2 queries per hop), with the remaining completeness kernels on the standard pay hop. The single-tx form puts all 36 orbits in one consensus transaction. The trade is 19 relay-safe standard transactions totaling 1.30 MB versus one 131.9 KB non-standard transaction.
 
 ## Relation to Stwo and StarkWare
 
-This uses the same SecureField as Stwo: base field M31 on the circle and challenge/post-fold field QM31 (~124 bits). It uses the same security-accounting shape as Stwo `FriConfig` (`pow_bits + log_blowup * n_queries`): effective rate 1/8, so 36 * 3 + 20 = 128 query/grind bits, capped by the ~124-bit QM31 field. It is not a Starknet/Cairo proof and does not claim smaller proof bytes than StarkWare systems. Stwo targets a general Rust prover/verifier stack on Starknet; this is a BCH Script verifier with SHA-256 (`OP_SHA256`) as the internal hash, chosen because BCH exposes it as a native opcode. The comparison is the security worksheet and field, not marketing byte counts across different chains.
+This uses the same SecureField as Stwo: base field M31 on the circle and challenge/post-fold field QM31 (~124 bits). It uses the same security-accounting formula as Stwo `FriConfig` (`pow_bits + log_blowup * n_queries`): effective rate 1/8, so 36 * 3 + 20 = 128 query/grind bits, capped by the ~124-bit QM31 field. That is a conjectured figure, not a proven or conservative one. The Johnson-bound figure for the same parameters is about 74 bits (see Verifier). It is not a Starknet/Cairo proof and does not claim smaller proof bytes than StarkWare systems. Stwo targets a general Rust prover/verifier stack on Starknet; this is a BCH Script verifier with SHA-256 (`OP_SHA256`) as the internal hash, chosen because BCH exposes it as a native opcode. The comparison is the security worksheet and field, not marketing byte counts across different chains.
 
 ## Prior work
 
@@ -65,6 +78,8 @@ For miners that do not run Knuth, the out-of-band route discussed for P2Poolv2 (
 
 ## Limits
 
+- Spends are public: amount, rho and owner public key are on chain (see Privacy).
+- The soundness figures are parameter estimates, not a proof: about 124 bits conjectured, about 74 bits under the Johnson bound.
 - Every hop relays on public Electrum, but the statement and proof format are not the board M1 fixed-proof format, so this is submitted as a research report rather than a ranked row.
 - The on-chain Script is the authority; JS `verifyFri` is a lab oracle.
 - SHA-256 round-gate constraints (`assertHashTraceConstraints`) remain JS-side; the note opening itself is checked on chain with `OP_SHA256`.
