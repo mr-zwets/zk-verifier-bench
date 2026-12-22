@@ -84,3 +84,12 @@ For miners that do not run Knuth, the out-of-band route discussed for P2Poolv2 (
 - The on-chain Script is the authority; JS `verifyFri` is a lab oracle.
 - SHA-256 round-gate constraints (`assertHashTraceConstraints`) remain JS-side; the note opening itself is checked on chain with `OP_SHA256`.
 - Not independently audited. Chipnet only.
+
+## Silent-spend follow-up (2026-12-23)
+
+A second verifier landed in the same ShieldKit lane (PR #13, merge `f7f2b792822889035eac5270586d73f9f69d8482`). It removes the public note preimages: the unlocking carries only the public statement (seed, noteRoot, nf, cm1, cm2, withdraw), the two new leaves and the Circle STARK proof (116,932 bytes, wire format `SLNT0001`); sk, rho, amounts, owner key, spent leaf and its position never appear on chain.
+
+- One consensus transaction, **829,559 bytes**, 331 inputs, 2 outputs; max unlocking 9,725 bytes (limit 10,000); fee 839,559 sats. Pool covenant input 0 plus 330 pinned kernel/carrier inputs; total Script operation cost 404,971,526 in the BCH 2026 VM, max density ratio 0.9950.
+- Spend txid `097fc353eb29f79b1bf9bfbda9c3cf89145349850d30119d0d8d65df8cfe0a53`; prep `7648e2c31463bcb5945490f376bef3f687991b42a4cc74f331abb9d1855c2a2b`; pool genesis `7ff4e30c403d0dcca832d2f19f7b531c22381c866101f2d6f51d2bd6991a1113`. Pool value 4,000 sats, public withdrawal 1,000 sats to the lab P2PKH; the successor pool commitment appends cm1 and cm2 to the note tree and inserts nf into a depth-128 sparse nullifier tree. The spend was accepted by the Knuth Chipnet JSON-RPC node.
+- Every check is in Script: static fixed-table Merkle root, trace/fixed/quotient row openings, Q1/QG0/QDA-QDE/QDC/Q2 DEEP/FRI kernels, transcript/grind/query-index kernels, 17 AIR shards plus the final `C(z)=Z_T(z)Q(z)` kernel, delta-powers/z_j/descriptor-hash binding, gamma weights and V_j, note-tree append, sparse nullifier insert, pub-carrier/seed binding, and chunked lock pinning for all 330 kernel/carrier inputs. JS `verifySilentProof` remains a lab oracle only.
+- Soundness accounting for the 27-query `SLNT0001` FRI instance (QM31 field, arity-8 folds, 20-bit grind) is a parameter estimate, not a proof; see `research-lanes/nonstandard-ideal-circle-stark/SILENT-SPEND.md`. Not independently audited; Chipnet only.
