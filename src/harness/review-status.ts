@@ -355,6 +355,14 @@ export const STARK_REVIEW_STATUS: Record<string, StarkReviewStatus> = {
       `${BENCH}/blob/main/stark/reviews/pre-audit/MINIVM-V2-DOSSIER.md`,
     ],
   },
+  // the earlier 5-input G1 verifier with the same SHR2 constraints
+  'general-program.open-system.bch-2026.128/minivm-v1': {
+    status: 'withdrawn',
+    reason: 'Same SHR2 constraints as minivm-v2: src - 4*res is fixed to 0..3 modulo p only, so SHR2 is not exact floor division for every program, which SPEC.md section 3 requires. Replaced by minivm-v3.',
+    refs: [
+      `${BENCH}/blob/main/stark/reviews/pre-audit/MINIVM-V2-DOSSIER.md`,
+    ],
+  },
   'general-program.open-system.bch-2026.128/minivm-v3': {
     status: 'unreviewed',
     reason: 'Prototype. minivm-v2 with a range check that makes SHR2 exact floor division for every program. A Lean proof covers a hand-written copy of the constraints, not the deployed bytecode. No independent review.',
