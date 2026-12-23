@@ -3,7 +3,7 @@
  "zeroKnowledge": "yes",
  "malleablePushes": [],
  "deploymentPremises": [
-  "Universal verifier: code/R.hex (70 B bare P2S) and code/blob1.hex (8,927 B compacted CashVM code blob) contain ZERO hardcoded program constants. The exact same on-chain scripts verify any 32-instruction G1 / MiniVM program committed by PROG_HASH = SHA-256(PROG_BYTES).",
+  "Universal verifier: code/R.hex (70 B bare P2S) and code/blob1.hex (8,967 B compacted CashVM code blob) contain ZERO hardcoded program constants. The exact same on-chain scripts verify any 32-instruction G1 / MiniVM program committed by PROG_HASH = SHA-256(PROG_BYTES).",
   "Every input of the verdict transaction is locked by R (code/R.hex). R enforces TXINPUTCOUNT == 4, identical UTXO locking bytecode across all 4 inputs, and SHA-256 of code/blob1.hex on input 1.",
   "G1 is a general-program verification statement, not an application state machine: replay protection and UTXO covenant state threading belong to the surrounding application contract.",
   "The code does not inspect tokens on its inputs. A CashToken paid out by the statement is carried by the coin of input 0 (plan.json statementTokens)."

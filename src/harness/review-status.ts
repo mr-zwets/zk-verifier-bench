@@ -360,12 +360,13 @@ export const STARK_REVIEW_STATUS: Record<string, StarkReviewStatus> = {
     status: 'withdrawn',
     reason: 'Same SHR2 constraints as minivm-v2: src - 4*res is fixed to 0..3 modulo p only, so SHR2 is not exact floor division for every program, which SPEC.md section 3 requires. Replaced by minivm-v3.',
     refs: [
+      `${BENCH}/blob/main/stark/submission/general-program.open-system.bch-2026.128/minivm-v1/encode.mjs`,
       `${BENCH}/blob/main/stark/reviews/pre-audit/MINIVM-V2-DOSSIER.md`,
     ],
   },
   'general-program.open-system.bch-2026.128/minivm-v3': {
     status: 'unreviewed',
-    reason: 'Prototype. minivm-v2 with a range check that makes SHR2 exact floor division for every program. A Lean proof covers a hand-written copy of the constraints, not the deployed bytecode. No independent review.',
+    reason: 'Prototype. minivm-v2 with a range check that makes SHR2 exact floor division for every program and an on-chain check of every control word. A Lean proof covers a hand-written copy of the constraints, not the deployed bytecode. No independent review.',
     refs: [
       `${BENCH}/blob/main/stark/submission/general-program.open-system.bch-2026.128/minivm-v3/ARGUMENT.md`,
       `${BENCH}/blob/main/formal/air/Air/MiniVmG1V3.lean`,
