@@ -3,9 +3,10 @@ import Air
 /-!
 # Strict Axiom Audit for `formal/air` (Layer 3 `AIR ⇒ Statement` Soundness & Completeness)
 
-Prints the exact axiom dependencies of all 99 exported theorems across:
+Prints the exact axiom dependencies of all 114 exported theorems across:
 - `Air.Goldilocks` (65 theorems)
-- `Air.MiniVmG1` (17 theorems)
+- `Air.MiniVmG1` (19 theorems)
+- `Air.MiniVmG1V3` (13 theorems)
 - `Air.PrivateSpendM1` (17 theorems)
 
 Every single theorem MUST depend strictly on a subset of
@@ -83,7 +84,7 @@ zero `Lean.trustCompiler`, zero custom axioms.
 #print axioms Air.Fp.horner_all_zero
 
 -- =============================================================================
--- Air.MiniVmG1 (17 exported theorems)
+-- Air.MiniVmG1 (19 exported theorems)
 -- =============================================================================
 #print axioms Air.MiniVmG1.decodeCtlWord_ctlWord
 #print axioms Air.MiniVmG1.ctlWord_lt_1024
@@ -93,6 +94,7 @@ zero `Lean.trustCompiler`, zero custom axioms.
 #print axioms Air.MiniVmG1.evalMinivmAir_zero_of_satisfied
 #print axioms Air.MiniVmG1.shr2_exact_of_no_wrap
 #print axioms Air.MiniVmG1.air_satisfies_implies_g1_air_run
+#print axioms Air.MiniVmG1.air_satisfies_implies_g1_valid_of_exact
 #print axioms Air.MiniVmG1.air_satisfies_implies_g1_valid
 #print axioms Air.MiniVmG1.air_satisfies_implies_g1_valid_of_no_shr2
 #print axioms Air.MiniVmG1.four_mul_inv4
@@ -101,7 +103,25 @@ zero `Lean.trustCompiler`, zero custom axioms.
 #print axioms Air.MiniVmG1.cexProg_valid
 #print axioms Air.MiniVmG1.shr2_wraparound_counterexample
 #print axioms Air.MiniVmG1.shr2_chain_to_zero_no_wraparound
+#print axioms Air.MiniVmG1.g1_exec_satisfies_air_exact
 #print axioms Air.MiniVmG1.g1_exec_satisfies_air
+
+-- =============================================================================
+-- Air.MiniVmG1V3 (13 exported theorems)
+-- =============================================================================
+#print axioms Air.MiniVmG1V3.shrQ_eq
+#print axioms Air.MiniVmG1V3.shrWB_eq
+#print axioms Air.MiniVmG1V3.minivmV3AirConstraints_length
+#print axioms Air.MiniVmG1V3.digit_range
+#print axioms Air.MiniVmG1V3.half7_22
+#print axioms Air.MiniVmG1V3.digitHorner_range
+#print axioms Air.MiniVmG1V3.digitsOf_length
+#print axioms Air.MiniVmG1V3.digitsOf_chk
+#print axioms Air.MiniVmG1V3.digitsOf_horner
+#print axioms Air.MiniVmG1V3.shr2_v3_exact
+#print axioms Air.MiniVmG1V3.shr2_v3_complete
+#print axioms Air.MiniVmG1V3.v3_air_implies_g1_run
+#print axioms Air.MiniVmG1V3.g1_run_satisfies_v3_air
 
 -- =============================================================================
 -- Air.PrivateSpendM1 (17 exported theorems)

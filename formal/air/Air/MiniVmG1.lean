@@ -804,7 +804,8 @@ theorem shr2_exact_of_no_wrap {valSrc res : Fp}
   omega
 
 /-- Key single-row decoding & transition extraction from the 62 constraints
-    (parameterized by `exactShr2`: `false` = unconditional `G1AirRun`; `true` = full `G1Run` under `4 * res + 3 < P`). -/
+    (parameterized by `exactShr2`: `false` = unconditional `G1AirRun`; `true` = full `G1Run` when the
+    caller supplies exact floor division on `SHR2` rows). -/
 private theorem single_row_sound
     (exactShr2 : Bool)
     (t : Fin 64) (col : Fin 32 → Fp) (next : Fin 11 → Fp)
@@ -815,7 +816,9 @@ private theorem single_row_sound
     (hshr : exactShr2 = true →
       ∀ hpc : (col ⟨8, by decide⟩).val < 32,
         (prog ⟨(col ⟨8, by decide⟩).val, hpc⟩).op = OP_SHR2 →
-        4 * (col ⟨29, by decide⟩).val + 3 < P) :
+        (expandEqBits ((((List.finRange 32).map col).drop 16).take 4)).getD 11 0 = 1 →
+        (let d := col ⟨28, by decide⟩ - Fp.ofNat 4 * col ⟨29, by decide⟩; d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3) →
+        col ⟨29, by decide⟩ = Fp.ofNat ((col ⟨28, by decide⟩).val / 4)) :
     ∃ hpc : (col ⟨8, by decide⟩).val < 32,
       let ins := prog ⟨(col ⟨8, by decide⟩).val, hpc⟩
       -- Boundary facts
@@ -1277,8 +1280,8 @@ private theorem single_row_sound
           cases exactShr2 with
           | false => exact ⟨hrem, trivial⟩
           | true =>
-            have hnw := hshr rfl hPcLt (by rw [hFinPc, hOpEq, h]; rfl)
-            exact ⟨shr2_exact_of_no_wrap hrem hnw, trivial⟩
+            exact ⟨hshr rfl hPcLt (by rw [hFinPc, hOpEq, h]; rfl)
+              (by rw [hIsOp_getD 11 (by decide), h]; rfl) hrem, trivial⟩
         · -- 12: MIX
           simp only [ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hGrpC_alu hGrpC_mix ⊢
           have haux := sub_eq_zero.mp hGrpC_mix
@@ -1395,19 +1398,29 @@ def NoShr2Wraparound (prog : G1Prog) (tr : Fin 64 → Fin 32 → Fp) : Prop :=
     (prog ⟨(tr ⟨t.val, by omega⟩ ⟨8, by decide⟩).val, hpc⟩).op = OP_SHR2 →
     4 * (tr ⟨t.val, by omega⟩ ⟨29, by decide⟩).val + 3 < P
 
-/-- **Full `G1` Soundness (`AIR ⇒ G1Run`) under `NoShr2Wraparound`.** -/
-theorem air_satisfies_implies_g1_valid
+/-- Exact floor division on every `SHR2` row, given the selector and the field congruence that the 62
+    constraints enforce there. -/
+def Shr2RowsExact (prog : G1Prog) (tr : Fin 64 → Fin 32 → Fp) : Prop :=
+  ∀ t : Fin 63, ∀ hpc : (tr ⟨t.val, by omega⟩ ⟨8, by decide⟩).val < 32,
+    (prog ⟨(tr ⟨t.val, by omega⟩ ⟨8, by decide⟩).val, hpc⟩).op = OP_SHR2 →
+    (expandEqBits ((((List.finRange 32).map (tr ⟨t.val, by omega⟩)).drop 16).take 4)).getD 11 0 = 1 →
+    (let d := tr ⟨t.val, by omega⟩ ⟨28, by decide⟩ - Fp.ofNat 4 * tr ⟨t.val, by omega⟩ ⟨29, by decide⟩
+     d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3) →
+    tr ⟨t.val, by omega⟩ ⟨29, by decide⟩ = Fp.ofNat ((tr ⟨t.val, by omega⟩ ⟨28, by decide⟩).val / 4)
+
+/-- **`AIR ⇒ G1Run` when every `SHR2` row is exact.** -/
+theorem air_satisfies_implies_g1_valid_of_exact
     (prog : G1Prog) (hprog : G1ProgValid prog)
     (stateIn stateOut : Fin 4 → Fp)
     (tr : Fin 64 → Fin 32 → Fp)
     (hsat : MiniVmAirSatisfied tr (fun k => (prog k).ctlWord) (fun k => (prog k).imm) stateIn stateOut)
-    (hnowrap : NoShr2Wraparound prog tr) :
+    (hexact : Shr2RowsExact prog tr) :
     ∃ wits : List Fp, G1Run prog stateIn stateOut wits := by
   have hsingle0 := fun t : Fin 64 =>
     single_row_sound false t (tr t) (nextRow tr t) prog hprog stateIn stateOut (hsat t) (fun h => absurd h (by decide))
   have hsingleT := fun t : Fin 63 =>
     single_row_sound true ⟨t.val, by omega⟩ (tr ⟨t.val, by omega⟩) (nextRow tr ⟨t.val, by omega⟩)
-      prog hprog stateIn stateOut (hsat ⟨t.val, by omega⟩) (fun _ hpc hop => hnowrap t hpc hop)
+      prog hprog stateIn stateOut (hsat ⟨t.val, by omega⟩) (fun _ hpc hop hsel hrem => hexact t hpc hop hsel hrem)
   have hclk : ∀ t : Fin 64, (tr t ⟨9, by decide⟩).val = t.val := by
     intro ⟨t, ht⟩
     induction t with
@@ -1445,6 +1458,17 @@ theorem air_satisfies_implies_g1_valid
   · intro t; exact Classical.choose_spec (hstepAll t)
   · obtain ⟨hpc, _, h63, _⟩ := hsingle0 ⟨63, by decide⟩; exact ⟨hpc, hprog _, (h63 rfl).1⟩
   · obtain ⟨_, _, h63, _⟩ := hsingle0 ⟨63, by decide⟩; exact (h63 rfl).2
+
+/-- **Full `G1` Soundness (`AIR ⇒ G1Run`) under `NoShr2Wraparound`.** -/
+theorem air_satisfies_implies_g1_valid
+    (prog : G1Prog) (hprog : G1ProgValid prog)
+    (stateIn stateOut : Fin 4 → Fp)
+    (tr : Fin 64 → Fin 32 → Fp)
+    (hsat : MiniVmAirSatisfied tr (fun k => (prog k).ctlWord) (fun k => (prog k).imm) stateIn stateOut)
+    (hnowrap : NoShr2Wraparound prog tr) :
+    ∃ wits : List Fp, G1Run prog stateIn stateOut wits :=
+  air_satisfies_implies_g1_valid_of_exact prog hprog stateIn stateOut tr hsat
+    (fun t hpc hop _ hrem => shr2_exact_of_no_wrap hrem (hnowrap t hpc hop))
 
 /-- **Unconditional Full `G1` Soundness for any `SHR2`-free program**
     (e.g., `fibonacci_loop`, `hash_preimage_chain`). -/
@@ -1953,16 +1977,17 @@ private theorem buildRow_aux (st : G1State) (ins : G1Instr) (res : Fp) (hd : ins
   have hfs : (⟨ins.src % 8, Nat.mod_lt _ (by decide)⟩ : Fin 8) = ⟨ins.src, hs⟩ := Fin.ext (Nat.mod_eq_of_lt hs)
   rw [hfd, hfs]
 
-/-- **Completeness Theorem for `minivm-v2` (`G1 ⇒ AIR`):**
-    For ANY canonical `G1` program `prog`, `stateIn`, `stateOut`, and witness stream `wits` with
-    `G1Run prog stateIn stateOut wits`, there exists a 64×32 Goldilocks trace satisfying ALL 62
-    `minivm-v2` AIR constraints on every row `t ∈ {0..63}`! -/
-theorem g1_exec_satisfies_air
+/-- **Completeness for `minivm-v2`, with the `SHR2` value of the trace:** the trace of the theorem
+    `g1_exec_satisfies_air` below also holds `floor(valSrc / 4)` in `res` on every `SHR2` row. -/
+theorem g1_exec_satisfies_air_exact
     (prog : G1Prog) (hprog : G1ProgValid prog)
     (stateIn stateOut : Fin 4 → Fp) (wits : List Fp)
     (hrun : G1Run prog stateIn stateOut wits) :
-    ∃ tr : Fin 64 → Fin 32 → Fp,
-      MiniVmAirSatisfied tr (fun k => (prog k).ctlWord) (fun k => (prog k).imm) stateIn stateOut := by
+    ∃ tr : Fin 64 → Fin 32 → Fp, ∀ t : Fin 64,
+      (∀ c ∈ minivmAirConstraints t (tr t) (nextRow tr t) (fun k => (prog k).ctlWord)
+        (fun k => (prog k).imm) stateIn stateOut, c = 0) ∧
+      ((expandEqBits ((((List.finRange 32).map (tr t)).drop 16).take 4)).getD 11 0 = 1 →
+        tr t ⟨29, by decide⟩ = Fp.ofNat ((tr t ⟨28, by decide⟩).val / 4)) := by
   rcases hrun with ⟨s, stepWit, hinit, hsteps, ⟨hpc63, hval63, hop63⟩, hout, _⟩
   have hpcAll : ∀ t : Fin 64, (s t).pc < 32 := fun t => by
     by_cases h : t.val < 63
@@ -1977,7 +2002,7 @@ theorem g1_exec_satisfies_air
       (s t).regs ⟨ins.dst % 8, Nat.mod_lt _ (by decide)⟩
   let tr : Fin 64 → Fin 32 → Fp := fun t =>
     buildMiniVmRow (s t) (prog ⟨(s t).pc, hpcAll t⟩) (resAt t)
-  refine ⟨tr, fun t c hc => ?_⟩
+  refine ⟨tr, fun t => ?_⟩
   let ins := prog ⟨(s t).pc, hpcAll t⟩
   have hinsValid : ins.valid := hprog ⟨(s t).pc, hpcAll t⟩
   rcases hinsValid with ⟨hopLe, hdstLt, hsrcLt⟩
@@ -2135,6 +2160,17 @@ theorem g1_exec_satisfies_air
       have hop0 : ins.op = 0 := hop63
       rw [hop0]; dsimp only
       congr 1; exact Fin.ext (Nat.mod_eq_of_lt hdstLt)
+  refine ⟨?_, ?_⟩
+  rotate_left
+  · intro hsel
+    rw [hIsOp_getD 11 (by decide)] at hsel
+    have h11 : ins.op = 11 := by
+      by_cases h : 11 = ins.op
+      · exact h.symm
+      · rw [if_neg h] at hsel; exact absurd hsel.symm one_ne_zero
+    rw [hValSrc_cell]
+    simp only [h11] at hAluSpec; exact hAluSpec
+  intro c hc
   -- Split across Groups A, B, C, D, E
   unfold minivmAirConstraints at hc
   simp only [List.mem_append] at hc
@@ -2496,5 +2532,18 @@ theorem g1_exec_satisfies_air
         have hop0 : 0 = ins.op := hop63.symm
         rw [if_pos rfl, one_mul, hIsOp_getD 0 (by decide), if_pos hop0, sub_self]
       · rw [if_neg ht63, zero_mul]
+
+/-- **Completeness Theorem for `minivm-v2` (`G1 ⇒ AIR`):**
+    For ANY canonical `G1` program `prog`, `stateIn`, `stateOut`, and witness stream `wits` with
+    `G1Run prog stateIn stateOut wits`, there exists a 64×32 Goldilocks trace satisfying ALL 62
+    `minivm-v2` AIR constraints on every row `t ∈ {0..63}`! -/
+theorem g1_exec_satisfies_air
+    (prog : G1Prog) (hprog : G1ProgValid prog)
+    (stateIn stateOut : Fin 4 → Fp) (wits : List Fp)
+    (hrun : G1Run prog stateIn stateOut wits) :
+    ∃ tr : Fin 64 → Fin 32 → Fp,
+      MiniVmAirSatisfied tr (fun k => (prog k).ctlWord) (fun k => (prog k).imm) stateIn stateOut := by
+  obtain ⟨tr, h⟩ := g1_exec_satisfies_air_exact prog hprog stateIn stateOut wits hrun
+  exact ⟨tr, fun t => (h t).1⟩
 
 end Air.MiniVmG1

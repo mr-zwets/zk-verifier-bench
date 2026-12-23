@@ -2,6 +2,8 @@
 
 > **STATUS: INTERNAL PRE-AUDIT DOSSIER (NOT INDEPENDENT)** per `stark/RULES.md` §8 and `stark/REVIEW.md`.
 > Prepared for independent cryptographers, formal-methods reviewers, and Bitcoin Cash builders arriving from `bitcoincashresearch.org` to inspect, challenge, and claim `R1`–`R6` reviews on **`minivm-v2`** (`general-program/G1` universal post-quantum zkVM verifier).
+>
+> **`minivm-v2` is withdrawn.** Its `SHR2` constraints do not enforce exact floor division for every program (section 3). `minivm-v3` replaces it; this dossier does not cover `minivm-v3`.
 
 ---
 

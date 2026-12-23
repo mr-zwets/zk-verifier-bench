@@ -346,6 +346,23 @@ export const STARK_REVIEW_STATUS: Record<string, StarkReviewStatus> = {
       `${BENCH}/blob/main/stark/calc/whir_bits.py`,
     ],
   },
+  // the 4-input G1 verifier whose SHR2 constraints leave the quotient without a range check; replaced by minivm-v3
+  'general-program.open-system.bch-2026.128/minivm-v2': {
+    status: 'withdrawn',
+    reason: 'The SHR2 constraints fix src - 4*res to 0..3 modulo p only, so for some programs a result other than floor(src / 4) also satisfies them. SPEC.md section 3 requires exact floor division for every program. Replaced by minivm-v3.',
+    refs: [
+      `${BENCH}/blob/main/formal/air/Air/MiniVmG1.lean`,
+      `${BENCH}/blob/main/stark/reviews/pre-audit/MINIVM-V2-DOSSIER.md`,
+    ],
+  },
+  'general-program.open-system.bch-2026.128/minivm-v3': {
+    status: 'unreviewed',
+    reason: 'Prototype. minivm-v2 with a range check that makes SHR2 exact floor division for every program. A Lean proof covers a hand-written copy of the constraints, not the deployed bytecode. No independent review.',
+    refs: [
+      `${BENCH}/blob/main/stark/submission/general-program.open-system.bch-2026.128/minivm-v3/ARGUMENT.md`,
+      `${BENCH}/blob/main/formal/air/Air/MiniVmG1V3.lean`,
+    ],
+  },
 };
 
 export const starkReviewStatusOf = (board: string, id: string, table: Record<string, StarkReviewStatus> = STARK_REVIEW_STATUS): StarkReviewStatus => {
