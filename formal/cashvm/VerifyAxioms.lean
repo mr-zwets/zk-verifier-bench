@@ -1,6 +1,6 @@
 import CashVM
 
-open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert CashVM.WhirD13V2Bytes CashVM.WhirD13V2Cert CashVM.MiniVmV2Bytes CashVM.MiniVmV2Spec CashVM.MiniVmV2Cert CashVM.Plonky3D28Bytes CashVM.Plonky3D28Spec CashVM.Plonky3D28Decode CashVM.Plonky3D28Cert CashVM.WhirM2Blake3Bytes CashVM.WhirM2Blake3Decode CashVM.WhirM2Blake3SlExec CashVM.WhirM2Blake3Spec CashVM.WhirM2Blake3Cert
+open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert CashVM.WhirD13V2Bytes CashVM.WhirD13V2Cert CashVM.MiniVmV2Bytes CashVM.MiniVmV2Spec CashVM.MiniVmV2Cert CashVM.MiniVmV3Bytes CashVM.MiniVmV3Decode CashVM.MiniVmV3Cert CashVM.Plonky3D28Bytes CashVM.Plonky3D28Spec CashVM.Plonky3D28Decode CashVM.Plonky3D28Cert CashVM.WhirM2Blake3Bytes CashVM.WhirM2Blake3Decode CashVM.WhirM2Blake3SlExec CashVM.WhirM2Blake3Spec CashVM.WhirM2Blake3Cert
 
 -- ============================================================
 -- CashVM Layer 2 & Frontier 1 (`whir-m1-d13` + `whir-m1-d13-v2`) Axiom Audit
@@ -256,6 +256,118 @@ open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes Cash
 #print axioms cert_mv2_fn80_EVAL_AIR
 #print axioms cert_mv2_fn81_EVAL_W0
 #print axioms cert_mv2_fn82_EVAL_FINAL_MLE
+
+-- 0h. Shipped `minivm-v3` (9,037 B deployed, 4 inputs, 90 `OP_DEFINE`s = 100.0%): Pinning, Decode, Dispatch, 512-bit SWAR `progCtlCheck`, All 90 Functions
+#print axioms miniVmV3_R_size
+#print axioms miniVmV3_blob1_size
+#print axioms miniVmV3_sha256_R
+#print axioms miniVmV3_sha256_blob1
+#print axioms miniVmV3_decode_R
+#print axioms miniVmV3_decode_blob1
+#print axioms miniVmV3_R_e2e_pinning
+#print axioms miniVmV3_blob1_install_table
+#print axioms miniVmV3_blob1_dispatch
+#print axioms miniVmV3_R_e2e_dispatch
+#print axioms miniVmV3_shipped_certification_summary
+#print axioms miniVmV3_full_90_certification
+#print axioms decode_mv3ProgCtlCheck
+#print axioms cert_mv3_progCtlCheck_iff
+#print axioms decode_mv3RoleT0_zeroPad
+#print axioms cert_mv3_roleT0_checked_zero_pad_iff
+#print axioms decode_mv3RoleHead_ctx
+#print axioms cert_mv3_fn87_CTX_loop
+#print axioms cert_mv3_fn41_UNP_F_iff
+#print axioms cert_mv3_fn48_CHK_POW_iff
+#print axioms cert_mv3_fn0
+#print axioms cert_mv3_fn1
+#print axioms cert_mv3_fn2
+#print axioms cert_mv3_fn3
+#print axioms cert_mv3_fn4
+#print axioms cert_mv3_fn5
+#print axioms cert_mv3_fn6
+#print axioms cert_mv3_fn7
+#print axioms cert_mv3_fn8
+#print axioms cert_mv3_fn9
+#print axioms cert_mv3_fn10
+#print axioms cert_mv3_fn11
+#print axioms cert_mv3_fn12
+#print axioms cert_mv3_fn13
+#print axioms cert_mv3_fn14
+#print axioms cert_mv3_fn15
+#print axioms cert_mv3_fn16
+#print axioms cert_mv3_fn17
+#print axioms cert_mv3_fn18
+#print axioms cert_mv3_fn19
+#print axioms cert_mv3_fn20
+#print axioms cert_mv3_fn21
+#print axioms cert_mv3_fn22
+#print axioms cert_mv3_fn23
+#print axioms cert_mv3_fn24
+#print axioms cert_mv3_fn25
+#print axioms cert_mv3_fn26
+#print axioms cert_mv3_fn27
+#print axioms cert_mv3_fn28
+#print axioms cert_mv3_fn29
+#print axioms cert_mv3_fn30
+#print axioms cert_mv3_fn31
+#print axioms cert_mv3_fn32
+#print axioms cert_mv3_fn33
+#print axioms cert_mv3_fn34
+#print axioms cert_mv3_fn35
+#print axioms cert_mv3_fn36
+#print axioms cert_mv3_fn37
+#print axioms cert_mv3_fn38
+#print axioms cert_mv3_fn39
+#print axioms cert_mv3_fn40
+#print axioms cert_mv3_fn41
+#print axioms cert_mv3_fn42
+#print axioms cert_mv3_fn43
+#print axioms cert_mv3_fn44
+#print axioms cert_mv3_fn45
+#print axioms cert_mv3_fn46
+#print axioms cert_mv3_fn47
+#print axioms cert_mv3_fn48
+#print axioms cert_mv3_fn49
+#print axioms cert_mv3_fn50
+#print axioms cert_mv3_fn51
+#print axioms cert_mv3_fn52
+#print axioms cert_mv3_fn53
+#print axioms cert_mv3_fn54
+#print axioms cert_mv3_fn55
+#print axioms cert_mv3_fn56
+#print axioms cert_mv3_fn57
+#print axioms cert_mv3_fn58
+#print axioms cert_mv3_fn59
+#print axioms cert_mv3_fn60
+#print axioms cert_mv3_fn61
+#print axioms cert_mv3_fn62
+#print axioms cert_mv3_fn63
+#print axioms cert_mv3_fn64
+#print axioms cert_mv3_fn65
+#print axioms cert_mv3_fn66
+#print axioms cert_mv3_fn67
+#print axioms cert_mv3_fn68
+#print axioms cert_mv3_fn69
+#print axioms cert_mv3_fn70
+#print axioms cert_mv3_fn71
+#print axioms cert_mv3_fn72
+#print axioms cert_mv3_fn73
+#print axioms cert_mv3_fn74
+#print axioms cert_mv3_fn75
+#print axioms cert_mv3_fn76
+#print axioms cert_mv3_fn77
+#print axioms cert_mv3_fn78
+#print axioms cert_mv3_fn79
+#print axioms cert_mv3_fn80
+#print axioms cert_mv3_fn81
+#print axioms cert_mv3_fn82
+#print axioms cert_mv3_fn83
+#print axioms cert_mv3_fn84
+#print axioms cert_mv3_fn85
+#print axioms cert_mv3_fn86
+#print axioms cert_mv3_fn87
+#print axioms cert_mv3_fn88
+#print axioms cert_mv3_fn89
 
 -- 0c. Shipped `d28-p2-1tx-cap5` (75,297 B, 1 tx, 8 inputs, 8,172 B bytecode, 102/102 `OP_DEFINE`s):
 --     Exact Bytecode Pinning, SHA-256 Commitments, Decode, 8-Input Dispatch & ALL 102/102 Functions

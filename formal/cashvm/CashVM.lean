@@ -81,3 +81,11 @@ import CashVM.WhirM2Blake3CertDag
 import CashVM.WhirM2Blake3CertBlob2
 import CashVM.WhirM2Blake3CertRoles
 import CashVM.WhirM2Blake3Cert
+import CashVM.MiniVmV3Bytes
+import CashVM.MiniVmV3ShaBlob1A
+import CashVM.MiniVmV3ShaBlob1
+import CashVM.MiniVmV3Decode
+import CashVM.MiniVmV3CertBase
+import CashVM.MiniVmV3CertCore
+import CashVM.MiniVmV3CertDag
+import CashVM.MiniVmV3Cert

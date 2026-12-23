@@ -1,6 +1,6 @@
 name = "lean-gate"
 version = "0.1.0"
-defaultTargets = ["LockedSpec", "CheckWhirD13V2", "CheckMiniVmV2", "CheckPlonky3D28", "CheckWhirM2Blake3"]
+defaultTargets = ["LockedSpec", "CheckWhirD13V2", "CheckMiniVmV2", "CheckMiniVmV3", "CheckPlonky3D28", "CheckWhirM2Blake3"]
 
 [[require]]
 name = "cashvm"
@@ -18,6 +18,9 @@ name = "CheckWhirD13V2"
 
 [[lean_lib]]
 name = "CheckMiniVmV2"
+
+[[lean_lib]]
+name = "CheckMiniVmV3"
 
 [[lean_lib]]
 name = "CheckPlonky3D28"

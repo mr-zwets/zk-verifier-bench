@@ -29,7 +29,7 @@ if [[ -d "/tmp/lean4/bin" ]]; then
 fi
 
 echo "================================================================"
-echo "  Lean 4 Anti-Gaming Gate — verifier.cash (whir-m1-d13-v2 + minivm-v2 + d28-p2-1tx-cap5 + whir-m2-blake3)"
+echo "  Lean 4 Anti-Gaming Gate — verifier.cash (whir-m1-d13-v2 + minivm-v2 + minivm-v3 + d28-p2-1tx-cap5 + whir-m2-blake3)"
 echo "================================================================"
 echo "Lean: $(lean --version)"
 echo "Lake: $(lake --version)"
@@ -150,6 +150,20 @@ if (mv2RBuf.length !== 70 || mv2B1Buf.length !== 8834 || mv2RSha !== expectedMv2
   process.exit(1);
 }
 console.log(`  PASS: shipped minivm-v2 disk bytes match locked SHA-256 (R=${mv2RSha}, blob1=${mv2B1Sha}).`);
+
+// Verify disk shipped minivm-v3 R.hex and blob1.hex match locked SHA-256 & sizes
+const mv3Dir = path.join(benchDir, "stark/submission/general-program.open-system.bch-2026.128/minivm-v3/code");
+const mv3RBuf = Buffer.from(fs.readFileSync(path.join(mv3Dir, "R.hex"), "utf8").trim(), "hex");
+const mv3B1Buf = Buffer.from(fs.readFileSync(path.join(mv3Dir, "blob1.hex"), "utf8").trim(), "hex");
+const mv3RSha = crypto.createHash("sha256").update(mv3RBuf).digest("hex");
+const mv3B1Sha = crypto.createHash("sha256").update(mv3B1Buf).digest("hex");
+const expectedMv3RSha = "a632af9f91af5990539ef94e062cccfeb0c1f2781ce2708ad695cb2fea21523d";
+const expectedMv3B1Sha = "98c5ae714623fb3d7a316f041ee97471beb8ccfac8a5f95abcb2a49ef48bb444";
+if (mv3RBuf.length !== 70 || mv3B1Buf.length !== 8967 || mv3RSha !== expectedMv3RSha || mv3B1Sha !== expectedMv3B1Sha) {
+  console.error(`FAIL: shipped minivm-v3 disk artifact mismatch (R=${mv3RBuf.length}B sha=${mv3RSha}, blob1=${mv3B1Buf.length}B sha=${mv3B1Sha})`);
+  process.exit(1);
+}
+console.log(`  PASS: shipped minivm-v3 disk bytes match locked SHA-256 (R=${mv3RSha}, blob1=${mv3B1Sha}).`);
 
 // Verify disk shipped d28-p2-1tx-cap5 R.hex and blob1.hex match locked SHA-256 & sizes
 const p3Dir = path.join(benchDir, "stark/submission/private-spend.fixed-proof.bch-2026.128/d28-p2-1tx-cap5/code");
@@ -275,6 +289,7 @@ audit_axioms "${FORMAL_DIR}/cashvm"    "${FORMAL_DIR}/cashvm/VerifyAxioms.lean" 
 audit_axioms "${FORMAL_DIR}/air"       "${FORMAL_DIR}/air/VerifyAxioms.lean"       "formal/air (Layer 3 AIR => G1/M1)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirD13V2.lean"    "formal/gate (whir-m1-d13-v2 locked spec)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckMiniVmV2.lean"     "formal/gate (minivm-v2 locked spec)"
+audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckMiniVmV3.lean"     "formal/gate (minivm-v3 locked spec)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckPlonky3D28.lean"   "formal/gate (d28-p2-1tx-cap5 locked spec)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirM2Blake3.lean" "formal/gate (whir-m2-blake3 locked spec)"
 
