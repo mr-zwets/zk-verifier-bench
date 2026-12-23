@@ -1,5 +1,6 @@
 import LockedSpec
 import CashVM.MiniVmV3Cert
+import MiniVmV3AirBridge
 
 /-!
 # CheckMiniVmV3 — Immutable Harness-Import Comparator for `minivm-v3`
@@ -16,8 +17,11 @@ covenant-pinning (`LockedSpec.LockedCrossInputBinding 4`), 4-input dispatch
 (`RunsTo 336`), all 5 bidirectional `iff` security theorems (`UNP_F`, `UNP_EF`,
 `ROLE_T0` dual-shard zero-pad, `CHK_POW`, and 512-bit SWAR `progCtlCheck`
 enforcing `w_k < 1024 ∧ w_k % 16 ≤ 12` for all 32 program control words),
-`ROLE_HEAD` `CTX` loop, and 90/90 certification theorems against
-`CashVM.MiniVmV3Cert`, and runs `#print axioms` on EVERY exported theorem.
+`ROLE_HEAD` `CTX` loop, 90/90 certification theorems against `CashVM.MiniVmV3Cert`,
+and the **end-to-end AIR-to-bytecode bridge** (`miniVmV3_e2e_air_bridge`, connecting
+shipped `mv3FnBody_83` `EVAL_AIR` + `mv3DigitLoop_bytes` + `mv3ProgCtlCheck_bytes`
+directly to all 84 `Air.MiniVmG1V3` constraints and `G1Run` with exact floor-division
+`SHR2`), and runs `#print axioms` on EVERY exported theorem.
 
 The CI gate script (`verify-lean-gate.sh`) runs `lake env lean CheckMiniVmV3.lean`
 and asserts that EVERY `#print axioms` line below contains ONLY standard Lean 4 axioms
@@ -40,6 +44,7 @@ open CashVM.WhirM2Blake3Spec
 open CashVM.MiniVmV3Bytes
 open CashVM.MiniVmV3Decode
 open CashVM.MiniVmV3Cert
+open MiniVmV3AirBridge
 
 /-- Hardcoded immutable SHA-256 of shipped `minivm-v3/code/R.hex` (`70 B`):
     `a632af9f91af5990539ef94e062cccfeb0c1f2781ce2708ad695cb2fea21523d`. -/
@@ -187,15 +192,89 @@ theorem miniVmV3_verified_cert :
    cert_mv3_progCtlCheck_iff,
    miniVmV3_full_90_certification⟩
 
+/-- **End-to-End Locked AIR-to-Bytecode Master Certificate for Shipped `minivm-v3`:**
+    Locks the exact `70 B` `R.hex` + `8,967 B` `blob1.hex` SHA-256 digests, 4-input covenant
+    pinning, exact EF3 Horner equivalence of deployed `mv3FnOps_83` (`EVAL_AIR`, constraints `0..61`)
+    + deployed `mv3DigitLoop_ops` (`ROLE_HEAD` 22-digit loop, constraints `62..83`) against all 84
+    `Air.MiniVmG1V3.minivmV3AirConstraints`, and full deployed-bytecode soundness into `G1Run` with
+    exact floor-division `SHR2`. -/
+theorem miniVmV3_e2e_air_bridge :
+    (miniVmV3_R.size = 70 ∧ miniVmV3_blob1.size = 8967 ∧
+     Sha256.sha256 miniVmV3_R = lockedMiniVmV3RHash ∧
+     Sha256.sha256 miniVmV3_blob1 = lockedMiniVmV3CodeHash) ∧
+    (∀ (tx : Tx) (cfg : VmConfig) (fuel : Nat),
+       OkCfg cfg → 0 < tx.inputs.size →
+       (∀ h0 : 0 < tx.sourceOutputs.size, (tx.sourceOutputs[0]'h0).lockingBytecode = miniVmV3_R) →
+       AcceptsTx tx cfg fuel →
+       LockedSpec.LockedCrossInputBinding 4 tx miniVmV3_R lockedMiniVmV3CodeHash) ∧
+    (∀ (tx : Tx) (idx : Nat) (cfg : VmConfig) (_hcfg : OkCfg cfg)
+       (fn : List (ByteArray × ByteArray)) (_htbl : HasMiniVmV3Table fn)
+       (prog320 stateIn stateOut : ByteArray)
+       (_hsoSz : stateOut.size = 32) (_hsiSz : stateIn.size = 32) (_hprogSz : prog320.size = 320)
+       (_hprogImmC : ∀ k < 32, FpCanon (CashVM.MiniVmV2Spec.readU64LEInt prog320 (64 + 8 * k)))
+       (_hsiC : ∀ k < 4, FpCanon (CashVM.MiniVmV2Spec.readU64LEInt stateIn (8 * k)))
+       (_hsoC : ∀ k < 4, FpCanon (CashVM.MiniVmV2Spec.readU64LEInt stateOut (8 * k)))
+       (fuelCtl : Nat) (_hfuelCtl : fuelCtl ≥ 53)
+       (_hCtlAccepts :
+         let fin := evalOps mv3ProgCtlCheck_ops [prog320.extract 0 64] tx idx cfg fuelCtl
+         fin.error = none ∧ fin.stack = [])
+       (tr : Fin 64 → Fin 32 → Air.Fp) (dig : Fin 64 → Fin 22 → Air.Fp)
+       (_hBytecodeAirZero :
+         ∀ (t : Fin 64) (a : Air.Fp), a ∈ evalPoints84 →
+           ∃ (air62 : EF3),
+             RunsTo 30384
+               { ops := mv3FnOps_83, ip := 0, codeSep := 0,
+                 stack := encodeScriptNum (liftFp a).c2 :: encodeScriptNum (liftFp a).c1 :: encodeScriptNum (liftFp a).c0 ::
+                          stateOut :: stateIn :: prog320 :: encodeFpVec (dig t) :: encodeFpVec (tr t) ::
+                          encodeFpVec (Air.MiniVmG1.nextRow tr t) :: encodeRowCoord7 t :: [],
+                 altStack := [], controlStack := [], fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
+               { ops := mv3FnOps_83, ip := mv3FnOps_83.size, codeSep := 0,
+                 stack := encodeScriptNum air62.c2 :: encodeScriptNum air62.c1 :: encodeScriptNum air62.c0 :: [],
+                 altStack := [], controlStack := [], fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } ∧
+             RunsTo 4704
+               { ops := mv3DigitLoop_ops, ip := 0, codeSep := 0,
+                 stack := encodeEF3_24 air62 :: encodeFpVec (dig t) ::
+                          encodeScriptNum (colsk (liftFp a)).2.2 :: encodeScriptNum (colsk (liftFp a)).2.1 ::
+                          encodeScriptNum (colsk (liftFp a)).1 :: [],
+                 altStack := [], controlStack := [], fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
+               { ops := mv3DigitLoop_ops, ip := mv3DigitLoop_ops.size, codeSep := 0,
+                 stack := encodeScriptNum 0 ::
+                          encodeScriptNum (colsk (liftFp a)).2.2 :: encodeScriptNum (colsk (liftFp a)).2.1 ::
+                          encodeScriptNum (colsk (liftFp a)).1 :: [],
+                 altStack := ((((List.finRange 22).map (dig t)).map liftFp).reverse.map (fun x => encodeScriptNum (pack17 x))),
+                 controlStack := [], fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }),
+       Air.MiniVmG1.G1ProgValid (decodeG1Prog prog320) ∧
+       ∃ wits : List Air.Fp,
+         Air.MiniVmG1.G1Run (decodeG1Prog prog320) (decodeState4 stateIn) (decodeState4 stateOut) wits) :=
+  ⟨miniVmV3_locked_artifacts,
+   miniVmV3_covenant_pinning,
+   minivmV3_deployed_bytecode_implies_g1_run⟩
+
 -- ============================================================
 -- Immutable Gate Axiom Audits (parsed & enforced by verify-lean-gate.sh)
 -- Every exported `minivm-v3` theorem (pinning, dispatch, all 5 bidirectional
 -- iffs including 512-bit SWAR `progCtlCheck`, CTX loop, summary,
--- and ALL 90/90 `OP_DEFINE` functions `fn0`..`fn89`).
+-- ALL 90/90 `OP_DEFINE` functions `fn0`..`fn89`, AND the end-to-end
+-- deployed-bytecode → `Air.MiniVmG1V3` → `G1Run` AIR bridge).
 -- ============================================================
 #print axioms miniVmV3_locked_artifacts
 #print axioms miniVmV3_covenant_pinning
 #print axioms miniVmV3_verified_cert
+#print axioms miniVmV3_e2e_air_bridge
+#print axioms decode_mv3DigitLoop
+#print axioms cert_mv3_digitLoop
+#print axioms cert_mv3_fn83_EVAL_AIR
+#print axioms cert_mv3_evalAir_and_digitLoop
+#print axioms g1ProgValid_of_mv3ProgCtlValid
+#print axioms liftFp_minivmV3Air62Constraints_eq
+#print axioms liftFp_minivmV3AirConstraints_eq
+#print axioms minivmV3_deployed_evalAir_digitLoop_ef3_eq_airV3
+#print axioms hornerFp_all_zero_of_roots
+#print axioms evalPoints84_pairwiseNe
+#print axioms minivmV3_deployed_bytecode_implies_g1_run
+#print axioms Air.MiniVmG1V3.shr2_v3_exact
+#print axioms Air.MiniVmG1V3.v3_air_implies_g1_run
+#print axioms Air.MiniVmG1V3.g1_run_satisfies_v3_air
 #print axioms miniVmV3_shipped_certification_summary
 #print axioms miniVmV3_full_90_certification
 #print axioms miniVmV3_R_size

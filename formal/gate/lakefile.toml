@@ -1,10 +1,14 @@
 name = "lean-gate"
 version = "0.1.0"
-defaultTargets = ["LockedSpec", "CheckWhirD13V2", "CheckMiniVmV2", "CheckMiniVmV3", "CheckPlonky3D28", "CheckWhirM2Blake3"]
+defaultTargets = ["LockedSpec", "MiniVmV3AirBridge", "CheckWhirD13V2", "CheckMiniVmV2", "CheckMiniVmV3", "CheckPlonky3D28", "CheckWhirM2Blake3"]
 
 [[require]]
 name = "cashvm"
 path = "../cashvm"
+
+[[require]]
+name = "verifier-air"
+path = "../air"
 
 [[require]]
 name = "verifier-soundness"
@@ -12,6 +16,9 @@ path = "../soundness"
 
 [[lean_lib]]
 name = "LockedSpec"
+
+[[lean_lib]]
+name = "MiniVmV3AirBridge"
 
 [[lean_lib]]
 name = "CheckWhirD13V2"

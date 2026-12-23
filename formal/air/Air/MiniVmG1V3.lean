@@ -14,8 +14,12 @@ base field, by hand from `EVAL_AIR` and the digit loop of the verifier, and prov
   (exact floor division), for every valid program. There is no hypothesis on the trace or on `SHR2`.
 - `g1_run_satisfies_v3_air`: every `G1Run` has such a trace.
 
-Scope: this is about the constraint list below. It is not a statement about the bytes of the
-`minivm-v3` verifier, which `formal/gate` does not cover.
+Scope: this file states and proves the algebraic `AIR ⇔ G1` equivalence on the 84 constraints below.
+The end-to-end bridge connecting these exact 84 constraints to the deployed `minivm-v3` bytecode
+(`R.hex` `70 B` + `blob1.hex` `8,967 B`: `mv3FnBody_83` `EVAL_AIR`, `mv3DigitLoop_bytes`, and
+`mv3ProgCtlCheck_bytes`) is proved in `formal/gate/MiniVmV3AirBridge.lean`
+(`minivmV3_deployed_evalAir_digitLoop_ef3_eq_airV3` and `minivmV3_deployed_bytecode_implies_g1_run`)
+and audited in `formal/gate/CheckMiniVmV3.lean` (`miniVmV3_e2e_air_bridge`).
 -/
 
 namespace Air.MiniVmG1V3

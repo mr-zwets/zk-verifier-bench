@@ -278,6 +278,10 @@ open CashVM CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes Cash
 #print axioms cert_mv3_fn87_CTX_loop
 #print axioms cert_mv3_fn41_UNP_F_iff
 #print axioms cert_mv3_fn48_CHK_POW_iff
+#print axioms decode_mv3DigitLoop
+#print axioms cert_mv3_digitLoop
+#print axioms cert_mv3_fn83_EVAL_AIR
+#print axioms cert_mv3_evalAir_and_digitLoop
 #print axioms cert_mv3_fn0
 #print axioms cert_mv3_fn1
 #print axioms cert_mv3_fn2

@@ -88,4 +88,7 @@ import CashVM.MiniVmV3Decode
 import CashVM.MiniVmV3CertBase
 import CashVM.MiniVmV3CertCore
 import CashVM.MiniVmV3CertDag
+import CashVM.MiniVmV3CertAirHelpers
+import CashVM.MiniVmV3CertAirCore
+import CashVM.MiniVmV3CertAir
 import CashVM.MiniVmV3Cert

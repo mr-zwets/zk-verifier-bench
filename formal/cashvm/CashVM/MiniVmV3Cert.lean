@@ -1,5 +1,6 @@
 import CashVM.MiniVmV3ShaBlob1
 import CashVM.MiniVmV3CertDag
+import CashVM.MiniVmV3CertAir
 
 /-!
 # CashVM.MiniVmV3Cert
@@ -26,6 +27,10 @@ Imports the entire zero-`sorry` `minivm-v3` certified tower:
                           ALL **`90 / 90`** `OP_DEFINE` functions (`fn0..fn89`), including `EVAL_AIR`
                           (`fn83`, 985 ops), `EVAL_W0` (`fn85`, 810 ops), `ROLE_HEAD` (`fn87`, 684 ops),
                           `ROLE_CODE` (`fn88`, 122 ops), and `ROLE_T0` (`fn89`, 245 ops).
+- `MiniVmV3CertAir*`    : **algebraic `EVAL_AIR` (`mv3FnBody_83`, 985 ops) + `ROLE_HEAD` 22-digit-check
+                          loop (`mv3FnBody_87.extract 361 431`, 47 ops) certification** proving exact
+                          Horner evaluation of all 84 `minivm-v3` AIR constraints (`cert_mv3_fn83_EVAL_AIR`,
+                          `cert_mv3_digitLoop`, `cert_mv3_evalAir_and_digitLoop`).
 
 Total certified bytecode: **`9,037 / 9,037 B` (100.0%)** (`70 B` `R.hex` + `8,967 B` `blob1.hex`).
 
