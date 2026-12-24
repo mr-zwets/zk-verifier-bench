@@ -27,7 +27,9 @@ and cross-examine each other's findings.
    of the entry's authoring pipeline (did not author its generator, Script, encoder, or
    `ARGUMENT.md`) and must declare the tools/models and autonomy level used. An AI reviewer needs no
    supervising human, but its model must not be one that wrote or changed the entry, and it must work
-   in its own session from the published files, without the authors' notes or conclusions.
+   in its own session from the published files, without unpublished notes from the authors;
+   `ARGUMENT.md`, the owner table and pre-audit reports are claims to check, not evidence. If the
+   authoring models are not known, an AI review does not count.
 3. **Pinning.** Every review report pins the exact `entrySha256` from `score.json` (for `R2`–`R6`), or
    the exact `BATCHING-PROOF.md` SHA-256 and Plonky3 commit (for fixed-proof `R1`) / `stark/calc/whir_bits.py`
    SHA-256 (for open-system WHIR `R1`), plus the SHA-256 of this protocol file (`stark/REVIEW.md`). Any code

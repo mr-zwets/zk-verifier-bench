@@ -156,8 +156,8 @@ is not in the list, the check is gone from that input, even though the gate pass
    (`stark/calc/stark_bits.py`) must give at least 128 bits, with every round term shown. You type no
    figure. The result is labelled "calculated, not proved". A listed row is `unreviewed`: a candidate.
    It is ordered by score, and it is not the record and not shown as sound.
-2. **To be reviewed: the written argument and the owner table.** By a person or agent independent of
-   the one that built the entry (RULES §8). `ARGUMENT.md` must show that an accepted verdict
+2. **To be reviewed: the written argument and the owner table.** By a person, or an AI
+   model that did not write or change the entry (RULES §8). `ARGUMENT.md` must show that an accepted verdict
    transaction implies the statement, and name for every acceptance-affecting value the script
    location that fixes or checks it: each proof field, each parameter, the transcript order, lane
    ranges, each link between inputs, the binding of the outputs (CTX). A declared set adds the
