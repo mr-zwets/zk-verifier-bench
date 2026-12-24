@@ -5,6 +5,8 @@
 
 ---
 
+> **Correction (2026-12-24), overrides stronger wording below:** All 9,037 deployed bytes are hash-locked and run in a proved symbolic executor. 50 of 90 functions, including `EVAL_AIR`, are also proved against a separate specification; the Merkle check, the folds, `EVAL_W0` and the three input roles are **not**. The AIR bridge takes as hypotheses a complete trace and that the constraint code returns zero on all 64 rows; it does not start from an accepted transaction. The step between the two (transcript, sumchecks, Merkle, folding, WHIR) rests on the written argument. "Cost" in the Lean statements means VM steps, not op-cost. The 235 parity cases contain no `minivm-v3` transaction. Reviewers must read the role, Merkle, folding and transcript code.
+
 ## 1. Executive Snapshot & Exact Artifact Pinning
 
 - **Entry:** `general-program.open-system.bch-2026.128/minivm-v3`

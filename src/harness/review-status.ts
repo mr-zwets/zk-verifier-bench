@@ -366,7 +366,7 @@ export const STARK_REVIEW_STATUS: Record<string, StarkReviewStatus> = {
   },
   'general-program.open-system.bch-2026.128/minivm-v3': {
     status: 'unreviewed',
-    reason: 'Prototype. minivm-v2 with a range check that makes SHR2 exact floor division for every program and an on-chain check of every control word. A Lean proof covers a hand-written copy of the constraints, not the deployed bytecode. No independent review.',
+    reason: 'Prototype. minivm-v2 with a range check that makes SHR2 exact floor division for every program and an on-chain check of every control word. Lean proves that the deployed constraint code matches the constraints; the Merkle, folding and input-role code is not yet checked against a separate specification. No independent review.',
     refs: [
       `${BENCH}/blob/main/stark/submission/general-program.open-system.bch-2026.128/minivm-v3/ARGUMENT.md`,
       `${BENCH}/blob/main/formal/air/Air/MiniVmG1V3.lean`,
