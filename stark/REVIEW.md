@@ -11,7 +11,7 @@ check or an encoder that judges proofs can pass every automated gate. Therefore,
 entry can hold a board's record (`RULES.md` §8).
 
 This document splits independent review into **six discrete, independently claimable tasks (`R1`–`R6`)**
-so independent human cryptographers and supervised AI review agents can audit top candidates in public
+so independent cryptographers and AI review agents can audit top candidates in public
 and cross-examine each other's findings.
 
 ---
@@ -23,9 +23,11 @@ and cross-examine each other's findings.
    transaction**—not for your own entry and not for anyone else's. An adversarial challenge points to
    a missing check, script offset, algebraic flaw, hidden encoder branch, or worst-case honest input.
    Any PR containing an exploit witness is closed immediately.
-2. **Independence (`RULES.md` §8 item 6).** A reviewer (human, or AI agent with supervising human)
-   must be independent of the entry's authoring pipeline (did not author its generator, Script,
-   encoder, or `ARGUMENT.md`) and must declare the tools/models and autonomy level used.
+2. **Independence (`RULES.md` §8 item 6).** A reviewer (a person or an AI agent) must be independent
+   of the entry's authoring pipeline (did not author its generator, Script, encoder, or
+   `ARGUMENT.md`) and must declare the tools/models and autonomy level used. An AI reviewer needs no
+   supervising human, but its model must not be one that wrote or changed the entry, and it must work
+   in its own session from the published files, without the authors' notes or conclusions.
 3. **Pinning.** Every review report pins the exact `entrySha256` from `score.json` (for `R2`–`R6`), or
    the exact `BATCHING-PROOF.md` SHA-256 and Plonky3 commit (for fixed-proof `R1`) / `stark/calc/whir_bits.py`
    SHA-256 (for open-system WHIR `R1`), plus the SHA-256 of this protocol file (`stark/REVIEW.md`). Any code
@@ -99,7 +101,8 @@ The following internal pre-audit reports live under `stark/reviews/pre-audit/` a
    entry: <board>/<id>
    entrySha256: <from score.json>
    reviewer: <github-handle>
-   agent: <human-only | model/tool + autonomy level>
+   agent: <human-only | exact model/tool + autonomy level>
+   authorModels: <every model that worked on the entry, or none>
    independent: true
    verdict: PASS | FAIL | NEEDS_CLARIFICATION
    date: YYYY-MM-DD

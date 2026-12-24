@@ -379,8 +379,11 @@ nothing more; the board's `record` is null or a reviewed row.
    transaction can do.
 5. A bound argument: every honest proof fits every size and op-cost limit. Needed in particular when
    size or op-cost varies between runs.
-6. One reviewer independent of the building pipeline. Constructive only: no exploits are built or
-   searched for.
+6. One reviewer independent of the building pipeline: a person, or an AI model that is not one of the
+   models that wrote or changed the entry. An AI reviewer needs no supervising human. It works in its
+   own session from the published files, without the authors' notes or conclusions. The report names
+   the reviewing model and every model that worked on the entry; if the authoring models are not
+   known, an AI review does not count. Constructive only: no exploits are built or searched for.
 7. The promotion set passes, and a stock BCHN run (`testmempoolaccept` and block connect) agrees
    with libauth on verdicts and bytes. This runs on the maintainer's machine. *(review)*: the BCHN run
    is `pnpm stark:node-check` (`DEVIATIONS.md` §22); the export shows its result in the row
@@ -399,7 +402,7 @@ Bounding the work:
 
 ## 9. Publication and operations
 
-- Entry by PR. The order is fixed: triage, then the scorer in the strict sandbox, then a human.
+- Entry by PR. The order is fixed: triage, then the scorer in the strict sandbox, then the maintainer.
   1. `pnpm stark:triage <base-ref> --head <pr-ref>`, run from a clean checkout of the base, on the
      fetched ref. It reads git objects only and never checks the PR out. Exit 1: the PR is refused and
      nothing of it is run.
