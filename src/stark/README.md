@@ -29,16 +29,19 @@ pnpm stark:triage origin/main --head pr-<n>           # exit 0, or stop here and
 git restore --source pr-<n> -- stark/submission/<board>/<id>   # the entry directory and nothing else
 pnpm stark:score stark/submission/<board>/<id>        # strict sandbox (bwrap); writes score.json or fail.json
 pnpm stark:node-check stark/submission/<board>/<id>   # optional here, needed for review
+# if the entry is listed in stark/authorship.json: its claims.json now names the models, so delete that line
 pnpm stark:export                                     # after the merge
 ```
 
 - Do not check the PR branch out and do not run `pnpm install` on it: its `package.json` and its copy
-  of `triage.ts` are the PR's. Triage reads the PR from git objects (`diff-tree`, `ls-tree`).
+  of `triage.ts` are the PR's. Triage reads the PR from git objects (`diff-tree`, `ls-tree`,
+  and `cat-file` for `claims.json`).
 - `--own-entry` lets a change to an existing entry pass. Give it only after checking that the PR's
   author is the entrant of that entry. Triage cannot know who wrote a commit.
 - `--json` prints the report (`stark-triage-v1`). Exit codes: 0 pass, 1 refused, 2 could not run.
 - Not checked by any machine: the limit of 3 open PRs per account per board, and that a failed PR is
-  closed. The hosted check on pull requests is advisory (RULES §9).
+  closed. The hosted job does the triage step only (RULES §9). It lets a change to an existing
+  entry pass when a maintainer sets the label `own-entry`.
 
 | file | task | content |
 |---|---|---|
@@ -165,7 +168,7 @@ pnpm stark:node-check stark/submission/<board>/<id> --runs public/00 --per-famil
 - BCHN reports a verdict, not an op-cost. Sizes, op-cost and hash iterations are compared between
   `score.json` and libauth on the bytes the node got; the node adds that it accepts them.
 - Not built: plans of more than one transaction, and plans with a baked token category.
-- `node-check.json` is a result file like `score.json`. Nothing reads it yet: the export has no BCHN column.
+- `node-check.json` is a result file like `score.json`. The export shows it as `nodeCheck`.
 
 An entry with baked proofs (`fixtures/gates/baked-ok`) passes
 every gate on the statements it was built for and fails G-accept on its fresh statements.

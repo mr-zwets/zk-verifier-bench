@@ -215,7 +215,7 @@ test('scorer --fast on the baseline entry: every gate passes on the public set, 
 // ---- declared parameter sets (RULES §2.3) ----
 
 const proverBin = process.env.STARK_PROVER ?? defaultProverPath();
-const noProver = existsSync(proverBin) ? false : `no prover at ${proverBin}`;
+const noProver = existsSync(proverBin) || process.env.STARK_REQUIRE_PROVER === '1' ? false : `no prover at ${proverBin}`;
 test('scorer: a declared set below the floor fails G-security as candidate, before any proof is made', { skip: noProver }, async () => {
   const dir = join(tmp, 'below-floor');
   cpSync(BASELINE, dir, { recursive: true });

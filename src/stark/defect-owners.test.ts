@@ -1,15 +1,15 @@
-// RULES §6, DEVIATIONS §26: which inputs reject each defective proof, for the two entries.
+// RULES §6, DEVIATIONS §26: which inputs reject each defective proof, for the three entries.
 //
 // A defective proof is a proof of a true statement that the pinned prover made with one deviation, so
 // one check rejects it. The scorer records every input that evaluates false (`score.json`
-// `gates.reject.defectiveProofInputs`). This test pins that record to the owner tables of the two
+// `gates.reject.defectiveProofInputs`). This test pins that record to the owner tables of the
 // entries (bch-zk-verifiers SOUNDNESS-T8 §7 and addendum 1 §9): each case is rejected by the inputs
 // that hold its check and by no other input. An encoder that judges the proof and writes another
 // witness shows up here as inputs that reject without holding the check (DEVIATIONS §25.2).
 //
-// The baseline's defective proofs are in the statement package. The candidate's set is a declared one:
-// its vectors are in this machine's cache after `pnpm stark:vectors --declared` or one scoring run, and
-// the test is skipped without them.
+// The baseline's defective proofs are in the statement package. The candidates' sets are declared ones:
+// their vectors are in this machine's cache after `pnpm stark:vectors --declared` or one scoring run, and
+// a test is skipped without them.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -62,16 +62,18 @@ test('the baseline: each defective proof is rejected by the inputs that hold its
   assert.deepEqual(await rejecting('layout-a-1tx-cap5'), owners(12));
 });
 
-const CANDIDATE = 'b28-p1-1tx-cap5';
-const candidateSet = loadEntry(ENTRY(CANDIDATE), b).plan.set!;
-const skip = existsSync(join(declaredSetDir(cacheDir(), b.prover.srcSha256, candidateSet), 'MANIFEST.sha256')) ? false : `the declared set ${candidateSet} is not in the cache (pnpm stark:vectors --declared)`;
-test('the candidate: each defective proof is rejected by the inputs that hold its check, and by no other', { skip }, async () => {
-  assert.deepEqual(await rejecting(CANDIDATE), owners(10));
-});
+const CANDIDATES = [['b28-p1-1tx-cap5', 10, false], ['d28-p2-1tx-cap5', 8, true]] as const;
+for (const [id, inputs, mfin] of CANDIDATES) {
+  const set = loadEntry(ENTRY(id), b).plan.set!;
+  const skip = existsSync(join(declaredSetDir(cacheDir(), b.prover.srcSha256, set), 'MANIFEST.sha256')) ? false : `the declared set ${set} is not in the cache (pnpm stark:vectors --declared)`;
+  test(`${id}: each defective proof is rejected by the inputs that hold its check, and by no other`, { skip }, async () => {
+    assert.deepEqual(await rejecting(id), owners(inputs, mfin));
+  });
+}
 
 // The committed result files: the same table for public statement 0 and for the first fresh statement,
 // whose defective proofs are made in a full scoring run only.
-for (const [id, inputs, mfin] of [['layout-a-1tx-cap5', 12, false], [CANDIDATE, 10, false], ['d28-p2-1tx-cap5', 8, true]] as const) {
+for (const [id, inputs, mfin] of [['layout-a-1tx-cap5', 12, false], ...CANDIDATES] as const) {
   test(`${id}: score.json names, for each of its 16 defective proofs, the owner's inputs and no other`, () => {
     const score = JSON.parse(readFileSync(join(ENTRY(id), 'score.json'), 'utf8')) as ScoreJson;
     const rows = score.gates.reject.defectiveProofInputs;

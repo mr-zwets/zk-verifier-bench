@@ -406,7 +406,10 @@ export function readAuthorship(starkDir = STARK_DIR): Record<string, string[]> {
 /** The entry's own statement, else the maintainer's record, else null. Both at once is an error. */
 export function modelsOf(key: string, claimed: string[] | undefined, authorship: Record<string, string[]>): string[] | null {
   const recorded = Object.hasOwn(authorship, key) ? authorship[key]! : undefined;
-  if (claimed !== undefined && recorded !== undefined) throw new Error(`${key}: models are in claims.json and in stark/authorship.json; remove the second`);
+  if (claimed !== undefined && recorded !== undefined) {
+    const dropped = recorded.filter((m) => !claimed.includes(m));
+    throw new Error(`models are in claims.json and in stark/authorship.json; ${dropped.length > 0 ? `claims.json drops ${dropped.join(', ')}: add them there, then remove the second` : 'remove the second'}`);
+  }
   return claimed ?? recorded ?? null;
 }
 
@@ -470,13 +473,15 @@ export function collect(benchmark: Benchmark, opts: { starkDir?: string; statuse
       try { nodeJson = existsSync(nodeFile) ? JSON.parse(readFileSync(nodeFile, 'utf8')) : undefined; } catch { nodeJson = null; }
       const node = nodeCheckOf(nodeJson, s, entrySha256, benchmark.rulesVersion);
       if (node.why) notes.push(`${where}: ${node.why}`);
+      let models: string[] | null;
+      try { models = modelsOf(where, loaded.claims.models, authorship); } catch (e) { stale.push(`${where}: ${(e as Error).message}`); continue; }
       rows.push(rowOf(s, effectiveStatus(starkReviewStatusOf(boardId, id, opts.statuses), entrySha256), board, {
         entry: rel(dir),
         score: rel(scoreFile),
         scoreSha256: sha256Hex(text),
         argument: existsSync(join(dir, 'ARGUMENT.md')) ? rel(join(dir, 'ARGUMENT.md')) : null,
         entrySha256,
-      }, node.nodeCheck, modelsOf(where, loaded.claims.models, authorship)));
+      }, node.nodeCheck, models));
     }
     if (rows.length > 0) boards.push(buildBoard(benchmark, board, rows));
   }

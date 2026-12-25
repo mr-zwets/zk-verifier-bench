@@ -1,7 +1,20 @@
 name: STARK PR Gate
 
+# Tests of the harness and the Lean proofs. It runs the pull request's own code, so it says nothing about
+# an entry: entries go through stark-entry-triage.yml and the maintainer's run (RULES §9).
+
 on:
   pull_request:
+    paths:
+      - 'src/stark/**'
+      - 'stark/calc/**'
+      - 'stark/AGENTS.md'
+      - 'stark/authorship.json'
+      - 'formal/**'
+      - '.github/workflows/stark-pr-gate.yml'
+  # entries reach main by the maintainer's push; the Lean gate compares their bytes with the locked hashes
+  push:
+    branches: [main]
     paths:
       - 'stark/submission/**'
       - 'src/stark/**'
@@ -22,7 +35,8 @@ concurrency:
 jobs:
   harness-and-tests:
     name: Harness, Typecheck & Soundness Calculators
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,7 +49,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -44,160 +58,29 @@ jobs:
       - name: TypeScript typecheck
         run: pnpm typecheck
 
+      - name: Install bubblewrap and let it create user namespaces
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          # Ubuntu 24.04 restricts unprivileged user namespaces: allow this one binary, not all
+          sudo tee /etc/apparmor.d/bwrap > /dev/null <<'EOF'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          EOF
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          # the strict-sandbox tests skip themselves without a working bwrap, so check it here
+          bwrap --unshare-all --unshare-user --disable-userns --ro-bind / / true
+
       - name: Run STARK harness unit tests
         run: pnpm test:stark
 
-      - name: Check soundness calculators on changed submissions
-        shell: bash
-        run: |
-          set -euo pipefail
-          BASE_REF="${{ github.base_ref || 'main' }}"
-          if git rev-parse --verify "origin/${BASE_REF}" >/dev/null 2>&1; then
-            CHANGED_DIRS=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- 'stark/submission/' \
-              | awk -F/ 'NF >= 4 { print $1"/"$2"/"$3"/"$4 }' | sort -u)
-          else
-            CHANGED_DIRS=""
-          fi
-
-          if [ -z "${CHANGED_DIRS}" ]; then
-            echo "No changed submission directories detected; running calculator smoke check."
-            python3 stark/calc/whir_bits.py --demo >/dev/null
-            exit 0
-          fi
-
-          python3 - <<'PY' "${CHANGED_DIRS}"
-          import json, os, subprocess, sys, tempfile
-
-          dirs = [d for d in sys.argv[1].splitlines() if d.strip()]
-          for entry_dir in dirs:
-              claims_path = os.path.join(entry_dir, 'claims.json')
-              if not os.path.isfile(claims_path):
-                  print(f"[SKIP] {entry_dir}: no claims.json (removed or incomplete)")
-                  continue
-              with open(claims_path, 'r', encoding='utf-8') as f:
-                  claims = json.load(f)
-              open_sys = claims.get('openSystem')
-              if open_sys and open_sys.get('calculator') == 'whir-crs':
-                  params = dict(open_sys['params'])
-                  params['schema'] = 'whir-calc-input-v1'
-                  params['module'] = 'whir-crs'
-                  for cons in (False, True):
-                      p = json.loads(json.dumps(params))
-                      p['whir']['multifoldConservative'] = cons
-                      with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as tf:
-                          json.dump(p, tf)
-                          tf_path = tf.name
-                      try:
-                          res = subprocess.run(
-                              ['python3', 'stark/calc/whir_bits.py', '--system', tf_path],
-                              capture_output=True, text=True, check=False,
-                          )
-                          if res.returncode != 0:
-                              print(f"[FAIL] {entry_dir} (cons={cons}): {res.stdout}\n{res.stderr}", file=sys.stderr)
-                              sys.exit(1)
-                          rep = json.loads(res.stdout)
-                          if not rep.get('meetsFloor') or rep.get('failures'):
-                              print(f"[FAIL] {entry_dir} (cons={cons}): meetsFloor={rep.get('meetsFloor')} failures={rep.get('failures')}", file=sys.stderr)
-                              sys.exit(1)
-                          print(
-                              f"[PASS] {entry_dir} whir_bits.py (cons={cons}): "
-                              f"lambda={rep['lambda']} lambdaIop={rep['lambdaIop']} "
-                              f"binding={rep['bindingRound']} zkOk={rep['zk']['ok']}"
-                          )
-                      finally:
-                          os.unlink(tf_path)
-              else:
-                  print(f"[INFO] {entry_dir}: non-WHIR entry (calculator checked by stark:score G-security)")
-          PY
-
-  stark-triage:
-    name: STARK Submission Triage & Fast Sanity Check
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    needs: harness-and-tests
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Detect changed submission directories
-        id: detect
-        shell: bash
-        run: |
-          set -euo pipefail
-          BASE_REF="${{ github.base_ref }}"
-          ENTRIES=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- 'stark/submission/' \
-            | awk -F/ 'NF >= 4 { print $1"/"$2"/"$3"/"$4 }' | sort -u)
-          NON_SUB=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- ':!stark/submission/**')
-          {
-            echo "entries<<EOF"
-            echo "${ENTRIES}"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-          if [ -n "${ENTRIES}" ]; then
-            echo "has_entries=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_entries=false" >> "$GITHUB_OUTPUT"
-          fi
-          if [ -z "${NON_SUB}" ]; then
-            echo "submission_only=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "submission_only=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Setup pnpm
-        if: steps.detect.outputs.has_entries == 'true'
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        if: steps.detect.outputs.has_entries == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        if: steps.detect.outputs.has_entries == 'true'
-        run: pnpm install --frozen-lockfile
-
-      - name: Install bubblewrap for strict sandbox
-        if: steps.detect.outputs.has_entries == 'true'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq bubblewrap
-
-      - name: Run stark:triage on submission-only PRs
-        if: steps.detect.outputs.has_entries == 'true' && steps.detect.outputs.submission_only == 'true'
-        run: |
-          # Note: official maintainer scoring runs triage from a trusted base checkout (RULES §3).
-          pnpm stark:triage "origin/${{ github.base_ref }}" --head HEAD
-
-      - name: Run fast-mode sanity check on changed entries
-        if: steps.detect.outputs.has_entries == 'true'
-        shell: bash
-        env:
-          CHANGED_ENTRIES: ${{ steps.detect.outputs.entries }}
-        run: |
-          set -euo pipefail
-          SANDBOX_ENV=""
-          if ! bwrap --ro-bind / / --unshare-user -- true >/dev/null 2>&1; then
-            echo "::notice::Runner restricts unprivileged user namespaces; falling back to STARK_SANDBOX=weak for PR fast-mode sanity check."
-            SANDBOX_ENV="STARK_SANDBOX=weak"
-          fi
-          while IFS= read -r entry_dir; do
-            [ -z "${entry_dir}" ] && continue
-            if [ ! -f "${entry_dir}/plan.json" ]; then
-              echo "[SKIP] ${entry_dir}: plan.json not present"
-              continue
-            fi
-            echo "=== Fast sanity check: ${entry_dir} ==="
-            if [ -n "${SANDBOX_ENV}" ]; then
-              STARK_SANDBOX=weak pnpm stark:score --fast --threads 4 "${entry_dir}"
-            else
-              pnpm stark:score --fast --threads 4 "${entry_dir}"
-            fi
-          done <<< "${CHANGED_ENTRIES}"
+      - name: Soundness calculator smoke check
+        run: python3 stark/calc/whir_bits.py --demo >/dev/null
 
   lean-formal-gate:
     name: Lean 4 Formal Verification Gate

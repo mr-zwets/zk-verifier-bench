@@ -315,7 +315,8 @@ test('every entry says which AI models worked on it, once', { skip: needsCache }
   assert.deepEqual(modelsOf('b/e', [], {}), []);
   assert.deepEqual(modelsOf('b/e', undefined, { 'b/e': ['B'] }), ['B']);
   assert.equal(modelsOf('b/e', undefined, {}), null);
-  assert.throws(() => modelsOf('b/e', ['A'], { 'b/e': ['B'] }), /remove the second/);
+  assert.throws(() => modelsOf('b/e', ['A'], { 'b/e': ['B'] }), /drops B/);
+  assert.throws(() => modelsOf('b/e', ['A', 'B'], { 'b/e': ['B'] }), /json; remove the second/);
 });
 
 test('stark/AGENTS.md shows the results of today', { skip: needsCache }, () => {

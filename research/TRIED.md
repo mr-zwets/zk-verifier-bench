@@ -26,7 +26,7 @@ measured operation costs), *estimate* (from papers or arithmetic only). BCHZK be
 
 | idea | result | evidence | reopen if | details |
 |---|---|---|---|---|
-| Batch-verifying N Groth16 proofs (same VK) in one tx (Track 13, 2026-11-04) | Best variant saves ~13% per proof (N = 4, ~24.0 KB each vs 27.6 KB). Not worth the new soundness-critical code | calculated | many same-VK proofs per tx are needed, or the standard tx size is raised | BCHZK `chunked/bn254/batch/DESIGN.md` |
+| Batch-verifying N Groth16 proofs (same VK) in one tx (Track 13, 2026-11-04) | Best variant saves ~13% per proof (N = 4, ~24.0 KB each vs 27.6 KB). Not worth the new soundness-critical code | estimate | many same-VK proofs per tx are needed, or the standard tx size is raised | BCHZK `chunked/bn254/batch/DESIGN.md` |
 | Polymath / Pari / FFLONK / SnarkPack | No better than Groth16 (FFLONK ~35–45 KB; SnarkPack >150 KB) | estimate | — | landscape survey, 2026-11-04 (notes not published) |
 | Bulletproofs range proofs over secp256k1 | ~250 KB, 3+ txs per range proof. Our STARK is cheaper and post-quantum | estimate | — | same |
 

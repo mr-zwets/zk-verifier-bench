@@ -151,8 +151,9 @@ entrant only; triage refuses it until the maintainer has checked that *(review)*
   this field existed the maintainer's record is `stark/authorship.json`.
 - `nextStep`: one concrete thing for someone else to try.
 
-Triage refuses a new or changed entry without them. Whether `models` is complete is *(review)*. When an
-entry of `authorship.json` changes, its own list takes over and the maintainer removes that line.
+Triage refuses a new or changed entry without them. Whether `models` is complete is *(review)*. A
+change to an entry keeps every model recorded for it. When an entry of `authorship.json` changes, its own
+list takes over and the maintainer removes that line.
 
 ```
 plan.json
@@ -422,11 +423,10 @@ Bounding the work:
      the base's. Then `pnpm stark:score`, in the strict sandbox, in a disposable VM (§5).
   3. A candidate failure closes the PR.
 - Setup scripts from entries are never run. At most 3 open PRs per account per board.
-- A hosted check (`.github/workflows/stark-pr-gate.yml`) runs triage and a fast score on a pull request. It
-  is advisory: it runs the pull request's own copy of the harness and may fall back to the weak sandbox,
-  so it does not meet the conditions below and replaces none of these steps. The maintainer runs them by hand *(review)*: steps 2 and 3 and the
-  PR limit have no machine check. A hosted job may replace a step only if it runs step 1 from the base
-  branch's code and runs entry code only after step 1 passes and only in the strict sandbox.
+- A hosted job (`.github/workflows/stark-entry-triage.yml`) does step 1 on every pull request, with the
+  code of the main branch. It never runs entry code. The maintainer runs steps 2 and 3 by hand
+  *(review)*; they and the PR limit have no machine check. A hosted job may run entry code only after
+  step 1 passes, with the base branch's harness and only in the strict sandbox.
 - Only maintainer runs write `results.json`. The site renders it. The five hard-coded rows go: the
   M1 row becomes the baseline entry, and the four Track 5 test rows become unranked reference rows.
 - Columns: board, bytes, transactions, inputs, worst-input op-cost %, hash iterations, all-zero pushes,
@@ -448,7 +448,7 @@ Bounding the work:
 
 ## 11. Open
 
-1. Triage (task 16) is a local command, `pnpm stark:triage`; the hosted check is advisory (§9), so closing a
+1. Triage (task 16) runs on every pull request (§9) and as `pnpm stark:triage`. Scoring, closing a
    failed PR and the per-account PR limit are done by hand. The BCHN run (task 15) is built for plans
    of one transaction without a baked token category.
 2. No row is reviewed. The baseline lacks an independent reviewer, the promotion set and a bound on

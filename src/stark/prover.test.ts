@@ -1,5 +1,6 @@
 // Everything that needs the pinned prover binary (HARNESS-CHANGES tasks 3 and 9). The tests are
 // skipped when no prover is found (`STARK_PROVER`, or `.cache/stark/prover/pq-stark-batch-prover`).
+// `STARK_REQUIRE_PROVER=1` turns a missing prover into a failure: use it on the scoring machine.
 // They are in one file so that `pnpm test:stark`, which runs files in parallel, starts one prover at
 // a time. Each proof takes about 1 s and 1 GB.
 import assert from 'node:assert/strict';
@@ -22,7 +23,7 @@ const BAKED = fileURLToPath(new URL('./fixtures/gates/baked-ok', import.meta.url
 const tmp = mkdtempSync(join(tmpdir(), 'stark-prover-test-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 const proverBin = process.env.STARK_PROVER ?? defaultProverPath();
-const skip = existsSync(proverBin) ? false : `no prover at ${proverBin}`;
+const skip = existsSync(proverBin) || process.env.STARK_REQUIRE_PROVER === '1' ? false : `no prover at ${proverBin}`;
 const prover = (threads: number) => openProver(b, { bin: proverBin, threads });
 
 test('the pinned prover reproduces a public vector and the other-tree vector byte for byte', { skip }, () => {
@@ -104,5 +105,8 @@ test('an entry with baked proofs passes on the statements it was built for and f
 
 test('a prover that is not the pinned one is an infrastructure failure', { skip }, () => {
   assert.throws(() => openProver({ ...b, prover: { ...b.prover, srcSha256: '00'.repeat(32) } }, { bin: proverBin }), (e: unknown) => e instanceof StarkFailure && e.failClass === 'infrastructure' && /srcSha256/.test(e.message));
+});
+
+test('a missing prover is an infrastructure failure', () => {
   assert.throws(() => openProver(b, { bin: join(tmp, 'no-such-prover') }), (e: unknown) => e instanceof StarkFailure && e.failClass === 'infrastructure' && /no prover/.test(e.message));
 });

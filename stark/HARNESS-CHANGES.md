@@ -199,7 +199,8 @@ Each task lists what must be true to call it done.
   per-account PR limit. `AGENTS.md`: the edit–score loop for an agent, in one page.
 - Done when: a PR that edits a harness file or another entry is refused before any entry code runs.
 - Built: `pnpm stark:triage` (`src/stark/triage.ts`) and the manual flow in `src/stark/README.md`.
-  Not built: a hosted CI job, the failure label and close, the per-account PR limit
+  Triage is hosted since 2026-12-25
+  (`DEVIATIONS.md` §27). Not built: hosted scoring, the failure label and close, the per-account PR limit
   (`DEVIATIONS.md` §23).
 
 **17. Later: general-program** — only after the maintainer approves G1. Then repeat tasks 1–3, 10

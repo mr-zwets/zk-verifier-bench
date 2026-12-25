@@ -1,0 +1,45 @@
+name: STARK Entry Triage
+
+# RULES §9, step 1: does a pull request touch exactly one entry directory and keep the file rules?
+# pull_request_target takes this file, and the checkout below takes the harness, from the default
+# branch, so a pull request cannot change the check that judges it. The pull request is fetched as git
+# objects only: it is never checked out, installed or run, here or in a later step. Scoring runs entry
+# code, so the maintainer does that by hand (src/stark/README.md).
+# Do not add secrets, write permissions, caches, a checkout of the pull request or a scoring step.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: stark-entry-triage-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    name: Triage (main's code, git objects only)
+    if: github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install main's dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Triage
+        shell: bash
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # a maintainer sets this label after checking that the author is the entrant (RULES §3)
+          OWN_ENTRY: ${{ contains(github.event.pull_request.labels.*.name, 'own-entry') }}
+        run: bash .github/scripts/stark-entry-triage.sh "$HEAD_SHA" "$OWN_ENTRY"

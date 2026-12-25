@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, w
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
-import { main, parseLsTree, parseRawDiff, triage, TriageError, triageChanges, type TriageRule } from './triage.js';
+import { main, modelsAtBase, parseLsTree, parseRawDiff, triage, TriageError, triageChanges, type TriageRule } from './triage.js';
 import { loadBenchmark } from './types.js';
 
 const benchmark = loadBenchmark();
@@ -144,6 +144,43 @@ test('a new entry names its AI models and a next step; so does a change to an en
   refused('c-next', '{"models":[],"nextStep":" "}', /"nextStep" is missing/);
   assert.deepEqual(rulesOf(claims('c-by-hand', '{"models":[],"nextStep":"x"}')), []);
   assert.deepEqual(rulesOf(branch('c-own', () => rmSync(join(repo, SUB, 'base-entry/claims.json'))), true), ['claims']);
+  // the usual case: an entry from before the two fields, changed in another file
+  g('checkout', '-q', '-b', 'old-main', 'main');
+  put(`${SUB}/base-entry/claims.json`, '{"zeroKnowledge":true}\n');
+  put('stark/authorship.json', JSON.stringify({ entries: { [`${BOARD}/base-entry`]: { models: ['Model B', 'Model C'] } } }));
+  g('add', '-A');
+  g('commit', '-q', '-m', 'an entry from before the fields');
+  const update = (name: string, text: string | null) => {
+    g('checkout', '-q', '-b', name, 'old-main');
+    put(`${SUB}/base-entry/encode.mjs`, 'export const encode = 3;\n');
+    if (text !== null) put(`${SUB}/base-entry/claims.json`, text);
+    g('add', '-A');
+    g('commit', '-q', '-m', name);
+    g('checkout', '-q', 'main');
+    return triage('old-main', { repo, head: name, ownEntry: true, benchmark }).findings;
+  };
+  assert.deepEqual(update('u-none', null).map((f) => f.rule), ['claims']);
+  // a model recorded for the entry stays on its list
+  const drops = update('u-drops', '{"models":["Model B","Model D"],"nextStep":"x"}');
+  assert.deepEqual(drops.map((f) => f.rule), ['claims']);
+  assert.match(drops[0]!.detail, /drops "Model C"/);
+  assert.deepEqual(update('u-keeps', '{"models":["Model B","Model C","Model D"],"nextStep":"x"}'), []);
+  assert.deepEqual(rulesOf(branch('c-drop-own', () => put(`${SUB}/base-entry/claims.json`, '{"models":[],"nextStep":"x"}')), true), ['claims']);
+  assert.deepEqual(modelsAtBase('{"models":["A"]}', '{"entries":{"k":{"models":["B"]}}}', 'k'), ['A']);
+  assert.deepEqual(modelsAtBase(null, null, 'k'), []);
+  // a base file that cannot be read: triage could not run (2), the change is not refused (1)
+  for (const bad of ['not json', 'null', '{"models":"x"}']) assert.throws(() => modelsAtBase(bad, null, 'k'), TriageError);
+  assert.throws(() => modelsAtBase(null, 'not json', 'k'), TriageError);
+  g('checkout', '-q', '-b', 'bad-main', 'main');
+  put(`${SUB}/base-entry/claims.json`, 'not json');
+  g('add', '-A');
+  g('commit', '-q', '-m', 'a base file that does not parse');
+  g('checkout', '-q', '-b', 'u-bad-base');
+  put(`${SUB}/base-entry/claims.json`, CLAIMS);
+  g('add', '-A');
+  g('commit', '-q', '-m', 'update');
+  g('checkout', '-q', 'main');
+  assert.equal(main(['bad-main', '--head', 'u-bad-base', '--own-entry'], () => {}, () => {}, repo), 2);
   // a file over the size limit is refused by its listed size and not read
   const path = `${SUB}/x/claims.json`;
   const big = triageChanges({ benchmark, existsAtBase: () => false, headText: () => { throw new Error('read'); }, changes: [{ status: 'A', oldMode: '000000', newMode: '100644', path }], headFiles: () => [{ mode: '100644', type: 'blob', bytes: benchmark.limits.entryBytes + 1, path }] });

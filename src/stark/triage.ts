@@ -2,8 +2,8 @@
 // It answers one question before any code of an entry runs: does the change from <base-ref> to the
 // head touch exactly one entry directory, and nothing a contributor may not touch?
 //
-// It reads git objects only (`git diff-tree`, `git ls-tree`). It checks out nothing, opens no file of
-// the head and imports nothing from it, so it is safe on a fetched pull-request ref. Run it from a
+// It reads git objects only (`git diff-tree`, `git ls-tree`). It checks out nothing and imports nothing
+// from the head. It reads one file of the head, `claims.json`, as data (`git cat-file`), so it is safe on a fetched pull-request ref. Run it from a
 // checkout whose harness you trust (the base), never from a checkout of the change itself: a change
 // can edit this file.
 //
@@ -51,6 +51,8 @@ export interface TriageInput {
   existsAtBase: (entryKey: string) => boolean;
   /** the text of a file at the head, or null when there is none. Read as data, never run. */
   headText: (path: string) => string | null;
+  /** the AI models recorded for an entry at the base (its claims.json, else stark/authorship.json) */
+  recordedModels?: (entryKey: string) => string[];
   benchmark: Benchmark;
   /** the maintainer says the entry at the base belongs to the author of this change */
   ownEntry?: boolean;
@@ -152,8 +154,16 @@ export function triageChanges(input: TriageInput): TriageResult {
   // such an entry is scored again, so it states them too: another model may have worked on it.
   const claimsPath = `${dir}/claims.json`;
   const tooLarge = files.some((f) => f.path === claimsPath && f.bytes > entryBytes);
-  const why = tooLarge ? 'too large to read' : claimsGap(input.headText(claimsPath));
+  const text = tooLarge ? null : input.headText(claimsPath);
+  const why = tooLarge ? 'too large to read' : claimsGap(text);
   if (why !== null) findings.push({ rule: 'claims', path: claimsPath, detail: `${why} (RULES §3)` });
+  // a model recorded for the entry stays on the list: it may not become the entry's reviewer (RULES §8)
+  else if (result.existingEntry) {
+    const now = new Set((JSON.parse(text!) as { models: string[] }).models);
+    for (const m of input.recordedModels?.(key) ?? []) {
+      if (!now.has(m)) findings.push({ rule: 'claims', path: claimsPath, detail: `"models" drops "${m}", which is recorded for this entry at the base (RULES §3)` });
+    }
+  }
 
   result.pass = findings.length === 0;
   return result;
@@ -169,6 +179,18 @@ export function claimsGap(text: string | null): string | null {
   try { validateModels(x.models, 'models'); } catch (e) { return (e as Error).message; }
   if (typeof x.nextStep !== 'string' || x.nextStep.trim().length === 0) return '"nextStep" is missing: name one concrete thing for someone else to try';
   return null;
+}
+
+/** The models of an entry at the base: its own claims.json when that names them, else the maintainer's record. */
+export function modelsAtBase(claims: string | null, authorship: string | null, key: string): string[] {
+  try {
+    const own = claims === null ? undefined : (JSON.parse(claims) as { models?: unknown }).models;
+    if (own !== undefined) return validateModels(own, 'models at the base');
+    const entries = authorship === null ? undefined : (JSON.parse(authorship) as { entries?: Record<string, { models?: unknown }> }).entries;
+    return entries !== undefined && Object.hasOwn(entries, key) ? validateModels(entries[key]!.models, 'stark/authorship.json at the base') : [];
+  } catch (e) {
+    throw new TriageError(`the models recorded for ${key} at the base (its claims.json, stark/authorship.json) cannot be read: ${(e as Error).message}`);
+  }
 }
 
 export class TriageError extends Error {}
@@ -248,10 +270,16 @@ export function triage(baseRef: string, opts: TriageOptions = {}): TriageReport 
   // moved file is a removal and an addition, each checked by its own path.
   const changes = parseRawDiff(git(repo, ['diff-tree', '-r', '-z', '--raw', '--no-renames', '--no-commit-id', '--full-index', mergeBase, head]));
   const tree = (commit: string, key: string) => parseLsTree(git(repo, ['ls-tree', '-r', '-z', '-l', '--full-tree', commit, '--', `${SUBMISSION_PREFIX}${key}/`]));
+  /** a file of a commit as text, or null when there is none or it is not a plain file */
+  const textAt = (commit: string, path: string) =>
+    parseLsTree(git(repo, ['ls-tree', '-r', '-z', '-l', '--full-tree', commit, '--', path])).some((f) => f.path === path && f.type === 'blob' && f.mode !== '120000')
+      ? utf8.decode(git(repo, ['cat-file', 'blob', `${commit}:${path}`]))
+      : null;
   const result = triageChanges({
     changes,
     headFiles: (key) => tree(head, key),
-    headText: (path) => (parseLsTree(git(repo, ['ls-tree', '-r', '-z', '-l', '--full-tree', head, '--', path])).some((f) => f.path === path && f.type === 'blob' && f.mode !== '120000') ? utf8.decode(git(repo, ['cat-file', 'blob', `${head}:${path}`])) : null),
+    headText: (path) => textAt(head, path),
+    recordedModels: (key) => modelsAtBase(textAt(base, `${SUBMISSION_PREFIX}${key}/claims.json`), textAt(base, 'stark/authorship.json'), key),
     // at the merge base, or at the tip of the base (an id that was taken after the branch point)
     existsAtBase: (key) => tree(mergeBase, key).length > 0 || tree(base, key).length > 0,
     benchmark,
@@ -284,8 +312,9 @@ export function main(argv: string[], out: (s: string) => void = console.log, err
   try {
     report = triage(baseRef, { repo, head, ownEntry });
   } catch (e) {
-    if (e instanceof TriageError || (e instanceof Error && e.name === 'StarkFailure')) { err(`stark:triage could not run: ${e.message}`); return 2; }
-    throw e;
+    // whatever stops triage, the change was not judged: never exit 1
+    err(`stark:triage could not run: ${e instanceof Error ? e.message : String(e)}`);
+    return 2;
   }
   // a local run checks commits: say so when the working tree holds more than the head commit
   let dirty = false;

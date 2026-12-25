@@ -1495,7 +1495,7 @@ shared, load average 2 to 3).
 
 ## 23. Triage and the one-page guide (task 16, 2026-12-09)
 
-**23.1 What exists.** `pnpm stark:triage <base-ref> [--head <ref>] [--own-entry] [--json]`
+**23.1 What exists** (changed in §27). `pnpm stark:triage <base-ref> [--head <ref>] [--own-entry] [--json]`
 (`src/stark/triage.ts`). It compares the merge base of the two refs with the head and refuses the
 change (exit 1) when
 
@@ -1515,7 +1515,7 @@ could not run (no such ref, no common ancestor, not a repository). 17 tests in
 `src/stark/triage.test.ts`, on small repositories made in a temporary directory.
 
 **23.2 Where it differs from RULES and from the task list.**
-1. *No hosted CI.* HARNESS-CHANGES task 16 names a CI configuration, a failure label and close, and
+1. *No hosted CI* (changed in §27: triage is hosted now). HARNESS-CHANGES task 16 names a CI configuration, a failure label and close, and
    the per-account PR limit. None is built. A hosted job that runs on pull requests runs the PR's own
    workflow file or the PR's own copy of the harness unless it is set up with care, and it would run
    entry code on a shared runner. The maintainer runs the flow by hand (`src/stark/README.md`,
@@ -1913,6 +1913,12 @@ check, ζ in the trace domain or one constraint among many. Not re-run in this p
   entry that lacks them. Nothing checks that the list is complete: that is *(review)*.
 - **`stark/authorship.json`** records the models of the ten earlier entries, with where each record comes
   from. The export writes `models` into every row, and a warning when they are not known.
+- **Triage reads `claims.json`** of the head as data (`git cat-file`), for the two fields. A change to an
+  entry may not drop a model that is recorded for it at the base.
+- **Triage is hosted**: `.github/workflows/stark-entry-triage.yml`, with the code of the main branch and git
+  objects only. The earlier workflow ran triage and a fast score from the pull request's own checkout,
+  after a job that could not pass without bubblewrap; it had never run. Its entry steps are removed:
+  no hosted job scores a pull request's entry. `stark-pr-gate.yml` keeps the harness tests and the Lean gate.
 - **`stark/AGENTS.md`**: `pnpm stark:export` writes the table of today's smallest entries. It had been
   edited by hand and was ten days behind. A test compares it with the results.
 - **`research/TRIED.md`** is now the only list of parked ideas. The seven `GRV-` items of `AGENTS.md` moved

@@ -8,6 +8,7 @@
 //   5. WASI Preview 1 (`prover/prover.wasm`) sandbox execution with deterministic clock_time_get and ENOSYS random_get;
 //   6. Export collection, warnings, ordering, and unranked `unreviewed` (`candidate: true`, `rank: null`) status per RULES §8.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -628,6 +629,20 @@ test('WASI Preview 1 prover.wasm runs in sandbox with deterministic clock_time_g
   if (res.outcomes[0]!.ok) {
     assert.deepEqual(res.outcomes[0]!.value, { ok: true, clock: 0, randErr: 52 });
   }
+});
+
+const bwrapWorks = spawnSync('bwrap', ['--unshare-all', '--ro-bind', '/', '/', 'true']).status === 0;
+test('strict sandbox: the same prover call runs under bubblewrap', { skip: bwrapWorks ? false : 'bubblewrap is not usable on this machine' }, async () => {
+  const root = join(tmp, 'wasi-strict-case', BOARD);
+  mkdirSync(root, { recursive: true });
+  const wasmDir = createMockOpenEntry(root, { id: 'wasi-strict', proverKind: 'wasm' });
+  const res = await runOpenProverCalls(
+    wasmDir,
+    'wasm',
+    [{ cmd: 'prove', payload: { schema: 'stark-open-prove-req-v1', statement: 'private-spend/M1', treeId: 0, noteIndex: 0, ctxHex: '00'.repeat(32), zkSeedHex: '11'.repeat(16) } }],
+    { mode: 'strict', startupMs: 15_000, perCallMs: 15_000, memoryMb: 512 },
+  );
+  assert.deepEqual(res.outcomes.map((o) => (o.ok ? o.value : o)), [{ ok: true, clock: 0, randErr: 52 }]);
 });
 
 test('determinism check rejects a non-deterministic open-system prover', async () => {
