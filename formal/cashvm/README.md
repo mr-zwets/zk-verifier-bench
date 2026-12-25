@@ -42,7 +42,7 @@ Zero-external-dependency Lean 4 (`v4.20.0`) formalization of Bitcoin Cash 2026 (
 ## Quickstart & Verification
 
 ```bash
-# One-command full CI anti-gaming gate (banned-token scan + build + axiom audit + locked-spec check + 235/235 libauth parity)
+# One-command full anti-gaming gate, run locally; CI runs only `--quick` (banned-token scan + build + axiom audit + locked-spec check + 235/235 libauth parity)
 bash ../gate/verify-lean-gate.sh
 ```
 

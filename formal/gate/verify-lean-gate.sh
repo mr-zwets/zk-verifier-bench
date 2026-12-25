@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ==============================================================================
-# verify-lean-gate.sh — Immutable Locked-Spec Lean 4 Anti-Gaming CI Gate
+# verify-lean-gate.sh — Immutable Locked-Spec Lean 4 Anti-Gaming Gate
 #
 # Runs 4 deterministic, zero-tolerance checks:
 #   1. Banned-token scan across ALL .lean files in formal/{soundness,cashvm,gate}
@@ -18,7 +18,17 @@ set -euo pipefail
 #      ZERO Lean.trustCompiler, ZERO custom axioms).
 #   4. Differential execution via `node formal/cashvm/test/diff-libauth.mjs` verifying
 #      100% bit-exact parity between Lean 4 `cashvm-eval` and patched `@bitauth/libauth`.
+#
+# The full gate needs several GB of memory and a long first build; a hosted runner was stopped
+# in step 2. `--quick` runs step 1 and builds formal/soundness: it is not the gate.
 # ==============================================================================
+
+QUICK=0
+case "${1:-}" in
+  "") ;;
+  --quick) QUICK=1 ;;
+  *) echo "usage: verify-lean-gate.sh [--quick]" >&2; exit 2 ;;
+esac
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FORMAL_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -205,6 +215,16 @@ NODE
 # Step 2: Build formal/soundness, formal/cashvm, formal/air, and formal/gate
 # ------------------------------------------------------------------------------
 echo ""
+if [[ "${QUICK}" == 1 ]]; then
+  echo "[quick] Building formal/soundness only..."
+  (cd "${FORMAL_DIR}/soundness" && lake build)
+  echo ""
+  echo "QUICK CHECK PASSED: banned tokens, shipped bytes, soundness build."
+  echo "NOT RUN: the cashvm, air and gate builds, the axiom audits and the libauth parity test."
+  echo "Only a run without --quick is the Lean gate."
+  exit 0
+fi
+
 echo "[2/4] Building Lean 4 packages (soundness, cashvm, air, gate)..."
 lake -d "${FORMAL_DIR}/soundness" build
 lake -d "${FORMAL_DIR}/cashvm" build

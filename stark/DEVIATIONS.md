@@ -1918,7 +1918,10 @@ check, ζ in the trace domain or one constraint among many. Not re-run in this p
 - **Triage is hosted**: `.github/workflows/stark-entry-triage.yml`, with the code of the main branch and git
   objects only. The earlier workflow ran triage and a fast score from the pull request's own checkout,
   after a job that could not pass without bubblewrap; it had never run. Its entry steps are removed:
-  no hosted job scores a pull request's entry. `stark-pr-gate.yml` keeps the harness tests and the Lean gate.
+  no hosted job scores a pull request's entry. `stark-pr-gate.yml` keeps the harness tests, also
+  on pushes to main, and a quick Lean check (`verify-lean-gate.sh --quick`: banned tokens, shipped bytes,
+  soundness build). The full Lean gate was stopped on the hosted runner during the `formal/cashvm` build (28 of 105
+  steps, 2026-12-25), so it is run locally.
 - **`stark/AGENTS.md`**: `pnpm stark:export` writes the table of today's smallest entries. It had been
   edited by hand and was ten days behind. A test compares it with the results.
 - **`research/TRIED.md`** is now the only list of parked ideas. The seven `GRV-` items of `AGENTS.md` moved
