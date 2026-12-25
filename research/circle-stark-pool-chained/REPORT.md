@@ -98,7 +98,7 @@ A second verifier was built and verified in the same ShieldKit lane (PR #13, mer
 
 ## Script audit hardening (2026-12-25)
 
-A follow-up Script soundness audit is open at https://github.com/CyberAshven/ShieldKit-Circle-STARK/pull/16 (commit `826ea9fdf8a2ccf420afc20fc12430bb3367b139`). It fixes four Script defects in `research-lanes/nonstandard-ideal-circle-stark` and adds explicit positive and negative BCH 2026 VM tests:
+A follow-up Script soundness audit is merged into `main` at https://github.com/CyberAshven/ShieldKit-Circle-STARK/pull/16 (merge `e6c57bf7a8738e42b6e2f7ffd6ce0667a15f2ad9`, commit `826ea9fdf8a2ccf420afc20fc12430bb3367b139`). It fixes four Script defects in `research-lanes/nonstandard-ideal-circle-stark` and adds explicit positive and negative BCH 2026 VM tests:
 
 1. `SLNT0001` query counter binding (`src/silent/transcript-kernel.ts`): QKA, QKB, and QKC now `OP_NUMEQUALVERIFY` `QUERY_COUNTER_INPUT` at slots 8, 15, and 21 against the last accepted counter before QKB/QKC/QKD resume from it.
 2. `SLNT0001` canonical limb check (`src/silent/script.ts`, `src/silent/weight-kernel.ts`): `PACK16_BODY` rejects non-canonical uint32 limbs `>= p` (`2147483647`), and the weight-kernel loop is tightened so Group 0 stays within 10 KB and density limits.
