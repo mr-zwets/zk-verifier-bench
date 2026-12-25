@@ -65,6 +65,7 @@ Measured bounds: every unlocking and redeem is <= 10,000 bytes (this transaction
 - The soundness figures are parameter estimates, not a proof: about 124 bits conjectured, about 74 bits under the Johnson bound.
 - The on-chain Script is the authority. JS `verifyFri` is a lab oracle.
 - SHA-256 round-gate constraints (`assertHashTraceConstraints`) remain JS-side; the note opening itself is checked on chain with `OP_SHA256`.
+- In FRI v12, `booleanity-kernel.ts` checks `sum alpha^c T_c(T_c - 1) == nTable[q]` against its own unlocking `T` shards without Merkle-binding those shards to `hashBitRoot` inside the booleanity kernel; full in-Script SHA-256 AIR lives in `SLNT0001`.
 - The proof is carried in the unlocking, not a fixed baked proof.
 - This is a different statement from M1, and the latest code is merged at https://github.com/CyberAshven/ShieldKit-Circle-STARK (PR #3, merge `8f79cf71`).
 - Not audited independently. Not mainnet. Chipnet only.
@@ -77,4 +78,22 @@ A second verifier was built and verified in the same ShieldKit lane (PR #13, mer
 - Spend txid `097fc353eb29f79b1bf9bfbda9c3cf89145349850d30119d0d8d65df8cfe0a53`; prep `7648e2c31463bcb5945490f376bef3f687991b42a4cc74f331abb9d1855c2a2b`; pool genesis `7ff4e30c403d0dcca832d2f19f7b531c22381c866101f2d6f51d2bd6991a1113`. Pool value 4,000 sats, public withdrawal 1,000 sats to the lab P2PKH; the successor pool commitment appends cm1 and cm2 to the note tree and inserts nf into a depth-128 sparse nullifier tree. The Chipnet prep and genesis were broadcast and the genesis is confirmed, but the spend is in the Knuth Chipnet JSON-RPC mempool and cannot be mined in a valid block: Chipnet's 1-minute block interval scales the block template limit to 200,002 bytes (`getblocktemplate` `sizelimit`), below the 829,559-byte transaction. An oversized block would only be a private fork and is rejected by public nodes.
 - Confirmed on a BCHN 29.2.0 regtest node with May 2026 rules active (`-upgrade12activationheight=1`, 32 MB block limit): prep `7292d2dc64aa551c96b06bd591c9266fbacfcc1164ef173926cfc66105b75e99` (block 107), genesis `dba93c388569ead9b22159d466afc19ac638dc8141c1c0b797f5b6621ace2f0d` (block 108), spend `4944e080e576c15c8a48b81593cc73ba6bdf34b96a44cf9d65915a7899e93231` in block **110** `637079b0bff79d0dba6375c3d0f786b310c3878a7511d54a50bb7947e88f447d` (829,734-byte block, 2 txs; seed `452c40f84f1aa8ff9ca59059d6384d58c41d776b8652bbc268e8b7f1a6685333`). `submitblock` accepted it, BCHN validated all 331 inputs under the May 2026 Script rules, and the libauth VM accepted all 331 inputs.
 - Every check is in Script: static fixed-table Merkle root, trace/fixed/quotient row openings, Q1/QG0/QDA-QDE/QDC/Q2 DEEP/FRI kernels, transcript/grind/query-index kernels, 17 AIR shards plus the final `C(z)=Z_T(z)Q(z)` kernel, delta-powers/z_j/descriptor-hash binding, gamma weights and V_j, note-tree append, sparse nullifier insert, pub-carrier/seed binding, and chunked lock pinning for all 330 kernel/carrier inputs. JS `verifySilentProof` remains a lab oracle only.
-- Soundness accounting for the 27-query `SLNT0001` FRI instance (QM31 field, arity-8 folds, 20-bit grind) is a parameter estimate, not a proof; see `research-lanes/nonstandard-ideal-circle-stark/SILENT-SPEND.md`. Not independently audited; Chipnet only.
+- Soundness accounting for the 27-query `SLNT0001` FRI instance (QM31 field, blowup 64, rate `1/64`, 3 arity-8 folds to an 8-coeff Laurent poly on 512 points, 20-bit grind) is a parameter estimate, not a proof: `27 * 6 + 20 = 182` capped at about 124 bits conjectured by the QM31 field, and `27 * 3 + 20 = 101` bits under the Johnson bound before commit-phase terms; see `research-lanes/nonstandard-ideal-circle-stark/SILENT-SPEND.md`. Not independently audited; Chipnet only.
+
+## Script audit hardening (2026-12-25)
+
+A follow-up Script soundness audit is open at https://github.com/CyberAshven/ShieldKit-Circle-STARK/pull/16 (commit `826ea9fdf8a2ccf420afc20fc12430bb3367b139`). It fixes four Script defects in `research-lanes/nonstandard-ideal-circle-stark` and adds explicit positive and negative BCH 2026 VM tests:
+
+1. `SLNT0001` query counter binding (`src/silent/transcript-kernel.ts`): QKA, QKB, and QKC now `OP_NUMEQUALVERIFY` `QUERY_COUNTER_INPUT` at slots 8, 15, and 21 against the last accepted counter before QKB/QKC/QKD resume from it.
+2. `SLNT0001` canonical limb check (`src/silent/script.ts`, `src/silent/weight-kernel.ts`): `PACK16_BODY` rejects non-canonical uint32 limbs `>= p` (`2147483647`), and the weight-kernel loop is tightened so Group 0 stays within 10 KB and density limits.
+3. FRI v12 fold checks (`src/chain/fold-asm.ts`, `src/backends/circle/fri.ts`): layer shift parity flags are hardcoded (`0` for layer 0, `1` for layers 1..5, `0` for layer 6) rather than read from unverified witness bytes, and `nextPairCheckAsm` / `verifyFri` require the exact `idx`-selected half instead of OR.
+4. FRI v12 Envelope B fused R (`src/chain/r-kernel.ts`, `src/chain/air-cqz.ts`, `src/chain/fold-kernel.ts`): restored `(q - R) * Z == nTable` (and `n == 0` when `Z == 0`) inside `slotRCqzBodyBlobAsm`, lazy-reduced `vanishingUnrolledAsm` and `evalMaskPolyWholeBlobAsm`, and raised the six-query `padTarget` for Envelope A from `7,000` to `7,550`.
+
+Post-hardening local BCH 2026 VM verification (`npx tsc --noEmit`: 0 errors; `npm test`: 330 tests, 67 suites, 329 pass, 0 fail, 1 skipped):
+
+- `SLNT0001`: **854,788 bytes**, max unlocking **9,798 bytes**, total op-cost **403,284,152**, max density **0.9583** (inputs 0..330 verified against the saved regtest proof fixture with seed slot patched on input 0).
+- FRI v12 Envelope A (10 trials, `padTarget = 7,550`): **97,970–99,356 bytes** (withdraw max 99,256 bytes), fold max op-cost **6,024,207**, max density **0.9917**, 0 failures.
+- FRI v12 Envelope B: **139,409 bytes**, max unlocking **9,378 bytes**, max op-cost **6,021,023**, max density **0.8851**, 0 failures.
+- FRI v12 Envelope C: single 19 hops total **1,288,215 bytes** (max tape 73,445 bytes, pay 78,993 bytes); batch-3 19 hops total **1,273,470 bytes** (max tape 66,263 bytes, pay 80,828 bytes).
+
+The confirmed 2026-12-22/23 Chipnet and regtest transactions listed above predate these Script fixes and have not yet been re-broadcast or re-mined.
