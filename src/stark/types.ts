@@ -545,6 +545,10 @@ export interface StarkClaims {
   /** pushes the entry declares unchecked (RULES §6 G-reject), each with a reason */
   malleablePushes: { tx: number; input: number; push: number; reason: string }[];
   deploymentPremises: string[];
+  /** every AI model that wrote or changed the entry, or the entry it is based on; [] when none did (RULES §3, §8) */
+  models?: string[];
+  /** one concrete thing for someone else to try next (RULES §3) */
+  nextStep?: string;
   /** a reviewed entry this one is a change of, and the files that differ (RULES §8) */
   baseline?: { id: string; changedFiles: string[] };
   /** open-system declarations (`claims.json` `openSystem` or legacy `system`) */

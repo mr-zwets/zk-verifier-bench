@@ -1904,3 +1904,16 @@ as candidates ordered by size and only a reviewed row holds the record.
 judges. The list in `score.json` helps a review and decides nothing. No case exists for a range
 check, ζ in the trace domain or one constraint among many. Not re-run in this pass:
 `pnpm test:stark:full`, `pnpm stark:vectors --check`, `pnpm test:scenario-contract`.
+
+## 27. Authoring models, a next step, and a guide that follows the results (2026-12-25)
+
+- **`models` and `nextStep` in `claims.json`** (RULES §3). RULES §8 item 6 says that an AI review does not
+  count when the authoring models are not known, and no entry named them. The loader treats both fields as
+  optional, because the entries scored earlier are pinned without them; triage refuses a new or changed
+  entry that lacks them. Nothing checks that the list is complete: that is *(review)*.
+- **`stark/authorship.json`** records the models of the ten earlier entries, with where each record comes
+  from. The export writes `models` into every row, and a warning when they are not known.
+- **`stark/AGENTS.md`**: `pnpm stark:export` writes the table of today's smallest entries. It had been
+  edited by hand and was ten days behind. A test compares it with the results.
+- **`research/TRIED.md`** is now the only list of parked ideas. The seven `GRV-` items of `AGENTS.md` moved
+  there. Several were labelled as measured but are sizes calculated from measured operation costs.

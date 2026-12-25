@@ -38,7 +38,7 @@ pnpm stark:export                                     # after the merge
   author is the entrant of that entry. Triage cannot know who wrote a commit.
 - `--json` prints the report (`stark-triage-v1`). Exit codes: 0 pass, 1 refused, 2 could not run.
 - Not checked by any machine: the limit of 3 open PRs per account per board, and that a failed PR is
-  closed. No hosted CI is configured (`stark/DEVIATIONS.md` §23).
+  closed. The hosted check on pull requests is advisory (RULES §9).
 
 | file | task | content |
 |---|---|---|
@@ -61,7 +61,7 @@ pnpm stark:export                                     # after the merge
 | `export.ts` | 13 | `pnpm stark:export [outfile] [--check]`: the `stark` section of `results.json` from every `score.json`, the status table (`harness/review-status.ts`) and `stark/references.json`. Changes no other key |
 | `bchn.ts` | 15 | a local BCHN regtest node for the node check: finds the stock binary (`BCHN_BIN`, never downloaded or built), starts a fresh node with default relay policy, builds blocks, funds coins from one rig key, stops the node |
 | `node-check.ts` | 15 | `pnpm stark:node-check`, `nodeCheck`: every run of `score.json` through the node's relay policy and by block connect, a sample of the tamper generator's cases that the node must refuse, the comparison with `score.json`; `node-check.json`, exit codes 0 / 1 / 2 |
-| `triage.ts` | 16 | `pnpm stark:triage`, `triage`: the change from a base ref to a head touches one entry directory, no result file, and keeps the file rules. Git objects only; runs before any entry code |
+| `triage.ts` | 16 | `pnpm stark:triage`, `triage`: the change from a base ref to a head touches one entry directory, no result file, keeps the file rules, and its `claims.json` names the AI models and a next step. Git objects only; runs before any entry code |
 | `sweep.ts` | 8 | `pnpm stark:sweep`: runs `evaluateEntry` on named vectors and prints counts and times. A measuring tool; it writes no score |
 | `fixtures/sandbox/` | 5 | encoders that break one sandbox rule each |
 | `fixtures/layout-a/` | 6 | S7 vectors: three statements, five more for the tree of vector 0, the set's verifying-key data. Statements for the gate fixtures; not of tree T0 |
@@ -167,5 +167,5 @@ pnpm stark:node-check stark/submission/<board>/<id> --runs public/00 --per-famil
 - Not built: plans of more than one transaction, and plans with a baked token category.
 - `node-check.json` is a result file like `score.json`. Nothing reads it yet: the export has no BCHN column.
 
-Not built: CI triage (16), fresh statements for open-system entries. An entry with baked proofs (`fixtures/gates/baked-ok`) passes
+An entry with baked proofs (`fixtures/gates/baked-ok`) passes
 every gate on the statements it was built for and fails G-accept on its fresh statements.

@@ -22,7 +22,9 @@ const put = (path: string, content: string | Buffer = 'x\n') => { mkdirSync(dirn
 /** a marker an encoder would leave if anything imported it */
 const MARKER = join(tmp, 'entry-code-ran');
 const ENCODER = `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(MARKER)}, 'ran');\nexport const encode = () => { throw new Error('ran'); };\n`;
-const entryFiles = (id: string) => { put(`${SUB}/${id}/plan.json`, `{"id":"${id}"}\n`); put(`${SUB}/${id}/encode.mjs`, ENCODER); put(`${SUB}/${id}/code/a.hex`, '51\n'); };
+/** what triage asks of an entry's claims.json (RULES §3); the loader checks the rest */
+const CLAIMS = '{"models":["Model A"],"nextStep":"try a larger cap"}\n';
+const entryFiles = (id: string) => { put(`${SUB}/${id}/claims.json`, CLAIMS); put(`${SUB}/${id}/plan.json`, `{"id":"${id}"}\n`); put(`${SUB}/${id}/encode.mjs`, ENCODER); put(`${SUB}/${id}/code/a.hex`, '51\n'); };
 
 mkdirSync(repo);
 g('init', '-q', '-b', 'main');
@@ -54,8 +56,8 @@ test('a new entry directory and nothing else passes, and no entry code has run',
   assert.equal(r.board, BOARD);
   assert.equal(r.id, 'new-entry');
   assert.equal(r.existingEntry, false);
-  assert.equal(r.files, 3);
-  assert.equal(r.changed, 3);
+  assert.equal(r.files, 4);
+  assert.equal(r.changed, 4);
   // triage read git objects: the branch was not checked out and its encoder was not imported
   assert.equal(existsSync(join(repo, SUB, 'new-entry')), false);
   assert.equal(existsSync(MARKER), false);
@@ -119,12 +121,33 @@ test('result files: added, changed or removed, in any letter case', () => {
 });
 
 test('the board directory and the id', () => {
-  assert.deepEqual(rulesOf(branch('bad-board', () => { put('stark/submission/my-board/e/plan.json'); })), ['board']);
+  assert.deepEqual(rulesOf(branch('bad-board', () => { put('stark/submission/my-board/e/plan.json'); put('stark/submission/my-board/e/claims.json', CLAIMS); })), ['board']);
   const closedBench = { ...benchmark, categories: { ...benchmark.categories, 'closed-cat': { statement: 'closed-cat/X1', open: false, zeroKnowledgeRequired: false, publicValues: null } } };
-  const closedHead = branch('closed-board', () => { put('stark/submission/closed-cat.fixed-proof.bch-2026.128/e/plan.json'); });
+  const closedHead = branch('closed-board', () => { put('stark/submission/closed-cat.fixed-proof.bch-2026.128/e/plan.json'); put('stark/submission/closed-cat.fixed-proof.bch-2026.128/e/claims.json', CLAIMS); });
   assert.deepEqual(triage('main', { repo, head: closedHead, benchmark: closedBench }).findings.map((f) => f.rule), ['board']);
-  assert.deepEqual(rulesOf(branch('open-g1-board', () => { put('stark/submission/general-program.open-system.bch-2026.128/e/plan.json'); })), []);
-  assert.deepEqual(rulesOf(branch('bad-id', () => { put(`${SUB}/My_Entry/plan.json`); })), ['id']);
+  assert.deepEqual(rulesOf(branch('open-g1-board', () => { put('stark/submission/general-program.open-system.bch-2026.128/e/plan.json'); put('stark/submission/general-program.open-system.bch-2026.128/e/claims.json', CLAIMS); })), []);
+  assert.deepEqual(rulesOf(branch('bad-id', () => { put(`${SUB}/My_Entry/plan.json`); put(`${SUB}/My_Entry/claims.json`, CLAIMS); })), ['id']);
+});
+
+test('a new entry names its AI models and a next step; so does a change to an entry', () => {
+  const claims = (id: string, text: string | null) => branch(`claims-${id}`, () => { entryFiles(id); if (text === null) rmSync(join(repo, SUB, id, 'claims.json')); else put(`${SUB}/${id}/claims.json`, text); });
+  const refused = (id: string, text: string | null, why: RegExp) => {
+    const f = triage('main', { repo, head: claims(id, text), benchmark }).findings;
+    assert.deepEqual(f.map((x) => x.rule), ['claims'], id);
+    assert.match(f[0]!.detail, why);
+  };
+  refused('c-none', null, /missing/);
+  refused('c-text', 'not json', /not JSON/);
+  refused('c-models', '{"nextStep":"x"}', /"models" is missing/);
+  refused('c-empty-name', '{"models":[" "],"nextStep":"x"}', /model name/);
+  refused('c-twice', '{"models":["A","A"],"nextStep":"x"}', /twice/);
+  refused('c-next', '{"models":[],"nextStep":" "}', /"nextStep" is missing/);
+  assert.deepEqual(rulesOf(claims('c-by-hand', '{"models":[],"nextStep":"x"}')), []);
+  assert.deepEqual(rulesOf(branch('c-own', () => rmSync(join(repo, SUB, 'base-entry/claims.json'))), true), ['claims']);
+  // a file over the size limit is refused by its listed size and not read
+  const path = `${SUB}/x/claims.json`;
+  const big = triageChanges({ benchmark, existsAtBase: () => false, headText: () => { throw new Error('read'); }, changes: [{ status: 'A', oldMode: '000000', newMode: '100644', path }], headFiles: () => [{ mode: '100644', type: 'blob', bytes: benchmark.limits.entryBytes + 1, path }] });
+  assert.deepEqual(big.findings.map((f) => f.rule), ['bytes', 'claims']);
 });
 
 test('file types and names: a symlink, a hidden file, a name the loader refuses', () => {
@@ -138,8 +161,8 @@ test('file types and names: a symlink, a hidden file, a name the loader refuses'
 test('the file caps of RULES §3, on the entry directory at the head', () => {
   const { entryFiles: maxFiles, entryBytes } = benchmark.limits;
   const fill = (id: string, n: number) => { for (let i = 0; i < n; i++) put(`${SUB}/${id}/lib/f${i}.mjs`, `// ${i}\n`); };
-  assert.deepEqual(rulesOf(branch('at-cap', () => { entryFiles('full'); fill('full', maxFiles - 3); })), []);
-  assert.deepEqual(rulesOf(branch('over-cap', () => { entryFiles('fuller'); fill('fuller', maxFiles - 2); })), ['file-count']);
+  assert.deepEqual(rulesOf(branch('at-cap', () => { entryFiles('full'); fill('full', maxFiles - 4); })), []);
+  assert.deepEqual(rulesOf(branch('over-cap', () => { entryFiles('fuller'); fill('fuller', maxFiles - 3); })), ['file-count']);
   assert.deepEqual(rulesOf(branch('big', () => { entryFiles('big'); put(`${SUB}/big/lib/blob.bin`, Buffer.alloc(entryBytes)); })), ['bytes']);
   // the caps are on the whole directory, not on the files this change adds
   const head = branch('grow-existing', () => { for (let i = 0; i < maxFiles; i++) put(`${SUB}/base-entry/lib/g${i}.mjs`); });
@@ -147,7 +170,7 @@ test('the file caps of RULES §3, on the entry directory at the head', () => {
 });
 
 test('an emptied entry directory and an empty change are refused', () => {
-  assert.deepEqual(rulesOf(branch('delete', () => { for (const f of ['plan.json', 'encode.mjs', 'code']) rmSync(join(repo, SUB, 'base-entry', f), { recursive: true }); }), true), ['removed']);
+  assert.deepEqual(rulesOf(branch('delete', () => { for (const f of ['plan.json', 'claims.json', 'encode.mjs', 'code']) rmSync(join(repo, SUB, 'base-entry', f), { recursive: true }); }), true), ['removed']);
   assert.deepEqual(rulesOf(branch('delete-all', () => rmSync(join(repo, SUB, 'base-entry'), { recursive: true })), true), ['result-file', 'removed']);
   assert.deepEqual(triage('main', { repo, head: 'main', benchmark }).findings.map((f) => f.rule), ['empty']);
   assert.equal(main(['main', '--head', 'main'], () => {}, () => {}, repo), 1);
@@ -185,7 +208,7 @@ test('triage that cannot run is exit code 2, not a refusal and not a pass', () =
 
 test('the rules without git: a submodule link, a path with "..", a listing that is cut short', () => {
   const dir = `${SUB}/x`;
-  const base = { benchmark, existsAtBase: () => false };
+  const base = { benchmark, existsAtBase: () => false, headText: () => CLAIMS };
   const sub = triageChanges({ ...base, changes: [{ status: 'A', oldMode: '000000', newMode: '160000', path: `${dir}/dep` }], headFiles: () => [{ mode: '160000', type: 'commit', bytes: 0, path: `${dir}/dep` }] });
   assert.deepEqual(sub.findings.map((f) => f.rule), ['file-type']);
   const dots = triageChanges({ ...base, changes: [{ status: 'A', oldMode: '000000', newMode: '100644', path: `${SUB}/x/../../../src/a.ts` }], headFiles: () => [] });
@@ -207,7 +230,7 @@ test('this repository: the entries of the board are inside what triage calls an 
   // the committed tree itself must have the shape triage enforces
   const root = new URL('../../stark/submission/', import.meta.url);
   for (const board of readdirSync(root)) for (const id of readdirSync(new URL(`${board}/`, root))) {
-    const r = triageChanges({ benchmark, existsAtBase: () => false, changes: [{ status: 'A', oldMode: '000000', newMode: '100644', path: `stark/submission/${board}/${id}/plan.json` }], headFiles: () => [{ mode: '100644', type: 'blob', bytes: 1, path: `stark/submission/${board}/${id}/plan.json` }] });
+    const r = triageChanges({ benchmark, existsAtBase: () => false, headText: () => CLAIMS, changes: [{ status: 'A', oldMode: '000000', newMode: '100644', path: `stark/submission/${board}/${id}/plan.json` }], headFiles: () => [{ mode: '100644', type: 'blob', bytes: 1, path: `stark/submission/${board}/${id}/plan.json` }] });
     assert.deepEqual(r.findings, [], `${board}/${id}`);
   }
 });

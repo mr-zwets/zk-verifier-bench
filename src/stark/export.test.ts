@@ -10,7 +10,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { starkReviewStatusOf, type StarkReviewStatus } from '../harness/review-status.js';
-import { buildBoard, buildSection, collect, compareRows, effectiveStatus, mergeStark, nodeCheckOf, readReferences, readScore, scopeOf, withoutStark, type StarkRow } from './export.js';
+import { AGENTS_FILE, buildBoard, buildSection, collect, compareRows, effectiveStatus, mergeStark, modelsOf, nodeCheckOf, readAuthorship, readReferences, readScore, scopeOf, todayTable, withoutStark, withToday, type StarkRow } from './export.js';
 import { cacheDir } from './prover.js';
 import { declaredSetDir, declaredSetsText, readDeclaredSetRecords } from './statements.js';
 import { loadBenchmark, parseBoard, STARK_DIR } from './types.js';
@@ -302,6 +302,31 @@ test('a reviewed status pins the entry\'s files: a change returns the row to unr
   assert.equal(rowById(ID, pinned).status.status, 'unreviewed');
   assert.deepEqual(collect(b, { statuses: { [`${BOARD}/${ID}`]: reviewed } }).boards.find((x) => x.id === BOARD)!.record, { id: ID, score: 100_340 });
   assert.throws(() => starkReviewStatusOf(BOARD, ID, { [`${BOARD}/${ID}`]: { status: 'reviewed', entrySha256: 'xyz' } }), /64 lowercase hex/);
+});
+
+test('every entry says which AI models worked on it, once', { skip: needsCache }, () => {
+  const authorship = readAuthorship();
+  const { boards } = collect(b);
+  const keys = boards.flatMap((x) => x.entries.map((e) => `${x.id}/${e.id}`));
+  for (const x of boards) for (const e of x.entries) assert.ok(e.models !== null, `${x.id}/${e.id}: no models in claims.json or stark/authorship.json`);
+  for (const k of Object.keys(authorship)) assert.ok(keys.includes(k), `stark/authorship.json names ${k}, which is not an entry`);
+  // the entry's own statement, the maintainer's record, unknown, and both at once
+  assert.deepEqual(modelsOf('b/e', ['A'], {}), ['A']);
+  assert.deepEqual(modelsOf('b/e', [], {}), []);
+  assert.deepEqual(modelsOf('b/e', undefined, { 'b/e': ['B'] }), ['B']);
+  assert.equal(modelsOf('b/e', undefined, {}), null);
+  assert.throws(() => modelsOf('b/e', ['A'], { 'b/e': ['B'] }), /remove the second/);
+});
+
+test('stark/AGENTS.md shows the results of today', { skip: needsCache }, () => {
+  const { boards } = collect(b);
+  const guide = readFileSync(AGENTS_FILE, 'utf8');
+  assert.equal(withToday(guide, boards), guide, 'run pnpm stark:export');
+  // a withdrawn row is never shown as the smallest, and the table names no record without a review
+  const board = buildBoard(b, parseBoard(b, BOARD), [variant('gone', 1, { status: 'withdrawn', reason: 'x' }), variant('stands', 12_345, { status: 'unreviewed' })]);
+  assert.match(todayTable([board]), /`stands` \(unreviewed\) \| 12,345 \| 1 tx, 12 inputs \| none yet \|/);
+  assert.doesNotMatch(todayTable([board]), /gone/);
+  assert.throws(() => withToday('no markers', boards), /no today:begin/);
 });
 
 test('a score.json with a failed gate is an error, not a row', () => {

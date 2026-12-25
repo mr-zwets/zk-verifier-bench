@@ -18,7 +18,8 @@ an entry is one directory, and a pull request touches nothing else.
   `pnpm stark:score --fast <entry-dir>` and then `pnpm stark:score <entry-dir>`.
 - Before opening the pull request run `pnpm stark:triage origin/main`. It must
   exit 0: one directory `stark/submission/<board>/<id>/`, at most 64 files and
-  8 MB, and no `score.json`, `fail.json` or `node-check.json`. The maintainer
+  8 MB, a `claims.json` with `models` (the AI models that worked on it) and `nextStep`, and no
+  `score.json`, `fail.json` or `node-check.json`. The maintainer
   runs the same check before any of your code runs, then scores the entry
   again and writes those files.
 - A new row is listed as an unreviewed candidate. Only a reviewed row can hold

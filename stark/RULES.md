@@ -21,7 +21,7 @@ A board is (category, tier, regime, floor). Boards are never merged. Each has it
 
 | part | values |
 |---|---|
-| category | `private-spend` (open), `general-program` (closed, §2.2) |
+| category | `private-spend`, `private-spend-blake3`, `general-program` (all open, §2) |
 | tier | `fixed-proof`: pinned prover and wire format, the entry changes Script and layout only. `open-system`: the entry brings its own proof system and prover. |
 | regime | `bch-2026`: today's rules, ranked. `txv5`: raised limits, separate board, not valid on BCH today and not node-checkable. |
 | floor | `128` bits (ranked) and `100` bits (separate board) |
@@ -34,8 +34,7 @@ A board is (category, tier, regime, floor). Boards are never merged. Each has it
 `txv5` is the harness's existing `consensusTxv5` profile. `bch-spec` (base 10,000) is a sensitivity
 column only. No limit raise is proposed or scheduled.
 
-Only boards with at least one entry are shown. Currently active boards are
-`private-spend / fixed-proof / bch-2026 / 128` and `private-spend / open-system / bch-2026 / 128`.
+Only boards with at least one entry are shown. `AGENTS.md` lists them with their smallest entry.
 
 ## 2. Statements
 
@@ -69,12 +68,16 @@ Only boards with at least one entry are shown. Currently active boards are
 The normative text (AIR-SPEC §3, FORMAT.md, the T0 definition) is copied into
 `stark/statements/private-spend/` at a pinned commit.
 
-### 2.2 `general-program` (closed)
+### 2.2 `general-program` and `private-spend-blake3`
 
-No statement or vector exists. The proposal is G1: y = P^(2^16)(x) with the same Poseidon2, x and y
-public, zero knowledge declared but not required. Its fixed-proof vectors would be a pinned Plonky3
-batch-stark proof with at least two tables and one LogUp bus. The board opens when the maintainer has
-approved the statement and vectors plus a calculator run exist. M2 stays a coverage vector, not a board.
+`general-program` = G1: one unchanged verifier checks runs of different programs for a small register VM.
+Zero knowledge is declared but not required. Statement and vectors:
+`stark/statements/general-program/SPEC.md`.
+
+`private-spend-blake3` = M2: a private spend like the one of §2.1, with BLAKE3 instead of Poseidon2, a
+tree of depth 20 and its own encoding of the public values. Zero knowledge is required. Statement and vectors: `stark/statements/private-spend-blake3/SPEC.md`.
+
+Both have open-system entries only.
 
 ### 2.3 Fixed-proof parameter sets
 
@@ -139,9 +142,17 @@ entrant only; triage refuses it until the maintainer has checked that *(review)*
 | `plan.json` | id, board, set, licence, code list with SHA-256, funding outputs, transaction graph |
 | `code/*.hex` | every locking, redeem script and imported code blob. Public. |
 | `encode.mjs` | pure function (proof bytes, public values, statement outputs) → the unlocking of every input, and the outputs of non-verdict transactions. Public source. The harness executes it in a sandbox. |
-| `claims.json` | zero-knowledge flag, declared malleable pushes, deployment premises, optional reviewed baseline and diff. Open-system: system, parameters, theorem per round, transcript order. |
+| `claims.json` | zero-knowledge flag, declared malleable pushes, deployment premises, optional reviewed baseline and diff, `models` and `nextStep` (below). Open-system: system, parameters, theorem per round, transcript order. |
 | `ARGUMENT.md` | the written argument. Needed for review, not for listing. |
 | `prover/` | open-system only: a deterministic prover as WASM or JavaScript. No native code, no containers. |
+
+- `models`: every AI model that wrote or changed the entry or the entry it is based on, for example
+  `["Claude Opus 5.6"]`; `[]` when none did. It decides who may review (§8). For entries scored before
+  this field existed the maintainer's record is `stark/authorship.json`.
+- `nextStep`: one concrete thing for someone else to try.
+
+Triage refuses a new or changed entry without them. Whether `models` is complete is *(review)*. When an
+entry of `authorship.json` changes, its own list takes over and the maintainer removes that line.
 
 ```
 plan.json
@@ -411,8 +422,10 @@ Bounding the work:
      the base's. Then `pnpm stark:score`, in the strict sandbox, in a disposable VM (§5).
   3. A candidate failure closes the PR.
 - Setup scripts from entries are never run. At most 3 open PRs per account per board.
-- No hosted CI runs these steps. The maintainer runs them by hand *(review)*: steps 2 and 3 and the
-  PR limit have no machine check. A hosted job may be added only if it runs step 1 from the base
+- A hosted check (`.github/workflows/stark-pr-gate.yml`) runs triage and a fast score on a pull request. It
+  is advisory: it runs the pull request's own copy of the harness and may fall back to the weak sandbox,
+  so it does not meet the conditions below and replaces none of these steps. The maintainer runs them by hand *(review)*: steps 2 and 3 and the
+  PR limit have no machine check. A hosted job may replace a step only if it runs step 1 from the base
   branch's code and runs entry code only after step 1 passes and only in the strict sandbox.
 - Only maintainer runs write `results.json`. The site renders it. The five hard-coded rows go: the
   M1 row becomes the baseline entry, and the four Track 5 test rows become unranked reference rows.
@@ -435,13 +448,13 @@ Bounding the work:
 
 ## 11. Open
 
-1. Triage (task 16) is a local command, `pnpm stark:triage`; no hosted CI is configured, so closing a
+1. Triage (task 16) is a local command, `pnpm stark:triage`; the hosted check is advisory (§9), so closing a
    failed PR and the per-account PR limit are done by hand. The BCHN run (task 15) is built for plans
    of one transaction without a baked token category.
 2. No row is reviewed. The baseline lacks an independent reviewer, the promotion set and a bound on
    per-input op-cost (measured: worst input 91.01 % of the budget). Its BCHN run agrees on the 40 runs of
    its score (`DEVIATIONS.md` §22); the promotion set, once it exists, needs the run again.
-3. G1 needs the maintainer's approval before any vector work.
+3. G1 was opened on 2026-12-14; its statement and vectors have no independent review.
 4. Prover determinism is checked at 1, 3, 4 and 6 threads on one machine and one compiler, not across
    compilers.
 5. No case exists for a range check, for ζ inside the trace domain, or for one constraint among many

@@ -24,10 +24,10 @@
 // entry's files and score as they are now; otherwise the row says that no node check applies.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { starkReviewStatusOf, type StarkReviewStatus } from '../harness/review-status.js';
-import { entryFilesSha256, loadEntry } from './entry.js';
+import { entryFilesSha256, loadEntry, validateModels } from './entry.js';
 import type { NodeCheckJson } from './node-check.js';
 import { freshPlan } from './fresh.js';
 import type { ScoreJson } from './score.js';
@@ -90,6 +90,9 @@ export interface StarkRow {
     /** the parameters and PoW bits the figures were computed for */
     params: CalcColumns['params'] & { powBitsPerSite: Record<string, number> };
   };
+  /** AI models that wrote or changed the entry (claims.json `models`, else stark/authorship.json); [] when
+   * none did, null when not known. RULES §8: a model listed here cannot be the entry's reviewer. */
+  models: string[] | null;
   /** short warnings for a reader, for example a size that depends on the proof */
   warnings: string[];
   zk: string;
@@ -261,7 +264,7 @@ export function warningsOf(s: ScoreJson, status: StarkReviewStatus): string[] {
   return w;
 }
 
-export function rowOf(s: ScoreJson, status: StarkReviewStatus, board: Board, files: StarkRow['files'], nodeCheck: StarkRow['nodeCheck'] = null): Omit<StarkRow, 'rank' | 'unranked' | 'candidate'> {
+export function rowOf(s: ScoreJson, status: StarkReviewStatus, board: Board, files: StarkRow['files'], nodeCheck: StarkRow['nodeCheck'] = null, models: string[] | null = null): Omit<StarkRow, 'rank' | 'unranked' | 'candidate'> {
   const n = counts(s);
   return {
     id: s.id,
@@ -293,7 +296,8 @@ export function rowOf(s: ScoreJson, status: StarkReviewStatus, board: Board, fil
       rounds: s.calc.rounds ?? {},
       params: { ...s.calc.params!, powBitsPerSite: s.calc.powBitsPerSite ?? {} },
     },
-    warnings: warningsOf(s, status),
+    models,
+    warnings: [...warningsOf(s, status), ...(models === null ? ['The AI models that worked on this entry are not known, so an AI review of it cannot count (RULES §8).'] : [])],
     zk: s.calc.zk,
     runs: { ...s.statements, accepted: n.accepted },
     tampers: { cases: n.cases, rejected: n.rejected, defectiveProofs: n.defectiveProofs },
@@ -385,6 +389,27 @@ export function readReferences(x: unknown, path = 'stark/references.json'): Star
 // reading the submission tree
 // ---------------------------------------------------------------------------------------------
 
+/** stark/authorship.json: the models of entries scored before claims.json had `models`, by `<board>/<id>`. */
+export function readAuthorship(starkDir = STARK_DIR): Record<string, string[]> {
+  const file = join(starkDir, 'authorship.json');
+  if (!existsSync(file)) return {};
+  const p = 'stark/authorship.json';
+  const top = obj(JSON.parse(readFileSync(file, 'utf8')), p, ['schema', 'note', 'entries']);
+  if (top.schema !== 'stark-authorship-v1' || !isObj(top.entries)) throw new SchemaError(p, 'expected a stark-authorship-v1 file');
+  return Object.fromEntries(Object.entries(top.entries).map(([key, v]) => {
+    const o = obj(v, `${p}.${key}`, ['models', 'basis']);
+    str(o.basis, `${p}.${key}.basis`);
+    return [key, validateModels(o.models, `${p}.${key}.models`)];
+  }));
+}
+
+/** The entry's own statement, else the maintainer's record, else null. Both at once is an error. */
+export function modelsOf(key: string, claimed: string[] | undefined, authorship: Record<string, string[]>): string[] | null {
+  const recorded = Object.hasOwn(authorship, key) ? authorship[key]! : undefined;
+  if (claimed !== undefined && recorded !== undefined) throw new Error(`${key}: models are in claims.json and in stark/authorship.json; remove the second`);
+  return claimed ?? recorded ?? null;
+}
+
 export interface Collected { boards: StarkBoard[]; stale: string[]; unscored: string[]; /** node-check.json files that were not used, with the reason */ notes: string[] }
 
 export function collect(benchmark: Benchmark, opts: { starkDir?: string; statuses?: Parameters<typeof starkReviewStatusOf>[2]; cacheRoot?: string } = {}): Collected {
@@ -395,6 +420,7 @@ export function collect(benchmark: Benchmark, opts: { starkDir?: string; statuse
   const notes: string[] = [];
   const boards: StarkBoard[] = [];
   const recorded = readDeclaredSetRecords(starkDir);
+  const authorship = readAuthorship(starkDir);
   const dirs = (d: string) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
   for (const boardId of dirs(root)) {
     const board = parseBoard(benchmark, boardId, `stark/submission/${boardId}`);
@@ -450,7 +476,7 @@ export function collect(benchmark: Benchmark, opts: { starkDir?: string; statuse
         scoreSha256: sha256Hex(text),
         argument: existsSync(join(dir, 'ARGUMENT.md')) ? rel(join(dir, 'ARGUMENT.md')) : null,
         entrySha256,
-      }, node.nodeCheck));
+      }, node.nodeCheck, modelsOf(where, loaded.claims.models, authorship)));
     }
     if (rows.length > 0) boards.push(buildBoard(benchmark, board, rows));
   }
@@ -483,6 +509,34 @@ export function withoutStark(text: string): string {
 
 export function buildSection(benchmark: Benchmark, boards: StarkBoard[], references: StarkSection['references'], generatedAt: string): StarkSection {
   return { schema: STARK_SECTION_SCHEMA, generatedAt, rulesVersion: benchmark.rulesVersion, scope: scopeOf(boards), boards, references };
+}
+
+// ---------------------------------------------------------------------------------------------
+// the generated part of stark/AGENTS.md
+// ---------------------------------------------------------------------------------------------
+
+export const AGENTS_FILE = join(STARK_DIR, 'AGENTS.md');
+const TODAY_BEGIN = '<!-- today:begin (written by pnpm stark:export, do not edit) -->';
+const TODAY_END = '<!-- today:end -->';
+const commas = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+
+/** The table of the smallest standing entry per board, so that the guide cannot fall behind the results. */
+export function todayTable(boards: readonly StarkBoard[]): string {
+  const rows = boards.map((b) => {
+    const best = b.entries.filter((e) => e.status.status !== 'withdrawn' && e.status.status !== 'declined').sort(compareRows)[0];
+    const record = b.record === null ? 'none yet' : `\`${b.record.id}\`, ${commas(b.record.score)} B`;
+    return best === undefined
+      ? `| \`${b.id}\` | none | | | ${record} |`
+      : `| \`${b.id}\` | \`${best.id}\` (${best.status.status}) | ${commas(best.score)} | ${best.transactions} tx, ${best.inputs} inputs | ${record} |`;
+  });
+  return ['| board | smallest entry | bytes | layout | record (reviewed only) |', '|---|---|--:|---|---|', ...rows].join('\n');
+}
+
+/** `text` with the block between the two markers replaced. */
+export function withToday(text: string, boards: readonly StarkBoard[]): string {
+  const from = text.indexOf(TODAY_BEGIN), to = text.indexOf(TODAY_END);
+  if (from < 0 || to < from) throw new Error('stark/AGENTS.md has no today:begin / today:end block');
+  return `${text.slice(0, from)}${TODAY_BEGIN}\n${todayTable(boards)}\n${text.slice(to)}`;
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -530,6 +584,12 @@ async function main(argv: string[]): Promise<number> {
   if (withoutStark(out) !== withoutStark(text)) {
     console.error(`stark:export FAILED, ${outfile} left unchanged: a key other than "stark" would change`);
     return 2;
+  }
+  // the guide shows the repository's own results, so another outfile leaves it alone
+  if (resolve(outfile) === join(REPO_ROOT, 'results.json')) {
+    const guide = readFileSync(AGENTS_FILE, 'utf8');
+    const next = withToday(guide, boards);
+    if (next !== guide) { writeFileSync(AGENTS_FILE, next); console.log('wrote the table of stark/AGENTS.md'); }
   }
   if (out === text) console.log(`${outfile} unchanged`);
   else {

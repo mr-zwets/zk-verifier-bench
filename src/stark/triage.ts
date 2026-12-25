@@ -11,8 +11,8 @@
 // (`candidate`), 2 triage could not run (`infrastructure`: no such ref, not a git checkout).
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { RESULT_FILES } from './entry.js';
-import { loadBenchmark, parseBoard, type Benchmark } from './types.js';
+import { RESULT_FILES, validateModels } from './entry.js';
+import { isObj, loadBenchmark, parseBoard, type Benchmark } from './types.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 /** the one place entries live, relative to the repository root */
@@ -33,6 +33,7 @@ export type TriageRule =
   | 'result-file' // score.json, fail.json or node-check.json added, changed or removed
   | 'file-type' // a symlink or a submodule
   | 'file-name' // a name the loader refuses, or a hidden file
+  | 'claims' // claims.json does not name its AI models and a next step
   | 'file-count'
   | 'bytes';
 
@@ -48,6 +49,8 @@ export interface TriageInput {
   headFiles: (entryKey: string) => TreeFile[];
   /** whether the entry directory has files at the merge base, or at the tip of the base ref */
   existsAtBase: (entryKey: string) => boolean;
+  /** the text of a file at the head, or null when there is none. Read as data, never run. */
+  headText: (path: string) => string | null;
   benchmark: Benchmark;
   /** the maintainer says the entry at the base belongs to the author of this change */
   ownEntry?: boolean;
@@ -144,8 +147,28 @@ export function triageChanges(input: TriageInput): TriageResult {
   if (result.files > entryFiles) findings.push({ rule: 'file-count', path: dir, detail: `${result.files} files, the limit is ${entryFiles} (RULES §3)` });
   if (result.bytes > entryBytes) findings.push({ rule: 'bytes', path: dir, detail: `${result.bytes} bytes, the limit is ${entryBytes} (RULES §3)` });
 
+  // 5. the entry says which AI models worked on it and what to try next (RULES §3). The loader does not
+  // require it, because entries scored earlier are pinned without it (stark/authorship.json). A change to
+  // such an entry is scored again, so it states them too: another model may have worked on it.
+  const claimsPath = `${dir}/claims.json`;
+  const tooLarge = files.some((f) => f.path === claimsPath && f.bytes > entryBytes);
+  const why = tooLarge ? 'too large to read' : claimsGap(input.headText(claimsPath));
+  if (why !== null) findings.push({ rule: 'claims', path: claimsPath, detail: `${why} (RULES §3)` });
+
   result.pass = findings.length === 0;
   return result;
+}
+
+/** What claims.json lacks for triage, or null. The loader checks the rest of the file. */
+export function claimsGap(text: string | null): string | null {
+  if (text === null) return 'missing';
+  let x: unknown;
+  try { x = JSON.parse(text); } catch { return 'not JSON'; }
+  if (!isObj(x)) return 'not an object';
+  if (x.models === undefined) return '"models" is missing: list every AI model that worked on the entry or on the entry it is based on, or [] when none did';
+  try { validateModels(x.models, 'models'); } catch (e) { return (e as Error).message; }
+  if (typeof x.nextStep !== 'string' || x.nextStep.trim().length === 0) return '"nextStep" is missing: name one concrete thing for someone else to try';
+  return null;
 }
 
 export class TriageError extends Error {}
@@ -228,6 +251,7 @@ export function triage(baseRef: string, opts: TriageOptions = {}): TriageReport 
   const result = triageChanges({
     changes,
     headFiles: (key) => tree(head, key),
+    headText: (path) => (parseLsTree(git(repo, ['ls-tree', '-r', '-z', '-l', '--full-tree', head, '--', path])).some((f) => f.path === path && f.type === 'blob' && f.mode !== '120000') ? utf8.decode(git(repo, ['cat-file', 'blob', `${head}:${path}`])) : null),
     // at the merge base, or at the tip of the base (an id that was taken after the branch point)
     existsAtBase: (key) => tree(mergeBase, key).length > 0 || tree(base, key).length > 0,
     benchmark,

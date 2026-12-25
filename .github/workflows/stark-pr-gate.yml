@@ -6,6 +6,8 @@ on:
       - 'stark/submission/**'
       - 'src/stark/**'
       - 'stark/calc/**'
+      - 'stark/AGENTS.md'
+      - 'stark/authorship.json'
       - 'formal/**'
       - '.github/workflows/stark-pr-gate.yml'
   workflow_dispatch:

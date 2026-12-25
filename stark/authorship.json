@@ -1,0 +1,16 @@
+{
+  "schema": "stark-authorship-v1",
+  "note": "Which AI models wrote or changed the entries that were scored before claims.json had a `models` field (RULES §3, §8). Their files are pinned by their scores, so the record is kept here. An entry with `models` in its own claims.json must not be listed here. `basis` says where the record comes from.",
+  "entries": {
+    "general-program.open-system.bch-2026.128/minivm-v1": { "models": ["Gemini Neon"], "basis": "stated by the maintainer (2026-12-22); the commits name no model" },
+    "general-program.open-system.bch-2026.128/minivm-v2": { "models": ["Gemini Neon"], "basis": "stated by the maintainer (2026-12-22); the commits name no model" },
+    "general-program.open-system.bch-2026.128/minivm-v3": { "models": ["Gemini Neon", "Claude Opus 5.6"], "basis": "Claude Opus 5.6 from the commit trailers; it changes minivm-v2, which Gemini Neon wrote" },
+    "private-spend-blake3.open-system.bch-2026.128/whir-m2-blake3": { "models": ["Gemini Neon"], "basis": "stated by the maintainer (2026-12-22); the commits name no model" },
+    "private-spend.fixed-proof.bch-2026.128/layout-a-1tx-cap5": { "models": ["Claude Fable 5.2", "Claude Opus 5.5"], "basis": "commit trailers" },
+    "private-spend.fixed-proof.bch-2026.128/b28-p1-1tx-cap5": { "models": ["Claude Fable 5.2", "Claude Opus 5.5"], "basis": "commit trailers, including those of layout-a-1tx-cap5, which it changes" },
+    "private-spend.fixed-proof.bch-2026.128/d28-p2-1tx-cap5": { "models": ["Claude Fable 5.2", "Claude Opus 5.5", "Gemini Neon"], "basis": "Gemini Neon stated by the maintainer (2026-12-22); the Claude models from the trailers of layout-a-1tx-cap5, which it changes" },
+    "private-spend.open-system.bch-2026.128/whir-m1-v2": { "models": ["Gemini Neon"], "basis": "stated by the maintainer (2026-12-22); the commits name no model" },
+    "private-spend.open-system.bch-2026.128/whir-m1-d13": { "models": ["Gemini Neon"], "basis": "stated by the maintainer (2026-12-22); the commits name no model" },
+    "private-spend.open-system.bch-2026.128/whir-m1-d13-v2": { "models": ["Gemini Neon"], "basis": "stated by the maintainer (2026-12-22); the commits name no model" }
+  }
+}

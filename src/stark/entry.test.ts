@@ -193,4 +193,9 @@ test('claims.json', () => {
   assert.throws(() => validateClaims({ ...base(), zeroKnowledge: 'maybe' }), SchemaError);
   assert.throws(() => validateClaims({ ...base(), malleablePushes: [{ tx: 0, input: 3, push: 1, reason: ' ' }] }), /needs a reason/);
   assert.throws(() => validateClaims({ ...base(), extra: true }), /unknown key/);
+  // optional in the loader: entries scored before these fields are pinned without them (triage asks new entries)
+  assert.equal(validateClaims(base()).models, undefined);
+  assert.deepEqual(validateClaims({ ...base(), models: [], nextStep: ' try a larger cap ' }), { ...base(), models: [], nextStep: 'try a larger cap' });
+  for (const models of ['A', [1], [''], ['A', 'A'], ['x'.repeat(61)]]) assert.throws(() => validateClaims({ ...base(), models }), SchemaError);
+  assert.throws(() => validateClaims({ ...base(), nextStep: '' }), SchemaError);
 });

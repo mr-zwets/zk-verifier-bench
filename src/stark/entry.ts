@@ -222,10 +222,21 @@ export function validateOpenSystem(x: unknown, path: string): OpenSystemDecl {
   };
 }
 
+/** A list of AI model names, for example ["Claude Opus 5.6"]. Empty means that no AI model worked on the entry. */
+export function validateModels(x: unknown, path: string): string[] {
+  const models = arr(x, path).map((m, i) => {
+    const name = str(m, `${path}[${i}]`).trim();
+    if (name.length === 0 || name.length > 60) throw new SchemaError(`${path}[${i}]`, 'expected a model name of 1 to 60 characters');
+    return name;
+  });
+  if (new Set(models).size !== models.length) throw new SchemaError(path, 'names a model twice');
+  return models;
+}
+
 /** claims.json. RULES §3 names its content; the field names are fixed here (stark/DEVIATIONS.md). */
 export function validateClaims(x: unknown): StarkClaims {
   const p = 'claims.json';
-  const top = obj(x, p, ['schema', 'zeroKnowledge', 'malleablePushes', 'deploymentPremises'], ['baseline', 'system', 'openSystem']);
+  const top = obj(x, p, ['schema', 'zeroKnowledge', 'malleablePushes', 'deploymentPremises'], ['models', 'nextStep', 'baseline', 'system', 'openSystem']);
   if (top.schema !== 'stark-claims-v1') throw new SchemaError(`${p}.schema`, 'expected "stark-claims-v1"');
   const claims: StarkClaims = {
     schema: 'stark-claims-v1',
@@ -239,6 +250,11 @@ export function validateClaims(x: unknown): StarkClaims {
     }),
     deploymentPremises: arr(top.deploymentPremises, `${p}.deploymentPremises`).map((s, i) => str(s, `${p}.deploymentPremises[${i}]`)),
   };
+  if (top.models !== undefined) claims.models = validateModels(top.models, `${p}.models`);
+  if (top.nextStep !== undefined) {
+    claims.nextStep = str(top.nextStep, `${p}.nextStep`).trim();
+    if (claims.nextStep.length === 0) throw new SchemaError(`${p}.nextStep`, 'name one concrete thing to try next');
+  }
   if (top.baseline !== undefined) {
     const o = obj(top.baseline, `${p}.baseline`, ['id', 'changedFiles']);
     claims.baseline = { id: str(o.id, `${p}.baseline.id`), changedFiles: arr(o.changedFiles, `${p}.baseline.changedFiles`).map((s, i) => str(s, `${p}.baseline.changedFiles[${i}]`)) };
