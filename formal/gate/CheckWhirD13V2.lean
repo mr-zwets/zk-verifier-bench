@@ -1,6 +1,7 @@
 import LockedSpec
 import CashVM.WhirD13V2Cert
 import CashVM.WhirD13V2Sound
+import CashVM.WhirD13V2CostBound
 import VerifierSoundness.WhirM1D13
 
 /-!
@@ -26,6 +27,8 @@ open CashVM.WhirD13Bytes
 open CashVM.WhirD13V2Bytes
 open CashVM.WhirD13V2Cert
 open CashVM.WhirD13V2Sound
+open CashVM.AbsCost
+open CashVM.WhirD13V2CostBound
 open VerifierSoundness.WhirM1D13
 
 /-- Hardcoded immutable SHA-256 of shipped `whir-m1-d13-v2/code/blob1.hex` (`9,528 B`):
@@ -194,5 +197,24 @@ theorem whirD13v2_soundness_cert : LockedSpec.SoundnessCertificate :=
 #print axioms cert_v2_fn60_header_sound
 #print axioms cert_v2_fn60_phead_size_sound
 #print axioms cert_v2_fn60_whir_final_sound
+-- BCH-2026 worst-case op-cost & hash-iteration budget audits for shipped `whir-m1-d13-v2`
+#print axioms absStepActive_sound
+#print axioms absExecSlice_sound
+#print axioms absRun_sound
+#print axioms merklePruned_sibs_le_smax
+#print axioms shard_slack_mono
+#print axioms ctxLoop_cost_le
+#print axioms sqzRejection_cost_le
+#print axioms v2Blob1InstallMetrics_eq
+#print axioms v2Blob1_sha256Iters
+#print axioms v2CtxMetricsBound_sound
+#print axioms whirD13v2_unlocking_cost_bound
+#print axioms whirD13v2_in0_p2pkh1_withinBch2026Budget
+#print axioms whirD13v2_in0_head_withinBch2026Budget
+#print axioms whirD13v2_in0_standard_corollaries
+#print axioms whirD13v2_in1_code_withinBch2026Budget
+#print axioms whirD13v2_in2_tree0p0_withinBch2026Budget
+#print axioms whirD13v2_in3_tree0p1_withinBch2026Budget
+#print axioms whirD13v2_all4_withinBch2026Budget
 
 end GateCheck

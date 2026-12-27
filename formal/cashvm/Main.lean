@@ -1,4 +1,5 @@
 import CashVM.Eval
+import CashVM.Cost
 
 /-!
 # cashvm-eval CLI
@@ -89,17 +90,21 @@ def parseOutputs (spec : String) : Array TxOutput :=
 def formatStack (st : List ByteArray) : String :=
   String.intercalate "," (st.reverse.map Sha256.toHex)
 
-def formatState (st : VmState) : String :=
+def formatMetrics (m : VmMetrics) : String :=
+  s!"{m.evalOps},{m.pushBytes},{m.arithCost},{m.hashIters},{opCostStd m},{opCostCons m}"
+
+def formatStateCost (res : VmState × VmMetrics) : String :=
+  let (st, m) := res
   match st.error with
   | some err => s!"ERR\t{reprStr err}"
-  | none => s!"OK\t{st.stack.length}\t{formatStack st.stack}"
+  | none => s!"OK\t{st.stack.length}\t{formatStack st.stack}\t{formatMetrics m}"
 
 def handleLine (line : String) : String :=
   let fields := line.splitOn "\t"
   match fields.getD 0 "" with
   | "RAW" =>
     -- Execute raw locking bytecode directly on raw unlocking stack (without clean-stack requirement),
-    -- returning the full resulting stack (bottom-to-top) so we can compare exact intermediate stacks too!
+    -- returning the full resulting stack (bottom-to-top) and exact BCH-2026 metrics!
     let locking := fromHex (fields.getD 1 "")
     let unlocking := fromHex (fields.getD 2 "")
     let cfg := parseConfig (fields.getD 3 "bch2026")
@@ -116,11 +121,10 @@ def handleLine (line : String) : String :=
     | some uOps =>
       if cfg.requirePushOnlyUnlocking && !allPushOnly uOps then "ERR\tnonPushOnlyUnlocking"
       else
-        let stU := evalOps uOps [] tx 0 cfg fuel
-        if stU.error.isSome then formatState stU
+        let (stU, mU) := evalOpsCost uOps [] tx 0 cfg fuel 0
+        if stU.error.isSome then formatStateCost (stU, mU)
         else
-          let stL := evalScript locking stU.stack tx 0 cfg fuel
-          formatState stL
+          formatStateCost (evalScriptCost locking stU.stack tx 0 cfg fuel mU)
   | "SCRIPT" =>
     let locking := fromHex (fields.getD 1 "")
     let unlocking := fromHex (fields.getD 2 "")
@@ -133,7 +137,7 @@ def handleLine (line : String) : String :=
       sourceOutputs := #[{ valueSatoshis := 1000, lockingBytecode := locking }]
       locktime := 0
     }
-    formatState (evalInput tx 0 cfg fuel)
+    formatStateCost (evalInputCost tx 0 cfg fuel)
   | "TX" =>
     let idx := parseNat (fields.getD 1 "0")
     let ver := parseInt (fields.getD 2 "2")
@@ -150,7 +154,7 @@ def handleLine (line : String) : String :=
       sourceOutputs := sourceOutputs
       locktime := locktime
     }
-    formatState (evalInput tx idx cfg fuel)
+    formatStateCost (evalInputCost tx idx cfg fuel)
   | "TXRAW" =>
     let idx := parseNat (fields.getD 1 "0")
     let ver := parseInt (fields.getD 2 "2")
@@ -174,11 +178,10 @@ def handleLine (line : String) : String :=
       | some uOps =>
         if cfg.requirePushOnlyUnlocking && !allPushOnly uOps then "ERR\tnonPushOnlyUnlocking"
         else
-          let stU := evalOps uOps [] tx idx cfg fuel
-          if stU.error.isSome then formatState stU
+          let (stU, mU) := evalOpsCost uOps [] tx idx cfg fuel 0
+          if stU.error.isSome then formatStateCost (stU, mU)
           else
-            let stL := evalScript utxo.lockingBytecode stU.stack tx idx cfg fuel
-            formatState stL
+            formatStateCost (evalScriptCost utxo.lockingBytecode stU.stack tx idx cfg fuel mU)
     | _, _ => "ERR\tinvalidInputIndex"
   | _ => "ERR\tunknownCommand"
 

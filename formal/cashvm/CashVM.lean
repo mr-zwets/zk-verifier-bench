@@ -3,6 +3,7 @@ import CashVM.Sha256
 import CashVM.Types
 import CashVM.Opcodes
 import CashVM.Eval
+import CashVM.Cost
 import CashVM.Groth16Calibration
 import CashVM.WhirLayer2
 import CashVM.Hoare
@@ -114,3 +115,7 @@ import CashVM.HoareSound
 import CashVM.WhirD13V2Sound
 import CashVM.Plonky3D28Sound
 import CashVM.MiniVmV3Sound
+import CashVM.AbsCost
+import CashVM.Plonky3D28CostBound
+import CashVM.WhirD13V2CostBound
+import CashVM.MiniVmV3CostBound

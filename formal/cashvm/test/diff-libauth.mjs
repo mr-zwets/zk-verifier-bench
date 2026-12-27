@@ -83,10 +83,24 @@ function bytesOf(...parts) {
 }
 
 // Run libauth on a single script pair (raw or clean-stack)
+function extractMetrics(st) {
+  const m = st.metrics;
+  if (!m) return null;
+  const evalOps = m.evaluatedInstructionCount;
+  const pushBytes = m.stackPushedBytes;
+  const arithCost = m.arithmeticCost;
+  const hashIters = m.hashDigestIterations;
+  const sigChecks = m.signatureCheckCount ?? 0;
+  const opCostStd = evalOps * 100 + pushBytes + arithCost + hashIters * 192 + sigChecks * 26000;
+  const opCostCons = evalOps * 100 + pushBytes + arithCost + hashIters * 64 + sigChecks * 26000;
+  return { evalOps, pushBytes, arithCost, hashIters, opCostStd, opCostCons, libauthOpCostCons: m.operationCost };
+}
+
 function evalLibauthProgram(tx, sourceOutputs, inputIndex, mode, cleanCheck) {
   const vm = mode === 'unbounded' ? vmUnbounded : vmBch2026;
   const program = { inputIndex, sourceOutputs, transaction: tx };
   const st = vm.evaluate(program);
+  const metrics = extractMetrics(st);
   if (st.error !== undefined) {
     // In RAW mode, libauth's final clean-stack check sets st.error while preserving the exact final st.stack!
     if (!cleanCheck && (
@@ -94,15 +108,15 @@ function evalLibauthProgram(tx, sourceOutputs, inputIndex, mode, cleanCheck) {
       String(st.error).includes('falsy value on top of the stack') ||
       String(st.error).includes('empty stack')
     )) {
-      return { ok: true, stack: st.stack.map(binToHex) };
+      return { ok: true, stack: st.stack.map(binToHex), metrics };
     }
-    return { ok: false, error: st.error, stack: [] };
+    return { ok: false, error: st.error, stack: [], metrics };
   }
   if (cleanCheck) {
     const clean = st.stack.length === 1 && libauth.stackItemIsTruthy(st.stack[0]);
-    if (!clean) return { ok: false, error: 'cleanStackFailed', stack: [] };
+    if (!clean) return { ok: false, error: 'cleanStackFailed', stack: [], metrics };
   }
-  return { ok: true, stack: st.stack.map(binToHex) };
+  return { ok: true, stack: st.stack.map(binToHex), metrics };
 }
 
 // Format a TX for cashvm-eval
@@ -836,6 +850,124 @@ const bnVec = JSON.parse(readFileSync(join(ROOT_DIR, 'bch-zk-verifiers/chunked/b
 }
 
 // ============================================================
+// 14. FULL 8-Input Production `d28-p2-1tx-cap5` Transaction on Real `public/00`!
+// ============================================================
+{
+  const p3Dir = join(BENCH_DIR, 'stark/submission/private-spend.fixed-proof.bch-2026.128/d28-p2-1tx-cap5');
+  const p3R = hexToBin(readFileSync(join(p3Dir, 'code/R.hex'), 'utf8').trim());
+  const { encode: encodeP3 } = await import(join(p3Dir, 'encode.mjs'));
+  const p3VecPath = join(
+    BENCH_DIR,
+    '.cache/stark/sets/9e720645174d7923/Z128+cap=5+lb=12+lf=7+arity=4+q=17+qpow=28+cpow=14+bpow=28/vectors/Z128+cap=5+lb=12+lf=7+arity=4+q=17+qpow=28+cpow=14+bpow=28/00.json'
+  );
+  const p3Vec = JSON.parse(readFileSync(p3VecPath, 'utf8'));
+  const p3Outputs = p3Vec.outputs.map((o) => ({
+    valueSatoshis: BigInt(o.valueSatoshis),
+    lockingBytecode: hexToBin(o.lockingBytecode),
+  }));
+  const p3Encoded = encodeP3({
+    proof: hexToBin(p3Vec.proofHex),
+    publicValues: p3Vec.publicValues,
+    outputs: p3Vec.outputs,
+  });
+  const p3Inputs = p3Encoded.txs[0].unlockings.map((u, idx) => ({
+    outpointTransactionHash: new Uint8Array(32),
+    outpointIndex: idx,
+    unlockingBytecode: Uint8Array.from(u),
+    sequenceNumber: 0xffffffff,
+  }));
+  const p3Src = Array.from({ length: p3Inputs.length }, () => ({
+    valueSatoshis: 10000n,
+    lockingBytecode: p3R,
+  }));
+  const p3Tx = { version: 2, locktime: 0, inputs: p3Inputs, outputs: p3Outputs };
+  const p3Roles = ['HEAD', 'CODE1', 'QRY0', 'QRY1', 'QRY2', 'QRY3', 'QRY4', 'QRY5'];
+  for (let i = 0; i < p3Inputs.length; i++) {
+    addTx(`d28-p2-1tx-cap5/public00-FULL-input${i}-${p3Roles[i]}`, p3Tx, p3Src, i, 'bch2026', true, 10000000);
+  }
+}
+
+// ============================================================
+// 15. FULL 11-Input Production `whir-m2-blake3` Transaction on Real `public/00`!
+// ============================================================
+{
+  const m2Dir = join(BENCH_DIR, 'stark/submission/private-spend-blake3.open-system.bch-2026.128/whir-m2-blake3');
+  const m2R = hexToBin(readFileSync(join(m2Dir, 'code/R.hex'), 'utf8').trim());
+  const { encode: encodeM2 } = await import(join(m2Dir, 'encode.mjs'));
+  const m2Stmts = JSON.parse(readFileSync(join(BENCH_DIR, 'stark/statements/private-spend-blake3/statements.json'), 'utf8'));
+  const m2s0 = m2Stmts.statements[0];
+  const m2Outputs = m2s0.outputs.map((o) => ({
+    valueSatoshis: BigInt(o.valueSatoshis),
+    lockingBytecode: hexToBin(o.lockingBytecode),
+  }));
+  const m2ProofJson = JSON.parse(readFileSync(join(BENCH_DIR, '.cache/stark/open-system/9e9b143eba56a15e/6d7e7bf2e6fdb59333262099ab1de5f6.json'), 'utf8'));
+  const m2Encoded = encodeM2({
+    proof: hexToBin(m2ProofJson.proofHex),
+    publicValues: m2ProofJson.publicValues,
+    outputs: m2Outputs,
+  });
+  const m2Inputs = m2Encoded.txs[0].unlockings.map((u, idx) => ({
+    outpointTransactionHash: new Uint8Array(32),
+    outpointIndex: idx,
+    unlockingBytecode: Uint8Array.from(u),
+    sequenceNumber: 0xffffffff,
+  }));
+  const m2Src = Array.from({ length: m2Inputs.length }, () => ({
+    valueSatoshis: 10000n,
+    lockingBytecode: m2R,
+  }));
+  const m2Tx = { version: 2, locktime: 0, inputs: m2Inputs, outputs: m2Outputs };
+  const m2Roles = ['HEAD', 'CODE_W0', 'CODE_AIR', 'GKR0', 'T0p0', 'T0p1', 'T0p2', 'T1p0', 'T1p1', 'T2p0', 'T2p1'];
+  for (let i = 0; i < m2Inputs.length; i++) {
+    addTx(`whir-m2-blake3/public00-FULL-input${i}-${m2Roles[i]}`, m2Tx, m2Src, i, 'bch2026', true, 10000000);
+  }
+}
+
+// ============================================================
+// 16. FULL 4-Input Production `minivm-v3` Transaction on Real `public/00` + 2 Adversarial!
+// ============================================================
+{
+  const mv3Dir = join(BENCH_DIR, 'stark/submission/general-program.open-system.bch-2026.128/minivm-v3');
+  const mv3R = hexToBin(readFileSync(join(mv3Dir, 'code/R.hex'), 'utf8').trim());
+  const { encode: encodeMv3 } = await import(join(mv3Dir, 'encode.mjs'));
+  const g1Stmts = JSON.parse(readFileSync(join(BENCH_DIR, 'stark/statements/general-program/statements.json'), 'utf8'));
+  const g1s0 = g1Stmts.statements[0];
+  const mv3Outputs = g1s0.outputs.map((o) => ({
+    valueSatoshis: BigInt(o.valueSatoshis),
+    lockingBytecode: hexToBin(o.lockingBytecode),
+  }));
+  const mv3ProofJson = JSON.parse(readFileSync(join(BENCH_DIR, '.cache/stark/open-system/54f0a1bcd4c38eec/8aade9768732e60a594f0fcf075cc000.json'), 'utf8'));
+  const mv3Encoded = encodeMv3({
+    proof: hexToBin(mv3ProofJson.proofHex),
+    publicValues: mv3ProofJson.publicValues,
+    outputs: mv3Outputs,
+  });
+  const mv3Inputs = mv3Encoded.txs[0].unlockings.map((u, idx) => ({
+    outpointTransactionHash: new Uint8Array(32),
+    outpointIndex: idx,
+    unlockingBytecode: Uint8Array.from(u),
+    sequenceNumber: 0xffffffff,
+  }));
+  const mv3Src = Array.from({ length: 4 }, () => ({
+    valueSatoshis: 10000n,
+    lockingBytecode: mv3R,
+  }));
+  const mv3Tx = { version: 2, locktime: 0, inputs: mv3Inputs, outputs: mv3Outputs };
+  const mv3Roles = ['HEAD', 'CODE', 'TREE0p0', 'TREE0p1'];
+  for (let i = 0; i < 4; i++) {
+    addTx(`minivm-v3/public00-FULL-input${i}-${mv3Roles[i]}`, mv3Tx, mv3Src, i, 'bch2026', true, 10000000);
+  }
+  // Adversarial 1: modified tx output satoshis breaks CTX commitment on Input 0 (HEAD)
+  const badMv3Out = mv3Outputs.map((o, i) => i === 0 ? { ...o, valueSatoshis: o.valueSatoshis + 1n } : o);
+  addTx('minivm-v3/public00-reject-wrong-ctx-input0-HEAD', { ...mv3Tx, outputs: badMv3Out }, mv3Src, 0, 'bch2026', true, 10000000);
+  // Adversarial 2: non-zero byte inside zero-pad on Input 2 (TREE0p0) breaks checked zero-pad
+  const badMv3Pad = Uint8Array.from(mv3Inputs[2].unlockingBytecode);
+  badMv3Pad[badMv3Pad.length - 1] ^= 0x01;
+  const badMv3Inputs = mv3Inputs.map((inp, i) => i === 2 ? { ...inp, unlockingBytecode: badMv3Pad } : inp);
+  addTx('minivm-v3/public00-reject-nonzero-pad-input2-TREE0p0', { ...mv3Tx, inputs: badMv3Inputs }, mv3Src, 2, 'bch2026', true, 10000000);
+}
+
+// ============================================================
 // Execute all test cases in a single batch call to cashvm-eval
 // ============================================================
 const stdinPayload = cases.map((c) => c.line).join('\n') + '\n';
@@ -855,28 +987,49 @@ if (leanLines.length !== cases.length) {
 
 let passed = 0;
 let failed = 0;
+let metricChecked = 0;
 for (let i = 0; i < cases.length; i++) {
   const c = cases[i];
   const ref = c.libauth();
-  const [status, lenOrErr = '', payload = ''] = leanLines[i].split('\t');
+  const [status, lenOrErr = '', payload = '', metricsStr = ''] = leanLines[i].split('\t');
   const leanOk = status === 'OK';
   const leanLen = leanOk ? Number(lenOrErr) : 0;
   const leanStack = leanOk ? (leanLen === 0 ? [] : payload.split(',')) : [];
+  const leanMetrics = leanOk && metricsStr ? (() => {
+    const [evalOps, pushBytes, arithCost, hashIters, opCostStd, opCostCons] = metricsStr.split(',').map(Number);
+    return { evalOps, pushBytes, arithCost, hashIters, opCostStd, opCostCons };
+  })() : null;
 
   const okMatch = leanOk === ref.ok;
   const stackMatch = !leanOk || (leanStack.length === ref.stack.length && leanStack.every((x, j) => x === ref.stack[j]));
-  const polarityOk = !(c.name.startsWith('whir-l2/') || c.name.startsWith('whir-m1-d13/') || c.name.startsWith('whir-m1-d13-v2/')) || (c.name.includes('reject-') ? !ref.ok : ref.ok);
+  let metricsMatch = true;
+  if (leanOk && ref.ok) {
+    metricChecked++;
+    const rm = ref.metrics;
+    metricsMatch = leanMetrics !== null && rm !== null &&
+      leanMetrics.evalOps === rm.evalOps &&
+      leanMetrics.pushBytes === rm.pushBytes &&
+      leanMetrics.arithCost === rm.arithCost &&
+      leanMetrics.hashIters === rm.hashIters &&
+      leanMetrics.opCostStd === rm.opCostStd &&
+      leanMetrics.opCostCons === rm.opCostCons &&
+      (rm.evalOps === 0 || rm.opCostCons === rm.libauthOpCostCons);
+  }
+  const mustCheckPolarity = c.name.startsWith('whir-l2/') || c.name.startsWith('whir-m1-d13/') ||
+    c.name.startsWith('whir-m1-d13-v2/') || c.name.startsWith('d28-p2-1tx-cap5/') ||
+    c.name.startsWith('whir-m2-blake3/') || c.name.startsWith('minivm-v3/');
+  const polarityOk = !mustCheckPolarity || (c.name.includes('reject-') ? !ref.ok : ref.ok);
 
-  if (okMatch && stackMatch && polarityOk) {
+  if (okMatch && stackMatch && metricsMatch && polarityOk) {
     passed++;
   } else {
     failed++;
     console.error(`MISMATCH [${i}] ${c.name}:`);
-    console.error(`  libauth: ok=${ref.ok} err=${ref.error ?? 'none'} stack=[${ref.stack.join(', ')}]`);
-    console.error(`  CashVM : ok=${leanOk} raw="${leanLines[i]}"`);
+    console.error(`  libauth: ok=${ref.ok} err=${ref.error ?? 'none'} stack=[${ref.stack.join(', ')}] metrics=${JSON.stringify(ref.metrics)}`);
+    console.error(`  CashVM : ok=${leanOk} raw="${leanLines[i]}" metrics=${JSON.stringify(leanMetrics)}`);
     if (!polarityOk) console.error(`  polarity mismatch: expected ok=${!c.name.includes('reject-')}`);
   }
 }
 
-console.log(`Differential test complete: ${passed}/${cases.length} bit-exact matches, ${failed} mismatches (cashvm-eval batch time: ${leanMs} ms).`);
+console.log(`Differential test complete: ${passed}/${cases.length} bit-exact value + 6-metric matches (${metricChecked} full 6-metric checks), ${failed} mismatches (cashvm-eval batch time: ${leanMs} ms).`);
 process.exit(failed === 0 ? 0 : 1);

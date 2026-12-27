@@ -1,6 +1,6 @@
 import CashVM
 
-open CashVM CashVM.HoareSound CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert CashVM.WhirD13V2Bytes CashVM.WhirD13V2Cert CashVM.WhirD13V2Sound CashVM.MiniVmV2Bytes CashVM.MiniVmV2Spec CashVM.MiniVmV2Cert CashVM.MiniVmV3Bytes CashVM.MiniVmV3Decode CashVM.MiniVmV3Cert CashVM.MiniVmV3Sound CashVM.Plonky3D28Bytes CashVM.Plonky3D28Spec CashVM.Plonky3D28Decode CashVM.Plonky3D28Cert CashVM.Plonky3D28Sound CashVM.WhirM2Blake3Bytes CashVM.WhirM2Blake3Decode CashVM.WhirM2Blake3SlExec CashVM.WhirM2Blake3Spec CashVM.WhirM2Blake3Cert
+open CashVM CashVM.HoareSound CashVM.AbsCost CashVM.Plonky3D28CostBound CashVM.WhirD13V2CostBound CashVM.MiniVmV3CostBound CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert CashVM.WhirD13V2Bytes CashVM.WhirD13V2Cert CashVM.WhirD13V2Sound CashVM.MiniVmV2Bytes CashVM.MiniVmV2Spec CashVM.MiniVmV2Cert CashVM.MiniVmV3Bytes CashVM.MiniVmV3Decode CashVM.MiniVmV3Cert CashVM.MiniVmV3Sound CashVM.Plonky3D28Bytes CashVM.Plonky3D28Spec CashVM.Plonky3D28Decode CashVM.Plonky3D28Cert CashVM.Plonky3D28Sound CashVM.WhirM2Blake3Bytes CashVM.WhirM2Blake3Decode CashVM.WhirM2Blake3SlExec CashVM.WhirM2Blake3Spec CashVM.WhirM2Blake3Cert
 
 -- ============================================================
 -- CashVM Layer 2 & Frontier 1 (`whir-m1-d13` + `whir-m1-d13-v2`) Axiom Audit
@@ -829,3 +829,76 @@ open CashVM CashVM.HoareSound CashVM.WhirLayer2 CashVM.Groth16Calibration CashVM
 #print axioms cert_mv3_fn88_w0_check_sound
 #print axioms cert_mv3_fn89_zeroPad_sound
 #print axioms cert_mv3_fn89_fold_eval_sound
+
+-- 10. Orthogonal BCH-2026 Op-Cost Sidecar (`Cost`), Interval + `slots17` Abstract Cost
+--     Interpreter (`AbsCost`), 4 Witness-Dependent Loop Lemmas & Shipped Leader Op-Cost Bounds
+#print axioms runLoopCost_fst
+#print axioms runLoopCost_add
+#print axioms evalOpsCost_fst
+#print axioms evalScriptCost_fst
+#print axioms evalInputCost_fst
+#print axioms withinBch2026Budget_mono
+#print axioms withinBch2026Cons_of_std
+#print axioms absStepActive_sound
+#print axioms absExecSlice_sound
+#print axioms absRun_sound
+#print axioms absRun_branch_sound
+#print axioms absStateJoin_sound_left
+#print axioms absStateJoin_sound_right
+#print axioms joinRangePick_sound
+#print axioms absRefines_refineLtP
+#print axioms slots17Shift_sound
+#print axioms slots17AddAux_sound
+#print axioms evalPushOnly_cost_le
+#print axioms runsToCost_trans
+#print axioms runsToCost_extract_bound
+#print axioms runsToCost_iter
+#print axioms merklePruned_sibs_le_smax
+#print axioms sMax_9_19
+#print axioms sMax_8_19
+#print axioms sMax_9_22
+#print axioms sMax_8_22
+#print axioms sMax_7_22
+#print axioms sMax_mono
+#print axioms shard_slack_mono
+#print axioms shard_hash_mono
+#print axioms ctxCumCatBytes_le
+#print axioms ctxLoop_cost_le
+#print axioms ctxLoopBound_mono
+#print axioms sqzRejection_cost_le
+#print axioms sqzQ_cost_le
+-- 10a. Shipped `d28-p2-1tx-cap5` (8 inputs) worst-case BCH-2026 op-cost bounds
+#print axioms p3Blob1InstallMetrics_eq
+#print axioms plonky3D28_R_cost_bound
+#print axioms p3CtxMetricsBound_sound
+#print axioms plonky3D28_in0_p2pkh1_withinBch2026Budget
+#print axioms plonky3D28_in0_head_withinBch2026Budget
+#print axioms plonky3D28_in0_up_to_98_p2pkh
+#print axioms plonky3D28_in1_code_withinBch2026Budget
+#print axioms plonky3D28_in2_to_6_qry_withinBch2026Budget
+#print axioms plonky3D28_in7_qry5_withinBch2026Budget
+#print axioms plonky3D28_unlocking_cost_bound
+#print axioms plonky3D28_all8_withinBch2026Budget
+-- 10b. Shipped `whir-m1-d13-v2` (4 inputs) worst-case BCH-2026 op-cost bounds
+#print axioms v2Blob1InstallMetrics_eq
+#print axioms v2Blob1_sha256Iters
+#print axioms v2CtxMetricsBound_sound
+#print axioms whirD13v2_unlocking_cost_bound
+#print axioms whirD13v2_in0_p2pkh1_withinBch2026Budget
+#print axioms whirD13v2_in0_head_withinBch2026Budget
+#print axioms whirD13v2_in0_standard_corollaries
+#print axioms whirD13v2_in1_code_withinBch2026Budget
+#print axioms whirD13v2_in2_tree0p0_withinBch2026Budget
+#print axioms whirD13v2_in3_tree0p1_withinBch2026Budget
+#print axioms whirD13v2_all4_withinBch2026Budget
+-- 10c. Shipped `minivm-v3` (4 inputs) worst-case BCH-2026 op-cost bounds
+#print axioms mv3Blob1InstallMetrics_eq
+#print axioms mv3Blob1_sha256Iters
+#print axioms miniVmV3_unlocking_cost_bound
+#print axioms miniVmV3_in0_p2pkh1_withinBch2026Budget
+#print axioms miniVmV3_in0_head_withinBch2026Budget
+#print axioms miniVmV3_in0_standard_corollaries
+#print axioms miniVmV3_in1_code_withinBch2026Budget
+#print axioms miniVmV3_in2_tree0p0_withinBch2026Budget
+#print axioms miniVmV3_in3_tree0p1_withinBch2026Budget
+#print axioms miniVmV3_all4_withinBch2026Budget

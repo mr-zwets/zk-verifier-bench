@@ -1,6 +1,7 @@
 import LockedSpec
 import CashVM.Plonky3D28Cert
 import CashVM.Plonky3D28Sound
+import CashVM.Plonky3D28CostBound
 
 /-!
 # CheckPlonky3D28 — Immutable Harness-Import Comparator for `d28-p2-1tx-cap5`
@@ -33,6 +34,7 @@ open CashVM.Plonky3D28Spec
 open CashVM.Plonky3D28Decode
 open CashVM.Plonky3D28Cert
 open CashVM.Plonky3D28Sound
+open CashVM.Plonky3D28CostBound
 
 /-- Hardcoded immutable SHA-256 of shipped `d28-p2-1tx-cap5/code/R.hex` (`50 B`):
     `d03fa09034acd2c7bc0e15d594de619910e2e021c6afd3a1c6e7b4c8369d7168`. -/
@@ -402,5 +404,19 @@ theorem plonky3D28_verified_cert :
 #print axioms cert_p3_fn1_z1024_nondeg_sound
 #print axioms cert_p3_fn1_terminal_air_sound
 #print axioms cert_p3_fn2_fri_final_sound
+-- BCH-2026 worst-case op-cost & hash-iteration budget audits for shipped `d28-p2-1tx-cap5`
+#print axioms runLoopCost_fst
+#print axioms evalInputCost_fst
+#print axioms p3Blob1InstallMetrics_eq
+#print axioms plonky3D28_R_cost_bound
+#print axioms p3CtxMetricsBound_sound
+#print axioms plonky3D28_in0_p2pkh1_withinBch2026Budget
+#print axioms plonky3D28_in0_head_withinBch2026Budget
+#print axioms plonky3D28_in0_up_to_98_p2pkh
+#print axioms plonky3D28_in1_code_withinBch2026Budget
+#print axioms plonky3D28_in2_to_6_qry_withinBch2026Budget
+#print axioms plonky3D28_in7_qry5_withinBch2026Budget
+#print axioms plonky3D28_unlocking_cost_bound
+#print axioms plonky3D28_all8_withinBch2026Budget
 
 end GateCheckPlonky3D28

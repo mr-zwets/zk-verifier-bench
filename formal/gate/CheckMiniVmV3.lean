@@ -1,6 +1,7 @@
 import LockedSpec
 import CashVM.MiniVmV3Cert
 import CashVM.MiniVmV3Sound
+import CashVM.MiniVmV3CostBound
 import MiniVmV3AirBridge
 
 /-!
@@ -47,6 +48,7 @@ open CashVM.MiniVmV3Bytes
 open CashVM.MiniVmV3Decode
 open CashVM.MiniVmV3Cert
 open CashVM.MiniVmV3Sound
+open CashVM.MiniVmV3CostBound
 open MiniVmV3AirBridge
 
 /-- Hardcoded immutable SHA-256 of shipped `minivm-v3/code/R.hex` (`70 B`):
@@ -444,5 +446,16 @@ theorem miniVmV3_e2e_air_bridge :
 #print axioms cert_mv3_fn88_w0_check_sound
 #print axioms cert_mv3_fn89_zeroPad_sound
 #print axioms cert_mv3_fn89_fold_eval_sound
+-- BCH-2026 worst-case op-cost & hash-iteration budget audits for shipped `minivm-v3`
+#print axioms mv3Blob1InstallMetrics_eq
+#print axioms mv3Blob1_sha256Iters
+#print axioms miniVmV3_unlocking_cost_bound
+#print axioms miniVmV3_in0_p2pkh1_withinBch2026Budget
+#print axioms miniVmV3_in0_head_withinBch2026Budget
+#print axioms miniVmV3_in0_standard_corollaries
+#print axioms miniVmV3_in1_code_withinBch2026Budget
+#print axioms miniVmV3_in2_tree0p0_withinBch2026Budget
+#print axioms miniVmV3_in3_tree0p1_withinBch2026Budget
+#print axioms miniVmV3_all4_withinBch2026Budget
 
 end GateCheckMiniVmV3
