@@ -24,7 +24,7 @@ The rules are `stark/RULES.md` (draft v2). Where the harness differs from them: 
 | board | smallest entry | bytes | layout | record (reviewed only) |
 |---|---|--:|---|---|
 | `general-program.open-system.bch-2026.128` | `minivm-v3` (unreviewed) | 36,256 | 1 tx, 4 inputs | none yet |
-| `private-spend-blake3.open-system.bch-2026.128` | `whir-m2-blake3` (unreviewed) | 89,161 | 1 tx, 11 inputs | none yet |
+| `private-spend-blake3.open-system.bch-2026.128` | `whir-m2-blake3-v2` (unreviewed) | 77,484 | 1 tx, 8 inputs | none yet |
 | `private-spend.fixed-proof.bch-2026.128` | `d28-p2-1tx-cap5` (unreviewed) | 75,297 | 1 tx, 8 inputs | none yet |
 | `private-spend.open-system.bch-2026.128` | `whir-m1-d13-v2` (unreviewed) | 35,925 | 1 tx, 4 inputs | none yet |
 <!-- today:end -->
