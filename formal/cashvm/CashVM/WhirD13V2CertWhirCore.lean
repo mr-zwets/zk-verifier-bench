@@ -207,6 +207,60 @@ def merkleDfsAux (height : Nat) :
           merkleDfsAux height ((nextIdx, nextHash) :: rest) sibs' ((target, cur') :: pend')
         | none => none
 
+/-- Unchecked post-order DFS pruned Merkle evaluator returning `(computedRoot, remSibs)`
+    without asserting `remSibs.size = 0` or comparing against any claimed root. -/
+def merkleDfsEval (height : Nat) :
+    List (Nat × ByteArray) → ByteArray → List (Nat × ByteArray) → Option (ByteArray × ByteArray)
+  | [], _, _ => none
+  | [(idx, leafHash)], sibs, pend =>
+    match merkleClimbTo height height height leafHash sibs idx 0 pend with
+    | some (root, sibsRem, [], _) => some (root, sibsRem)
+    | _ => none
+  | (idx, leafHash) :: (nextIdx, nextHash) :: rest, sibs, pend =>
+    let diff := idx ^^^ nextIdx
+    if diff = 0 then none
+    else
+      let target := msb32 diff
+      if height < target then none
+      else
+        match merkleClimbTo target height target leafHash sibs idx 0 pend with
+        | some (cur', sibs', pend', _) =>
+          merkleDfsEval height ((nextIdx, nextHash) :: rest) sibs' ((target, cur') :: pend')
+        | none => none
+
+theorem merkleDfsAux_eq_some_iff (height : Nat) :
+    ∀ (leaves : List (Nat × ByteArray)) (sibs : ByteArray) (pend : List (Nat × ByteArray)) (r : ByteArray),
+      merkleDfsAux height leaves sibs pend = some r ↔
+      ∃ remSibs, merkleDfsEval height leaves sibs pend = some (r, remSibs) ∧ remSibs.size = 0
+  | [], _, _, _ => by simp [merkleDfsAux, merkleDfsEval]
+  | [(idx, leafHash)], sibs, pend, r => by
+    unfold merkleDfsAux merkleDfsEval
+    cases merkleClimbTo height height height leafHash sibs idx 0 pend with
+    | none => simp
+    | some res =>
+      rcases res with ⟨root, sibsRem, pendOut, cClimb⟩
+      cases pendOut with
+      | cons _ _ => simp
+      | nil =>
+        dsimp only
+        by_cases h0 : sibsRem.size = 0
+        · simp only [h0, ↓reduceIte, Option.some.injEq, Prod.mk.injEq]
+          exact ⟨fun hr => ⟨sibsRem, ⟨hr, rfl⟩, h0⟩, fun ⟨_, ⟨hr, _⟩, _⟩ => hr⟩
+        · simp only [h0, ↓reduceIte, Option.some.injEq, Prod.mk.injEq]
+          exact ⟨(fun hc => by cases hc), fun ⟨_, ⟨_, hEq⟩, hz⟩ => absurd (hEq ▸ hz) h0⟩
+  | (idx, leafHash) :: (nextIdx, nextHash) :: rest, sibs, pend, r => by
+    unfold merkleDfsAux merkleDfsEval
+    dsimp only
+    split
+    · simp
+    · split
+      · simp
+      · cases merkleClimbTo (msb32 (idx ^^^ nextIdx)) height (msb32 (idx ^^^ nextIdx)) leafHash sibs idx 0 pend with
+        | none => simp
+        | some res =>
+          rcases res with ⟨cur', sibs', pend', cClimb⟩
+          exact merkleDfsAux_eq_some_iff height ((nextIdx, nextHash) :: rest) sibs' ((msb32 (idx ^^^ nextIdx), cur') :: pend') r
+
 /-- Serialize a list of `(u32le leafIdx, 32B leafHash)` pairs into the `36 * m`-byte `layerBlob`. -/
 def encodeMerkleLeaves : List (Nat × ByteArray) → ByteArray
   | [] => ByteArray.empty
@@ -6648,5 +6702,269 @@ theorem cert_v2_fn99_MERKLE_PRUNED :
     simp only [merklePrunedCost, hPC]
     exact rt_cast_cost (by omega)
       (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans hPre hLoop1) hSetup) hMain) hEpi)
+
+/-- Generalized main DFS loop of `v2FnOps_99` (`ip = 33 → 295`) parameterized by an ARBITRARY
+    `expectedRoot` and unchecked `merkleDfsEval` output `(computedRoot, remSibs)`. -/
+private theorem fn99_main_loop_eval (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
+    (fn : List (ByteArray × ByteArray)) (cs : Nat) (ctrl : List ControlEntry)
+    (hact : executionIsActive ctrl = true)
+    (height : Nat) (expectedRoot computedRoot remSibs : ByteArray) (rest altOut : List ByteArray)
+    (hH1 : 1 ≤ height) (hH28 : height ≤ 28) :
+    ∀ (leaves : List (Nat × ByteArray)) (buf : ByteArray) (chunks : List ByteArray)
+      (pend : List (Nat × ByteArray)),
+      leaves ≠ [] →
+      (∀ p ∈ leaves, p.1 < 2 ^ height ∧ p.2.size = 32) →
+      buf.size ≤ 10000 →
+      (∀ c ∈ chunks, 32 ≤ c.size ∧ c.size ≤ 384) →
+      (∀ p ∈ pend, p.1 ≤ 28 ∧ p.2.size = 32) →
+      merkleDfsEval height leaves (buf ++ concatBytes chunks) pend = some (computedRoot, remSibs) →
+      ∃ (bufF : ByteArray) (chunksF : List ByteArray),
+        bufF ++ concatBytes chunksF = remSibs ∧
+        bufF.size ≤ 10000 ∧
+        (∀ c ∈ chunksF, 32 ≤ c.size ∧ c.size ≤ 384) ∧
+        RunsTo (merkleDfsCost height leaves buf chunks pend)
+          { ops := v2FnOps_99, ip := 33, codeSep := cs,
+            stack := buf :: encodeMerkleLeaves leaves :: encodeScriptNum (Int.ofNat height) ::
+                     pendStack height expectedRoot rest pend,
+            altStack := chunks ++ (ByteArray.mk #[0x81] :: altOut),
+            controlStack := .loop 32 false :: ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
+          { ops := v2FnOps_99, ip := 295, codeSep := cs,
+            stack := computedRoot :: bufF :: expectedRoot :: rest,
+            altStack := chunksF ++ (ByteArray.mk #[0x81] :: altOut),
+            controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
+  have hactL : executionIsActive (.loop 32 false :: ctrl) = true := by simp [executionIsActive, hact]
+  have hf5 := fitsNum_small 5 (by decide)
+  intro leaves; induction leaves with
+  | nil => intro _ _ _ hne; exact absurd rfl hne
+  | cons hd tl ih =>
+    rcases hd with ⟨leafIdx, leafHash⟩
+    intro buf chunks pend _ hleaves hbufSz hch hpend heval
+    have hhd := hleaves (leafIdx, leafHash) (List.Mem.head _)
+    have hidx28 : leafIdx < 2 ^ 28 := by
+      have : 2 ^ height ≤ 2 ^ 28 := Nat.pow_le_pow_right (by decide) hH28
+      omega
+    have hRefSetup : ∀ (tgt : Nat) (tb : ByteArray) (altS : List ByteArray),
+        RunsTo 5
+          { ops := v2FnOps_99, ip := 127, codeSep := cs,
+            stack := encodeScriptNum (Int.ofNat tgt) :: encodeScriptNum (Int.ofNat leafIdx) :: leafHash ::
+                     tb :: buf :: encodeScriptNum (Int.ofNat height) :: pendStack height expectedRoot rest pend,
+            altStack := altS, controlStack := .loop 32 false :: ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
+          { ops := v2FnOps_99, ip := 132, codeSep := cs,
+            stack := buf :: encodeScriptNum (Int.ofNat leafIdx) :: encodeScriptNum 0 ::
+                     encodeScriptNum (Int.ofNat tgt) :: leafHash :: tb :: encodeScriptNum (Int.ofNat height) ::
+                     pendStack height expectedRoot rest pend,
+            altStack := altS, controlStack := .loop 131 false :: .loop 32 false :: ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
+      intro tgt tb altS
+      apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + 1)))) (by decide)
+      apply rt_push .op0 ByteArray.empty hcfg hactL (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c3 7 (by decide)]; rfl) (by decide) (by decide)
+      apply rt_rot hactL (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c3 8 (by decide)]; rfl)
+      apply rt_smallInt 5 hactL (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c3 9 (by decide)]; rfl)
+      apply rt_roll hcfg hactL (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c3 10 (by decide)]; rfl) hf5 rfl
+      exact runsTo_begin _ rfl hactL (by dsimp only; rw [v2FnOps_99_size]; omega) (by dsimp only; rw [ops99_c3 11 (by decide)]; rfl)
+    cases tl with
+    | nil =>
+      simp only [merkleDfsEval] at heval
+      cases hcl : merkleClimbTo height height height leafHash (buf ++ concatBytes chunks) leafIdx 0 pend with
+      | none => rw [hcl] at heval; cases heval
+      | some res =>
+        rw [hcl] at heval
+        rcases res with ⟨rootOut, sibsRem, pendOut, cClimb⟩
+        cases pendOut with
+        | cons _ _ => cases heval
+        | nil =>
+          simp only [Option.some.injEq, Prod.mk.injEq] at heval
+          rcases heval with ⟨rfl, rfl⟩
+          have hRefProps := merkleRefillAux_props height buf chunks hH28 hbufSz hch
+          cases hRef : merkleRefillAux height buf chunks with
+          | mk buf1 restRef =>
+            rcases restRef with ⟨chunks1, cRefill⟩
+            rw [hRef] at hRefProps
+            rcases hRefProps with ⟨hcat1, hdone1, hbuf1Sz, hch1⟩
+            rw [← hcat1] at hcl
+            have hbufCond : 32 * (height - 0) ≤ buf1.size ∨ concatBytes chunks1 = ByteArray.empty := by
+              rcases hdone1 with hge | rfl
+              · exact Or.inl (by omega)
+              · exact Or.inr rfl
+            obtain ⟨bufF, hclBuf, hcatF, _, hbufFLe, _⟩ := merkleClimbTo_append height height height leafHash buf1 (concatBytes chunks1)
+              leafIdx 0 pend rootOut sibsRem [] cClimb hhd.2 hpend hbufCond hcl
+            have hDisp := fn99_leaf_dispatch tx idx cfg hcfg fn cs (.loop 32 false :: ctrl) hactL
+              buf leafIdx leafHash [] height (pendStack height expectedRoot rest pend) (chunks ++ ByteArray.mk #[0x81] :: altOut)
+              hH28 hhd.1 hhd.2 trivial
+            have hRS := hRefSetup height ByteArray.empty (chunks ++ ByteArray.mk #[0x81] :: altOut)
+            have hRefLoop := fn99_refill_loop tx idx cfg hcfg fn cs (.loop 32 false :: ctrl) hactL
+              leafIdx height (leafHash :: ByteArray.empty :: encodeScriptNum (Int.ofNat height) :: pendStack height expectedRoot rest pend)
+              altOut hH28 chunks buf hbufSz hch
+            rw [hRef] at hRefLoop; dsimp only at hRefLoop
+            obtain ⟨idxF, hGuard⟩ := fn99_climb_guard tx idx cfg hcfg fn cs (.loop 32 false :: ctrl) hactL
+              leafHash buf1 ByteArray.empty expectedRoot leafIdx height height pend rest (chunks1 ++ ByteArray.mk #[0x81] :: altOut)
+              rootOut bufF [] cClimb hhd.2 hidx28 hH28 (by omega) hpend hclBuf
+            have hEnd := fn99_leaf_end tx idx cfg hcfg fn cs ctrl hact
+              rootOut bufF ByteArray.empty expectedRoot idxF height height [] rest (chunks1 ++ ByteArray.mk #[0x81] :: altOut)
+              hH28 (fun _ => rfl)
+            have hEmpty0 : ByteArray.empty.size = 0 := rfl
+            simp only [hEmpty0, ↓reduceIte] at hEnd
+            refine ⟨bufF, chunks1, hcatF, by omega, hch1, ?_⟩
+            simp only [merkleDfsCost, hRef, hclBuf]
+            exact rt_cast_cost (by omega)
+              (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans hDisp hRS) hRefLoop) hGuard) hEnd)
+    | cons nxt tl2 =>
+      rcases nxt with ⟨nextIdx, nextHash⟩
+      have hnxt := hleaves (nextIdx, nextHash) (List.Mem.tail _ (List.Mem.head _))
+      have htlLeaves : ∀ p ∈ (nextIdx, nextHash) :: tl2, p.1 < 2 ^ height ∧ p.2.size = 32 :=
+        fun p hp => hleaves p (List.Mem.tail _ hp)
+      simp only [merkleDfsEval] at heval
+      let diff := leafIdx ^^^ nextIdx
+      change (if diff = 0 then none else _) = some (computedRoot, remSibs) at heval
+      by_cases hd0 : diff = 0
+      · simp only [hd0, ↓reduceIte] at heval; cases heval
+      · simp only [hd0, ↓reduceIte] at heval
+        let target := msb32 diff
+        change (if height < target then none else _) = some (computedRoot, remSibs) at heval
+        by_cases hth : height < target
+        · simp only [hth, ↓reduceIte] at heval; cases heval
+        · simp only [hth, ↓reduceIte] at heval
+          cases hcl : merkleClimbTo target height target leafHash (buf ++ concatBytes chunks) leafIdx 0 pend with
+          | none => rw [hcl] at heval; cases heval
+          | some res =>
+            rw [hcl] at heval
+            rcases res with ⟨cur', sibs', pend', cClimb⟩
+            have hRefProps := merkleRefillAux_props target buf chunks (by omega) hbufSz hch
+            cases hRef : merkleRefillAux target buf chunks with
+            | mk buf1 restRef =>
+              rcases restRef with ⟨chunks1, cRefill⟩
+              rw [hRef] at hRefProps
+              rcases hRefProps with ⟨hcat1, hdone1, hbuf1Sz, hch1⟩
+              rw [← hcat1] at hcl
+              have hbufCond : 32 * (target - 0) ≤ buf1.size ∨ concatBytes chunks1 = ByteArray.empty := by
+                rcases hdone1 with hge | rfl
+                · exact Or.inl (by omega)
+                · exact Or.inr rfl
+              obtain ⟨buf2, hclBuf, hcat2, hcur'Sz, hbuf2Le, hpend'Inv⟩ := merkleClimbTo_append target height target leafHash
+                buf1 (concatBytes chunks1) leafIdx 0 pend cur' sibs' pend' cClimb
+                hhd.2 hpend hbufCond hcl
+              have hbuf2Sz : buf2.size ≤ 10000 := by omega
+              let tailBlob := encodeMerkleLeaves ((nextIdx, nextHash) :: tl2)
+              have htbPos : tailBlob.size ≠ 0 := by
+                dsimp only [tailBlob, encodeMerkleLeaves]
+                rw [ba_size_append'', ba_size_append'', encodeU32_size, hnxt.2]; omega
+              have hDisp := fn99_leaf_dispatch tx idx cfg hcfg fn cs (.loop 32 false :: ctrl) hactL
+                buf leafIdx leafHash ((nextIdx, nextHash) :: tl2) height
+                (pendStack height expectedRoot rest pend) (chunks ++ ByteArray.mk #[0x81] :: altOut)
+                hH28 hhd.1 hhd.2 ⟨hnxt.1, hnxt.2, hd0⟩
+              have hRS := hRefSetup target tailBlob (chunks ++ ByteArray.mk #[0x81] :: altOut)
+              have hRefLoop := fn99_refill_loop tx idx cfg hcfg fn cs (.loop 32 false :: ctrl) hactL
+                leafIdx target (leafHash :: tailBlob :: encodeScriptNum (Int.ofNat height) :: pendStack height expectedRoot rest pend)
+                altOut (by omega) chunks buf hbufSz hch
+              rw [hRef] at hRefLoop; dsimp only at hRefLoop
+              obtain ⟨idxF, hGuard⟩ := fn99_climb_guard tx idx cfg hcfg fn cs (.loop 32 false :: ctrl) hactL
+                leafHash buf1 tailBlob expectedRoot leafIdx target height pend rest (chunks1 ++ ByteArray.mk #[0x81] :: altOut)
+                cur' buf2 pend' cClimb hhd.2 hidx28 hH28 (by omega) hpend hclBuf
+              have hEnd := fn99_leaf_end tx idx cfg hcfg fn cs ctrl hact
+                cur' buf2 tailBlob expectedRoot idxF target height pend' rest (chunks1 ++ ByteArray.mk #[0x81] :: altOut)
+                hH28 (fun h0 => absurd h0 htbPos)
+              simp only [htbPos, ↓reduceIte] at hEnd
+              have hpendNew : ∀ p ∈ (target, cur') :: pend', p.1 ≤ 28 ∧ p.2.size = 32 := by
+                intro p hp; simp only [List.mem_cons] at hp
+                rcases hp with rfl | hp
+                · exact ⟨by omega, hcur'Sz⟩
+                · exact hpend'Inv p hp
+              rw [← hcat2] at heval
+              obtain ⟨bufF, chunksF, hcatF, hbufFSz, hchF, hRec⟩ :=
+                ih buf2 chunks1 ((target, cur') :: pend') (by simp) htlLeaves hbuf2Sz hch1 hpendNew heval
+              have hStep := runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans hDisp hRS) hRefLoop) hGuard) hEnd
+              have hTot := runsTo_trans hStep hRec
+              have hCostEq : merkleDfsCost height ((leafIdx, leafHash) :: (nextIdx, nextHash) :: tl2) buf chunks pend =
+                  (94 + 5 + cRefill + 7 + (if target = 0 then 99 else 3 + cClimb) + 35) +
+                  merkleDfsCost height ((nextIdx, nextHash) :: tl2) buf2 chunks1 ((target, cur') :: pend') := by
+                conv => lhs; unfold merkleDfsCost
+                change (let t := target; let r := merkleRefillAux t buf chunks; _) = _
+                dsimp only; rw [hRef]; dsimp only; rw [hclBuf]
+              refine ⟨bufF, chunksF, hcatF, hbufFSz, hchF, ?_⟩
+              rw [hCostEq]
+              generalize merkleDfsCost height ((nextIdx, nextHash) :: tl2) buf2 chunks1 ((target, cur') :: pend') = cTail at hTot ⊢
+              exact rt_cast_cost (by omega) hTot
+
+/-- **Deterministic Prefix of `v2FnBody_99` (`MERKLE_PRUNED`, `ip = 0 → 295`) for Arbitrary Claimed Root
+    and Arbitrary Remaining Siblings:**
+    Reaches the 9-op epilogue check (`ip = 295..303`) with `computedRoot :: bufF :: expectedRoot :: rest`
+    on the main stack and `chunksF ++ #[0x81] :: alt` on the alt stack, where `bufF ++ concatBytes chunksF = remSibs`
+    and every chunk in `chunksF` has `32 ≤ c.size ≤ 384`. Used directly by `CashVM.WhirD13V2Sound` to prove
+    reverse soundness (`(runLoop fuel st0).error = none → computedRoot = expectedRoot ∧ remSibs.size = 0`). -/
+theorem cert_v2_fn99_MERKLE_PRUNED_to_epi
+    (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
+    (fn : List (ByteArray × ByteArray)) (cs : Nat) (ctrl : List ControlEntry)
+    (hact : executionIsActive ctrl = true)
+    (expectedRoot computedRoot remSibs : ByteArray) (height : Nat)
+    (leaves : List (Nat × ByteArray)) (sibsBlob : ByteArray) (rest altOut : List ByteArray)
+    (hH1 : 1 ≤ height) (hH28 : height ≤ 28) (hne : leaves ≠ [])
+    (hleaves : ∀ p ∈ leaves, p.1 < 2 ^ height ∧ p.2.size = 32)
+    (hsibMax : sibsBlob.size ≤ 10000) (hsibMod : sibsBlob.size % 32 = 0)
+    (heval : merkleDfsEval height leaves sibsBlob [] = some (computedRoot, remSibs)) :
+    ∃ (cost : Nat) (bufF : ByteArray) (chunksF : List ByteArray),
+      bufF ++ concatBytes chunksF = remSibs ∧
+      bufF.size ≤ 10000 ∧
+      (∀ c ∈ chunksF, 32 ≤ c.size ∧ c.size ≤ 384) ∧
+      RunsTo cost
+        { ops := v2FnOps_99, ip := 0, codeSep := cs,
+          stack := sibsBlob :: encodeMerkleLeaves leaves :: encodeScriptNum (Int.ofNat height) :: expectedRoot :: rest,
+          altStack := altOut, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
+        { ops := v2FnOps_99, ip := 295, codeSep := cs,
+          stack := computedRoot :: bufF :: expectedRoot :: rest,
+          altStack := chunksF ++ (ByteArray.mk #[0x81] :: altOut),
+          controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
+  have hPre : RunsTo 5
+      { ops := v2FnOps_99, ip := 0, codeSep := cs,
+        stack := sibsBlob :: encodeMerkleLeaves leaves :: encodeScriptNum (Int.ofNat height) :: expectedRoot :: rest,
+        altStack := altOut, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
+      { ops := v2FnOps_99, ip := 5, codeSep := cs,
+        stack := sibsBlob :: ByteArray.empty :: encodeMerkleLeaves leaves :: encodeScriptNum (Int.ofNat height) :: expectedRoot :: rest,
+        altStack := ByteArray.mk #[0x81] :: altOut, controlStack := .loop 4 false :: ctrl,
+        fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
+    apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + 1)))) (by decide)
+    apply rt_op1Negate hact (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c0 0 (by decide)]; rfl)
+    apply rt_toAlt hact (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c0 1 (by decide)]; rfl)
+    apply rt_push .op0 ByteArray.empty hcfg hact (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c0 2 (by decide)]; rfl) (by decide) (by decide)
+    apply rt_swap hact (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c0 3 (by decide)]; rfl)
+    exact runsTo_begin _ rfl hact (by dsimp only; rw [v2FnOps_99_size]; omega) (by dsimp only; rw [ops99_c0 4 (by decide)]; rfl)
+  have hPreProps := merklePrechunkAux_props (prechunkMeasure [sibsBlob]) [sibsBlob] [] (Nat.le_refl _)
+    (fun c hc => by simp only [List.mem_cons, List.not_mem_nil, or_false] at hc; subst hc; exact ⟨hsibMod, hsibMax⟩)
+    (fun _ hc => by cases hc)
+  have hLoop1 := fn99_prechunk_loop tx idx cfg hcfg fn cs ctrl hact
+    (encodeMerkleLeaves leaves :: encodeScriptNum (Int.ofNat height) :: expectedRoot :: rest)
+    (ByteArray.mk #[0x81] :: altOut) (prechunkMeasure [sibsBlob]) sibsBlob [] [] (Nat.le_refl _)
+    hsibMod hsibMax (fun _ hx => by cases hx)
+  cases hPC : merklePrechunkAux (prechunkMeasure [sibsBlob]) [sibsBlob] [] with
+  | mk chunks cPre =>
+    rw [hPC] at hPreProps hLoop1
+    dsimp only at hLoop1
+    rcases hPreProps with ⟨hchunksCat, hchunksSz⟩
+    simp only [List.reverse_cons, List.reverse_nil, List.nil_append, concatBytes, ba_append_empty_right] at hchunksCat
+    have hfH := fitsNum_small height (by omega); have hfH1 := fitsNum_small (height + 1) (by omega)
+    have hSetup : RunsTo 7
+        { ops := v2FnOps_99, ip := 26, codeSep := cs,
+          stack := ByteArray.empty :: encodeMerkleLeaves leaves :: encodeScriptNum (Int.ofNat height) :: expectedRoot :: rest,
+          altStack := chunks ++ (ByteArray.mk #[0x81] :: altOut), controlStack := ctrl,
+          fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
+        { ops := v2FnOps_99, ip := 33, codeSep := cs,
+          stack := ByteArray.empty :: encodeMerkleLeaves leaves :: encodeScriptNum (Int.ofNat height) ::
+                   pendStack height expectedRoot rest [],
+          altStack := chunks ++ (ByteArray.mk #[0x81] :: altOut), controlStack := .loop 32 false :: ctrl,
+          fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
+      apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + 1)))))) (by decide)
+      apply rt_drop hact (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c0 26 (by decide)]; rfl)
+      apply rt_over hact (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c0 27 (by decide)]; rfl)
+      apply rt_1add hcfg hact (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c0 28 (by decide)]; rfl) hfH (by rw [ofNat_add1_eq]; exact hfH1)
+      rw [ofNat_add1_eq]
+      apply rt_rot hact (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c0 29 (by decide)]; rfl)
+      apply rt_rot hact (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c0 30 (by decide)]; rfl)
+      apply rt_push .op0 ByteArray.empty hcfg hact (by rw [v2FnOps_99_size]; omega) (by rw [ops99_c0 31 (by decide)]; rfl) (by decide) (by decide)
+      exact runsTo_begin _ rfl hact (by dsimp only; rw [v2FnOps_99_size]; omega) (by dsimp only; rw [ops99_c0 32 (by decide)]; rfl)
+    have heval' : merkleDfsEval height leaves (ByteArray.empty ++ concatBytes chunks) [] = some (computedRoot, remSibs) := by
+      rw [ba_append_empty_left, hchunksCat]; exact heval
+    obtain ⟨bufF, chunksF, hcatF, hbufFSz, hchF, hMain⟩ :=
+      fn99_main_loop_eval tx idx cfg hcfg fn cs ctrl hact height expectedRoot computedRoot remSibs rest altOut
+        hH1 hH28 leaves ByteArray.empty chunks [] hne hleaves (by decide) hchunksSz (fun _ hp => by cases hp) heval'
+    exact ⟨_, bufF, chunksF, hcatF, hbufFSz, hchF,
+      runsTo_trans (runsTo_trans (runsTo_trans hPre hLoop1) hSetup) hMain⟩
 
 end CashVM.WhirD13V2Cert

@@ -1,5 +1,6 @@
 import LockedSpec
 import CashVM.Plonky3D28Cert
+import CashVM.Plonky3D28Sound
 
 /-!
 # CheckPlonky3D28 — Immutable Harness-Import Comparator for `d28-p2-1tx-cap5`
@@ -31,6 +32,7 @@ open CashVM.Plonky3D28Bytes
 open CashVM.Plonky3D28Spec
 open CashVM.Plonky3D28Decode
 open CashVM.Plonky3D28Cert
+open CashVM.Plonky3D28Sound
 
 /-- Hardcoded immutable SHA-256 of shipped `d28-p2-1tx-cap5/code/R.hex` (`50 B`):
     `d03fa09034acd2c7bc0e15d594de619910e2e021c6afd3a1c6e7b4c8369d7168`. -/
@@ -204,18 +206,19 @@ theorem plonky3D28_verified_cert :
      decodeBytecode p3FnBody_94 = some p3FnOps_94 ∧
      decodeBytecode p3FnBody_95 = some p3FnOps_95 ∧
      decodeBytecode p3FnBody_90 = some p3FnOps_90 ∧
-     (FnSpec p3FnOps_1 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
+     (FnSpec p3FnOps_1 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
        OkCfg cfg ∧ HasPlonky3D28Table fn ∧ altOut = alt ∧ fnOut = fn ∧
-       ∃ (h : ByteArray) (cDag : Nat),
-         cost = 35730 + 43 * tx.outputs.size + cDag ∧
-         P3RoleHeadValid tx idx cfg fn alt h cDag ∧
+       cost = 45865 + 43 * tx.outputs.size ∧
+       ∃ (h : ByteArray),
+         P3RoleHeadValid tx h ∧
          sin = [h] ∧
          sout = [encodeScriptNum 1])) ∧
-     (FnSpec p3FnOps_0 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
+     (FnSpec p3FnOps_0 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
        OkCfg cfg ∧ HasPlonky3D28Table fn ∧ altOut = alt ∧ fnOut = fn ∧
+       cost = 45762 ∧
        ∃ (aux24 codeBlob : ByteArray),
          sin = [aux24, codeBlob] ∧
-         P3RoleCodeValid tx idx cfg fn alt aux24 codeBlob cost ∧
+         P3RoleCodeValid tx aux24 codeBlob ∧
          sout = [encodeScriptNum 1])) ∧
      (FnSpec p3FnOps_4 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
        OkCfg cfg ∧ HasPlonky3D28Table fn ∧ altOut = alt ∧ fnOut = fn ∧
@@ -278,6 +281,15 @@ theorem plonky3D28_verified_cert :
 #print axioms plonky3D28_R_e2e_pinning
 #print axioms cert_p3_fn83_rejects_ge_P
 #print axioms cert_p3_fn58_rejects_invalid
+#print axioms p3DagStep_sound
+#print axioms p3DagStreamRun_of_staticCheck
+#print axioms p3DagChainRun_of_staticCheckChunks
+#print axioms p3Fn0Dag_staticCheck
+#print axioms p3Fn0Dag_certified_run
+#print axioms p3Fn1Dag_certified_run
+#print axioms p3_split187_eleven_slots
+#print axioms p3Fn0Kron_staticCheck
+#print axioms p3Fn0Kron_certified_run
 #print axioms cert_p3_fn0
 #print axioms cert_p3_fn1
 #print axioms cert_p3_fn2
@@ -380,5 +392,15 @@ theorem plonky3D28_verified_cert :
 #print axioms cert_p3_fn99
 #print axioms cert_p3_fn100
 #print axioms cert_p3_fn101
+-- Reverse-implication soundness audits for shipped `d28-p2-1tx-cap5`
+#print axioms cert_p3_fn83_sound
+#print axioms cert_p3_fn58_sound
+#print axioms cert_p3_fn15_cap_sound
+#print axioms cert_p3_fn0_aux24_sound
+#print axioms cert_p3_fn1_header_sound
+#print axioms cert_p3_fn1_ctx_sound
+#print axioms cert_p3_fn1_z1024_nondeg_sound
+#print axioms cert_p3_fn1_terminal_air_sound
+#print axioms cert_p3_fn2_fri_final_sound
 
 end GateCheckPlonky3D28

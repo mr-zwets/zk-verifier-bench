@@ -18,7 +18,8 @@
 -/
 
 import CashVM.Plonky3D28CertFriDeepC
-import CashVM.Plonky3D28CertDag
+import CashVM.Plonky3D28CertDagEval
+import CashVM.Plonky3D28CertKronEval
 import CashVM.Plonky3D28CertTranscript
 
 namespace CashVM.Plonky3D28Cert
@@ -27,11 +28,6 @@ open CashVM CashVM.Hoare CashVM.HoareStep CashVM.WhirLayer2 CashVM.WhirD13Spec C
 open CashVM.Plonky3D28Bytes CashVM.Plonky3D28Spec CashVM.Plonky3D28Decode
 
 /-! ## Local Helpers & Encoded Constants -/
-
-/-- Extract the byte payload of a push opcode (for zero-duplication chunk references). -/
-def p3OpPushData : Opcode → ByteArray
-  | .push _ b => b
-  | _ => ByteArray.empty
 
 private theorem p3_fn0_lt (ip : Nat) (h : ip < 326) : ip < p3FnOps_0.size := by
   rw [p3FnOps_0_size]; exact h
@@ -196,14 +192,6 @@ private theorem p3r0_enc_144 : ByteArray.mk #[0x90, 0x00] = encodeScriptNum (Int
 private theorem p3r0_enc_624 : ByteArray.mk #[0x70, 0x02] = encodeScriptNum (Int.ofNat 624) :=
   (encodeScriptNum_of_pos_bytes 624 [0x70, 0x02] _ (by decide) (by decide) (by decide) (by decide) (by decide)).symm
 
-/-- Butterfly generator constants in `fn[0]`. -/
-def p3Fn0G2 : Int := 18446462594437873665
-def p3Fn0G4 : Int := 1099511627520
-def p3Fn0G8 : Int := 68719476736
-def p3Fn0KronG0 : Int := 18446673700670423041
-def p3Fn0KronBits2 : Int := 714429781
-def p3Fn0KronBits1 : Int := 1431656107
-
 private theorem p3r0_enc_g2 : ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xfe, 0xff, 0x00] = encodeScriptNum p3Fn0G2 :=
   (encodeScriptNum_of_pos_bytes 18446462594437873665 [0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xfe, 0xff] _ (by decide) (by decide) (by decide) (by decide) (by decide)).symm
 private theorem p3r0_enc_g4 : ByteArray.mk #[0x00, 0xff, 0xff, 0xff, 0xff, 0x00] = encodeScriptNum p3Fn0G4 :=
@@ -228,88 +216,6 @@ private theorem p3r0_not_succ_toBool (n : Nat) :
     toBool (encodeScriptNum (if (Int.ofNat (n + 1) == 0) = true then 1 else 0)) = false := by
   have h : (Int.ofNat (n + 1) == 0) = false := beq_false_of_ne (Int.ofNat_ne_zero.mpr (Nat.succ_ne_zero n))
   rw [h]; exact toBool_zero_false
-
-/-! ## Inductive Run Specifications for `fn[0]`'s Kronecker Loop & 16-Chunk DAG Chain -/
-
-/-- Exact relational trace of `n` iterations of `fn[9]` folding basis elements `as` against `blob`. -/
-inductive P3Fn9LoopRun :
-    Nat → Int → Int → Int → P3EF3 → ByteArray → P3EF3 → List P3EF3 →
-    Int → Int → Int → P3EF3 → ByteArray → Nat → Prop where
-  | nil {b1 b2 g c blob b} :
-      P3Fn9LoopRun 0 b1 b2 g c blob b [] b1 b2 g c blob 0
-  | cons {n b1 b2 g c blob b a as b1e b2e ge ce blobe restCost m1 m2} :
-      FpCanon g → a.canonical → b.canonical →
-      FitsNum c.c0 → FitsNum c.c1 → FitsNum c.c2 →
-      0 ≤ b1 → FitsNum b1 → FitsNum (Int.fdiv b1 4) →
-      0 ≤ b2 → FitsNum b2 → FitsNum (Int.fdiv b2 4) →
-      (let e2 := P3EF3.scale (P3EF3.mul a b) g
-       let e3 := P3EF3.add a e2
-       let e4 := P3EF3.sub a e2
-       let af1 := blob.extract 1 blob.size
-       let ch1 := af1.extract 0 (8 * m1)
-       let bl1 := af1.extract (8 * m1) af1.size
-       let v1 := p3KronBaseVal ch1 m1
-       let v1' := p3KronTagVal v1 (Int.tmod b1 4)
-       let c1 : P3EF3 := ⟨e4.c0 * v1' + c.c0, e4.c1 * v1' + c.c1, e4.c2 * v1' + c.c2⟩
-       let af2 := bl1.extract 1 bl1.size
-       let ch2 := af2.extract 0 (8 * m2)
-       let v2 := p3KronBaseVal ch2 m2
-       let v2' := p3KronTagVal v2 (Int.tmod b2 4)
-       let c2 : P3EF3 := ⟨e3.c0 * v2' + c1.c0, e3.c1 * v2' + c1.c1, e3.c2 * v2' + c1.c2⟩
-       1 + 8 * m1 ≤ blob.size ∧ decodeScriptNum (blob.extract 0 1) = Int.ofNat (8 * m1) ∧ 17 + 17 * m1 ≤ 10000 ∧
-       FitsNum v1 ∧ FitsNum v1' ∧
-       FitsNum (e4.c2 * v1') ∧ FitsNum (e4.c1 * v1') ∧ FitsNum (e4.c0 * v1') ∧
-       FitsNum c1.c2 ∧ FitsNum c1.c1 ∧ FitsNum c1.c0 ∧
-       1 + 8 * m2 ≤ bl1.size ∧ decodeScriptNum (bl1.extract 0 1) = Int.ofNat (8 * m2) ∧ 17 + 17 * m2 ≤ 10000 ∧
-       FitsNum v2 ∧ FitsNum v2' ∧
-       FitsNum (e3.c2 * v2') ∧ FitsNum (e3.c1 * v2') ∧ FitsNum (e3.c0 * v2') ∧
-       FitsNum c2.c2 ∧ FitsNum c2.c1 ∧ FitsNum c2.c0) →
-      (let e2 := P3EF3.scale (P3EF3.mul a b) g
-       let e3 := P3EF3.add a e2
-       let e4 := P3EF3.sub a e2
-       let af1 := blob.extract 1 blob.size
-       let ch1 := af1.extract 0 (8 * m1)
-       let bl1 := af1.extract (8 * m1) af1.size
-       let v1 := p3KronBaseVal ch1 m1
-       let v1' := p3KronTagVal v1 (Int.tmod b1 4)
-       let c1 : P3EF3 := ⟨e4.c0 * v1' + c.c0, e4.c1 * v1' + c.c1, e4.c2 * v1' + c.c2⟩
-       let af2 := bl1.extract 1 bl1.size
-       let ch2 := af2.extract 0 (8 * m2)
-       let bl2 := af2.extract (8 * m2) af2.size
-       let v2 := p3KronBaseVal ch2 m2
-       let v2' := p3KronTagVal v2 (Int.tmod b2 4)
-       let c2 : P3EF3 := ⟨e3.c0 * v2' + c1.c0, e3.c1 * v2' + c1.c1, e3.c2 * v2' + c1.c2⟩
-       P3Fn9LoopRun n (Int.fdiv b1 4) (Int.fdiv b2 4) (fpMul g p3Fn9StepG) c2 bl2 b as b1e b2e ge ce blobe restCost) →
-      P3Fn9LoopRun (n + 1) b1 b2 g c blob b (a :: as) b1e b2e ge ce blobe
-        ((244 + p3Fn11Cost m1 + p3Fn11Cost m2) + restCost)
-
-/-- Sequential execution of a list of DAG bytecode chunks via `fn[88]`. -/
-inductive P3DagChainRun (tx : Tx) (idx : Nat) (cfg : VmConfig)
-    (fn : List (ByteArray × ByteArray)) (alt : List ByteArray) :
-    List ByteArray → List ByteArray → List ByteArray → Nat → Prop where
-  | nil {s} : P3DagChainRun tx idx cfg fn alt [] s s 0
-  | cons {ch chs s0 s1 s2 c1 c2} :
-      P3DagStreamRun tx idx cfg fn alt ch s0 s1 c1 →
-      P3DagChainRun tx idx cfg fn alt chs s1 s2 c2 →
-      P3DagChainRun tx idx cfg fn alt (ch :: chs) s0 s2 ((5 + c1) + c2)
-
-/-- The 16 concrete AIR constraint DAG chunks embedded in `fn[0]`. -/
-def p3Fn0DagChunks : List ByteArray :=
-  [p3OpPushData (p3Fn0_c7[11]), p3OpPushData (p3Fn0_c7[14]), p3OpPushData (p3Fn0_c8[0]), p3OpPushData (p3Fn0_c8[3]), p3OpPushData (p3Fn0_c9[0]), p3OpPushData (p3Fn0_c9[3]), p3OpPushData (p3Fn0_c10[0]), p3OpPushData (p3Fn0_c10[3]), p3OpPushData (p3Fn0_c11[0]), p3OpPushData (p3Fn0_c11[3]), p3OpPushData (p3Fn0_c12[0]), p3OpPushData (p3Fn0_c12[3]), p3OpPushData (p3Fn0_c13[0]), p3OpPushData (p3Fn0_c13[3]), p3OpPushData (p3Fn0_c14[0]), p3OpPushData (p3Fn0_c14[3])]
-
-/-- Pure mathematical Lagrange basis (16 canonical `P3EF3`s) computed by `fn[0]` from `zeta`. -/
-def p3Fn0Basis16 (zeta : P3EF3) : List P3EF3 :=
-  let p1 := P3EF3.pow2k zeta 5
-  let sq5 := P3EF3.sq p1
-  let sq6 := P3EF3.sq sq5
-  let sq7 := P3EF3.sq sq6
-  let sq8 := P3EF3.sq sq7
-  let sc9 := P3EF3.scale sq8 p3Inv32
-  let b0 : P3EF3 := ⟨fpAdd p3Inv32 sc9.c0, sc9.c1, sc9.c2⟩
-  let b1 : P3EF3 := ⟨fpSub p3Inv32 sc9.c0, (P - sc9.c1) % P, (P - sc9.c2) % P⟩
-  let l4 := p3Fn7Out sq7 p3Fn0G2 1 [b0, b1]
-  let l8 := p3Fn7Out sq6 p3Fn0G4 1 l4.reverse
-  p3Fn7Out sq5 p3Fn0G8 1 l8.reverse
 
 /-- Vanishing cofactor `M4 = (zeta - 1) * (zeta - shiftGH)` computed by `fn[0]`. -/
 def p3Fn0M4 (zeta : P3EF3) : P3EF3 :=
@@ -1475,13 +1381,20 @@ private theorem p3_fn0_seg6c (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
 
 /-! ## Master Specification & Certification of `fn[0]` (`ROLE_CODE`, Input 1) -/
 
-/-- Exact validity predicate & step cost for `fn[0]` (`ROLE_CODE`, Input 1):
-    reads 9,803B HEAD from `tx.inputs[0]`, executes the Fiat-Shamir + 2× PoW-28 transcript,
-    computes the 16-element Lagrange basis from `zeta`, folds the 720B Kronecker round-constant
-    table, unpacks 11 EF3 round constants and 51+51 openings from `f2`, runs the 16 concrete
-    AIR constraint DAG chunks, multiplies `air0 * M4`, and verifies `encode24(air0 * M4) = aux24`. -/
-def P3RoleCodeValid (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray × ByteArray))
-    (alt : List ByteArray) (aux24 codeBlob : ByteArray) (cost : Nat) : Prop :=
+/-- Exact pure mathematical 47-element `P3EF3` input stack fed into `fn[0]`'s 16 AIR DAG chunks:
+    17 openings (`op2`) ++ 17 openings (`op1`) ++ 11 Kronecker round constants (`rc`) ++ `[M4, alpha]`. -/
+def p3Fn0InitEf47 (zeta alpha : P3EF3) (f2 : ByteArray) : List P3EF3 :=
+  p3UnpackEF3List ((f2.extract 624 f2.size).extract 0 408) 17 [] ++
+  p3UnpackEF3List ((f2.extract 144 f2.size).extract 0 408) 17 [] ++
+  p3Fn0Rc11 zeta ++ [p3Fn0M4 zeta, alpha]
+
+/-- **Pure Mathematical Validity Predicate for `fn[0]` (`ROLE_CODE`, Input 1):**
+    Completely free of VM-execution existentials (`P3Fn9LoopRun`, `P3DagChainRun`, etc.)!
+    Reads 9,803B HEAD from `tx.inputs[0]`, verifies the Fiat-Shamir + 2× PoW-28 transcript and
+    canonicality of the 17+17 EF3 witness openings in `f2`, deterministically computes the
+    11 Kronecker round constants (`p3Fn0Rc11`) and the 16-chunk AIR constraint accumulator
+    (`p3Fn0Air0Eval`), multiplies by vanishing cofactor `M4`, and checks `encode24(air0 * M4) = aux24`. -/
+def P3RoleCodeValid (tx : Tx) (aux24 codeBlob : ByteArray) : Prop :=
   ∃ (inp0 : TxInput) (h : ByteArray),
     tx.inputs[0]? = some inp0 ∧
     inp0.unlockingBytecode = p3HeadPrefix ++ h ∧
@@ -1505,32 +1418,12 @@ def P3RoleCodeValid (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray
     let f8 := s8.extract 0 8
     let f9 := s8.extract 8 s8.size
     p3TranscriptValid f0 f2 f7 f3 f8 f1 f9 f5 f6 ∧
+    p3BlocksCanon 17 ((f2.extract 144 f2.size).extract 0 408) ∧
+    p3BlocksCanon 17 ((f2.extract 624 f2.size).extract 0 408) ∧
     let tr := p3TranscriptEval f0 f2 f7 f3 f8 f1 f9 f5 f6 (p3TrUnpackU64Push f5 4 [f2, aux24, codeBlob])
-    let p1 := P3EF3.pow2k tr.zeta 5
     let m4 := p3Fn0M4 tr.zeta
-    let l16 := p3Fn0Basis16 tr.zeta
-    ∃ (b1e b2e ge : Int) (ce air0 : P3EF3) (b0 b1 b2 e0 e1 e2 : ByteArray)
-      (nips mid : List ByteArray) (kronCost chainCost : Nat),
-      P3Fn9LoopRun 16 p3Fn0KronBits1 p3Fn0KronBits2 p3Fn0KronG0 ⟨0, 0, 0⟩ p3Fn0_p5 p1 l16
-        b1e b2e ge ce ByteArray.empty kronCost ∧
-      FitsNum ce.c0 ∧ FitsNum ce.c1 ∧ FitsNum ce.c2 ∧
-      padScriptNum (encodeScriptNum ce.c0) 187 = some b0 ∧ b0.size = 187 ∧
-      padScriptNum (encodeScriptNum ce.c1) 187 = some b1 ∧ b1.size = 187 ∧
-      padScriptNum (encodeScriptNum ce.c2) 187 = some b2 ∧ b2.size = 187 ∧
-      p3Unpack17x3Nonneg 11 b0 b1 b2 ∧
-      (let rc := p3Unpack17x3Push b0 b1 b2 11 []
-       let op1 := p3UnpackU64Push ((f2.extract 144 f2.size).extract 0 408) 51 []
-       let op2 := p3UnpackU64Push ((f2.extract 624 f2.size).extract 0 408) 51 []
-       P3DagChainRun tx idx cfg fn alt p3Fn0DagChunks
-         (op2 ++ op1 ++ rc ++ pushP3EF3 m4 (pushP3EF3 tr.alpha [aux24, codeBlob]))
-         (pushP3EF3 air0 (nips ++ mid ++ pushP3EF3 m4 (pushP3EF3 tr.alpha [aux24, codeBlob])))
-         chainCost) ∧
-      nips.length = 129 ∧ mid.length = 135 ∧ air0.canonical ∧
-      padScriptNum (encodeScriptNum (P3EF3.mul air0 m4).c0) 9 = some e0 ∧ e0.size = 9 ∧
-      padScriptNum (encodeScriptNum (P3EF3.mul air0 m4).c1) 9 = some e1 ∧ e1.size = 9 ∧
-      padScriptNum (encodeScriptNum (P3EF3.mul air0 m4).c2) 9 = some e2 ∧ e2.size = 9 ∧
-      p3Encode24 (P3EF3.mul air0 m4) = aux24 ∧
-      cost = 8681 + kronCost + chainCost
+    let air0 := p3Fn0Air0Eval (p3Fn0InitEf47 tr.zeta tr.alpha f2)
+    p3Encode24 (P3EF3.mul air0 m4) = aux24
 
 private theorem p3r0_wordBE_nonneg (bs : ByteArray) : 0 ≤ p3WordBE bs := by
   unfold p3WordBE; exact Int.ofNat_zero_le _
@@ -1559,8 +1452,9 @@ private theorem p3r0_tr_qStack (f0 f2 f7 f3 f8 f1 f9 f5 f6 : ByteArray) (baseAcc
   dsimp only
   exact hsq 17 _ _ _
 
-private theorem p3r0_tr_zeta_canon (f0 f2 f7 f3 f8 f1 f9 f5 f6 : ByteArray) (baseAcc : List ByteArray)
+private theorem p3r0_tr_alpha_zeta_canon (f0 f2 f7 f3 f8 f1 f9 f5 f6 : ByteArray) (baseAcc : List ByteArray)
     (hvalid : p3TranscriptValid f0 f2 f7 f3 f8 f1 f9 f5 f6) :
+    (p3TranscriptEval f0 f2 f7 f3 f8 f1 f9 f5 f6 baseAcc).alpha.canonical ∧
     (p3TranscriptEval f0 f2 f7 f3 f8 f1 f9 f5 f6 baseAcc).zeta.canonical := by
   have hsqEF3 : ∀ dig buf, p3SqueezeEF3Valid dig buf →
       (⟨(p3SqueezeEF3 dig buf).2.2.1, (p3SqueezeEF3 dig buf).2.2.2.1, (p3SqueezeEF3 dig buf).2.2.2.2⟩ : P3EF3).canonical := by
@@ -1574,25 +1468,59 @@ private theorem p3r0_tr_zeta_canon (f0 f2 f7 f3 f8 f1 f9 f5 f6 : ByteArray) (bas
     generalize p3FsWord r1.1 r1.2.1 = r2 at hv h2 ⊢
     have h3 := p3r0_fsWord_nonneg r2.1 r2.2.1
     exact ⟨⟨h1, hv.1⟩, ⟨h2, hv.2.1⟩, ⟨h3, hv.2.2⟩⟩
-  have hzeq :
-      let h1 := Sha256.sha256 ((((p3Fn3Dom1 ++ f0.extract 0 1024) ++ p3Fn3VkDigest) ++ f5) ++ f6)
-      let e1 := p3SqueezeEF3 h1 h1
-      let h2 := Sha256.sha256 (e1.1 ++ f0.extract 1024 f0.size)
-      let e2 := p3SqueezeEF3 h2 h2
-      (p3TranscriptEval f0 f2 f7 f3 f8 f1 f9 f5 f6 baseAcc).zeta = ⟨e2.2.2.1, e2.2.2.2.1, e2.2.2.2.2⟩ := rfl
-  rw [hzeq]
-  exact hsqEF3 _ _ hvalid.2.2.2.1
+  unfold p3TranscriptValid at hvalid
+  unfold p3TranscriptEval
+  dsimp only at hvalid ⊢
+  exact ⟨hsqEF3 _ _ hvalid.2.2.1, hsqEF3 _ _ hvalid.2.2.2.1⟩
+
+private theorem p3r0_splitSign_len (l : List UInt8) : (splitSign l).2.length = l.length := by
+  match l with
+  | [] => rfl
+  | [_] => rfl
+  | _ :: b' :: rest => simp only [splitSign, List.length_cons]; rw [p3r0_splitSign_len (b' :: rest)]; simp only [List.length_cons]
+
+private theorem p3r0_pad_fp9 {x : Int} (hx : FpCanon x) :
+    ∃ e : ByteArray, padScriptNum (encodeScriptNum x) 9 = some e ∧ e.size = 9 := by
+  have hlen : (encodeScriptNum x).data.toList.length ≤ 9 := by
+    have hx1 := hx.1; have hx2 := hx.2; unfold P pGoldilocks at hx2
+    change (encodeScriptNumBytes x).length ≤ 9
+    cases h : x with
+    | ofNat m =>
+      cases m with
+      | zero => simp [encodeScriptNumBytes]
+      | succ k =>
+        unfold encodeScriptNumBytes; dsimp only
+        rw [h] at hx2; simp only [Int.ofNat_eq_coe] at hx2
+        have hnat : (encodeNatLE (k + 1)).length ≤ 8 := encodeNatLE_length_le 8 (k + 1) (by omega)
+        have ha := attachSign_length_le false (encodeNatLE (k + 1)); omega
+    | negSucc k => omega
+  unfold padScriptNum padScriptNumBytes
+  have hng : ¬ ((encodeScriptNum x).data.toList.length > 9) := by omega
+  simp only [hng, ↓reduceIte]
+  by_cases heq : (encodeScriptNum x).data.toList.length == 9
+  · simp only [heq, ↓reduceIte, Option.map_some]
+    refine ⟨_, rfl, ?_⟩
+    have hEqN : (encodeScriptNum x).data.toList.length = 9 := eq_of_beq heq
+    simp only [ByteArray.size, List.size_toArray]; exact hEqN
+  · simp only [heq, Bool.false_eq_true, ↓reduceIte, Option.map_some]
+    refine ⟨_, rfl, ?_⟩
+    have hne : (encodeScriptNum x).data.toList.length ≠ 9 := by intro hc; exact heq (beq_iff_eq.mpr hc)
+    have hmag := p3r0_splitSign_len (encodeScriptNum x).data.toList
+    simp only [ByteArray.size, List.size_toArray, List.length_append, List.length_replicate,
+               List.length_cons, List.length_nil]
+    omega
 
 private theorem p3r0_tr_shape (f0 f2 f7 f3 f8 f1 f9 f5 f6 : ByteArray)
     (aux24 codeBlob : ByteArray)
     (hvalid : p3TranscriptValid f0 f2 f7 f3 f8 f1 f9 f5 f6) :
     let tr := p3TranscriptEval f0 f2 f7 f3 f8 f1 f9 f5 f6 (p3TrUnpackU64Push f5 4 [f2, aux24, codeBlob])
-    tr.zeta.canonical ∧
+    tr.alpha.canonical ∧ tr.zeta.canonical ∧
     ∃ (qs : List ByteArray) (u3 u2 u1 u0 : ByteArray),
       qs.length = 17 ∧
       tr.qStack = qs ++ pushP3EF3 tr.beta1 (pushP3EF3 tr.beta0 (pushP3EF3 tr.zeta (pushP3EF3 tr.alpha
         [u3, u2, u1, u0, f2, aux24, codeBlob]))) := by
-  refine ⟨p3r0_tr_zeta_canon f0 f2 f7 f3 f8 f1 f9 f5 f6 _ hvalid, ?_⟩
+  have haz := p3r0_tr_alpha_zeta_canon f0 f2 f7 f3 f8 f1 f9 f5 f6 (p3TrUnpackU64Push f5 4 [f2, aux24, codeBlob]) hvalid
+  refine ⟨haz.1, haz.2, ?_⟩
   have hunp : ∃ u3 u2 u1 u0, p3TrUnpackU64Push f5 4 [f2, aux24, codeBlob] = [u3, u2, u1, u0, f2, aux24, codeBlob] :=
     ⟨_, _, _, _, rfl⟩
   rcases hunp with ⟨u3, u2, u1, u0, hunpEq⟩
@@ -1603,21 +1531,20 @@ private theorem p3r0_tr_shape (f0 f2 f7 f3 f8 f1 f9 f5 f6 : ByteArray)
   rw [← hunpEq]
   exact hqsEq
 
-/-- **Certified `fn[0]` (`id=0x03e9 = 1001`, `ROLE_CODE`, Input 1, 326 ops, 3 loops, 0 ifs):**
-    end-to-end pure-kernel Hoare certification of the entire Input 1 AIR-evaluation role. -/
+/-- **Certified `fn[0]` (`id=0x03e9 = 1001`, `ROLE_CODE`, Input 1, exact constant `45762` steps):**
+    100% pure-kernel Hoare certification of the entire Input 1 AIR-evaluation role with ZERO
+    uninterpreted VM-execution existentials (`P3Fn9LoopRun` and `P3DagChainRun` fully eliminated!). -/
 theorem cert_p3_fn0 :
-    FnSpec p3FnOps_0 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
+    FnSpec p3FnOps_0 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
       OkCfg cfg ∧ HasPlonky3D28Table fn ∧ altOut = alt ∧ fnOut = fn ∧
+      cost = 45762 ∧
       ∃ (aux24 codeBlob : ByteArray),
         sin = [aux24, codeBlob] ∧
-        P3RoleCodeValid tx idx cfg fn alt aux24 codeBlob cost ∧
+        P3RoleCodeValid tx aux24 codeBlob ∧
         sout = [encodeScriptNum 1]) := by
   intro tx idx cfg fn sin alt cost sout altOut fnOut hpre cs ctrl hact
-  rcases hpre with ⟨hcfg, htbl, rfl, rfl, aux24, codeBlob, rfl, hvalid, rfl⟩
-  rcases hvalid with ⟨inp0, h, hinp0, hunlock, hhSz, hauxSz, htrValid,
-    b1e, b2e, ge, ce, air0, b0, b1, b2, e0, e1, e2, nips, mid, kronCost, chainCost,
-    hkron, hfc0, hfc1, hfc2, hp0a, hp0b, hp1a, hp1b, hp2a, hp2b, hnn,
-    hchain, hnips, hmid, hair0, he0a, he0b, he1a, he1b, he2a, he2b, hauxEq, rfl⟩
+  rcases hpre with ⟨hcfg, htbl, rfl, rfl, rfl, aux24, codeBlob, rfl, hvalid, rfl⟩
+  rcases hvalid with ⟨inp0, h, hinp0, hunlock, hhSz, hauxSz, htrValid, hop1Can, hop2Can, hauxEq⟩
   let s1 := h.extract 3072 h.size
   let s2 := s1.extract 3072 s1.size
   let s3 := s2.extract 2256 s2.size
@@ -1631,16 +1558,17 @@ theorem cert_p3_fn0 :
   have hs3 : s3.size = 1403 := by rw [ba_size_extract s2 2256 s2.size (by omega)]; omega
   have hs4 : s4.size = 379 := by rw [ba_size_extract s3 1024 s3.size (by omega)]; omega
   have hs5 : s5.size = 88 := by rw [ba_size_extract s4 291 s4.size (by omega)]; omega
-  have hf2Sz : (s2.extract 0 2256).size = 2256 := by rw [ba_size_extract s2 0 2256 (by decide)]; omega
+  let f2 := s2.extract 0 2256
+  have hf2Sz : f2.size = 2256 := by rw [ba_size_extract s2 0 2256 (by decide)]; omega
   have hf5Sz : (s5.extract 0 32).size = 32 := by rw [ba_size_extract s5 0 32 (by decide)]; omega
-  let tr := p3TranscriptEval (h.extract 0 3072) (s2.extract 0 2256) (s7.extract 0 8)
+  let tr := p3TranscriptEval (h.extract 0 3072) f2 (s7.extract 0 8)
     (s3.extract 0 1024) (s8.extract 0 8) (s1.extract 0 3072) (s8.extract 8 s8.size)
     (s5.extract 0 32) (s6.extract 0 32)
-    (p3TrUnpackU64Push (s5.extract 0 32) 4 [s2.extract 0 2256, aux24, codeBlob])
-  have hshape := p3r0_tr_shape (h.extract 0 3072) (s2.extract 0 2256) (s7.extract 0 8)
+    (p3TrUnpackU64Push (s5.extract 0 32) 4 [f2, aux24, codeBlob])
+  have hshape := p3r0_tr_shape (h.extract 0 3072) f2 (s7.extract 0 8)
     (s3.extract 0 1024) (s8.extract 0 8) (s1.extract 0 3072) (s8.extract 8 s8.size)
     (s5.extract 0 32) (s6.extract 0 32) aux24 codeBlob htrValid
-  rcases hshape with ⟨hzeta, qs, u3, u2, u1, u0, hqsLen, hqStack⟩
+  rcases hshape with ⟨halpha, hzeta, qs, u3, u2, u1, u0, hqsLen, hqStack⟩
   let p1 := P3EF3.pow2k tr.zeta 5
   let m4 := p3Fn0M4 tr.zeta
   let sq5 := P3EF3.sq p1
@@ -1661,25 +1589,81 @@ theorem cert_p3_fn0 :
      ⟨Int.emod_nonneg _ (by unfold P pGoldilocks; decide), Int.emod_lt_of_pos _ (by unfold P pGoldilocks; decide)⟩,
      ⟨Int.emod_nonneg _ (by unfold P pGoldilocks; decide), Int.emod_lt_of_pos _ (by unfold P pGoldilocks; decide)⟩⟩
   have hm4c : m4.canonical := p3r0_ef3_mul_canon
+  -- 1. Concrete 16-step Kronecker RC closure (`p3Fn0KronCost = 7552`)
+  obtain ⟨ge, ce, b0, b1, b2, hkron, hfc0, hfc1, hfc2, hp0a, hp0b, hp1a, hp1b, hp2a, hp2b, hnn, hrcEq⟩ :=
+    p3Fn0Kron_certified_run tr.zeta hzeta
+  -- 2. Concrete 16-chunk AIR DAG closure (`p3Fn0DagCost = 29529`)
+  let op1Bytes := (f2.extract 144 f2.size).extract 0 408
+  let op2Bytes := (f2.extract 624 f2.size).extract 0 408
+  have hop1Sz : op1Bytes.size = 408 := by
+    have h1 : (f2.extract 144 f2.size).size = 2112 := by rw [ba_size_extract f2 144 f2.size (by omega)]; omega
+    rw [ba_size_extract _ 0 408 (by decide)]; omega
+  have hop2Sz : op2Bytes.size = 408 := by
+    have h1 : (f2.extract 624 f2.size).size = 1632 := by rw [ba_size_extract f2 624 f2.size (by omega)]; omega
+    rw [ba_size_extract _ 0 408 (by decide)]; omega
+  let op1Ef := p3UnpackEF3List op1Bytes 17 []
+  let op2Ef := p3UnpackEF3List op2Bytes 17 []
+  let midEf45 := op2Ef ++ op1Ef ++ p3Fn0Rc11 tr.zeta
+  have hMidLen : midEf45.length = 45 := by
+    simp only [midEf45, op2Ef, op1Ef, List.length_append, p3UnpackEF3List_length, p3Fn0Rc11_length, List.length_nil]
+  have hMidCan : ∀ e ∈ midEf45, e.canonical := by
+    intro e he
+    rcases List.mem_append.mp he with he1 | heRc
+    · rcases List.mem_append.mp he1 with he2 | he1'
+      · exact p3UnpackEF3List_canon op2Bytes 17 [] hop2Can (by intro _ h; cases h) e he2
+      · exact p3UnpackEF3List_canon op1Bytes 17 [] hop1Can (by intro _ h; cases h) e he1'
+    · exact p3Fn0Rc11_canon tr.zeta e heRc
+  have hPushApp : ∀ (xs ys : List P3EF3), pushP3EF3List (xs ++ ys) [] = pushP3EF3List xs [] ++ pushP3EF3List ys [] := by
+    intro xs ys
+    have h1 : ∀ (a : List P3EF3) (b : List ByteArray), pushP3EF3List a b = pushP3EF3List a [] ++ b := by
+      intro a b; induction a with | nil => rfl | cons x t ih => simp only [pushP3EF3List, pushP3EF3, List.cons_append, ih]
+    rw [pushP3EF3List_append_eq, h1]
+  have hop1Eq : p3UnpackU64Push op1Bytes 51 [] = pushP3EF3List op1Ef [] :=
+    p3UnpackU64Push_eq_ef3List op1Bytes 17 [] [] (by omega)
+  have hop2Eq : p3UnpackU64Push op2Bytes 51 [] = pushP3EF3List op2Ef [] :=
+    p3UnpackU64Push_eq_ef3List op2Bytes 17 [] [] (by omega)
+  have hMidEq : p3UnpackU64Push op2Bytes 51 [] ++ p3UnpackU64Push op1Bytes 51 [] ++
+      p3Unpack17x3Push b0 b1 b2 11 [] =
+      pushP3EF3List midEf45 [] := by
+    rw [hop2Eq, hop1Eq, hrcEq, ← hPushApp, ← hPushApp]
+  have hMidBytesLen : (pushP3EF3List midEf45 []).length = 135 := by
+    rw [pushP3EF3List_length, hMidLen]; rfl
+  have hdagCert := p3Fn0Dag_certified_run tx idx cfg hcfg fnOut htbl altOut midEf45 m4 tr.alpha aux24 codeBlob
+    hMidLen hMidCan hm4c halpha
+  dsimp only at hdagCert
+  rcases hdagCert with ⟨nips, hnips, hair0, hchain⟩
+  have hInitEq : midEf45 ++ [m4, tr.alpha] = p3Fn0InitEf47 tr.zeta tr.alpha f2 := rfl
+  let air0 := p3Fn0Air0Eval (p3Fn0InitEf47 tr.zeta tr.alpha f2)
+  rw [hInitEq] at hair0 hchain
+  -- 3. Unconditional 9-byte padding of `P3EF3.mul air0 m4`
+  have hprodC : (P3EF3.mul air0 m4).canonical := p3r0_ef3_mul_canon
+  obtain ⟨e0, he0a, he0b⟩ := p3r0_pad_fp9 hprodC.1
+  obtain ⟨e1, he1a, he1b⟩ := p3r0_pad_fp9 hprodC.2.1
+  obtain ⟨e2, he2a, he2b⟩ := p3r0_pad_fp9 hprodC.2.2
+  -- 4. Compose all segments `seg0 .. seg6c`
   have h0 := p3_fn0_seg0 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact inp0 h aux24 codeBlob hinp0 hunlock hhSz hauxSz htrValid
   dsimp only at h0
   change RunsTo _ _ { ops := p3FnOps_0, ip := 26, codeSep := cs, stack := tr.qDig :: tr.qStack, altStack := altOut, controlStack := ctrl, fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none } at h0
   rw [hqStack] at h0
-  have h1 := p3_fn0_seg1 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact tr.qDig qs tr.beta1 tr.beta0 tr.zeta tr.alpha u3 u2 u1 u0 (s2.extract 0 2256) aux24 codeBlob hqsLen hzeta
-  have h2 := p3_fn0_seg2 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact p1 tr.zeta (pushP3EF3 tr.alpha [s2.extract 0 2256, aux24, codeBlob]) hp1c hzeta
-  have h3 := p3_fn0_seg3 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact b1v b0v sq7 sq6 sq5 p1 (pushP3EF3 m4 (pushP3EF3 p1 (pushP3EF3 tr.alpha [s2.extract 0 2256, aux24, codeBlob]))) hb1c hb0c hsq7c hsq6c hsq5c
+  have h1 := p3_fn0_seg1 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact tr.qDig qs tr.beta1 tr.beta0 tr.zeta tr.alpha u3 u2 u1 u0 f2 aux24 codeBlob hqsLen hzeta
+  have h2 := p3_fn0_seg2 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact p1 tr.zeta (pushP3EF3 tr.alpha [f2, aux24, codeBlob]) hp1c hzeta
+  have h3 := p3_fn0_seg3 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact b1v b0v sq7 sq6 sq5 p1 (pushP3EF3 m4 (pushP3EF3 p1 (pushP3EF3 tr.alpha [f2, aux24, codeBlob]))) hb1c hb0c hsq7c hsq6c hsq5c
   have hk := p3_fn0_kron_loop tx idx cfg hcfg fnOut htbl altOut cs ctrl hact 16
     p3Fn0KronBits1 p3Fn0KronBits2 p3Fn0KronG0 ⟨0, 0, 0⟩ p3Fn0_p5 p1 (p3Fn0Basis16 tr.zeta)
-    b1e b2e ge ce ByteArray.empty kronCost (pushP3EF3 m4 (pushP3EF3 p1 (pushP3EF3 tr.alpha [s2.extract 0 2256, aux24, codeBlob]))) (by decide) (by decide) hkron
-  have h4 := p3_fn0_seg4 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact b1e b2e ge ce p1 m4 tr.alpha b0 b1 b2 (s2.extract 0 2256) aux24 codeBlob
+    0 0 ge ce ByteArray.empty p3Fn0KronCost
+    (pushP3EF3 m4 (pushP3EF3 p1 (pushP3EF3 tr.alpha [f2, aux24, codeBlob]))) (by decide) (by decide) hkron
+  have h4 := p3_fn0_seg4 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact 0 0 ge ce
+    p1 m4 tr.alpha b0 b1 b2 f2 aux24 codeBlob
     hfc0 hfc1 hfc2 ⟨hp0a, hp0b⟩ ⟨hp1a, hp1b⟩ ⟨hp2a, hp2b⟩ hnn hf2Sz
-  have h5 := p3_fn0_seg5 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact _ _ chainCost hchain
-  have h6a := p3_fn0_seg6a tx idx cfg hcfg fnOut altOut cs ctrl hact air0 nips (mid ++ pushP3EF3 m4 (pushP3EF3 tr.alpha [aux24, codeBlob])) hnips
+  dsimp only at h4
+  rw [hMidEq] at h4
+  have h5 := p3_fn0_seg5 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact _ _ p3Fn0DagCost hchain
+  have h6a := p3_fn0_seg6a tx idx cfg hcfg fnOut altOut cs ctrl hact air0 nips (pushP3EF3List midEf45 [] ++ pushP3EF3 m4 (pushP3EF3 tr.alpha [aux24, codeBlob])) hnips
   rw [← List.append_assoc] at h6a
-  have h6b := p3_fn0_seg6b tx idx cfg hcfg fnOut htbl altOut cs ctrl hact air0 m4 mid (pushP3EF3 tr.alpha [aux24, codeBlob]) hmid hair0 hm4c
-  have h6c := p3_fn0_seg6c tx idx cfg hcfg fnOut htbl altOut cs ctrl hact (P3EF3.mul air0 m4) tr.alpha mid e0 e1 e2 aux24 codeBlob
-    hmid p3r0_ef3_mul_canon ⟨he0a, he0b⟩ ⟨he1a, he1b⟩ ⟨he2a, he2b⟩ hauxEq
-  apply rt_cast_cost (by omega : 1421 + (505 + (523 + (3499 + (kronCost + (1416 + (chainCost + (654 + (71 + 592)))))))) = 8681 + kronCost + chainCost)
+  have h6b := p3_fn0_seg6b tx idx cfg hcfg fnOut htbl altOut cs ctrl hact air0 m4 (pushP3EF3List midEf45 []) (pushP3EF3 tr.alpha [aux24, codeBlob]) hMidBytesLen hair0 hm4c
+  have h6c := p3_fn0_seg6c tx idx cfg hcfg fnOut htbl altOut cs ctrl hact (P3EF3.mul air0 m4) tr.alpha (pushP3EF3List midEf45 []) e0 e1 e2 aux24 codeBlob
+    hMidBytesLen hprodC ⟨he0a, he0b⟩ ⟨he1a, he1b⟩ ⟨he2a, he2b⟩ hauxEq
+  apply rt_cast_cost (by unfold p3Fn0KronCost p3Fn0DagCost; decide : 1421 + (505 + (523 + (3499 + (p3Fn0KronCost + (1416 + (p3Fn0DagCost + (654 + (71 + 592)))))))) = 45762)
   rw [p3FnOps_0_size]
   exact runsTo_trans h0 (runsTo_trans h1 (runsTo_trans h2 (runsTo_trans h3 (runsTo_trans hk (runsTo_trans h4 (runsTo_trans h5 (runsTo_trans h6a (runsTo_trans h6b h6c))))))))
 

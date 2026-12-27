@@ -93,18 +93,19 @@ theorem plonky3D28_full_102_certification :
     decodeBytecode p3FnBody_94 = some p3FnOps_94 ∧
     decodeBytecode p3FnBody_95 = some p3FnOps_95 ∧
     decodeBytecode p3FnBody_90 = some p3FnOps_90 ∧
-    (FnSpec p3FnOps_1 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
+    (FnSpec p3FnOps_1 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
       OkCfg cfg ∧ HasPlonky3D28Table fn ∧ altOut = alt ∧ fnOut = fn ∧
-      ∃ (h : ByteArray) (cDag : Nat),
-        cost = 35730 + 43 * tx.outputs.size + cDag ∧
-        P3RoleHeadValid tx idx cfg fn alt h cDag ∧
+      cost = 45865 + 43 * tx.outputs.size ∧
+      ∃ (h : ByteArray),
+        P3RoleHeadValid tx h ∧
         sin = [h] ∧
         sout = [encodeScriptNum 1])) ∧
-    (FnSpec p3FnOps_0 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
+    (FnSpec p3FnOps_0 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
       OkCfg cfg ∧ HasPlonky3D28Table fn ∧ altOut = alt ∧ fnOut = fn ∧
+      cost = 45762 ∧
       ∃ (aux24 codeBlob : ByteArray),
         sin = [aux24, codeBlob] ∧
-        P3RoleCodeValid tx idx cfg fn alt aux24 codeBlob cost ∧
+        P3RoleCodeValid tx aux24 codeBlob ∧
         sout = [encodeScriptNum 1])) ∧
     (FnSpec p3FnOps_4 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
       OkCfg cfg ∧ HasPlonky3D28Table fn ∧ altOut = alt ∧ fnOut = fn ∧

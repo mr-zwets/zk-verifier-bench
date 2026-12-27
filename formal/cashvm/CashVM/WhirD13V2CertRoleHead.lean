@@ -270,7 +270,7 @@ open CashVM.WhirD13V2Spec
 /-! ## Section 1: Chunked `v2FnOps_60` & Pure-Kernel `decode_v2FnBody_60` -/
 
 -- Chunk 0: ops 0..24 (25 ops), bytes 0..28 (29 B)
-private def v2FnOps_60_c0 : Array Opcode := #[
+def v2FnOps_60_c0 : Array Opcode := #[
   .opDepth, .opSmallInt 3, .opNumEqualVerify, .opSmallInt 2,
   .opPick, .opSize, .push (.direct 1) (ByteArray.mk #[0x20]), .opNumEqualVerify,
   .opBegin, .opSmallInt 8, .opSplit, .opSwap,
@@ -453,7 +453,7 @@ private def v2FnOps_60_c13 : Array Opcode := #[
 private def v2FnBytes_60_c13 : List UInt8 := [0x6c, 0x51, 0x7f, 0x7c, 0x57, 0x8a, 0x52, 0x8d, 0x7f, 0x01, 0x11, 0x7f, 0x82, 0x77, 0x91, 0x69, 0x56, 0x79, 0x01, 0x11, 0x03, 0x00, 0x00, 0x08, 0x54, 0x7a, 0x54, 0x7a, 0x01, 0x69, 0x8a]
 
 -- Chunk 14: ops 430..459 (30 ops), bytes 567..599 (33 B)
-private def v2FnOps_60_c14 : Array Opcode := #[
+def v2FnOps_60_c14 : Array Opcode := #[
   .push (.direct 1) (ByteArray.mk #[0x46]), .opInvoke, .opSmallInt 6, .opPick,
   .push (.direct 1) (ByteArray.mk #[0x73]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x55]), .opInvoke,
   .opNip, .opSmallInt 5, .opInvoke, .push .op0 ByteArray.empty,
@@ -657,7 +657,7 @@ private theorem ops60_h3 {i : Nat} (hi : i < 91) :
   have h2 := rhGetR (a := v2FnOps_60_h2) (b := v2FnOps_60_h3) (by rw [v2FnOps_60_h3_size]; omega : i < v2FnOps_60_h3.size)
   simpa only [v2FnOps_60_h2_size] using h2
 
-private theorem ops60_c0 (i : Nat) (hi : i < 25) :
+theorem ops60_c0 (i : Nat) (hi : i < 25) :
     v2FnOps_60[i]'(by rw [v2FnOps_60_size]; omega) = v2FnOps_60_c0[i]'hi := by
   rw [ops60_h0 (by omega)]; simp only [v2FnOps_60_h0]
   rw [rhGetL (by rw [v2FnOps_60_g0_size]; omega)]; simp only [v2FnOps_60_g0]
@@ -757,7 +757,7 @@ private theorem ops60_c13 (i : Nat) (hi : i < 25) :
   rw [rhGetL (by rw [v2FnOps_60_g6_size]; omega)]; simp only [v2FnOps_60_g6]
   exact rhGetR (a := v2FnOps_60_c12) (b := v2FnOps_60_c13) hi
 
-private theorem ops60_c14 (i : Nat) (hi : i < 30) :
+theorem ops60_c14 (i : Nat) (hi : i < 30) :
     v2FnOps_60[430 + i]'(by rw [v2FnOps_60_size]; omega) = v2FnOps_60_c14[i]'hi := by
   rw [rhArrIdxEq v2FnOps_60 (show 430 + i = 369 + (61 + i) by omega) (by rw [v2FnOps_60_size]; omega) (by rw [v2FnOps_60_size]; omega)]
   rw [ops60_h3 (by omega)]; simp only [v2FnOps_60_h3]

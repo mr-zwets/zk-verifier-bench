@@ -21,7 +21,7 @@
   ZERO `sorry`, ZERO `admit`, ZERO `native_decide`, ZERO custom axioms.
 -/
 
-import CashVM.Plonky3D28CertDag
+import CashVM.Plonky3D28CertDagEval
 import CashVM.Plonky3D28CertRoleQuery
 
 namespace CashVM.Plonky3D28Cert
@@ -396,13 +396,6 @@ private theorem p3rh_consts_canon :
           ⟨by decide, by unfold P pGoldilocks p3Fn1G0Q; decide⟩,
           ⟨by decide, by unfold P pGoldilocks p3Fn1Inv8; decide⟩,
           ⟨by decide, by unfold P pGoldilocks p3Inv32; decide⟩⟩
-
-/-- The 5 concrete AIR constraint DAG chunks embedded in `fn[1]` (`ip=349..363`). -/
-def p3Fn1Dag0 : ByteArray := ByteArray.mk #[0x64, 0x08, 0x71, 0x09, 0x64, 0x09, 0x71, 0x1a, 0x64, 0x12, 0x6f, 0x0a, 0x71, 0x16, 0x6e, 0x0a, 0x70, 0x1b, 0x71, 0x2c, 0x71, 0x02, 0x64, 0x13, 0x6f, 0x0b, 0x71, 0x16, 0x6e, 0x0b, 0x70, 0x1c, 0x71, 0x2c, 0x68, 0x71, 0x02, 0x64, 0x14, 0x6f, 0x0c, 0x71, 0x16, 0x6e, 0x0c, 0x70, 0x1d, 0x71, 0x2c, 0x68, 0x71, 0x02, 0x64, 0x15, 0x6f, 0x0d, 0x71, 0x16, 0x6e, 0x0d, 0x70, 0x1e, 0x71, 0x2c, 0x68, 0x71, 0x02, 0x64, 0x0a, 0x6f, 0x12, 0x71, 0x16, 0x6e, 0x12]
-def p3Fn1Dag1 : ByteArray := ByteArray.mk #[0x70, 0x1f, 0x71, 0x2c, 0x68, 0x71, 0x02, 0x64, 0x0b, 0x6f, 0x13, 0x71, 0x16, 0x6e, 0x13, 0x70, 0x20, 0x71, 0x2c, 0x68, 0x71, 0x02, 0x64, 0x0c, 0x6f, 0x14, 0x71, 0x16, 0x6e, 0x14, 0x70, 0x21, 0x71, 0x2c, 0x68, 0x71, 0x02, 0x64, 0x0d, 0x6f, 0x15, 0x71, 0x16, 0x6e, 0x15, 0x70, 0x22, 0x71, 0x2c, 0x68, 0x71, 0x02, 0x64, 0x09, 0x71, 0x16, 0x66, 0x01, 0x70, 0x16, 0x6b, 0x71, 0x05, 0x68, 0x71, 0x02, 0x66, 0x01, 0x70, 0x1a, 0x71, 0x06, 0x68, 0x71, 0x02]
-def p3Fn1Dag2 : ByteArray := ByteArray.mk #[0x66, 0x01, 0x6f, 0x09, 0x71, 0x1a, 0x70, 0x2b, 0x71, 0x08, 0x68, 0x71, 0x02, 0x64, 0x2d, 0x71, 0x16, 0x71, 0x05, 0x68, 0x71, 0x02, 0x64, 0x06, 0x71, 0x0e, 0x68, 0x71, 0x02, 0x64, 0x06, 0x71, 0x0f, 0x68, 0x71, 0x02, 0x64, 0x06, 0x71, 0x10, 0x68, 0x71, 0x02, 0x67, 0x31, 0x30, 0x76, 0x66, 0x6e, 0x2e, 0x63, 0x76, 0x70, 0x11, 0x71, 0x06, 0x68, 0x71, 0x02, 0x65, 0x01, 0x70, 0x0a, 0x71, 0x2d, 0x71, 0x05, 0x68, 0x71, 0x02, 0x65, 0x02, 0x70, 0x0b]
-def p3Fn1Dag3 : ByteArray := ByteArray.mk #[0x71, 0x2d, 0x71, 0x05, 0x68, 0x71, 0x02, 0x65, 0x03, 0x70, 0x0c, 0x71, 0x2d, 0x71, 0x05, 0x68, 0x71, 0x02, 0x65, 0x04, 0x70, 0x0d, 0x71, 0x2d, 0x71, 0x05, 0x68, 0x71, 0x02, 0x67, 0x24, 0x97, 0x55, 0x08, 0x83, 0x3b, 0x89, 0x32, 0x70, 0x0a, 0x71, 0x07, 0x68, 0x71, 0x02, 0x67, 0x0f, 0x7b, 0x8a, 0x2a, 0x70, 0x86, 0xbb, 0xca, 0x70, 0x0b, 0x71, 0x07, 0x68, 0x71, 0x02, 0x67, 0x90, 0xba, 0x9e, 0xfe, 0x3f, 0xd0, 0x71, 0xd9, 0x70, 0x0c, 0x71, 0x07, 0x68]
-def p3Fn1Dag4 : ByteArray := ByteArray.mk #[0x71, 0x02, 0x67, 0x56, 0x12, 0x64, 0x23, 0xf7, 0xa9, 0x2e, 0xb7, 0x70, 0x0d, 0x71, 0x07, 0x68, 0x71, 0x02, 0x64, 0x07, 0x71, 0x12, 0x68, 0x71, 0x02, 0x64, 0x07, 0x71, 0x13, 0x68, 0x71, 0x02, 0x64, 0x07, 0x71, 0x14, 0x68, 0x71, 0x02, 0x64, 0x07, 0x71, 0x15, 0x68, 0x71, 0x02, 0x64, 0x07, 0x71, 0x16, 0x68]
 
 /-! ## Pure Mathematical Specifications for `fn[1]` (`ROLE_HEAD`) -/
 
@@ -2419,17 +2412,85 @@ private theorem p3_fn1_phase2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
     (21 + (238 + (3 + (540 + 4)))) = 24570)
   exact runsTo_trans hA hB
 
-/-- Concrete 5-chunk AIR constraint DAG execution in `fn[1]` (`ip=349..363`). -/
-def P3Fn1AirDagRun (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray × ByteArray))
-    (alt sIn : List ByteArray) (air1 : P3EF3) (temps6 : List ByteArray) (cDag : Nat) : Prop :=
-  air1.canonical ∧ temps6.length = 6 ∧
-  ∃ (s1 s2 s3 s4 : List ByteArray) (c0 c1 c2 c3 c4 : Nat),
-    cDag = c0 + c1 + c2 + c3 + c4 ∧
-    P3DagStreamRun tx idx cfg fn alt p3Fn1Dag0 sIn s1 c0 ∧
-    P3DagStreamRun tx idx cfg fn alt p3Fn1Dag1 s1 s2 c1 ∧
-    P3DagStreamRun tx idx cfg fn alt p3Fn1Dag2 s2 s3 c2 ∧
-    P3DagStreamRun tx idx cfg fn alt p3Fn1Dag3 s3 s4 c3 ∧
-    P3DagStreamRun tx idx cfg fn alt p3Fn1Dag4 s4 (pushP3EF3 air1 (temps6 ++ sIn)) c4
+/-- Pure mathematical 42-element `P3EF3` list fed into `fn[1]`'s 5 AIR DAG chunks at `ip=349`. -/
+def p3Fn1InitEf42 (zeta alpha : P3EF3) (f2 : ByteArray) : List P3EF3 :=
+  let z32 := P3EF3.pow2k zeta 5
+  let z1024 := P3EF3.pow2k z32 5
+  let z1024_m1 : P3EF3 := ⟨fpSub z1024.c0 1, z1024.c1, z1024.c2⟩
+  let z_m1 : P3EF3 := ⟨fpSub zeta.c0 1, zeta.c1, zeta.c2⟩
+  let z_mGH : P3EF3 := ⟨fpSub zeta.c0 p3ShiftGH, zeta.c1, zeta.c2⟩
+  let pm1gh := P3EF3.mul z_m1 z_mGH
+  let p1024gh := P3EF3.mul z1024_m1 z_mGH
+  let p1024m1 := P3EF3.mul z1024_m1 z_m1
+  let pm1gh2 := P3EF3.mul pm1gh z_mGH
+  let prod5 := (p3Fn1Loop7 5 ⟨p3Inv32, 0, 0⟩ (P3EF3.scale z32 p3Fn1ScaleInv)).1
+  let baseEf8 : List P3EF3 := [prod5, pm1gh2, p1024m1, p1024gh, pm1gh, z1024_m1, z1024, alpha]
+  let ef25 := p3UnpackEF3List ((f2.extract 144 f2.size).extract 0 408) 17 baseEf8
+  p3UnpackEF3List ((f2.extract 624 f2.size).extract 0 408) 17 ef25
+
+private theorem p3Fn1BlocksCanon_to_p3BlocksCanon : ∀ n bs, p3Fn1BlocksCanon n bs → p3BlocksCanon n bs
+  | 0, _, _ => trivial
+  | k + 1, _, ⟨h0, hr⟩ => ⟨h0, p3Fn1BlocksCanon_to_p3BlocksCanon k _ hr⟩
+
+private theorem p3Fn1Loop7_canon : ∀ n (m c : P3EF3), m.canonical → (p3Fn1Loop7 n m c).1.canonical
+  | 0, _, _, hm => hm
+  | k + 1, _, _, _ => p3Fn1Loop7_canon k _ _ (p3ef3_mul_canon _ _)
+
+private theorem p3Fn1InitEf42_props (zeta alpha : P3EF3) (f2 : ByteArray)
+    (hzeta : zeta.canonical) (halpha : alpha.canonical) (hf2Sz : f2.size = 2256)
+    (hf2Can : p3Fn1BlocksCanon 94 f2) :
+    (p3Fn1InitEf42 zeta alpha f2).length = 42 ∧
+    (∀ e ∈ p3Fn1InitEf42 zeta alpha f2, e.canonical) := by
+  have hbc : p3BlocksCanon 94 f2 := p3Fn1BlocksCanon_to_p3BlocksCanon 94 f2 hf2Can
+  have hbc1 : p3BlocksCanon 17 ((f2.extract 144 f2.size).extract 0 408) := by
+    have hdrop := p3BlocksCanon_drop f2 6 88 (by omega) hbc
+    have hpre : p3BlocksCanon 17 (f2.extract (24 * 6) f2.size) := by
+      have hsub : ∀ a b bs, p3BlocksCanon (a + b) bs → p3BlocksCanon a bs := by
+        intro a; induction a with
+        | zero => intro _ _ _; trivial
+        | succ a' ih => intro b bs h; rw [show a' + 1 + b = (a' + b) + 1 from by omega] at h; exact ⟨h.1, ih b _ h.2⟩
+      exact hsub 17 71 _ hdrop
+    exact p3BlocksCanon_prefix (f2.extract 144 f2.size) 17 408 (by decide)
+      (by rw [ba_size_extract f2 144 f2.size (by omega)]; omega) hpre
+  have hbc2 : p3BlocksCanon 17 ((f2.extract 624 f2.size).extract 0 408) := by
+    have hdrop := p3BlocksCanon_drop f2 26 68 (by omega) hbc
+    have hpre : p3BlocksCanon 17 (f2.extract (24 * 26) f2.size) := by
+      have hsub : ∀ a b bs, p3BlocksCanon (a + b) bs → p3BlocksCanon a bs := by
+        intro a; induction a with
+        | zero => intro _ _ _; trivial
+        | succ a' ih => intro b bs h; rw [show a' + 1 + b = (a' + b) + 1 from by omega] at h; exact ⟨h.1, ih b _ h.2⟩
+      exact hsub 17 51 _ hdrop
+    exact p3BlocksCanon_prefix (f2.extract 624 f2.size) 17 408 (by decide)
+      (by rw [ba_size_extract f2 624 f2.size (by omega)]; omega) hpre
+  unfold p3Fn1InitEf42
+  dsimp only
+  refine ⟨by rw [p3UnpackEF3List_length, p3UnpackEF3List_length]; rfl, ?_⟩
+  have hbaseCan : ∀ e ∈ [(p3Fn1Loop7 5 ⟨p3Inv32, 0, 0⟩ (P3EF3.scale (P3EF3.pow2k zeta 5) p3Fn1ScaleInv)).1,
+      P3EF3.mul (P3EF3.mul ⟨fpSub zeta.c0 1, zeta.c1, zeta.c2⟩ ⟨fpSub zeta.c0 p3ShiftGH, zeta.c1, zeta.c2⟩)
+        ⟨fpSub zeta.c0 p3ShiftGH, zeta.c1, zeta.c2⟩,
+      P3EF3.mul ⟨fpSub (P3EF3.pow2k (P3EF3.pow2k zeta 5) 5).c0 1, (P3EF3.pow2k (P3EF3.pow2k zeta 5) 5).c1, (P3EF3.pow2k (P3EF3.pow2k zeta 5) 5).c2⟩
+        ⟨fpSub zeta.c0 1, zeta.c1, zeta.c2⟩,
+      P3EF3.mul ⟨fpSub (P3EF3.pow2k (P3EF3.pow2k zeta 5) 5).c0 1, (P3EF3.pow2k (P3EF3.pow2k zeta 5) 5).c1, (P3EF3.pow2k (P3EF3.pow2k zeta 5) 5).c2⟩
+        ⟨fpSub zeta.c0 p3ShiftGH, zeta.c1, zeta.c2⟩,
+      P3EF3.mul ⟨fpSub zeta.c0 1, zeta.c1, zeta.c2⟩ ⟨fpSub zeta.c0 p3ShiftGH, zeta.c1, zeta.c2⟩,
+      ⟨fpSub (P3EF3.pow2k (P3EF3.pow2k zeta 5) 5).c0 1, (P3EF3.pow2k (P3EF3.pow2k zeta 5) 5).c1, (P3EF3.pow2k (P3EF3.pow2k zeta 5) 5).c2⟩,
+      P3EF3.pow2k (P3EF3.pow2k zeta 5) 5, alpha], e.canonical := by
+    have hz1024C : (P3EF3.pow2k (P3EF3.pow2k zeta 5) 5).canonical :=
+      p3rh_ef3_pow2k_canon _ 5 (p3rh_ef3_pow2k_canon zeta 5 hzeta)
+    have hinv32C : (⟨p3Inv32, 0, 0⟩ : P3EF3).canonical :=
+      ⟨p3rh_consts_canon.2.2.2.2.2, ⟨by decide, by unfold P pGoldilocks; decide⟩, ⟨by decide, by unfold P pGoldilocks; decide⟩⟩
+    intro e he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact p3Fn1Loop7_canon 5 _ _ hinv32C
+    · exact p3ef3_mul_canon _ _
+    · exact p3ef3_mul_canon _ _
+    · exact p3ef3_mul_canon _ _
+    · exact p3ef3_mul_canon _ _
+    · exact ⟨p3rh_fpSub_canon _ _, hz1024C.2.1, hz1024C.2.2⟩
+    · exact hz1024C
+    · exact halpha
+  exact p3UnpackEF3List_canon _ 17 _ hbc2 (p3UnpackEF3List_canon _ 17 _ hbc1 hbaseCan)
 
 /-- Exact 131-item input stack passed into the 5 AIR DAG chunks at `ip=349`. -/
 def p3Fn1DagInput (zeta alpha : P3EF3) (v3 v2 v1 v0 f2 : ByteArray) : List ByteArray :=
@@ -2449,20 +2510,51 @@ def p3Fn1DagInput (zeta alpha : P3EF3) (v3 v2 v1 v0 f2 : ByteArray) : List ByteA
   let u51_a := p3UnpackU64Push ((f2.extract 144 f2.size).extract 0 408) 51 base29
   p3UnpackU64Push ((f2.extract 624 f2.size).extract 0 408) 51 u51_a
 
+private theorem p3Fn1DagInput_eq_push (zeta alpha : P3EF3) (v3 v2 v1 v0 f2 : ByteArray)
+    (hf2Sz : f2.size = 2256) :
+    p3Fn1DagInput zeta alpha v3 v2 v1 v0 f2 =
+      pushP3EF3List (p3Fn1InitEf42 zeta alpha f2) [v3, v2, v1, v0, f2] := by
+  have hop1Sz : ((f2.extract 144 f2.size).extract 0 408).size = 408 := by
+    have h1 : (f2.extract 144 f2.size).size = 2112 := by rw [ba_size_extract f2 144 f2.size (by omega)]; omega
+    rw [ba_size_extract _ 0 408 (by decide)]; omega
+  have hop2Sz : ((f2.extract 624 f2.size).extract 0 408).size = 408 := by
+    have h1 : (f2.extract 624 f2.size).size = 1632 := by rw [ba_size_extract f2 624 f2.size (by omega)]; omega
+    rw [ba_size_extract _ 0 408 (by decide)]; omega
+  let z32 := P3EF3.pow2k zeta 5
+  let z1024 := P3EF3.pow2k z32 5
+  let z1024_m1 : P3EF3 := ⟨fpSub z1024.c0 1, z1024.c1, z1024.c2⟩
+  let z_m1 : P3EF3 := ⟨fpSub zeta.c0 1, zeta.c1, zeta.c2⟩
+  let z_mGH : P3EF3 := ⟨fpSub zeta.c0 p3ShiftGH, zeta.c1, zeta.c2⟩
+  let pm1gh := P3EF3.mul z_m1 z_mGH
+  let p1024gh := P3EF3.mul z1024_m1 z_mGH
+  let p1024m1 := P3EF3.mul z1024_m1 z_m1
+  let pm1gh2 := P3EF3.mul pm1gh z_mGH
+  let prod5 := (p3Fn1Loop7 5 ⟨p3Inv32, 0, 0⟩ (P3EF3.scale z32 p3Fn1ScaleInv)).1
+  let baseEf8 : List P3EF3 := [prod5, pm1gh2, p1024m1, p1024gh, pm1gh, z1024_m1, z1024, alpha]
+  have h1 := p3UnpackU64Push_eq_ef3List ((f2.extract 144 f2.size).extract 0 408) 17 baseEf8 [v3, v2, v1, v0, f2] (by omega)
+  have h2 := p3UnpackU64Push_eq_ef3List ((f2.extract 624 f2.size).extract 0 408) 17
+    (p3UnpackEF3List ((f2.extract 144 f2.size).extract 0 408) 17 baseEf8) [v3, v2, v1, v0, f2] (by omega)
+  have h51 : 3 * 17 = 51 := rfl
+  rw [h51] at h1 h2
+  exact (congrArg (fun s => p3UnpackU64Push ((f2.extract 624 f2.size).extract 0 408) 51 s) h1).trans h2
+
 /-- Phase 3 (`ip=213..392`): Lagrange/vanishing basis, non-zero checks `z1024 ≠ ±1`, `loop7`,
-    2×51 witness unpacks, 5 AIR DAG chunks, and `loop8..9` cleanup leaving `air1` on top. -/
+    2×51 witness unpacks, all 5 concretely certified AIR DAG chunks (`p3Fn1DagCost = 10135`),
+    and `loop8..9` cleanup leaving `air1 = p3Fn1Air1Eval ...` on top. -/
 private theorem p3_fn1_phase3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
     (fn : List (ByteArray × ByteArray)) (htbl : HasPlonky3D28Table fn)
     (alt : List ByteArray) (cs : Nat) (ctrl : List ControlEntry) (hact : executionIsActive ctrl = true)
-    (zeta alpha : P3EF3) (v3 v2 v1 v0 f2 : ByteArray) (air1 : P3EF3) (temps6 : List ByteArray) (cDag : Nat)
-    (hzetaC : zeta.canonical) (hf2Sz : f2.size = 2256)
+    (zeta alpha : P3EF3) (u0 u1 u2 u3 : Int) (f2 : ByteArray)
+    (hzetaC : zeta.canonical) (halphaC : alpha.canonical) (hf2Sz : f2.size = 2256)
+    (hf2Can : p3Fn1BlocksCanon 94 f2)
+    (hu0 : 0 ≤ u0 ∧ u0 < (2 ^ 64 : Int)) (hu1 : 0 ≤ u1 ∧ u1 < (2 ^ 64 : Int))
+    (hu2 : 0 ≤ u2 ∧ u2 < (2 ^ 64 : Int)) (hu3 : 0 ≤ u3 ∧ u3 < (2 ^ 64 : Int))
     (hne1 :
       let z1024 := P3EF3.pow2k (P3EF3.pow2k zeta 5) 5
       ((fpSub z1024.c0 1 != 0) || (z1024.c1 != 0) || (z1024.c2 != 0)) = true)
     (hnem1 :
       let z1024 := P3EF3.pow2k (P3EF3.pow2k zeta 5) 5
-      (((z1024.c0 + 1) % P != 0) || (z1024.c1 != 0) || (z1024.c2 != 0)) = true)
-    (hdag : P3Fn1AirDagRun tx idx cfg fn alt (p3Fn1DagInput zeta alpha v3 v2 v1 v0 f2) air1 temps6 cDag) :
+      (((z1024.c0 + 1) % P != 0) || (z1024.c1 != 0) || (z1024.c2 != 0)) = true) :
     let z32 := P3EF3.pow2k zeta 5
     let z1024 := P3EF3.pow2k z32 5
     let z1024_m1 : P3EF3 := ⟨fpSub z1024.c0 1, z1024.c1, z1024.c2⟩
@@ -2470,7 +2562,13 @@ private theorem p3_fn1_phase3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
     let z_mGH : P3EF3 := ⟨fpSub zeta.c0 p3ShiftGH, zeta.c1, zeta.c2⟩
     let pm1gh := P3EF3.mul z_m1 z_mGH
     let p1024gh := P3EF3.mul z1024_m1 z_mGH
-    RunsTo (3849 + cDag)
+    let v0 := encodeScriptNum u0
+    let v1 := encodeScriptNum u1
+    let v2 := encodeScriptNum u2
+    let v3 := encodeScriptNum u3
+    let air1 := p3Fn1Air1Eval u0 u1 u2 u3 (p3Fn1InitEf42 zeta alpha f2)
+    air1.canonical ∧
+    RunsTo (3849 + p3Fn1DagCost)
       { ops := p3FnOps_1, ip := 213, codeSep := cs,
         stack := pushP3EF3 zeta (pushP3EF3 alpha [v3, v2, v1, v0, f2]),
         altStack := alt, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
@@ -2479,6 +2577,10 @@ private theorem p3_fn1_phase3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
                   (pushP3EF3 z1024_m1 (pushP3EF3 z1024 (pushP3EF3 alpha [v3, v2, v1, v0, f2]))))),
         altStack := alt, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
   dsimp only
+  let v0 := encodeScriptNum u0
+  let v1 := encodeScriptNum u1
+  let v2 := encodeScriptNum u2
+  let v3 := encodeScriptNum u3
   let rest8 : List ByteArray := pushP3EF3 alpha [v3, v2, v1, v0, f2]
   let z32 := P3EF3.pow2k zeta 5
   let z1024 := P3EF3.pow2k z32 5
@@ -2782,45 +2884,53 @@ private theorem p3_fn1_phase3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
       (p3FnLookup_of_hasTable htbl p3FnLookup_84) decode_p3FnBody_84
       ⟨hcfg, htbl, rfl, rfl, rfl, 624, f2, u51_a, by decide, by omega, rfl, rfl⟩
     exact runsTo_refl _
-  rcases hdag with ⟨_, htemps6Len, s1, s2, s3, s4, c0, c1, c2, c3, c4, hcDagEq, hd0, hd1, hd2, hd3, hd4⟩
-  have hdagRun : RunsTo (25 + cDag)
+  have hInit42 := p3Fn1InitEf42_props zeta alpha f2 hzetaC halphaC hf2Sz hf2Can
+  have hdagCert := p3Fn1Dag_certified_run tx idx cfg hcfg fn htbl alt u0 u1 u2 u3 f2 (p3Fn1InitEf42 zeta alpha f2)
+    hu0 hu1 hu2 hu3 hInit42.1 hInit42.2
+  dsimp only at hdagCert
+  rcases hdagCert with ⟨temps6, s1, s2, s3, s4, hair1Can, htemps6Len, hcDagEq, hd0, hd1, hd2, hd3, hd4⟩
+  have hdagEqPush : dagIn = pushP3EF3List (p3Fn1InitEf42 zeta alpha f2) [v3, v2, v1, v0, f2] :=
+    p3Fn1DagInput_eq_push zeta alpha v3 v2 v1 v0 f2 hf2Sz
+  rw [← hdagEqPush] at hd0 hd4
+  let air1 := p3Fn1Air1Eval u0 u1 u2 u3 (p3Fn1InitEf42 zeta alpha f2)
+  have hdagRun : RunsTo (25 + p3Fn1DagCost)
       { ops := p3FnOps_1, ip := 349, codeSep := cs, stack := dagIn,
         altStack := alt, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
       { ops := p3FnOps_1, ip := 364, codeSep := cs, stack := pushP3EF3 air1 (temps6 ++ dagIn),
         altStack := alt, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
     apply rt_cast_cost (by omega :
-      1 + (1 + ((1 + (2 + c0)) + (1 + (1 + ((1 + (2 + c1)) + (1 + (1 + ((1 + (2 + c2)) +
-      (1 + (1 + ((1 + (2 + c3)) + (1 + (1 + ((1 + (2 + c4)) + 0)))))))))))))) = 25 + cDag)
+      1 + (1 + ((1 + (2 + 2319)) + (1 + (1 + ((1 + (2 + 2432)) + (1 + (1 + ((1 + (2 + 2162)) +
+      (1 + (1 + ((1 + (2 + 1784)) + (1 + (1 + ((1 + (2 + 1438)) + 0)))))))))))))) = 25 + p3Fn1DagCost)
     apply rt_push (.direct 75) p3Fn1Dag0 hcfg hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c8 29 (by decide)) (by decide) (by decide)
     apply rt_smallInt 2 hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c8 30 (by decide))
     rw [p3rh_enc_2]
     apply rt_invoke cert_p3_fn88 hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c8 31 (by decide))
       (p3FnLookup_of_hasTable htbl p3FnLookup_88) decode_p3FnBody_88
-      ⟨hcfg, rfl, rfl, p3Fn1Dag0, dagIn, s1, c0, hd0, rfl, rfl, rfl⟩
+      ⟨hcfg, rfl, rfl, p3Fn1Dag0, dagIn, s1, 2319, hd0, rfl, rfl, rfl⟩
     apply rt_push (.direct 75) p3Fn1Dag1 hcfg hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c8 32 (by decide)) (by decide) (by decide)
     apply rt_smallInt 2 hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c8 33 (by decide))
     rw [p3rh_enc_2]
     apply rt_invoke cert_p3_fn88 hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c8 34 (by decide))
       (p3FnLookup_of_hasTable htbl p3FnLookup_88) decode_p3FnBody_88
-      ⟨hcfg, rfl, rfl, p3Fn1Dag1, s1, s2, c1, hd1, rfl, rfl, rfl⟩
+      ⟨hcfg, rfl, rfl, p3Fn1Dag1, s1, s2, 2432, hd1, rfl, rfl, rfl⟩
     apply rt_push (.direct 74) p3Fn1Dag2 hcfg hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c9 0 (by decide)) (by decide) (by decide)
     apply rt_smallInt 2 hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c9 1 (by decide))
     rw [p3rh_enc_2]
     apply rt_invoke cert_p3_fn88 hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c9 2 (by decide))
       (p3FnLookup_of_hasTable htbl p3FnLookup_88) decode_p3FnBody_88
-      ⟨hcfg, rfl, rfl, p3Fn1Dag2, s2, s3, c2, hd2, rfl, rfl, rfl⟩
+      ⟨hcfg, rfl, rfl, p3Fn1Dag2, s2, s3, 2162, hd2, rfl, rfl, rfl⟩
     apply rt_push (.direct 75) p3Fn1Dag3 hcfg hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c9 3 (by decide)) (by decide) (by decide)
     apply rt_smallInt 2 hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c9 4 (by decide))
     rw [p3rh_enc_2]
     apply rt_invoke cert_p3_fn88 hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c9 5 (by decide))
       (p3FnLookup_of_hasTable htbl p3FnLookup_88) decode_p3FnBody_88
-      ⟨hcfg, rfl, rfl, p3Fn1Dag3, s3, s4, c3, hd3, rfl, rfl, rfl⟩
+      ⟨hcfg, rfl, rfl, p3Fn1Dag3, s3, s4, 1784, hd3, rfl, rfl, rfl⟩
     apply rt_push (.direct 51) p3Fn1Dag4 hcfg hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c9 6 (by decide)) (by decide) (by decide)
     apply rt_smallInt 2 hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c9 7 (by decide))
     rw [p3rh_enc_2]
     apply rt_invoke cert_p3_fn88 hact (p3_fn1_lt _ (by decide)) (p3Fn1_op_c9 8 (by decide))
       (p3FnLookup_of_hasTable htbl p3FnLookup_88) decode_p3FnBody_88
-      ⟨hcfg, rfl, rfl, p3Fn1Dag4, s4, pushP3EF3 air1 (temps6 ++ dagIn), c4, hd4, rfl, rfl, rfl⟩
+      ⟨hcfg, rfl, rfl, p3Fn1Dag4, s4, pushP3EF3 air1 (temps6 ++ dagIn), 1438, hd4, rfl, rfl, rfl⟩
     exact runsTo_refl _
   let altAir := encodeScriptNum air1.c0 :: encodeScriptNum air1.c1 :: encodeScriptNum air1.c2 :: alt
   have hp3c : RunsTo 5
@@ -2892,9 +3002,10 @@ private theorem p3_fn1_phase3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
     exact runsTo_refl _
   have hA := runsTo_trans hp3a (runsTo_trans hloop7 (runsTo_trans hp3b hdagRun))
   have hB := runsTo_trans hp3c (runsTo_trans hloop8 (runsTo_trans hp3d (runsTo_trans hloop9 hp3e)))
+  refine ⟨hair1Can, ?_⟩
   apply rt_cast_cost (by omega :
-    (1242 + (910 + (1069 + (25 + cDag)))) +
-    (5 + (30 + (9 + (555 + 4)))) = 3849 + cDag)
+    (1242 + (910 + (1069 + (25 + p3Fn1DagCost)))) +
+    (5 + (30 + (9 + (555 + 4)))) = 3849 + p3Fn1DagCost)
   exact runsTo_trans hA hB
 
 /-- Final Plonky3 STARK AIR-vs-Quotient identity checked at `ip=550..555` of `fn[1]`:
@@ -3293,12 +3404,13 @@ private theorem p3_fn1_phase4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
 
 /-! ## Master `ROLE_HEAD` Validity Predicate & Certified `fn[1]` (`id=0x03e8 = 1000`, 562 ops) -/
 
-/-- Complete end-to-end validity predicate for Input 0 `ROLE_HEAD` (`fn[1]`):
-    binds transaction outputs (`f6`), Fiat-Shamir transcript (`fn[42]`), DEEP summary (`f4`),
-    vanishing non-degeneracy (`z1024 ≠ ±1`), all 5 concrete AIR constraint DAG chunks (`fn[88]`),
-    Input 1 `ROLE_CODE` `aux24` handoff, and the final Plonky3 STARK AIR-vs-Quotient identity. -/
-def P3RoleHeadValid (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray × ByteArray))
-    (alt : List ByteArray) (h : ByteArray) (cDag : Nat) : Prop :=
+/-- **Pure Mathematical Validity Predicate for Input 0 `ROLE_HEAD` (`fn[1]`):**
+    Completely free of VM-execution existentials (`P3Fn1AirDagRun` fully eliminated)!
+    Binds transaction outputs (`f6`), Fiat-Shamir transcript (`fn[42]`), DEEP summary (`f4`),
+    vanishing non-degeneracy (`z1024 ≠ ±1`), deterministically evaluates all 5 concrete AIR
+    constraint DAG chunks (`p3Fn1Air1Eval`), checks Input 1 `ROLE_CODE` `aux24` handoff,
+    and verifies the final Plonky3 STARK AIR-vs-Quotient identity. -/
+def P3RoleHeadValid (tx : Tx) (h : ByteArray) : Prop :=
   h.size = 9803 ∧
   1 ≤ tx.outputs.size ∧ tx.outputs.size < 100000 ∧
   (∀ i, i < tx.outputs.size → ∀ o, tx.outputs[i]? = some o → OkCtxOutput o) ∧
@@ -3338,12 +3450,12 @@ def P3RoleHeadValid (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray
   let f5_1 := f5.extract 8 f5.size
   let f5_2 := f5_1.extract 8 f5_1.size
   let f5_3 := f5_2.extract 8 f5_2.size
-  let v0 := encodeScriptNum (Int.ofNat (decodeNatLE (f5.extract 0 8).data.toList))
-  let v1 := encodeScriptNum (Int.ofNat (decodeNatLE (f5_1.extract 0 8).data.toList))
-  let v2 := encodeScriptNum (Int.ofNat (decodeNatLE (f5_2.extract 0 8).data.toList))
-  let v3 := encodeScriptNum (Int.ofNat (decodeNatLE (f5_3.extract 0 8).data.toList))
-  ∃ (air1 : P3EF3) (temps6 : List ByteArray) (inp1 : TxInput) (auxPre aux24 : ByteArray),
-    P3Fn1AirDagRun tx idx cfg fn alt (p3Fn1DagInput tr.zeta tr.alpha v3 v2 v1 v0 f2) air1 temps6 cDag ∧
+  let u0 : Int := Int.ofNat (decodeNatLE (f5.extract 0 8).data.toList)
+  let u1 : Int := Int.ofNat (decodeNatLE (f5_1.extract 0 8).data.toList)
+  let u2 : Int := Int.ofNat (decodeNatLE (f5_2.extract 0 8).data.toList)
+  let u3 : Int := Int.ofNat (decodeNatLE (f5_3.extract 0 8).data.toList)
+  let air1 := p3Fn1Air1Eval u0 u1 u2 u3 (p3Fn1InitEf42 tr.zeta tr.alpha f2)
+  ∃ (inp1 : TxInput) (auxPre aux24 : ByteArray),
     tx.inputs[1]? = some inp1 ∧
     inp1.unlockingBytecode = auxPre ++ ByteArray.mk #[0x18] ++ aux24 ∧
     aux24.size = 24 ∧ inp1.unlockingBytecode.size ≤ 10000 ∧
@@ -3356,21 +3468,33 @@ def P3RoleHeadValid (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray
     aux.canonical ∧
     p3Fn1AirQuotientEq z1024 z1024_m1 pm1gh tr.alpha air1 aux f2
 
-/-- **Certified `fn[1]` (`id=0x03e8 = 1000`, Input 0 `ROLE_HEAD`, `35730 + 43 * tx.outputs.size + cDag` steps):**
-    100% pure-kernel certification of the FINAL remaining function (`102 / 102`) of `d28-p2-1tx-cap5`! -/
+private theorem p3rh_decodeNatLE_u64_lt (bs : ByteArray) (hsz : bs.size = 8) :
+    0 ≤ Int.ofNat (decodeNatLE bs.data.toList) ∧ Int.ofNat (decodeNatLE bs.data.toList) < (2 ^ 64 : Int) := by
+  have hlt : decodeNatLE bs.data.toList < 256 ^ 8 := by
+    have h := decodeNatLE_lt_256_pow bs.data.toList
+    have hlen : bs.data.toList.length = 8 := hsz
+    rw [hlen] at h; exact h
+  refine ⟨Int.ofNat_zero_le _, ?_⟩
+  have h256 : (256 ^ 8 : Nat) = 2 ^ 64 := by decide
+  rw [h256] at hlt
+  exact Int.ofNat_lt.mpr hlt
+
+/-- **Certified `fn[1]` (`id=0x03e8 = 1000`, Input 0 `ROLE_HEAD`, exact `45865 + 43 * tx.outputs.size` steps):**
+    100% pure-kernel certification of Input 0 `ROLE_HEAD` of `d28-p2-1tx-cap5` with ZERO
+    uninterpreted VM-execution existentials! -/
 theorem cert_p3_fn1 :
-    FnSpec p3FnOps_1 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
+    FnSpec p3FnOps_1 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
       OkCfg cfg ∧ HasPlonky3D28Table fn ∧ altOut = alt ∧ fnOut = fn ∧
-      ∃ (h : ByteArray) (cDag : Nat),
-        cost = 35730 + 43 * tx.outputs.size + cDag ∧
-        P3RoleHeadValid tx idx cfg fn alt h cDag ∧
+      cost = 45865 + 43 * tx.outputs.size ∧
+      ∃ (h : ByteArray),
+        P3RoleHeadValid tx h ∧
         sin = [h] ∧
         sout = [encodeScriptNum 1]) := by
   intro tx idx cfg fn sin alt cost sout altOut fnOut hpre cs ctrl hact
-  rcases hpre with ⟨hcfg, htbl, rfl, rfl, h, cDag, rfl, hv, rfl, rfl⟩
+  rcases hpre with ⟨hcfg, htbl, rfl, rfl, rfl, h, hv, rfl, rfl⟩
   unfold P3RoleHeadValid at hv; dsimp only at hv
   rcases hv with ⟨hhSz, hn1, hnFit, hokOut, hserSz, hctxEq, htrValid, hf2Can, hf4Eq, hne1, hnem1,
-                  air1, temps6, inp1, auxPre, aux24, hdag, hinp1, hunlock1, haux24Sz, hinp1Le, hauxC, hid⟩
+                  inp1, auxPre, aux24, hinp1, hunlock1, haux24Sz, hinp1Le, hauxC, hid⟩
   let s1 := h.extract 3072 h.size
   let s2 := s1.extract 3072 s1.size
   let s3 := s2.extract 2256 s2.size
@@ -3391,7 +3515,11 @@ theorem cert_p3_fn1 :
   let f8 := s8.extract 0 8
   have hs1 : s1.size = 6731 := by rw [ba_size_extract _ _ _ (by omega)]; omega
   have hs2 : s2.size = 3659 := by rw [ba_size_extract _ _ _ (by omega)]; omega
+  have hs3 : s3.size = 1403 := by rw [ba_size_extract _ _ _ (by omega)]; omega
+  have hs4 : s4.size = 379 := by rw [ba_size_extract _ _ _ (by omega)]; omega
+  have hs5 : s5.size = 88 := by rw [ba_size_extract _ _ _ (by omega)]; omega
   have hf2Sz : f2.size = 2256 := by rw [ba_size_extract _ _ _ (by decide)]; omega
+  have hf5Sz : f5.size = 32 := by rw [ba_size_extract _ _ _ (by decide)]; omega
   have hqDef : ∀ a0 a2 a7 a3 a8 a1 a9 a5 a6 base,
       let t := p3TranscriptEval a0 a2 a7 a3 a8 a1 a9 a5 a6 base
       t.qStack = (p3SqueezeQueries 17 t.pow2Dig t.pow2Buf
@@ -3407,17 +3535,28 @@ theorem cert_p3_fn1 :
   have hP1 := p3_fn1_phase1 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact
     h hhSz hn1 hnFit hokOut hserSz hctxEq htrValid
   dsimp only at hP1
-  generalize htrEq : p3TranscriptEval f0 f2 f7 f3 f8 f1 s9 f5 f6 (p3TrUnpackU64Push f5 4 (f2 :: [f4])) = tr at htrC hd hP1 hf4Eq hne1 hnem1 hdag hid
+  generalize htrEq : p3TranscriptEval f0 f2 f7 f3 f8 f1 s9 f5 f6 (p3TrUnpackU64Push f5 4 (f2 :: [f4])) = tr at htrC hd hP1 hf4Eq hne1 hnem1 hid
   let qs17 := p3Fn1QueryInts 17 tr.pow2Dig tr.pow2Buf []
   have hqsP := p3Fn1QueryInts_props 17 tr.pow2Dig tr.pow2Buf [] (by intro _ h; cases h)
   have hqsLen : qs17.length = 17 := by dsimp only [qs17]; rw [hqsP.1]; rfl
   let f5_1 := f5.extract 8 f5.size
   let f5_2 := f5_1.extract 8 f5_1.size
   let f5_3 := f5_2.extract 8 f5_2.size
-  let v0 := encodeScriptNum (Int.ofNat (decodeNatLE (f5.extract 0 8).data.toList))
-  let v1 := encodeScriptNum (Int.ofNat (decodeNatLE (f5_1.extract 0 8).data.toList))
-  let v2 := encodeScriptNum (Int.ofNat (decodeNatLE (f5_2.extract 0 8).data.toList))
-  let v3 := encodeScriptNum (Int.ofNat (decodeNatLE (f5_3.extract 0 8).data.toList))
+  have hf5_1Sz : f5_1.size = 24 := by rw [ba_size_extract _ _ _ (by omega)]; omega
+  have hf5_2Sz : f5_2.size = 16 := by rw [ba_size_extract _ _ _ (by omega)]; omega
+  have hf5_3Sz : f5_3.size = 8 := by rw [ba_size_extract _ _ _ (by omega)]; omega
+  let u0 : Int := Int.ofNat (decodeNatLE (f5.extract 0 8).data.toList)
+  let u1 : Int := Int.ofNat (decodeNatLE (f5_1.extract 0 8).data.toList)
+  let u2 : Int := Int.ofNat (decodeNatLE (f5_2.extract 0 8).data.toList)
+  let u3 : Int := Int.ofNat (decodeNatLE (f5_3.extract 0 8).data.toList)
+  have hu0 : 0 ≤ u0 ∧ u0 < (2 ^ 64 : Int) := p3rh_decodeNatLE_u64_lt _ (by rw [ba_size_extract _ _ _ (by decide)]; omega)
+  have hu1 : 0 ≤ u1 ∧ u1 < (2 ^ 64 : Int) := p3rh_decodeNatLE_u64_lt _ (by rw [ba_size_extract _ _ _ (by decide)]; omega)
+  have hu2 : 0 ≤ u2 ∧ u2 < (2 ^ 64 : Int) := p3rh_decodeNatLE_u64_lt _ (by rw [ba_size_extract _ _ _ (by decide)]; omega)
+  have hu3 : 0 ≤ u3 ∧ u3 < (2 ^ 64 : Int) := p3rh_decodeNatLE_u64_lt _ (by rw [ba_size_extract _ _ _ (by decide)]; omega)
+  let v0 := encodeScriptNum u0
+  let v1 := encodeScriptNum u1
+  let v2 := encodeScriptNum u2
+  let v3 := encodeScriptNum u3
   have htrStack : tr.qStack =
       qs17.map encodeScriptNum ++
         pushP3EF3 tr.beta1 (pushP3EF3 tr.beta0 (pushP3EF3 tr.zeta (pushP3EF3 tr.alpha [v3, v2, v1, v0, f2, f4]))) := by
@@ -3433,8 +3572,9 @@ theorem cert_p3_fn1 :
     qs17 tr.beta1 tr.beta0 tr.zeta tr.alpha v3 v2 v1 v0 f2 f4
     hqsLen hqsP.2 htrC.2.2.2 htrC.2.2.1 htrC.2.1 hf2Sz hf2Can hf4Eq
   have hP3 := p3_fn1_phase3 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact
-    tr.zeta tr.alpha v3 v2 v1 v0 f2 air1 temps6 cDag htrC.2.1 hf2Sz hne1 hnem1 hdag
+    tr.zeta tr.alpha u0 u1 u2 u3 f2 htrC.2.1 htrC.1 hf2Sz hf2Can hu0 hu1 hu2 hu3 hne1 hnem1
   dsimp only at hP3
+  let air1 := p3Fn1Air1Eval u0 u1 u2 u3 (p3Fn1InitEf42 tr.zeta tr.alpha f2)
   let z32 := P3EF3.pow2k tr.zeta 5
   let z1024 := P3EF3.pow2k z32 5
   let z1024_m1 : P3EF3 := ⟨fpSub z1024.c0 1, z1024.c1, z1024.c2⟩
@@ -3448,12 +3588,12 @@ theorem cert_p3_fn1 :
   have hpm1ghC : pm1gh.canonical := p3ef3_mul_canon _ _
   have hP4 := p3_fn1_phase4 tx idx cfg hcfg fnOut htbl altOut cs ctrl hact
     air1 p1024gh pm1gh z1024_m1 z1024 tr.alpha v3 v2 v1 v0 f2
-    inp1 auxPre aux24 hdag.1 hpm1ghC hz1024m1C hz1024C htrC.1 hf2Sz
+    inp1 auxPre aux24 hP3.1 hpm1ghC hz1024m1C hz1024C htrC.1 hf2Sz
     hinp1 hunlock1 haux24Sz hinp1Le hauxC hid
   rw [show p3FnOps_1.size = 562 from p3FnOps_1_size]
-  apply rt_cast_cost (by omega :
-    (1443 + 43 * tx.outputs.size) + (24570 + ((3849 + cDag) + 5868)) =
-    35730 + 43 * tx.outputs.size + cDag)
-  exact runsTo_trans hP1 (runsTo_trans hP2 (runsTo_trans hP3 hP4))
+  apply rt_cast_cost (by unfold p3Fn1DagCost; omega :
+    (1443 + 43 * tx.outputs.size) + (24570 + ((3849 + p3Fn1DagCost) + 5868)) =
+    45865 + 43 * tx.outputs.size)
+  exact runsTo_trans hP1 (runsTo_trans hP2 (runsTo_trans hP3.2 hP4))
 
 end CashVM.Plonky3D28Cert

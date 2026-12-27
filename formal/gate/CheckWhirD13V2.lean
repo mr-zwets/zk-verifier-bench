@@ -1,5 +1,6 @@
 import LockedSpec
 import CashVM.WhirD13V2Cert
+import CashVM.WhirD13V2Sound
 import VerifierSoundness.WhirM1D13
 
 /-!
@@ -20,9 +21,11 @@ and asserts that EVERY `#print axioms` line below contains ONLY standard Lean 4 
 namespace GateCheck
 
 open CashVM
+open CashVM.HoareSound
 open CashVM.WhirD13Bytes
 open CashVM.WhirD13V2Bytes
 open CashVM.WhirD13V2Cert
+open CashVM.WhirD13V2Sound
 open VerifierSoundness.WhirM1D13
 
 /-- Hardcoded immutable SHA-256 of shipped `whir-m1-d13-v2/code/blob1.hex` (`9,528 B`):
@@ -174,5 +177,22 @@ theorem whirD13v2_soundness_cert : LockedSpec.SoundnessCertificate :=
 #print axioms cert_v2_fn102_FOLD_T0_BASE_K6
 #print axioms whir_m1_d13_v2_claims_exact
 #print axioms whir_m1_d13_v2_published_rbr_full_multistep
+-- HoareSound core & shipped `whir-m1-d13-v2` reverse-implication soundness audits
+#print axioms runsTo_sound_fwd
+#print axioms SafeRunsTo.sound_fwd
+#print axioms check_equalVerify_sound
+#print axioms check_verify_sound
+#print axioms check_numEqualVerify_sound
+#print axioms cert_v2_fn99_epilogue_sound
+#print axioms cert_v2_fn99_MERKLE_PRUNED_sound
+#print axioms cert_v2_fn78_FINAL_CHECK_BIND_sound
+#print axioms cert_v2_fn61_header_sound
+#print axioms cert_v2_fn61_air_check_sound
+#print axioms cert_v2_fn61_w0_check_sound
+#print axioms cert_v2_fn62_zeroPad_sound
+#print axioms cert_v2_fn62_fold_eval_sound
+#print axioms cert_v2_fn60_header_sound
+#print axioms cert_v2_fn60_phead_size_sound
+#print axioms cert_v2_fn60_whir_final_sound
 
 end GateCheck

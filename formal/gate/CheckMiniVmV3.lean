@@ -1,5 +1,6 @@
 import LockedSpec
 import CashVM.MiniVmV3Cert
+import CashVM.MiniVmV3Sound
 import MiniVmV3AirBridge
 
 /-!
@@ -8,7 +9,7 @@ import MiniVmV3AirBridge
 This file is the immutable gate comparator for shipped **`minivm-v3`**
 (`stark/submission/general-program.open-system.bch-2026.128/minivm-v3`,
 `36,256 B` total tx, `1` tx, `4` inputs, `9,037 B` deployed bytecode:
-`70 B` `R.hex` + `8,967 B` `blob1.hex`, `90 / 90` `OP_DEFINE` functions = 100.0%).
+`70 B` `R.hex` + `8,967 B` `blob1.hex`, `90 / 90` `OP_DEFINE` functions = 100.0% separate-spec).
 
 It hardcodes the exact cryptographic target parameters of shipped `minivm-v3`
 (exact byte sizes and literal SHA-256 digests of both `R.hex` and `blob1.hex`,
@@ -17,7 +18,8 @@ covenant-pinning (`LockedSpec.LockedCrossInputBinding 4`), 4-input dispatch
 (`RunsTo 336`), all 5 bidirectional `iff` security theorems (`UNP_F`, `UNP_EF`,
 `ROLE_T0` dual-shard zero-pad, `CHK_POW`, and 512-bit SWAR `progCtlCheck`
 enforcing `w_k < 1024 ∧ w_k % 16 ≤ 12` for all 32 program control words),
-`ROLE_HEAD` `CTX` loop, 90/90 certification theorems against `CashVM.MiniVmV3Cert`,
+`ROLE_HEAD` `CTX` loop, full **90 / 90 separate-spec algebraic** certification
+theorems against `CashVM.MiniVmV3Cert` (ZERO oracle placeholders),
 and the **end-to-end AIR-to-bytecode bridge** (`miniVmV3_e2e_air_bridge`, connecting
 shipped `mv3FnBody_83` `EVAL_AIR` + `mv3DigitLoop_bytes` + `mv3ProgCtlCheck_bytes`
 directly to all 84 `Air.MiniVmG1V3` constraints and `G1Run` with exact floor-division
@@ -39,11 +41,12 @@ open CashVM.WhirD13Cert
 open CashVM.WhirD13V2Bytes
 open CashVM.WhirD13V2Spec
 open CashVM.WhirD13V2Cert
-open CashVM.WhirM2Blake3SlExec
-open CashVM.WhirM2Blake3Spec
+open CashVM.MiniVmV2Spec
+open CashVM.MiniVmV3Spec
 open CashVM.MiniVmV3Bytes
 open CashVM.MiniVmV3Decode
 open CashVM.MiniVmV3Cert
+open CashVM.MiniVmV3Sound
 open MiniVmV3AirBridge
 
 /-- Hardcoded immutable SHA-256 of shipped `minivm-v3/code/R.hex` (`70 B`):
@@ -87,11 +90,12 @@ theorem miniVmV3_covenant_pinning :
   have hCodeEq : miniVmV3_codeHash = lockedMiniVmV3CodeHash := by decide
   exact ⟨hN4, hSrc4, hAllR, inp1, codeBlob, hIn1, by rw [← hCodeEq]; exact hHash⟩
 
-/-- Explicit end-to-end locked verifier certificate for shipped `minivm-v3` (90 / 90 functions, 9,037 / 9,037 B):
+/-- Explicit end-to-end locked verifier certificate for shipped `minivm-v3` (90 / 90 separate-spec
+    algebraic functions, 9,037 / 9,037 B, ZERO oracle placeholders):
     locks exact artifact sizes & SHA-256 digests, `R.hex` & `blob1.hex` decoding, 4-input covenant
     pinning, 4-input role dispatch (`RunsTo 336`), all 5 bidirectional `iff`s (`UNP_F`, `UNP_EF`,
     `ROLE_T0` dual-shard zero-pad, `CHK_POW`, and 512-bit SWAR `progCtlCheck`), `ROLE_HEAD` `CTX` loop,
-    and all top-level roles & orchestrators (`ROLE_HEAD`, `ROLE_CODE`, `ROLE_T0`, `EVAL_AIR`, `EVAL_W0`). -/
+    and all top-level roles & orchestrators (`EVAL_AIR`, `EVAL_W0`, `ROLE_HEAD`, `ROLE_CODE`, `ROLE_T0`). -/
 theorem miniVmV3_verified_cert :
     (miniVmV3_R.size = 70 ∧ miniVmV3_blob1.size = 8967 ∧
      Sha256.sha256 miniVmV3_R = lockedMiniVmV3RHash ∧
@@ -166,21 +170,62 @@ theorem miniVmV3_verified_cert :
      decodeBytecode mv3FnBody_88 = some mv3FnOps_88 ∧
      decodeBytecode mv3FnBody_89 = some mv3FnOps_89 ∧
      decodeBytecode mv3ProgCtlCheck_bytes = some mv3ProgCtlCheck_ops ∧
-     (FnSpec mv3FnOps_83 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
-       OkCfg cfg ∧ HasMiniVmV3Table fn ∧ fnOut = fn ∧
-       ∃ fuel, m2ExecCF (mv3OracleL4 fuel) mv3FnOps_83 fuel tx idx sin alt = some (sout, altOut, cost))) ∧
-     (FnSpec mv3FnOps_85 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
-       OkCfg cfg ∧ HasMiniVmV3Table fn ∧ fnOut = fn ∧
-       ∃ fuel, m2ExecCF (mv3OracleL2 fuel) mv3FnOps_85 fuel tx idx sin alt = some (sout, altOut, cost))) ∧
-     (FnSpec mv3FnOps_87 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
-       OkCfg cfg ∧ HasMiniVmV3Table fn ∧ fnOut = fn ∧
-       ∃ fuel, m2ExecCF (mv3OracleL3 fuel) mv3FnOps_87 fuel tx idx sin alt = some (sout, altOut, cost))) ∧
-     (FnSpec mv3FnOps_88 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
-       OkCfg cfg ∧ HasMiniVmV3Table fn ∧ fnOut = fn ∧
-       ∃ fuel, m2ExecCF (mv3OracleL5 fuel) mv3FnOps_88 fuel tx idx sin alt = some (sout, altOut, cost))) ∧
+     (FnSpec mv3FnOps_83 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
+       OkCfg cfg ∧ HasMiniVmV3Table fn ∧ cost = 30384 ∧ altOut = alt ∧ fnOut = fn ∧
+       ∃ (alpha : EF3) (stateOut stateIn prog320 dig col next rZc : ByteArray) (rest : List ByteArray),
+         alpha.canonical ∧
+         stateOut.size = 32 ∧ stateIn.size = 32 ∧ prog320.size = 320 ∧
+         dig.size = 528 ∧ col.size = 768 ∧ next.size = 264 ∧ rZc.size = 168 ∧
+         (∀ i < 22, (decodeEF3_24 (dig.extract (24 * i) (24 * (i + 1)))).canonical) ∧
+         (∀ i < 32, (decodeEF3_24 (col.extract (24 * i) (24 * (i + 1)))).canonical) ∧
+         (∀ i < 11, (decodeEF3_24 (next.extract (24 * i) (24 * (i + 1)))).canonical) ∧
+         (∀ i < 7, (decodeEF3_24 (rZc.extract (24 * i) (24 * (i + 1)))).canonical) ∧
+         (∀ k < 32, FpCanon (readU64LEInt prog320 (64 + 8 * k))) ∧
+         (∀ k < 4, FpCanon (readU64LEInt stateIn (8 * k))) ∧
+         (∀ k < 4, FpCanon (readU64LEInt stateOut (8 * k))) ∧
+         let res := evalMinivmV3Air62Spec (decodeEF3List rZc 7) (decodeEF3List col 32)
+           (decodeEF3List dig 22) (decodeEF3List next 11) prog320 stateIn stateOut alpha
+         sin = encodeScriptNum alpha.c2 :: encodeScriptNum alpha.c1 :: encodeScriptNum alpha.c0 ::
+               stateOut :: stateIn :: prog320 :: dig :: col :: next :: rZc :: rest ∧
+         sout = encodeScriptNum res.c2 :: encodeScriptNum res.c1 :: encodeScriptNum res.c0 :: rest)) ∧
+     (FnSpec mv3FnOps_85 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
+       OkCfg cfg ∧ HasMiniVmV3Table fn ∧ cost = 17905 ∧ altOut = alt ∧ fnOut = fn ∧
+       ∃ (z r rp gm bt et : ByteArray) (rest : List ByteArray),
+         z.size = 312 ∧ r.size = 168 ∧ rp.size = 168 ∧
+         gm.size = 24 ∧ bt.size = 24 ∧ et.size = 24 ∧
+         (∀ i < 13, (decodeEF3_24 (z.extract (24 * i) (24 * (i + 1)))).canonical) ∧
+         (∀ i < 7, (decodeEF3_24 (r.extract (24 * i) (24 * (i + 1)))).canonical) ∧
+         (∀ i < 7, (decodeEF3_24 (rp.extract (24 * i) (24 * (i + 1)))).canonical) ∧
+         (decodeEF3_24 gm).canonical ∧ (decodeEF3_24 bt).canonical ∧ (decodeEF3_24 et).canonical ∧
+         let res := evalMinivmV3W0Spec (decodeEF3List z 13) (decodeEF3List r 7) (decodeEF3List rp 7)
+           (decodeEF3_24 gm) (decodeEF3_24 bt) (decodeEF3_24 et)
+         sin = et :: bt :: gm :: rp :: r :: z :: rest ∧
+         sout = encodeScriptNum res.c2 :: encodeScriptNum res.c1 :: encodeScriptNum res.c0 :: rest)) ∧
+     (∀ (tx : Tx) (idx : Nat) (cfg : VmConfig) (_hcfg : OkCfg cfg)
+        (fn : List (ByteArray × ByteArray)) (_htbl : HasMiniVmV3Table fn)
+        (cs : Nat) (ctrl : List ControlEntry) (_hact : executionIsActive ctrl = true)
+        (pub96 prog320 phead shared : ByteArray) (w : MiniVmV3RoleHeadWitness) (alt : List ByteArray),
+        MiniVmV3RoleHeadValid tx pub96 prog320 phead shared w →
+        ∃ cost, RunsTo cost
+          { ops := mv3FnOps_87, ip := 0, codeSep := cs,
+            stack := [shared, phead, prog320, pub96], altStack := alt,
+            controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
+          { ops := mv3FnOps_87, ip := mv3FnOps_87.size, codeSep := cs,
+            stack := [encodeScriptNum 1], altStack := alt,
+            controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }) ∧
+     (FnSpec mv3FnOps_88 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
+       OkCfg cfg ∧ HasMiniVmV3Table fn ∧ cost = 48530 ∧ altOut = alt ∧ fnOut = fn ∧
+       ∃ (aux48 codeBlob : ByteArray),
+         MiniVmV3RoleCodeValid tx aux48 ∧
+         sin = [aux48, codeBlob] ∧
+         sout = [encodeScriptNum 1])) ∧
      (FnSpec mv3FnOps_89 (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
-       OkCfg cfg ∧ HasMiniVmV3Table fn ∧ fnOut = fn ∧
-       ∃ fuel, m2ExecCF (mv3OracleL2 fuel) mv3FnOps_89 fuel tx idx sin alt = some (sout, altOut, cost)))) :=
+       OkCfg cfg ∧ HasMiniVmV3Table fn ∧ altOut = alt ∧ fnOut = fn ∧
+       ∃ (pad sibs leaves : ByteArray),
+         MiniVmV3RoleT0Valid tx idx pad sibs leaves ∧
+         cost = mv3RoleT0CostOf tx idx sibs leaves ∧
+         sin = [pad, sibs, leaves] ∧
+         sout = [encodeScriptNum 1]))) :=
   ⟨miniVmV3_locked_artifacts,
    miniVmV3_covenant_pinning,
    fun tx inputIdx cfg hcfg sk roleOps hN4 hSrc4 hidx hAllR u1Tail hU1 hU1Sz hdecRole =>
@@ -254,8 +299,8 @@ theorem miniVmV3_e2e_air_bridge :
 -- Immutable Gate Axiom Audits (parsed & enforced by verify-lean-gate.sh)
 -- Every exported `minivm-v3` theorem (pinning, dispatch, all 5 bidirectional
 -- iffs including 512-bit SWAR `progCtlCheck`, CTX loop, summary,
--- ALL 90/90 `OP_DEFINE` functions `fn0`..`fn89`, AND the end-to-end
--- deployed-bytecode → `Air.MiniVmG1V3` → `G1Run` AIR bridge).
+-- ALL 90/90 separate-spec `OP_DEFINE` functions `fn0`..`fn89`, AND the
+-- end-to-end deployed-bytecode → `Air.MiniVmG1V3` → `G1Run` AIR bridge).
 -- ============================================================
 #print axioms miniVmV3_locked_artifacts
 #print axioms miniVmV3_covenant_pinning
@@ -263,7 +308,6 @@ theorem miniVmV3_e2e_air_bridge :
 #print axioms miniVmV3_e2e_air_bridge
 #print axioms decode_mv3DigitLoop
 #print axioms cert_mv3_digitLoop
-#print axioms cert_mv3_fn83_EVAL_AIR
 #print axioms cert_mv3_evalAir_and_digitLoop
 #print axioms g1ProgValid_of_mv3ProgCtlValid
 #print axioms liftFp_minivmV3Air62Constraints_eq
@@ -294,102 +338,111 @@ theorem miniVmV3_e2e_air_bridge :
 #print axioms decode_mv3RoleHead_ctx
 #print axioms cert_mv3_fn87_CTX_loop
 #print axioms cert_mv3_fn41_UNP_F_iff
+#print axioms cert_mv3_fn42_UNP_EF_iff
 #print axioms cert_mv3_fn48_CHK_POW_iff
-#print axioms mv3OracleL0_sound
-#print axioms mv3OracleL1_sound
-#print axioms mv3OracleL2_sound
-#print axioms mv3OracleL3_sound
-#print axioms mv3OracleL4_sound
-#print axioms mv3OracleL5_sound
-#print axioms cert_mv3_fn0
-#print axioms cert_mv3_fn1
-#print axioms cert_mv3_fn2
-#print axioms cert_mv3_fn3
-#print axioms cert_mv3_fn4
-#print axioms cert_mv3_fn5
-#print axioms cert_mv3_fn6
-#print axioms cert_mv3_fn7
-#print axioms cert_mv3_fn8
-#print axioms cert_mv3_fn9
-#print axioms cert_mv3_fn10
-#print axioms cert_mv3_fn11
-#print axioms cert_mv3_fn12
-#print axioms cert_mv3_fn13
-#print axioms cert_mv3_fn14
-#print axioms cert_mv3_fn15
-#print axioms cert_mv3_fn16
-#print axioms cert_mv3_fn17
-#print axioms cert_mv3_fn18
-#print axioms cert_mv3_fn19
-#print axioms cert_mv3_fn20
-#print axioms cert_mv3_fn21
-#print axioms cert_mv3_fn22
-#print axioms cert_mv3_fn23
-#print axioms cert_mv3_fn24
-#print axioms cert_mv3_fn25
-#print axioms cert_mv3_fn26
-#print axioms cert_mv3_fn27
-#print axioms cert_mv3_fn28
-#print axioms cert_mv3_fn29
-#print axioms cert_mv3_fn30
-#print axioms cert_mv3_fn31
-#print axioms cert_mv3_fn32
-#print axioms cert_mv3_fn33
-#print axioms cert_mv3_fn34
-#print axioms cert_mv3_fn35
-#print axioms cert_mv3_fn36
-#print axioms cert_mv3_fn37
-#print axioms cert_mv3_fn38
-#print axioms cert_mv3_fn39
-#print axioms cert_mv3_fn40
-#print axioms cert_mv3_fn41
-#print axioms cert_mv3_fn42
-#print axioms cert_mv3_fn43
-#print axioms cert_mv3_fn44
-#print axioms cert_mv3_fn45
-#print axioms cert_mv3_fn46
-#print axioms cert_mv3_fn47
-#print axioms cert_mv3_fn48
-#print axioms cert_mv3_fn49
-#print axioms cert_mv3_fn50
-#print axioms cert_mv3_fn51
-#print axioms cert_mv3_fn52
-#print axioms cert_mv3_fn53
-#print axioms cert_mv3_fn54
-#print axioms cert_mv3_fn55
-#print axioms cert_mv3_fn56
-#print axioms cert_mv3_fn57
-#print axioms cert_mv3_fn58
-#print axioms cert_mv3_fn59
-#print axioms cert_mv3_fn60
-#print axioms cert_mv3_fn61
-#print axioms cert_mv3_fn62
-#print axioms cert_mv3_fn63
-#print axioms cert_mv3_fn64
-#print axioms cert_mv3_fn65
-#print axioms cert_mv3_fn66
-#print axioms cert_mv3_fn67
-#print axioms cert_mv3_fn68
-#print axioms cert_mv3_fn69
-#print axioms cert_mv3_fn70
-#print axioms cert_mv3_fn71
-#print axioms cert_mv3_fn72
-#print axioms cert_mv3_fn73
-#print axioms cert_mv3_fn74
-#print axioms cert_mv3_fn75
-#print axioms cert_mv3_fn76
-#print axioms cert_mv3_fn77
-#print axioms cert_mv3_fn78
-#print axioms cert_mv3_fn79
-#print axioms cert_mv3_fn80
-#print axioms cert_mv3_fn81
-#print axioms cert_mv3_fn82
-#print axioms cert_mv3_fn83
-#print axioms cert_mv3_fn84
-#print axioms cert_mv3_fn85
-#print axioms cert_mv3_fn86
-#print axioms cert_mv3_fn87
-#print axioms cert_mv3_fn88
-#print axioms cert_mv3_fn89
+-- All 90 / 90 separate-spec `OP_DEFINE` functions of shipped `minivm-v3/code/blob1.hex`
+#print axioms cert_mv3_fn0_READ_HEAD_EVAL_SLICE
+#print axioms cert_mv3_fn1_CHK_U64_LOOP
+#print axioms cert_mv3_fn2_AIR_SUB_4RES
+#print axioms cert_mv3_fn3_SPLIT_ROLL6_OBS
+#print axioms cert_mv3_fn4_AIR_GET_MUL_ADD
+#print axioms cert_mv3_fn5_AIR_MUL_ACC_ISZOP_PLUS_11
+#print axioms cert_mv3_fn6_ALT_DRAIN_SENTINEL
+#print axioms cert_mv3_fn7_SC_DEG2_WRAP
+#print axioms cert_mv3_fn8_SLICE_24
+#print axioms cert_mv3_fn9_SWAP_SPLIT24_OBS_SQZ
+#print axioms cert_mv3_fn10_AIR_GET_MUL_UNPK
+#print axioms cert_mv3_fn11_UNP_3X_U64_ALT
+#print axioms cert_mv3_fn12_MULE_DUP3
+#print axioms cert_mv3_fn13_AIR_GET_VALSRC
+#print axioms cert_mv3_fn14_READ_IN1_AUX48
+#print axioms cert_mv3_fn15_AIR_GET_RES_SUB_VALDST
+#print axioms cert_mv3_fn16_AIR_ACC_OP32
+#print axioms cert_mv3_fn17_READ_HEAD_SHARED
+#print axioms cert_mv3_fn18_AIR_MUL_ACC_ISOP11_PICKCOL
+#print axioms cert_mv3_fn19_AIR_DUP_SQE
+#print axioms cert_mv3_fn20_AIR_GET_SUB_ACC_PICK
+#print axioms cert_mv3_fn21_AIR_GET_SUB_MUL_ADD_PICK10
+#print axioms cert_mv3_fn22_AIR_HORNER_BIT
+#print axioms cert_mv3_fn23_UNP_U64_RAW
+#print axioms cert_mv3_fn24_ADD_MOD_P_ROT2
+#print axioms cert_mv3_fn25_P_CONST
+#print axioms cert_mv3_fn26_HORNER_STEP
+#print axioms cert_mv3_fn27_PACK17_HORNER_PART
+#print axioms cert_mv3_fn28_MK_POW_ENTRY
+#print axioms cert_mv3_fn29_AIR_STATE_LOOP
+#print axioms cert_mv3_fn30_AIR_ACC_ISZOP
+#print axioms cert_mv3_fn31_MUL_MOD_P_3X
+#print axioms cert_mv3_fn32_AIR_GET_RES_PICK
+#print axioms cert_mv3_fn33_SWAP_PK24_TO_17
+#print axioms cert_mv3_fn34_MUL_MOD_P
+#print axioms cert_mv3_fn35_MULE
+#print axioms cert_mv3_fn36_MULE_PK
+#print axioms cert_mv3_fn37_SQE
+#print axioms cert_mv3_fn38_ADDE
+#print axioms cert_mv3_fn39_SUBE
+#print axioms cert_mv3_fn40_MULF
+#print axioms cert_mv3_fn41_UNP_F
+#print axioms cert_mv3_fn42_UNP_EF
+#print axioms cert_mv3_fn43_PK_EF
+#print axioms cert_mv3_fn44_MK_POW
+#print axioms cert_mv3_fn45_POW5
+#print axioms cert_mv3_fn46_OBS
+#print axioms cert_mv3_fn47_SQZ_EF
+#print axioms cert_mv3_fn48_CHK_POW
+#print axioms cert_mv3_fn49_MERKLE_PRUNED
+#print axioms cert_mv3_fn50_COLSK
+#print axioms cert_mv3_fn51_PAIRK
+#print axioms cert_mv3_fn52_QUAD_STEP
+#print axioms cert_mv3_fn53_MUL_COL17_PK
+#print axioms cert_mv3_fn54_CANON17
+#print axioms cert_mv3_fn55_MUL_COL17_CANON_packed
+#print axioms cert_mv3_fn56_P_PK
+#print axioms cert_mv3_fn57_EXPAND_EQ
+#print axioms cert_mv3_fn58_UNPK_SK
+#print axioms cert_mv3_fn59_T0_FOLD4
+#print axioms cert_mv3_fn60_FOLD_T0_BASE_K6
+#print axioms cert_mv3_fn61_PACK_FP
+#print axioms cert_mv3_fn62_FINAL_EVAL
+#print axioms cert_mv3_fn63_SQZ_Q_VERIFY
+#print axioms cert_mv3_fn64_UNPF_FAST
+#print axioms cert_mv3_fn65_GET_EF
+#print axioms cert_mv3_fn66_ONE_M
+#print axioms cert_mv3_fn67_PK24_TO_17
+#print axioms cert_mv3_fn68_CUPK
+#print axioms cert_mv3_fn69_SLICE24_PK17
+#print axioms cert_mv3_fn70_FOLD17
+#print axioms cert_mv3_fn71_EQ_STEP_PK
+#print axioms cert_mv3_fn72_EQ_PART_PK
+#print axioms cert_mv3_fn73_UNP_FWD_PK
+#print axioms cert_mv3_fn74_ACCUM_COL17_LOOP
+#print axioms cert_mv3_fn75_BOOL_CHK
+#print axioms cert_mv3_fn76_EXP_TO_BLOB
+#print axioms cert_mv3_fn77_ACC_STEP
+#print axioms cert_mv3_fn78_DOT_EF_8
+#print axioms cert_mv3_fn79_SC_DEG2
+#print axioms cert_mv3_fn80_SC_DEG8
+#print axioms cert_mv3_fn81_EQ_FOLD_LOOP
+#print axioms cert_mv3_fn82_EVAL_SHIFT_T
+#print axioms cert_mv3_fn83_EVAL_AIR
+#print axioms cert_mv3_fn84_EVAL_COLW_BETA11
+#print axioms cert_mv3_fn85_EVAL_W0
+#print axioms cert_mv3_fn86_EVAL_FINAL_MLE
+#print axioms cert_mv3_fn87_ROLE_HEAD
+#print axioms cert_mv3_fn88_ROLE_CODE
+#print axioms cert_mv3_fn89_ROLE_T0
+-- Reverse-implication soundness audits for shipped `minivm-v3`
+#print axioms cert_mv3_fn49_MERKLE_PRUNED_sound
+#print axioms cert_mv3_progCtlCheck_sound
+#print axioms cert_mv3_fn87_prog_hash_sound
+#print axioms cert_mv3_fn87_phead_size_sound
+#print axioms cert_mv3_fn87_zc_final_sound
+#print axioms cert_mv3_fn87_sh_final_sound
+#print axioms cert_mv3_fn87_whir_final_sound
+#print axioms cert_mv3_fn88_header_sound
+#print axioms cert_mv3_fn88_air_check_sound
+#print axioms cert_mv3_fn88_w0_check_sound
+#print axioms cert_mv3_fn89_zeroPad_sound
+#print axioms cert_mv3_fn89_fold_eval_sound
 
 end GateCheckMiniVmV3
