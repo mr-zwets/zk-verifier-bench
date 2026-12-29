@@ -1,6 +1,5 @@
 import CashVM.MiniVmV3CertAirCore
 import CashVM.MiniVmV3CertEqShift
-import CashVM.MiniVmV2CertW0
 
 /-!
 # CashVM.MiniVmV3Spec

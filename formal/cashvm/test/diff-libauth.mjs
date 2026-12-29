@@ -968,6 +968,71 @@ const bnVec = JSON.parse(readFileSync(join(ROOT_DIR, 'bch-zk-verifiers/chunked/b
 }
 
 // ============================================================
+// 17. FULL 8-Input Production `whir-m2-blake3-v2` Transaction on Real `public/00` + 6 Adversarial!
+// ============================================================
+{
+  const m2v2Dir = join(BENCH_DIR, 'stark/submission/private-spend-blake3.open-system.bch-2026.128/whir-m2-blake3-v2');
+  const m2v2R = hexToBin(readFileSync(join(m2v2Dir, 'code/R.hex'), 'utf8').trim());
+  const { encode: encodeM2V2 } = await import(join(m2v2Dir, 'encode.mjs'));
+  const m2Stmts = JSON.parse(readFileSync(join(BENCH_DIR, 'stark/statements/private-spend-blake3/statements.json'), 'utf8'));
+  const m2s0 = m2Stmts.statements[0];
+  const m2v2Outputs = m2s0.outputs.map((o) => ({
+    valueSatoshis: BigInt(o.valueSatoshis),
+    lockingBytecode: hexToBin(o.lockingBytecode),
+  }));
+  const m2v2ProofJson = JSON.parse(readFileSync(join(BENCH_DIR, '.cache/stark/open-system/ab7e95c3c2610f92/6d7e7bf2e6fdb59333262099ab1de5f6.json'), 'utf8'));
+  const m2v2Encoded = encodeM2V2({
+    proof: hexToBin(m2v2ProofJson.proofHex),
+    publicValues: m2v2ProofJson.publicValues,
+    outputs: m2v2Outputs,
+  });
+  const m2v2Inputs = m2v2Encoded.txs[0].unlockings.map((u, idx) => ({
+    outpointTransactionHash: new Uint8Array(32),
+    outpointIndex: idx,
+    unlockingBytecode: Uint8Array.from(u),
+    sequenceNumber: 0xffffffff,
+  }));
+  const m2v2Src = Array.from({ length: 8 }, () => ({
+    valueSatoshis: 10000n,
+    lockingBytecode: m2v2R,
+  }));
+  const m2v2Tx = { version: 2, locktime: 0, inputs: m2v2Inputs, outputs: m2v2Outputs };
+  const m2v2Roles = ['HEAD', 'CODE_W0', 'CODE_AIR', 'GKR4', 'T0p0', 'T0p1', 'T1p0', 'T1p1'];
+  for (let i = 0; i < 8; i++) {
+    addTx(`whir-m2-blake3-v2/public00-FULL-input${i}-${m2v2Roles[i]}`, m2v2Tx, m2v2Src, i, 'bch2026', true, 10000000);
+  }
+  // Adversarial 1: modified tx output satoshis breaks CTX commitment on Input 0 (HEAD)
+  const badM2V2Out = m2v2Outputs.map((o, i) => i === 0 ? { ...o, valueSatoshis: o.valueSatoshis + 1n } : o);
+  addTx('whir-m2-blake3-v2/public00-reject-wrong-ctx-input0-HEAD', { ...m2v2Tx, outputs: badM2V2Out }, m2v2Src, 0, 'bch2026', true, 10000000);
+  // Adversarial 2: 1-bit flip in blob1 on Input 1 breaks R.hex SHA-256 authentication on Input 0 (HEAD)
+  const badM2V2B1 = Uint8Array.from(m2v2Inputs[1].unlockingBytecode);
+  badM2V2B1[100] ^= 0x01;
+  addTx('whir-m2-blake3-v2/public00-reject-tampered-blob1-input0-HEAD', { ...m2v2Tx, inputs: m2v2Inputs.map((inp, i) => i === 1 ? { ...inp, unlockingBytecode: badM2V2B1 } : inp) }, m2v2Src, 0, 'bch2026', true, 10000000);
+  // Adversarial 3: 1-bit flip in blob2 on Input 2 breaks blob2 SHA-256 pin on Input 2 (CODE_AIR)
+  const badM2V2B2 = Uint8Array.from(m2v2Inputs[2].unlockingBytecode);
+  badM2V2B2[100] ^= 0x01;
+  addTx('whir-m2-blake3-v2/public00-reject-tampered-blob2-input2-CODE_AIR', { ...m2v2Tx, inputs: m2v2Inputs.map((inp, i) => i === 2 ? { ...inp, unlockingBytecode: badM2V2B2 } : inp) }, m2v2Src, 2, 'bch2026', true, 10000000);
+  // Adversarial 4: 1-bit flip in blob3 on Input 3 breaks blob3 SHA-256 pin on Input 3 (GKR4)
+  const badM2V2B3 = Uint8Array.from(m2v2Inputs[3].unlockingBytecode);
+  badM2V2B3[100] ^= 0x01;
+  addTx('whir-m2-blake3-v2/public00-reject-tampered-blob3-input3-GKR4', { ...m2v2Tx, inputs: m2v2Inputs.map((inp, i) => i === 3 ? { ...inp, unlockingBytecode: badM2V2B3 } : inp) }, m2v2Src, 3, 'bch2026', true, 10000000);
+  // Adversarial 5: 1-bit flip in Tree-0 leaf on Input 4 breaks fold/out4 binding on Input 4 (T0p0)
+  const badM2V2Leaf4 = Uint8Array.from(m2v2Inputs[4].unlockingBytecode);
+  badM2V2Leaf4[500] ^= 0x01;
+  addTx('whir-m2-blake3-v2/public00-reject-tampered-leaf-input4-T0p0', { ...m2v2Tx, inputs: m2v2Inputs.map((inp, i) => i === 4 ? { ...inp, unlockingBytecode: badM2V2Leaf4 } : inp) }, m2v2Src, 4, 'bch2026', true, 10000000);
+  // Adversarial 6: non-zero byte in zero-padded t0Sib3 on Input 6 breaks CHECK_ZEROPAD on Input 5 (T0p1)
+  const badM2V2Pad6 = Uint8Array.from(m2v2Inputs[6].unlockingBytecode);
+  badM2V2Pad6[badM2V2Pad6.length - 1] ^= 0x01;
+  addTx('whir-m2-blake3-v2/public00-reject-nonzero-pad-in6-input5-T0p1', { ...m2v2Tx, inputs: m2v2Inputs.map((inp, i) => i === 6 ? { ...inp, unlockingBytecode: badM2V2Pad6 } : inp) }, m2v2Src, 5, 'bch2026', true, 10000000);
+  // Adversarial 7: 1-bit flip in blob4 on Input 6 breaks blob4 SHA-256 pin on Input 6 (T1p0)
+  const badM2V2B4 = Uint8Array.from(m2v2Inputs[6].unlockingBytecode);
+  badM2V2B4[250 + 2803 + 100] ^= 0x01;
+  addTx('whir-m2-blake3-v2/public00-reject-tampered-blob4-input6-T1p0', { ...m2v2Tx, inputs: m2v2Inputs.map((inp, i) => i === 6 ? { ...inp, unlockingBytecode: badM2V2B4 } : inp) }, m2v2Src, 6, 'bch2026', true, 10000000);
+  // Adversarial 8: forged 7-input tx breaks R.hex TXINPUTCOUNT == 8 pinning on Input 0 (HEAD)
+  addTx('whir-m2-blake3-v2/public00-reject-7inputs-input0-HEAD', { ...m2v2Tx, inputs: m2v2Inputs.slice(0, 7) }, m2v2Src.slice(0, 7), 0, 'bch2026', true, 10000000);
+}
+
+// ============================================================
 // Execute all test cases in a single batch call to cashvm-eval
 // ============================================================
 const stdinPayload = cases.map((c) => c.line).join('\n') + '\n';
@@ -1017,7 +1082,8 @@ for (let i = 0; i < cases.length; i++) {
   }
   const mustCheckPolarity = c.name.startsWith('whir-l2/') || c.name.startsWith('whir-m1-d13/') ||
     c.name.startsWith('whir-m1-d13-v2/') || c.name.startsWith('d28-p2-1tx-cap5/') ||
-    c.name.startsWith('whir-m2-blake3/') || c.name.startsWith('minivm-v3/');
+    c.name.startsWith('whir-m2-blake3/') || c.name.startsWith('whir-m2-blake3-v2/') ||
+    c.name.startsWith('minivm-v3/');
   const polarityOk = !mustCheckPolarity || (c.name.includes('reject-') ? !ref.ok : ref.ok);
 
   if (okMatch && stackMatch && metricsMatch && polarityOk) {

@@ -13,20 +13,24 @@ import VerifierSoundness.WhirM1D13
 /-!
 # LockedSpec — Immutable `zk.golf` / `sig.golf`-Style Anti-Gaming Specification
 
-This module is **IMMUTABLE** from the perspective of any prover/optimizer/agent submission.
-A submission passes the Lean 4 anti-gaming gate **if and only if**:
-1. The submission supplies a `LockedSpec.VerifierArtifacts` record and proves the `Prop`-valued
-   theorems `LockedSpec.VerifierCertificate expectedR expectedBlob1 expectedCodeHash numInputs padTargetFn hGe2 artifacts`
-   and `LockedSpec.SoundnessCertificate` inside the immutable comparator `CheckWhirD13V2.lean`,
-2. ZERO banned tokens (`sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern`)
-   exist anywhere in the formal repository,
+This module defines the **IMMUTABLE** `LockedSpec.LockedCrossInputBinding` predicate and the
+locked `whir-m1-d13-v2` certificate structures (`VerifierArtifacts`, `VerifierCertificate`,
+`SoundnessCertificate`). Across all 4 current STARK board leaders (`whir-m1-d13-v2`,
+`d28-p2-1tx-cap5`, `minivm-v3`, `whir-m2-blake3-v2`), a submission passes the Lean 4 anti-gaming
+gate (`verify-lean-gate.sh`) **if and only if**:
+1. Its dedicated gate comparator (`CheckWhirD13V2.lean`, `CheckPlonky3D28.lean`,
+   `CheckMiniVmV3.lean`, `CheckWhirM2Blake3V2.lean`) hardcodes the exact shipped disk byte sizes
+   and literal SHA-256 digests and proves `LockedSpec.LockedCrossInputBinding`, full function-table
+   dispatch, separate-spec certification, reverse-implication soundness, worst-case BCH-2026
+   op-cost & hash-iteration bounds, and (for `minivm-v3` and `whir-m2-blake3-v2`) the end-to-end
+   deployed-bytecode → Layer-3 AIR → statement bridge (`MiniVmV3AirBridge.lean`,
+   `WhirM2Blake3V2AirBridge.lean`),
+2. ZERO banned tokens (`sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`,
+   `extern`) exist anywhere in `formal/`,
 3. Every `#print axioms` audit shows ONLY subsets of Lean 4's standard axioms
    `{propext, Classical.choice, Quot.sound}` (ZERO `sorryAx`, ZERO `Lean.ofReduceBool`,
    ZERO `Lean.trustCompiler`, ZERO custom axioms), AND
 4. Differential execution against patched `@bitauth/libauth` achieves 100% bit-exact parity.
-
-Notice that `LockedSpec.lean` does **NOT** import any `WhirD13V2*` module: no submission can
-weaken hypotheses, rename predicates, substitute dummy bytecode, or alter target constants.
 -/
 
 namespace LockedSpec

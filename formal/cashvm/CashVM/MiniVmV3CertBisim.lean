@@ -1,5 +1,5 @@
 import CashVM.MiniVmV3CertAirHelpers
-import CashVM.MiniVmV2Cert
+import CashVM.MiniVmV2CertHelpers
 
 /-!
 # CashVM.MiniVmV3CertBisim

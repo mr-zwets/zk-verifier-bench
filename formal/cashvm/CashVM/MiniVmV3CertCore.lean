@@ -1,5 +1,4 @@
 import CashVM.MiniVmV3CertBase
-import CashVM.WhirM2Blake3Spec
 
 /-!
 # CashVM.MiniVmV3CertCore — Bidirectional 512-bit SWAR `progCtlCheck` Certification
@@ -15,8 +14,6 @@ Certifies the exact **40-byte, 29-opcode** 512-bit SWAR program-control validato
   little-endian control words `w_k = ctl[2k] + 256 * ctl[2k+1]` satisfies:
   `w_k < 1024 ∧ w_k % 16 ≤ 12` (exact `G1ProgValid` opcode/register validity invariant of `Air.MiniVmG1V3`).
 
-Also provides `mv3FnSpec_of_sl` and `mv3FnSpec_of_cf` combinators for `MiniVmV3CertDag`.
-
 **ZERO `sorry`**, **ZERO `native_decide`**, **ZERO custom axioms**.
 -/
 
@@ -31,8 +28,6 @@ open CashVM.WhirD13Spec
 open CashVM.WhirD13Cert
 open CashVM.WhirD13V2Cert
 open CashVM.MiniVmV2Cert
-open CashVM.WhirM2Blake3SlExec
-open CashVM.WhirM2Blake3Spec
 open CashVM.MiniVmV3Bytes
 open CashVM.MiniVmV3Decode
 
@@ -829,29 +824,5 @@ theorem cert_mv3_progCtlCheck_iff
       exact hp
     rw [hfin53, runLoop_halt_end _ _ rfl rfl (by dsimp [st0]; decide)]
     exact ⟨rfl, rfl⟩
-
-/-! ## Section 4: Compositional `FnSpec` Combinators for `MiniVmV3CertDag` -/
-
-/-- Lift `slRun_full_sound` directly to `FnSpec` over `HasMiniVmV3Table`. -/
-theorem mv3FnSpec_of_sl {ora : M2CalleeOracle} {ops : Array Opcode}
-    (hora : ∀ fn cfg, HasMiniVmV3Table fn → OkCfg cfg → OracleSound fn cfg ora) :
-    FnSpec ops (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
-      OkCfg cfg ∧ HasMiniVmV3Table fn ∧ fnOut = fn ∧
-      m2ExecSl ora ops tx idx sin alt = some (sout, altOut, cost)) := by
-  intro tx idx cfg fn sin alt cost sout altOut fnOut hpre cs ctrl hact
-  rcases hpre with ⟨hcfg, htbl, hfn, hrun⟩
-  rw [hfn]
-  exact slRun_full_sound hcfg (hora fn cfg htbl hcfg) hact hrun
-
-/-- Lift `m2Exec_sound` directly to `FnSpec` over `HasMiniVmV3Table`. -/
-theorem mv3FnSpec_of_cf {ora : Nat → M2CalleeOracle} {ops : Array Opcode}
-    (hora : ∀ fuel fn cfg, HasMiniVmV3Table fn → OkCfg cfg → OracleSound fn cfg (ora fuel)) :
-    FnSpec ops (fun tx idx cfg fn sin alt cost sout altOut fnOut =>
-      OkCfg cfg ∧ HasMiniVmV3Table fn ∧ fnOut = fn ∧
-      ∃ fuel, m2ExecCF (ora fuel) ops fuel tx idx sin alt = some (sout, altOut, cost)) := by
-  intro tx idx cfg fn sin alt cost sout altOut fnOut hpre cs ctrl hact
-  rcases hpre with ⟨hcfg, htbl, hfn, fuel, hrun⟩
-  rw [hfn]
-  exact m2Exec_sound hcfg (hora fuel fn cfg htbl hcfg) hrun cs ctrl hact
 
 end CashVM.MiniVmV3Cert

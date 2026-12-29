@@ -1,6 +1,6 @@
 name = "lean-gate"
 version = "0.1.0"
-defaultTargets = ["LockedSpec", "MiniVmV3AirBridge", "CheckWhirD13V2", "CheckMiniVmV2", "CheckMiniVmV3", "CheckPlonky3D28", "CheckWhirM2Blake3"]
+defaultTargets = ["LockedSpec", "MiniVmV3AirBridge", "WhirM2Blake3V2AirBridge", "CheckWhirD13V2", "CheckMiniVmV3", "CheckPlonky3D28", "CheckWhirM2Blake3V2"]
 
 [[require]]
 name = "cashvm"
@@ -21,10 +21,10 @@ name = "LockedSpec"
 name = "MiniVmV3AirBridge"
 
 [[lean_lib]]
-name = "CheckWhirD13V2"
+name = "WhirM2Blake3V2AirBridge"
 
 [[lean_lib]]
-name = "CheckMiniVmV2"
+name = "CheckWhirD13V2"
 
 [[lean_lib]]
 name = "CheckMiniVmV3"
@@ -33,4 +33,4 @@ name = "CheckMiniVmV3"
 name = "CheckPlonky3D28"
 
 [[lean_lib]]
-name = "CheckWhirM2Blake3"
+name = "CheckWhirM2Blake3V2"

@@ -1,5 +1,6 @@
-import CashVM.MiniVmV3CertDag
-import CashVM.MiniVmV2CertAir
+import CashVM.MiniVmV3CertCore
+import CashVM.MiniVmV2CertAirMacros
+import CashVM.MiniVmV2CertEqShift
 
 /-!
 # CashVM.MiniVmV3CertAirHelpers

@@ -3,11 +3,13 @@ import Air
 /-!
 # Strict Axiom Audit for `formal/air` (Layer 3 `AIR ⇒ Statement` Soundness & Completeness)
 
-Prints the exact axiom dependencies of all 114 exported theorems across:
+Prints the exact axiom dependencies of all 165 exported theorems across:
 - `Air.Goldilocks` (65 theorems)
 - `Air.MiniVmG1` (19 theorems)
 - `Air.MiniVmG1V3` (13 theorems)
 - `Air.PrivateSpendM1` (17 theorems)
+- `Air.Blake3` (14 theorems)
+- `Air.PrivateSpendM2V2` (37 theorems)
 
 Every single theorem MUST depend strictly on a subset of
 `{propext, Classical.choice, Quot.sound}` — zero `sorryAx`, zero `Lean.ofReduceBool`,
@@ -143,3 +145,62 @@ zero `Lean.trustCompiler`, zero custom axioms.
 #print axioms Air.PrivateSpendM1.air_satisfies_implies_m1_valid_t0
 #print axioms Air.PrivateSpendM1.m1_witness_satisfies_air
 #print axioms Air.PrivateSpendM1.whir_m1_trace_uniquely_determined
+
+-- =============================================================================
+-- Air.Blake3 (14 exported theorems)
+-- =============================================================================
+#print axioms Air.Blake3.U32_MOD_eq
+#print axioms Air.Blake3.add32_lt
+#print axioms Air.Blake3.xor32_lt
+#print axioms Air.Blake3.xor32_eq_xor
+#print axioms Air.Blake3.rotr32_lt
+#print axioms Air.Blake3.BLAKE3_IV_lt
+#print axioms Air.Blake3.msg_sched_eq_permIter
+#print axioms Air.Blake3.blake3G_lt
+#print axioms Air.Blake3.blake3Compress_lt
+#print axioms Air.Blake3.blake3_test_vector_empty
+#print axioms Air.Blake3.blake3_test_vector_64B
+#print axioms Air.Blake3.blake3Compress_eq_epoch14
+#print axioms Air.Blake3.blake3HalfRound_lane
+#print axioms Air.Blake3.ROOT_T0_lt
+
+-- =============================================================================
+-- Air.PrivateSpendM2V2 (37 exported theorems)
+-- =============================================================================
+#print axioms Air.PrivateSpendM2V2.mul_2_32_inv
+#print axioms Air.PrivateSpendM2V2.nat_xor_concat
+#print axioms Air.PrivateSpendM2V2.reconA_val
+#print axioms Air.PrivateSpendM2V2.reconB_val
+#print axioms Air.PrivateSpendM2V2.reconA_xor
+#print axioms Air.PrivateSpendM2V2.reconB_xor
+#print axioms Air.PrivateSpendM2V2.lo4_lt_16_of_xor48
+#print axioms Air.PrivateSpendM2V2.rotr16_exact
+#print axioms Air.PrivateSpendM2V2.rotr12_exact
+#print axioms Air.PrivateSpendM2V2.rotr8_exact
+#print axioms Air.PrivateSpendM2V2.rotr7_exact
+#print axioms Air.PrivateSpendM2V2.extractWord_lt
+#print axioms Air.PrivateSpendM2V2.extractWord_of_lt
+#print axioms Air.PrivateSpendM2V2.carry2_exact
+#print axioms Air.PrivateSpendM2V2.carry3_extract
+#print axioms Air.PrivateSpendM2V2.mkRow_comp
+#print axioms Air.PrivateSpendM2V2.mkRow_local
+#print axioms Air.PrivateSpendM2V2.mkRow_eta
+#print axioms Air.PrivateSpendM2V2.evalRowCoordsV2_comp
+#print axioms Air.PrivateSpendM2V2.evalRowCoordsV2_local
+#print axioms Air.PrivateSpendM2V2.m2V2AirConstraints_length
+#print axioms Air.PrivateSpendM2V2.evalM2V2Air_zero_of_satisfied
+#print axioms Air.PrivateSpendM2V2.evalTableSlot_bools
+#print axioms Air.PrivateSpendM2V2.m2V2Slot_mkRow
+#print axioms Air.PrivateSpendM2V2.m2V2ActiveSlot_zero_on_table
+#print axioms Air.PrivateSpendM2V2.logup_exists_nonunit_writer
+#print axioms Air.PrivateSpendM2V2.logup_xor6_valid
+#print axioms Air.PrivateSpendM2V2.logup_xor7_valid
+#print axioms Air.PrivateSpendM2V2.logup_state_read_eq
+#print axioms Air.PrivateSpendM2V2.logup_dir_const
+#print axioms Air.PrivateSpendM2V2.logup_msg_read_eq
+#print axioms Air.PrivateSpendM2V2.g_row_computes_blake3G
+#print axioms Air.PrivateSpendM2V2.comp_computes_blake3Compress
+#print axioms Air.PrivateSpendM2V2.m2_v2_air_sound
+#print axioms Air.PrivateSpendM2V2.m2_v2_air_sound_t0
+#print axioms Air.PrivateSpendM2V2.m2_v2_air_complete
+#print axioms Air.PrivateSpendM2V2.m2_v2_air_complete_t0
