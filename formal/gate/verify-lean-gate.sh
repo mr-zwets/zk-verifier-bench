@@ -300,9 +300,9 @@ console.log("  PASS (" + label + "): " + audited + " audited theorems — standa
 audit_axioms "${FORMAL_DIR}/soundness" "${FORMAL_DIR}/soundness/VerifyAxioms.lean"     "formal/soundness"
 audit_axioms "${FORMAL_DIR}/cashvm"    "${FORMAL_DIR}/cashvm/VerifyAxioms.lean"        "formal/cashvm (core VM + HoareSound + AbsCost)"
 audit_axioms "${FORMAL_DIR}/air"       "${FORMAL_DIR}/air/VerifyAxioms.lean"           "formal/air (Layer 3 AIR => G1/M1/M2)"
-audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirD13V2.lean"        "formal/gate (whir-m1-d13-v2 locked spec)"
+audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirD13V2.lean"        "formal/gate (whir-m1-d13-v2 locked spec + AIR bridge)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckMiniVmV3.lean"         "formal/gate (minivm-v3 locked spec + AIR bridge)"
-audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckPlonky3D28.lean"       "formal/gate (d28-p2-1tx-cap5 locked spec)"
+audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckPlonky3D28.lean"       "formal/gate (d28-p2-1tx-cap5 locked spec + AIR bridge)"
 audit_axioms "${FORMAL_DIR}/gate"      "${FORMAL_DIR}/gate/CheckWhirM2Blake3V2.lean"   "formal/gate (whir-m2-blake3-v2 locked spec + AIR bridge)"
 
 # ------------------------------------------------------------------------------

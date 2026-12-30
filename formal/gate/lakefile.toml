@@ -1,6 +1,6 @@
 name = "lean-gate"
 version = "0.1.0"
-defaultTargets = ["LockedSpec", "MiniVmV3AirBridge", "WhirM2Blake3V2AirBridge", "CheckWhirD13V2", "CheckMiniVmV3", "CheckPlonky3D28", "CheckWhirM2Blake3V2"]
+defaultTargets = ["LockedSpec", "WhirD13V2AirBridge", "MiniVmV3AirBridge", "Plonky3D28AirBridge", "WhirM2Blake3V2AirBridge", "CheckWhirD13V2", "CheckMiniVmV3", "CheckPlonky3D28", "CheckWhirM2Blake3V2"]
 moreLeanArgs = ["-s", "32768"]
 
 [[require]]
@@ -19,7 +19,13 @@ path = "../soundness"
 name = "LockedSpec"
 
 [[lean_lib]]
+name = "WhirD13V2AirBridge"
+
+[[lean_lib]]
 name = "MiniVmV3AirBridge"
+
+[[lean_lib]]
+name = "Plonky3D28AirBridge"
 
 [[lean_lib]]
 name = "WhirM2Blake3V2AirBridge"

@@ -204,3 +204,32 @@ zero `Lean.trustCompiler`, zero custom axioms.
 #print axioms Air.PrivateSpendM2V2.m2_v2_air_sound_t0
 #print axioms Air.PrivateSpendM2V2.m2_v2_air_complete
 #print axioms Air.PrivateSpendM2V2.m2_v2_air_complete_t0
+
+-- =============================================================================
+-- Air.PrivateSpendPlonky3D28 (exported theorems)
+-- =============================================================================
+#print axioms Air.PrivateSpendPlonky3D28.p3d28DomainGen_mul_inv
+#print axioms Air.PrivateSpendPlonky3D28.p3d28DomainGen_pow32
+#print axioms Air.PrivateSpendPlonky3D28.p3d28DomainGen_pow512
+#print axioms Air.PrivateSpendPlonky3D28.p3d28DomainGen_pow1024
+#print axioms Air.PrivateSpendPlonky3D28.p3d28DomainGen_pow1023
+#print axioms Air.PrivateSpendPlonky3D28.p3d28_1024_ne_zero
+#print axioms Air.PrivateSpendPlonky3D28.p3d28_1024g_ne_zero
+#print axioms Air.PrivateSpendPlonky3D28.p3d28DomainSelTrans_ne_zero
+#print axioms Air.PrivateSpendPlonky3D28.p3d28DomainSelTrans_last
+#print axioms Air.PrivateSpendPlonky3D28.p3d28MeRow_eq_me
+#print axioms Air.PrivateSpendPlonky3D28.p3d28MiRow_eq_mi
+#print axioms Air.PrivateSpendPlonky3D28.p3d28Air1ConstraintsScaled_eq_map_mul
+#print axioms Air.PrivateSpendPlonky3D28.p3d28Air1ConstraintsScaled_one
+#print axioms Air.PrivateSpendPlonky3D28.p3d28Air0Constraints_length
+#print axioms Air.PrivateSpendPlonky3D28.p3d28Air1Constraints_length
+#print axioms Air.PrivateSpendPlonky3D28.p3d28Air1ConstraintsScaled_length
+#print axioms Air.PrivateSpendPlonky3D28.p3d28AirConstraints_length
+#print axioms Air.PrivateSpendPlonky3D28.p3d28AirSatisfied_iff_air0_air1
+#print axioms Air.PrivateSpendPlonky3D28.p3d28Air1_domainSel_iff_boolSel
+#print axioms Air.PrivateSpendPlonky3D28.p3d28_slot_poseidon2
+#print axioms Air.PrivateSpendPlonky3D28.p3d28_z_eq
+#print axioms Air.PrivateSpendPlonky3D28.p3d28_air_sound
+#print axioms Air.PrivateSpendPlonky3D28.p3d28_air_sound_t0
+#print axioms Air.PrivateSpendPlonky3D28.p3d28_air_complete
+#print axioms Air.PrivateSpendPlonky3D28.p3d28_trace_uniquely_determined

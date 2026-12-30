@@ -1,4 +1,5 @@
 import LockedSpec
+import WhirD13V2AirBridge
 import CashVM.WhirD13V2Cert
 import CashVM.WhirD13V2Sound
 import CashVM.WhirD13V2CostBound
@@ -30,6 +31,7 @@ open CashVM.WhirD13V2Sound
 open CashVM.AbsCost
 open CashVM.WhirD13V2CostBound
 open VerifierSoundness.WhirM1D13
+open WhirD13V2AirBridge
 
 /-- Hardcoded immutable SHA-256 of shipped `whir-m1-d13-v2/code/blob1.hex` (`9,528 B`):
     `157cdeae7401ce0dc93b9042dfa730b70b2dbeb06f2e19a780a847331f0e6f26`. -/
@@ -165,12 +167,54 @@ theorem whirD13v2_soundness_cert : LockedSpec.SoundnessCertificate :=
     zk_b2_hiding := whir_m1_d13_v2_soundness_and_zk.2.2.2.2.2.2.2.2.2.2.2.1
     zk_b3_salt := whir_m1_d13_v2_soundness_and_zk.2.2.2.2.2.2.2.2.2.2.2.2 }
 
+/-- **End-to-End Deployed-Bytecode AIR-to-Statement Bridge Theorem for Shipped `whir-m1-d13-v2`:**
+    Combines locked `R.hex` + `blob1.hex` SHA-256 artifacts, `whirD13v2_deployed_blob1_installs_evalAir`,
+    and `whirD13v2_deployed_bytecode_implies_m1_valid` to prove that deployed `v2FnOps_113` (`EVAL_AIR`)
+    evaluating to `(0, 0, 0)` across all `32 × 3 = 96` active rows and `109` distinct base-field
+    challenges implies `Air.PrivateSpendM1.M1Valid Air.PrivateSpendM1.ROOT_T0 (decodeNf4 nf)`! -/
+theorem whirD13v2_e2e_air_bridge :
+    (whirD13v2_R.size = 70 ∧ whirD13v2_blob1.size = 9528 ∧
+     Sha256.sha256 whirD13v2_blob1 = lockedWhirD13v2CodeHash) ∧
+    (∀ (tx : Tx) (idx : Nat) (cfg : VmConfig) (_hcfg : Hoare.OkCfg cfg)
+       (fn : List (ByteArray × ByteArray)) (_htbl : HasWhirD13V2Table fn)
+       (nf : ByteArray) (_hnfSz : nf.size = 32)
+       (_hnfC : ∀ j < 4, CashVM.decodeNatLE (nf.extract (8 * j) (8 * (j + 1))).data.toList < PNat)
+       (tr : Fin 3 → Fin 32 → Fin 32 → Air.Fp),
+       (∀ (slot : Fin 32) (phase : Fin 3) (a : Air.Fp), a ∈ evalPoints109 →
+         Hoare.RunsTo 31844
+           { ops := v2FnOps_113, ip := 0, codeSep := 0,
+             stack := encodeScriptNum (MiniVmV3AirBridge.liftFp a).c2 ::
+                      encodeScriptNum (MiniVmV3AirBridge.liftFp a).c1 ::
+                      encodeScriptNum (MiniVmV3AirBridge.liftFp a).c0 ::
+                      nf :: MiniVmV3AirBridge.encodeFpVec (Air.PrivateSpendM1.m1NextRow tr phase slot) ::
+                      MiniVmV3AirBridge.encodeFpVec (tr phase slot) :: encodeM1RowCoord slot phase :: [],
+             altStack := [], controlStack := [], fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
+           { ops := v2FnOps_113, ip := v2FnOps_113.size, codeSep := 0,
+             stack := encodeScriptNum 0 :: encodeScriptNum 0 :: encodeScriptNum 0 :: [],
+             altStack := [], controlStack := [], fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }) →
+       Air.PrivateSpendM1.M1Valid Air.PrivateSpendM1.ROOT_T0 (decodeNf4 nf)) :=
+  ⟨whirD13v2_locked_artifacts, whirD13v2_deployed_bytecode_implies_m1_valid⟩
+
 -- ============================================================
 -- Immutable Gate Axiom Audits (parsed & enforced by verify-lean-gate.sh)
 -- ============================================================
 #print axioms whirD13v2_locked_artifacts
 #print axioms whirD13v2_verified_cert
 #print axioms whirD13v2_soundness_cert
+#print axioms whirD13v2_e2e_air_bridge
+#print axioms evalAirV2Spec_eq_ef3Horner_m1
+#print axioms evalAirV2Spec_liftFp_eq_evalAirV2
+#print axioms liftFp_evalShiftT
+#print axioms whirD13v2_deployed_blob1_installs_evalAir
+#print axioms whirD13v2_deployed_evalAir_ef3_eq_airV2
+#print axioms evalPoints109_pairwiseNe
+#print axioms whirD13v2_deployed_bytecode_implies_m1_satisfied
+#print axioms whirD13v2_deployed_bytecode_implies_m1_valid
+#print axioms m1_witness_implies_deployed_evalAir_zero
+#print axioms Air.PrivateSpendM1.air_satisfies_implies_m1_valid
+#print axioms Air.PrivateSpendM1.air_satisfies_implies_m1_valid_t0
+#print axioms Air.PrivateSpendM1.m1_witness_satisfies_air
+#print axioms Air.PrivateSpendM1.whir_m1_trace_uniquely_determined
 #print axioms whirD13v2_full_116_certification
 #print axioms cert_v2_fn60_ROLE_HEAD
 #print axioms cert_v2_fn61_ROLE_CODE
