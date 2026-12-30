@@ -61,6 +61,10 @@ theorem encodeBytecode_toList (ops : Array Opcode) :
   rw [← Array.foldl_toList, foldl_ba_append_toList]
   rfl
 
+theorem array_all_of_list_all {α : Type} {p : α → Bool} {xs : Array α}
+    (h : xs.toList.all p = true) : xs.all p = true := by
+  simpa [List.all_toArray] using h
+
 theorem decode_of_list_eq (body : ByteArray) (ops : Array Opcode)
     (heq : body.data.toList = (ops.toList.map (fun o => (encodeOpcode o).data.toList)).flatten)
     (hcan : ops.all validOpEncoding = true) :
@@ -118,7 +122,7 @@ theorem decode8_props (bs : ByteArray) (hsz : bs.size = 8) :
   have hcatSz : (bs ++ ByteArray.mk #[0x00]).data.size = 9 := by
     rw [ba_data_append, Array.size_append]; change bs.size + 1 = 9; omega
   refine ⟨?_, ?_, ?_, hcatSz⟩
-  · rw [hdec]; exact Int.ofNat_nonneg _
+  · rw [hdec]; exact Int.natCast_nonneg _
   · rw [hdec]; exact Int.ofNat_lt.mpr hlt
   · rw [hdec]; exact fitsNum_small _ (by omega)
 
@@ -150,7 +154,7 @@ theorem extract8_encodeNatFixed9 (n : Nat) (hn : n < 256 ^ 8) :
   apply ba_ext
   rw [ba_data_extract _ 0 8 (by decide)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray, List.drop_zero, Nat.sub_zero, h9]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray, List.drop_zero, Nat.sub_zero, h9]
   rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
 
 theorem encodeFp8_size (x : Int) : (encodeFp8 x).size = 8 := by
@@ -200,18 +204,18 @@ theorem decodeEF3_24_encodeEF3_24 (a : EF3) (ha : a.canonical) :
   have hl2 : (encodeFp8 a.c2).data.toList.length = 8 := h2
   have ex0 : (encodeEF3_24 a).extract 0 8 = encodeFp8 a.c0 := by
     apply ba_ext; rw [ba_data_extract _ 0 8 (by decide)]; apply Array.toList_inj.mp
-    simp only [encodeEF3_24, Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero,
+    simp only [encodeEF3_24, Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero,
                ba_data_append, Array.toList_append, List.append_assoc]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   have ex1 : (encodeEF3_24 a).extract 8 16 = encodeFp8 a.c1 := by
     apply ba_ext; rw [ba_data_extract _ 8 16 (by decide)]; apply Array.toList_inj.mp
-    simp only [encodeEF3_24, Array.toList_extract, List.extract_eq_drop_take,
+    simp only [encodeEF3_24, Array.toList_extract, List.extract_eq_take_drop,
                ba_data_append, Array.toList_append, List.append_assoc]
     rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append,
         List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   have ex2 : (encodeEF3_24 a).extract 16 24 = encodeFp8 a.c2 := by
     apply ba_ext; rw [ba_data_extract _ 16 24 (by decide)]; apply Array.toList_inj.mp
-    simp only [encodeEF3_24, Array.toList_extract, List.extract_eq_drop_take,
+    simp only [encodeEF3_24, Array.toList_extract, List.extract_eq_take_drop,
                ba_data_append, Array.toList_append]
     rw [List.drop_append_of_le_length (by simp [hl0, hl1]), List.drop_eq_nil_of_le (by simp [hl0, hl1]),
         List.nil_append, List.take_of_length_le (by omega)]
@@ -225,7 +229,7 @@ def fnOps_24 : Array Opcode :=
 
 theorem decode_fnBody_24 : decodeBytecode fnBody_24 = some fnOps_24 := by
   rw [show fnBody_24 = encodeBytecode fnOps_24 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_24 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_24 (by unfold fnOps_24; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_24` (`MUL7_MOD_P`, 6 B):** multiplies a canonical Goldilocks element by `7` mod `P`. -/
 theorem cert_fn24_MUL7_MOD_P :
@@ -273,7 +277,7 @@ def fnOps_71 : Array Opcode :=
 
 theorem decode_fnBody_71 : decodeBytecode fnBody_71 = some fnOps_71 := by
   rw [show fnBody_71 = encodeBytecode fnOps_71 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_71 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_71 (by unfold fnOps_71; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_71` (`UNP_F`, 10 B) — Compositional `FnSpec`:** -/
 theorem cert_fn71_UNP_F :
@@ -360,7 +364,6 @@ theorem cert_fn71_UNP_F_iff (bs : ByteArray) (rest : List ByteArray)
     apply Classical.byContradiction; intro hnot
     have hnf : ¬ (x < P) := hnot
     simp [hnf, encodeBool, toBool, toBoolBytes] at ht
-    exact Bool.noConfusion ht
   · intro hcan
     have hrun := cert_fn71_UNP_F tx idx cfg whirD13_fnTable (bs :: rest) [] 9
       (encodeScriptNum x :: rest) [] whirD13_fnTable
@@ -389,7 +392,7 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 800000 in
 theorem decode_fnBody_11 : decodeBytecode fnBody_11 = some fnOps_11 := by
   rw [show fnBody_11 = encodeBytecode fnOps_11 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_11 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_11 (by unfold fnOps_11; rw [List.all_toArray]; decide)
 
 /-- Shared 16-op prefix execution for both `UNPF_FAST` (`fnBody_11`) and `UNP_EF` (`fnBody_6`). -/
 private theorem run_unp24_prefix (ops : Array Opcode) (hszOps : 16 ≤ ops.size)
@@ -490,7 +493,7 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 800000 in
 theorem decode_fnBody_6 : decodeBytecode fnBody_6 = some fnOps_6 := by
   rw [show fnBody_6 = encodeBytecode fnOps_6 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_6 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_6 (by unfold fnOps_6; rw [List.all_toArray]; decide)
 
 private theorem fnOps6_pref : ∀ k : Nat, (hk : k < 16) → fnOps_6[k]'(by have : fnOps_6.size = 24 := rfl; omega) = fnOps_11[k]'hk := by
   intro k hk
@@ -523,12 +526,12 @@ theorem cert_fn6_UNP_EF :
   let m012 := if m12 > a.c0 then m12 else a.c0
   have hfm12 : FitsNum m12 := by
     by_cases h : a.c1 > a.c2
-    · rw [show m12 = a.c1 from if_pos h]; exact hfc1
-    · rw [show m12 = a.c2 from if_neg h]; exact hfc2
+    · rw [show m12 = a.c1 from ite_eq_left h]; exact hfc1
+    · rw [show m12 = a.c2 from ite_eq_right h]; exact hfc2
   have hfm012 : FitsNum m012 := by
     by_cases h : m12 > a.c0
-    · rw [show m012 = m12 from if_pos h]; exact hfm12
-    · rw [show m012 = a.c0 from if_neg h]; exact hfc0
+    · rw [show m012 = m12 from ite_eq_left h]; exact hfm12
+    · rw [show m012 = a.c0 from ite_eq_right h]; exact hfc0
   have hmLt : m012 < P := by
     have h0 := hcan.1.2; have h1 := hcan.2.1.2; have h2 := hcan.2.2.2
     dsimp [m012, m12]; split <;> split <;> omega
@@ -580,12 +583,12 @@ theorem cert_fn6_UNP_EF_iff (bs : ByteArray) (rest : List ByteArray)
   let m012 := if m12 > a.c0 then m12 else a.c0
   have hfm12 : FitsNum m12 := by
     by_cases h : a.c1 > a.c2
-    · rw [show m12 = a.c1 from if_pos h]; exact hfc1
-    · rw [show m12 = a.c2 from if_neg h]; exact hfc2
+    · rw [show m12 = a.c1 from ite_eq_left h]; exact hfc1
+    · rw [show m12 = a.c2 from ite_eq_right h]; exact hfc2
   have hfm012 : FitsNum m012 := by
     by_cases h : m12 > a.c0
-    · rw [show m012 = m12 from if_pos h]; exact hfm12
-    · rw [show m012 = a.c0 from if_neg h]; exact hfc0
+    · rw [show m012 = m12 from ite_eq_left h]; exact hfm12
+    · rw [show m012 = a.c0 from ite_eq_right h]; exact hfc0
   constructor
   · intro ⟨hok, _⟩
     let s0 : VmState := {
@@ -622,7 +625,6 @@ theorem cert_fn6_UNP_EF_iff (bs : ByteArray) (rest : List ByteArray)
       apply Classical.byContradiction; intro hnot
       have hnf : ¬ (m012 < P) := hnot
       simp [hnf, encodeBool, toBool, toBoolBytes] at ht
-      exact Bool.noConfusion ht
     refine ⟨⟨hc0_nn, ?_⟩, ⟨hc1_nn, ?_⟩, ⟨hc2_nn, ?_⟩⟩ <;>
       (dsimp only [m012, m12] at hmLt; split at hmLt <;> (try split at hmLt) <;> omega)
   · intro hcan
@@ -640,7 +642,7 @@ def fnOps_1 : Array Opcode :=
 
 theorem decode_fnBody_1 : decodeBytecode fnBody_1 = some fnOps_1 := by
   rw [show fnBody_1 = encodeBytecode fnOps_1 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_1 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_1 (by unfold fnOps_1; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_1` (`GET_EF`, 5 B):** compositional `SLICE_24` (`23`) + `UNPF_FAST` (`11`). -/
 theorem cert_fn1_GET_EF :
@@ -685,7 +687,7 @@ def fnOps_7 : Array Opcode :=
 
 theorem decode_fnBody_7 : decodeBytecode fnBody_7 = some fnOps_7 := by
   rw [show fnBody_7 = encodeBytecode fnOps_7 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_7 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_7 (by unfold fnOps_7; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_7` (`PICK_GET_EF0`, 4 B):** picks `rest[n]` and unpacks its leading 24B `EF3`. -/
 theorem cert_fn7_PICK_GET_EF0 :
@@ -733,7 +735,7 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 800000 in
 theorem decode_fnBody_3 : decodeBytecode fnBody_3 = some fnOps_3 := by
   rw [show fnBody_3 = encodeBytecode fnOps_3 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_3 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_3 (by unfold fnOps_3; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_3` (`PK_EF`, 21 B):** packs canonical `EF3` triple `(c2 :: c1 :: c0)` into
     `encodeEF3_24 a` (`24` B LE, exact right-inverse of `UNP_EF` / `decodeEF3_24`!). -/
@@ -854,7 +856,7 @@ theorem run_split51_prefix (ops : Array Opcode) (base : Nat) (hszOps : base + 6 
       have : x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2) < 256 ^ 17 + 256 ^ 17 * (256 ^ 17 - 1 + 256 ^ 17 * (256 ^ 17 - 1)) := by omega
       have h51 : 256 ^ 17 + 256 ^ 17 * (256 ^ 17 - 1 + 256 ^ 17 * (256 ^ 17 - 1)) = 256 ^ 51 := by decide
       omega
-    exact fitsNum_of_nonneg_lt (Int.ofNat_nonneg v) (Int.ofNat_lt.mpr hlt) (by decide)
+    exact fitsNum_of_nonneg_lt (Int.natCast_nonneg v) (Int.ofNat_lt.mpr hlt) (by decide)
   let s0 : VmState := {
     ops := ops, ip := base, codeSep := cs, stack := encodeScriptNum (Int.ofNat v) :: rest,
     altStack := alt, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
@@ -879,7 +881,7 @@ theorem run_split51_prefix (ops : Array Opcode) (base : Nat) (hszOps : base + 6 
   exact runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans h0 h1) h2) h3) h4) h5
 
 theorem fitsNum_slot17 {x : Nat} (hx : x < 128 * 256 ^ 16) : FitsNum (Int.ofNat x) :=
-  fitsNum_of_nonneg_lt (Int.ofNat_nonneg x) (Int.ofNat_lt.mpr hx) (by decide)
+  fitsNum_of_nonneg_lt (Int.natCast_nonneg x) (Int.ofNat_lt.mpr hx) (by decide)
 
 theorem slot17_size (x : Nat) : (ByteArray.mk (encodeNatFixed 17 x).toArray).data.size = 17 := by
   rw [List.size_toArray, encodeNatFixed_length]
@@ -902,7 +904,7 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 800000 in
 theorem decode_fnBody_4 : decodeBytecode fnBody_4 = some fnOps_4 := by
   rw [show fnBody_4 = encodeBytecode fnOps_4 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_4 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_4 (by unfold fnOps_4; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_4` (`UNPK_SK`, 49 B):** unpacks any 3-slot 51B Kronecker integer
     `x0 + x1·B136 + x2·B272` (`x_i < 2^135`) into `((x2 % P) :: (x1 % P) :: (x0 % P)) = unpack17 v`! -/
@@ -930,9 +932,9 @@ theorem cert_fn4_UNPK_SK :
       rcases hc with rfl|rfl|rfl|rfl|rfl|rfl <;> rfl)
     s0 x0 x1 x2 rest hx0 hx1 hx2 rfl hcfg hact rfl rfl rfl
   have hd0 := slot17_decode x0 hx0; have hd1 := slot17_decode x1 hx1; have hd2 := slot17_decode x2 hx2
-  have htm0 : Int.tmod (Int.ofNat x0) P = Int.ofNat x0 % P := tmod_eq_emod_of_nonneg _ _ (Int.ofNat_nonneg _) (by decide)
-  have htm1 : Int.tmod (Int.ofNat x1) P = Int.ofNat x1 % P := tmod_eq_emod_of_nonneg _ _ (Int.ofNat_nonneg _) (by decide)
-  have htm2 : Int.tmod (Int.ofNat x2) P = Int.ofNat x2 % P := tmod_eq_emod_of_nonneg _ _ (Int.ofNat_nonneg _) (by decide)
+  have htm0 : Int.tmod (Int.ofNat x0) P = Int.ofNat x0 % P := tmod_eq_emod_of_nonneg _ _ (Int.natCast_nonneg _) (by decide)
+  have htm1 : Int.tmod (Int.ofNat x1) P = Int.ofNat x1 % P := tmod_eq_emod_of_nonneg _ _ (Int.natCast_nonneg _) (by decide)
+  have htm2 : Int.tmod (Int.ofNat x2) P = Int.ofNat x2 % P := tmod_eq_emod_of_nonneg _ _ (Int.natCast_nonneg _) (by decide)
   have hfm0 : FitsNum (Int.tmod (Int.ofNat x0) P) := by rw [htm0]; exact fitsNum_canon ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
   have hfm1 : FitsNum (Int.tmod (Int.ofNat x1) P) := by rw [htm1]; exact fitsNum_canon ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
   have hfm2 : FitsNum (Int.tmod (Int.ofNat x2) P) := by rw [htm2]; exact fitsNum_canon ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
@@ -994,7 +996,7 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 800000 in
 theorem decode_fnBody_8 : decodeBytecode fnBody_8 = some fnOps_8 := by
   rw [show fnBody_8 = encodeBytecode fnOps_8 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_8 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_8 (by unfold fnOps_8; rw [List.all_toArray]; decide)
 
 theorem run_canon17_block (ops : Array Opcode) (base : Nat) (hszOps : base + 23 ≤ ops.size)
     (hblock : ∀ k : Nat, (hk : k < 23) → ops[base + k]'(by omega) = fnOps_8[k]'hk)
@@ -1023,7 +1025,7 @@ theorem run_canon17_block (ops : Array Opcode) (base : Nat) (hszOps : base + 23 
       have hsame : fnOps_8[k]'(by have : fnOps_8.size = 23 := rfl; omega) = split51PrefixOps[k]'hk := by
         have hc : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 := by omega
         rcases hc with rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
-      rw [h1, hsame])
+      exact h1.trans hsame)
     s0 x0 x1 x2 rest hx0 hx1 hx2 rfl hcfg hact rfl rfl rfl
   let c0 := Int.ofNat x0 % P
   let c1 := Int.ofNat x1 % P
@@ -1032,9 +1034,9 @@ theorem run_canon17_block (ops : Array Opcode) (base : Nat) (hszOps : base + 23 
   have hc1 : FpCanon c1 := ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
   have hc2 : FpCanon c2 := ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
   have hd0 := slot17_decode x0 hx0; have hd1 := slot17_decode x1 hx1; have hd2 := slot17_decode x2 hx2
-  have htm0 : Int.tmod (Int.ofNat x0) P = c0 := tmod_eq_emod_of_nonneg _ _ (Int.ofNat_nonneg _) (by decide)
-  have htm1 : Int.tmod (Int.ofNat x1) P = c1 := tmod_eq_emod_of_nonneg _ _ (Int.ofNat_nonneg _) (by decide)
-  have htm2 : Int.tmod (Int.ofNat x2) P = c2 := tmod_eq_emod_of_nonneg _ _ (Int.ofNat_nonneg _) (by decide)
+  have htm0 : Int.tmod (Int.ofNat x0) P = c0 := tmod_eq_emod_of_nonneg _ _ (Int.natCast_nonneg _) (by decide)
+  have htm1 : Int.tmod (Int.ofNat x1) P = c1 := tmod_eq_emod_of_nonneg _ _ (Int.natCast_nonneg _) (by decide)
+  have htm2 : Int.tmod (Int.ofNat x2) P = c2 := tmod_eq_emod_of_nonneg _ _ (Int.natCast_nonneg _) (by decide)
   have hf136 : FitsNum (Int.ofNat 136) := fitsNum_small 136 (by decide)
   have hsh1 : FitsNum (c2 * Int.ofNat (2 ^ 136)) := fitsNum_of_nonneg_lt
     (Int.mul_nonneg hc2.1 (by decide))
@@ -1115,7 +1117,7 @@ theorem cert_fn8_CANON17 :
         sout = encodeScriptNum (pack17 ⟨Int.ofNat x0 % P, Int.ofNat x1 % P, Int.ofNat x2 % P⟩) :: rest) := by
   intro tx idx cfg fn sin alt cost sout altOut fnOut ⟨hcfg, hcost, halt, hfn, x0, x1, x2, rest, hx0, hx1, hx2, hsin, hsout⟩ cs ctrl hact
   subst hcost; subst halt; subst hfn; subst hsin; subst hsout
-  exact run_canon17_block fnOps_8 0 (by decide) (fun _ _ => by simp)
+  exact run_canon17_block fnOps_8 0 (by decide) (fun k hk => by simp only [Nat.zero_add]; rfl)
     { ops := fnOps_8, ip := 0, codeSep := cs,
       stack := encodeScriptNum (Int.ofNat (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2))) :: rest,
       altStack := altOut, controlStack := ctrl, fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none }
@@ -1130,7 +1132,7 @@ def fnOps_40 : Array Opcode :=
 
 theorem decode_fnBody_40 : decodeBytecode fnBody_40 = some fnOps_40 := by
   rw [show fnBody_40 = encodeBytecode fnOps_40 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_40 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_40 (by unfold fnOps_40; rw [List.all_toArray]; decide)
 
 /-- Reusable 6-op `EF3` triple → `pack17` encoder (`136 LSHIFTNUM ADD 136 LSHIFTNUM ADD`). -/
 def pack17SixOps : Array Opcode :=
@@ -1233,7 +1235,7 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 800000 in
 theorem decode_fnBody_2 : decodeBytecode fnBody_2 = some fnOps_2 := by
   rw [show fnBody_2 = encodeBytecode fnOps_2 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_2 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_2 (by unfold fnOps_2; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_2` (`ADDE`, 43 B):** exact Goldilocks³ addition `EF3.add a b`. -/
 theorem cert_fn2_ADDE :
@@ -1320,7 +1322,7 @@ def fnOps_5 : Array Opcode :=
     .opFromAltStack, .opFromAltStack]
 
 theorem decode_fnBody_5 : decodeBytecode fnBody_5 = some fnOps_5 :=
-  decode_of_list_eq fnBody_5 fnOps_5 (by decide) (by decide)
+  decode_of_list_eq fnBody_5 fnOps_5 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_5` (`SUBE`, 78 B):** exact Goldilocks³ subtraction `EF3.sub a b`. -/
 theorem cert_fn5_SUBE :
@@ -1445,7 +1447,7 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 800000 in
 theorem decode_fnBody_29 : decodeBytecode fnBody_29 = some fnOps_29 := by
   rw [show fnBody_29 = encodeBytecode fnOps_29 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_29 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_29 (by unfold fnOps_29; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_29` (`MULF`, 42 B):** exact base-field scaling `EF3.scale a s`. -/
 theorem cert_fn29_MULF :
@@ -1530,7 +1532,7 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 800000 in
 theorem decode_fnBody_16 : decodeBytecode fnBody_16 = some fnOps_16 := by
   rw [show fnBody_16 = encodeBytecode fnOps_16 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_16 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_16 (by unfold fnOps_16; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_16` (`ONE_M`, 38 B):** computes `EF3.oneMinus a = 1 - a` in `F_{p³}`
     using 5 compositional calls to `fnBody_17` (`P_CONST`). -/

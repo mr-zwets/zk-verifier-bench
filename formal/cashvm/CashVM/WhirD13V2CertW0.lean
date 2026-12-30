@@ -12,6 +12,8 @@ Direct zero-`sorry` Lean 4 bytecode certification of:
 **ZERO `sorry`**, **ZERO custom axioms**, **ZERO `native_decide`**.
 -/
 
+set_option maxRecDepth 2000
+
 namespace CashVM.WhirD13V2Spec
 
 open CashVM
@@ -390,7 +392,7 @@ theorem decode_v2FnBody_114 : decodeBytecode v2FnBody_114 = some v2FnOps_114 := 
     · exact (by decide : v2Fn114_b11 = (v2Fn114_c11.toList.map (fun o => (encodeOpcode o).data.toList)).flatten)
   · intro o ho
     simp only [v2Fn114_oChunks, List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+    rcases ho with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 theorem v2FnLookup_114 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x72]) = some v2FnBody_114 := rfl
 
@@ -419,7 +421,7 @@ private theorem op_c0 (i : Nat) (hi : i < 46) :
   unfold v2Fn114_q0
   rw [Array.getElem_append_left (by rw [sz_p01]; omega)]
   unfold v2Fn114_p01
-  rw [Array.getElem_append_left (by change i < 46; omega)]
+  rw [Array.getElem_append_left (by change i < 46; omega)]; rfl
 
 private theorem op_c1 (i : Nat) (hi : i < 38) :
     v2FnOps_114[46 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c1[i]'hi := by
@@ -431,7 +433,7 @@ private theorem op_c1 (i : Nat) (hi : i < 38) :
   rw [Array.getElem_append_left (by rw [sz_p01]; omega)]
   unfold v2Fn114_p01
   rw [Array.getElem_append_right (by change 46 ≤ 46 + i; omega)]
-  simp only [show v2Fn114_c0.size = 46 from rfl, Nat.add_sub_cancel_left]
+  simp only [show v2Fn114_c0.size = 46 from rfl, Nat.add_sub_cancel_left]; rfl
 
 private theorem op_c2 (i : Nat) (hi : i < 31) :
     v2FnOps_114[84 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c2[i]'hi := by
@@ -443,7 +445,7 @@ private theorem op_c2 (i : Nat) (hi : i < 31) :
   rw [Array.getElem_append_right (by rw [sz_p01]; omega)]
   simp only [sz_p01, Nat.add_sub_cancel_left]
   unfold v2Fn114_p23
-  rw [Array.getElem_append_left (by change i < 31; omega)]
+  rw [Array.getElem_append_left (by change i < 31; omega)]; rfl
 
 private theorem op_c3 (i : Nat) (hi : i < 25) :
     v2FnOps_114[115 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c3[i]'hi := by
@@ -456,7 +458,7 @@ private theorem op_c3 (i : Nat) (hi : i < 25) :
   simp only [sz_p01, show 115 + i - 84 = 31 + i by omega]
   unfold v2Fn114_p23
   rw [Array.getElem_append_right (by change 31 ≤ 31 + i; omega)]
-  simp only [show v2Fn114_c2.size = 31 from rfl, Nat.add_sub_cancel_left]
+  simp only [show v2Fn114_c2.size = 31 from rfl, Nat.add_sub_cancel_left]; rfl
 
 private theorem op_c4 (i : Nat) (hi : i < 36) :
     v2FnOps_114[140 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c4[i]'hi := by
@@ -468,7 +470,7 @@ private theorem op_c4 (i : Nat) (hi : i < 36) :
   unfold v2Fn114_q1
   rw [Array.getElem_append_left (by rw [sz_p45]; omega)]
   unfold v2Fn114_p45
-  rw [Array.getElem_append_left (by change i < 36; omega)]
+  rw [Array.getElem_append_left (by change i < 36; omega)]; rfl
 
 private theorem op_c5 (i : Nat) (hi : i < 31) :
     v2FnOps_114[176 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c5[i]'hi := by
@@ -481,7 +483,7 @@ private theorem op_c5 (i : Nat) (hi : i < 31) :
   rw [Array.getElem_append_left (by rw [sz_p45]; omega)]
   unfold v2Fn114_p45
   rw [Array.getElem_append_right (by change 36 ≤ 36 + i; omega)]
-  simp only [show v2Fn114_c4.size = 36 from rfl, Nat.add_sub_cancel_left]
+  simp only [show v2Fn114_c4.size = 36 from rfl, Nat.add_sub_cancel_left]; rfl
 
 private theorem op_c6 (i : Nat) (hi : i < 45) :
     v2FnOps_114[207 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c6[i]'hi := by
@@ -494,7 +496,7 @@ private theorem op_c6 (i : Nat) (hi : i < 45) :
   rw [Array.getElem_append_right (by rw [sz_p45]; omega)]
   simp only [sz_p45, Nat.add_sub_cancel_left]
   unfold v2Fn114_p67
-  rw [Array.getElem_append_left (by change i < 45; omega)]
+  rw [Array.getElem_append_left (by change i < 45; omega)]; rfl
 
 private theorem op_c7 (i : Nat) (hi : i < 31) :
     v2FnOps_114[252 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c7[i]'hi := by
@@ -508,7 +510,7 @@ private theorem op_c7 (i : Nat) (hi : i < 31) :
   simp only [sz_p45, show 112 + i - 67 = 45 + i by omega]
   unfold v2Fn114_p67
   rw [Array.getElem_append_right (by change 45 ≤ 45 + i; omega)]
-  simp only [show v2Fn114_c6.size = 45 from rfl, Nat.add_sub_cancel_left]
+  simp only [show v2Fn114_c6.size = 45 from rfl, Nat.add_sub_cancel_left]; rfl
 
 private theorem op_c8 (i : Nat) (hi : i < 37) :
     v2FnOps_114[283 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c8[i]'hi := by
@@ -518,7 +520,7 @@ private theorem op_c8 (i : Nat) (hi : i < 37) :
   unfold v2Fn114_q2
   rw [Array.getElem_append_left (by rw [sz_p89]; omega)]
   unfold v2Fn114_p89
-  rw [Array.getElem_append_left (by change i < 37; omega)]
+  rw [Array.getElem_append_left (by change i < 37; omega)]; rfl
 
 private theorem op_c9 (i : Nat) (hi : i < 39) :
     v2FnOps_114[320 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c9[i]'hi := by
@@ -529,7 +531,7 @@ private theorem op_c9 (i : Nat) (hi : i < 39) :
   rw [Array.getElem_append_left (by rw [sz_p89]; omega)]
   unfold v2Fn114_p89
   rw [Array.getElem_append_right (by change 37 ≤ 37 + i; omega)]
-  simp only [show v2Fn114_c8.size = 37 from rfl, Nat.add_sub_cancel_left]
+  simp only [show v2Fn114_c8.size = 37 from rfl, Nat.add_sub_cancel_left]; rfl
 
 private theorem op_c10 (i : Nat) (hi : i < 50) :
     v2FnOps_114[359 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c10[i]'hi := by
@@ -540,7 +542,7 @@ private theorem op_c10 (i : Nat) (hi : i < 50) :
   rw [Array.getElem_append_right (by rw [sz_p89]; omega)]
   simp only [sz_p89, Nat.add_sub_cancel_left]
   unfold v2Fn114_p1011
-  rw [Array.getElem_append_left (by change i < 50; omega)]
+  rw [Array.getElem_append_left (by change i < 50; omega)]; rfl
 
 private theorem op_c11 (i : Nat) (hi : i < 46) :
     v2FnOps_114[409 + i]'(by rw [v2FnOps_114_size]; omega) = v2Fn114_c11[i]'hi := by
@@ -552,7 +554,7 @@ private theorem op_c11 (i : Nat) (hi : i < 46) :
   simp only [sz_p89, show 126 + i - 76 = 50 + i by omega]
   unfold v2Fn114_p1011
   rw [Array.getElem_append_right (by change 50 ≤ 50 + i; omega)]
-  simp only [show v2Fn114_c10.size = 50 from rfl, Nat.add_sub_cancel_left]
+  simp only [show v2Fn114_c10.size = 50 from rfl, Nat.add_sub_cancel_left]; rfl
 
 /-! ## Section 2: Pure Algebraic, Packed Kronecker, and ByteArray Helpers -/
 
@@ -662,7 +664,7 @@ private theorem packedBound_add {M1 M2 : Nat} {u v : Int}
   have hsum : Int.ofNat (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2)) +
               Int.ofNat (y0 + 256 ^ 17 * (y1 + 256 ^ 17 * y2)) =
               Int.ofNat ((x0 + y0) + 256 ^ 17 * ((x1 + y1) + 256 ^ 17 * (x2 + y2))) := by
-    simp only [Int.ofNat_eq_coe, ← Int.natCast_add]
+    simp only [Int.ofNat_eq_natCast, ← Int.natCast_add]
     congr 1
     simp only [Nat.mul_add]; omega
   refine ⟨⟨x0 + y0, x1 + y1, x2 + y2, by omega, by omega, by omega, hsum⟩, ?_⟩
@@ -672,7 +674,7 @@ private theorem packedBound_add {M1 M2 : Nat} {u v : Int}
       unpack17_of_packed (by omega) (by omega) (by omega)]
   unfold EF3.add fAdd; dsimp only
   congr 1 <;>
-  · simp only [Int.ofNat_eq_coe, Int.natCast_add]
+  · simp only [Int.ofNat_eq_natCast, Int.natCast_add]
     rw [Int.add_emod]
 
 private theorem packedBound_mulCol17Pk (a b : EF3) (ha : a.canonical) (hb : b.canonical) :
@@ -716,7 +718,7 @@ private theorem packedBound_mulCol17Pk (a b : EF3) (ha : a.canonical) (hb : b.ca
   generalize ((7 * a.c2) % P).toNat = u2
   conv => lhs; rw [← ofNat_toNat_eq ha.1.1, ← ofNat_toNat_eq ha.2.1.1, ← ofNat_toNat_eq ha.2.2.1,
     ← ofNat_toNat_eq hb.1.1, ← ofNat_toNat_eq hb.2.1.1, ← ofNat_toNat_eq hb.2.2.1]
-  simp only [Int.ofNat_eq_coe, ← Int.natCast_mul, ← Int.natCast_add]
+  simp only [Int.ofNat_eq_natCast, ← Int.natCast_mul, ← Int.natCast_add]
   congr 1
   generalize (256 ^ 17 : Nat) = B
   have hnat : ∀ (a0 a1 a2 b0 b1 b2 v1 v2 : Nat),
@@ -765,7 +767,7 @@ private theorem unpack17_sub_add_P {M : Nat} {w : Int} {p : EF3}
       have g2 : b2 * (B * B) + (a2 + q - b2) * (B * B) = a2 * (B * B) + q * (B * B) := by rw [← Nat.add_mul, e2, Nat.add_mul]
       omega
     have hc := congrArg Int.ofNat (hnat (256 ^ 17) x0 x1 x2 p.c0.toNat p.c1.toNat p.c2.toNat PNat (by omega) (by omega) (by omega))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hc ⊢
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hc ⊢
     omega
   refine ⟨⟨x0 + PNat - p.c0.toNat, x1 + PNat - p.c1.toNat, x2 + PNat - p.c2.toNat, by omega, by omega, by omega, heq⟩, ?_⟩
   rw [heq,
@@ -777,7 +779,7 @@ private theorem unpack17_sub_add_P {M : Nat} {w : Int} {p : EF3}
     intro a b hb
     have hbN := fpCanon_toNat_lt hb
     have h1 : Int.ofNat (a + PNat - b.toNat) = Int.ofNat a - b + P := by
-      rw [hPeq, ← ofNat_toNat_eq hb.1]; simp only [Int.ofNat_eq_coe]; omega
+      rw [hPeq, ← ofNat_toNat_eq hb.1]; simp only [Int.ofNat_eq_natCast]; omega
     rw [h1]
     have h2 : (Int.ofNat a - b + P) % P = (Int.ofNat a + (P - b)) % P := by congr 1; omega
     have h3 : (Int.ofNat a % P - b + P) % P = (Int.ofNat a % P + (P - b)) % P := by congr 1; omega
@@ -908,14 +910,14 @@ private theorem ba_extract_full (b : ByteArray) (n : Nat) (h : b.size = n) :
   apply ba_ext
   rw [ba_data_extract b 0 n (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
   have : b.data.toList.length = n := h
   rw [← this, List.take_length]
 
 private theorem ba_extract_append_left_w0 (a b : ByteArray) : (a ++ b).extract 0 a.size = a := by
   apply ba_ext; rw [ba_data_extract _ 0 a.size (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append,
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append,
              List.drop_zero, Nat.sub_zero]
   have hlen : a.size = a.data.toList.length := rfl; rw [hlen, List.take_left]
 
@@ -923,7 +925,7 @@ private theorem ba_extract_append_right_w0 (a b : ByteArray) : (a ++ b).extract 
   have hle : a.size ≤ (a ++ b).size := by rw [ba_size_append_w0]; omega
   apply ba_ext; rw [ba_data_extract _ a.size (a ++ b).size hle]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   have hlen : a.size = a.data.toList.length := rfl; rw [hlen, List.drop_left]
   apply List.take_of_length_le
   have : (a ++ b).size = a.size + b.size := ba_size_append_w0 a b
@@ -950,7 +952,7 @@ private theorem ba_extract_concat4 (a b c d : ByteArray)
       ((a ++ (b ++ (c ++ d))).extract s e).data.toList =
         ((a.data.toList ++ b.data.toList ++ c.data.toList ++ d.data.toList).drop s).take (e - s) := by
     intro s e hle
-    rw [ba_data_extract _ s e hle, Array.toList_extract, List.extract_eq_drop_take, hlist]
+    rw [ba_data_extract _ s e hle, Array.toList_extract, List.extract_eq_take_drop, hlist]
   refine ⟨hs1, ?_, ?_, ?_, ?_⟩
   · apply ba_ext; apply Array.toList_inj.mp
     rw [hex 0 24 (by decide), List.drop_zero, Nat.sub_zero, List.append_assoc, List.append_assoc]
@@ -996,7 +998,7 @@ private theorem ba_append_extract_adj (bs : ByteArray) (a b c : Nat)
   rw [ba_data_append, ba_data_extract bs a b (by omega), ba_data_extract bs b c (by omega),
       ba_data_extract bs a c (by omega)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_append, Array.toList_extract, List.extract_eq_drop_take]
+  simp only [Array.toList_append, Array.toList_extract, List.extract_eq_take_drop]
   have h1 : bs.data.toList.drop b = (bs.data.toList.drop a).drop (b - a) := by
     rw [List.drop_drop, show a + (b - a) = b by omega]
   rw [h1, ← List.take_add]
@@ -2028,9 +2030,9 @@ private theorem fn114_loop1_sumSh (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut 
             List.getElem?_append_left (by simp [hwsLen]; omega)]
         simpa only [show 7 + (42 + m) = 49 + m by omega] using ws_drop_getElem? ws 7 (42 + m) (by omega)
       have h1add : Int.ofNat (42 + (m + 1)) + 1 = Int.ofNat (42 + (m + 1) + 1) := by
-        simp only [Int.ofNat_eq_coe]; omega
+        simp only [Int.ofNat_eq_natCast]; omega
       have h1sub : Int.ofNat (42 + (m + 1)) - 1 = Int.ofNat (42 + m) := by
-        simp only [Int.ofNat_eq_coe]; omega
+        simp only [Int.ofNat_eq_natCast]; omega
       have hBody : RunsTo 10
           { ops := v2FnOps_114, ip := 177, codeSep := cs,
             stack := encodeScriptNum (Int.ofNat (42 + (m + 1))) :: encodeScriptNum acc ::
@@ -2075,7 +2077,7 @@ private theorem fn114_loop1_sumSh (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut 
             (by dsimp only; rw [v2FnOps_114_size]; omega) (by rw [hop 11 (by decide)]; rfl) rfl rfl (by decide)
       | succ m' =>
         have hdec : decide (Int.ofNat (42 + (m' + 1)) = Int.ofNat 42) = false :=
-          decide_eq_false (by simp only [Int.ofNat_eq_coe]; omega)
+          decide_eq_false (by simp only [Int.ofNat_eq_natCast]; omega)
         rw [hdec] at hBody
         have ⟨accFin, hFinBd, hFinUnp, hRec⟩ := ih (wCur + acc) (by omega) (by omega) hacc'Bd
         refine ⟨accFin, hFinBd, ?_, ?_⟩
@@ -2173,7 +2175,7 @@ private theorem fn114_loop2_copy14 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut
         have hd := ws_drop_eq_cons ws (49 + m) (by omega)
         rw [show 49 + m + 1 = 49 + (m + 1) by omega] at hd
         rw [hd, show 14 - m = (14 - (m + 1)) + 1 by omega, List.take_succ_cons]
-      have h1sub : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_coe]; omega
+      have h1sub : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_natCast]; omega
       have hBody : RunsTo 6
           { ops := v2FnOps_114, ip := 196, codeSep := cs,
             stack := encodeScriptNum (Int.ofNat (m + 1)) :: (copied.map encodeScriptNum ++ (ws.drop 7).map encodeScriptNum ++ frame7),
@@ -2394,7 +2396,7 @@ private theorem fn114_loop3_dotSh (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut 
       | succ m' =>
         have hsz : (rp.extract 0 (24 * (m' + 1))).size = 24 * (m' + 1) := by
           rw [ba_size_extract rp 0 (24 * (m' + 1)) (by omega), hrpSz]; omega
-        have hbeq : ((rp.extract 0 (24 * (m' + 1))).size == 0) = false := by rw [hsz]; simp [BEq.beq]; omega
+        have hbeq : ((rp.extract 0 (24 * (m' + 1))).size == 0) = false := by rw [hsz]; simp [BEq.beq]
         rw [hbeq] at hBody
         have ⟨accFin, hFinBd, hFinUnp, hRec⟩ := ih (prod2 + acc) (by omega) (by omega) hacc'Bd
         refine ⟨accFin, hFinBd, ?_, ?_⟩
@@ -2742,7 +2744,7 @@ private theorem fn114_loop4_dotZc (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut 
       | succ m' =>
         have hsz : (r.extract 0 (24 * (m' + 1))).size = 24 * (m' + 1) := by
           rw [ba_size_extract r 0 (24 * (m' + 1)) (by omega), hrSz]; omega
-        have hbeq : ((r.extract 0 (24 * (m' + 1))).size == 0) = false := by rw [hsz]; simp [BEq.beq]; omega
+        have hbeq : ((r.extract 0 (24 * (m' + 1))).size == 0) = false := by rw [hsz]; simp [BEq.beq]
         rw [hbeq] at hStep'
         have ⟨accFin, hFinBd, hFinUnp, hRec⟩ := ih acc' (by omega) (by omega) hacc'Bd
         refine ⟨accFin, hFinBd, ?_, ?_⟩

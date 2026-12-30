@@ -34,21 +34,21 @@ theorem mv3Fn89_op_c0 (i : Nat) (hi : i < 40) :
     mv3FnOps_89[i]'(by rw [mv3FnOps_89_size]; omega) = mv3Fn_89__c0[i]'hi := by
   unfold mv3FnOps_89; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_t1_0]; omega)]
   unfold mv3Fn_89__t1_0; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_t0_0]; omega)]
-  unfold mv3Fn_89__t0_0; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_c0]; omega)]
+  unfold mv3Fn_89__t0_0; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_c0]; omega)]; rfl
 
 theorem mv3Fn89_op_c1 (i : Nat) (hi : i < 40) :
     mv3FnOps_89[40 + i]'(by rw [mv3FnOps_89_size]; omega) = mv3Fn_89__c1[i]'hi := by
   unfold mv3FnOps_89; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_t1_0]; omega)]
   unfold mv3Fn_89__t1_0; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_t0_0]; omega)]
   unfold mv3Fn_89__t0_0; rw [Array.getElem_append_right (by rw [mv3Fn_89__sz_c0]; omega)]
-  simp only [mv3Fn_89__sz_c0, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_89__sz_c0, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn89_op_c2 (i : Nat) (hi : i < 40) :
     mv3FnOps_89[80 + i]'(by rw [mv3FnOps_89_size]; omega) = mv3Fn_89__c2[i]'hi := by
   unfold mv3FnOps_89; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_t1_0]; omega)]
   unfold mv3Fn_89__t1_0; rw [Array.getElem_append_right (by rw [mv3Fn_89__sz_t0_0]; omega)]
   simp only [mv3Fn_89__sz_t0_0, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_89__t0_1; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_c2]; omega)]
+  unfold mv3Fn_89__t0_1; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_c2]; omega)]; rfl
 
 theorem mv3Fn89_op_c3 (i : Nat) (hi : i < 40) :
     mv3FnOps_89[120 + i]'(by rw [mv3FnOps_89_size]; omega) = mv3Fn_89__c3[i]'hi := by
@@ -56,14 +56,14 @@ theorem mv3Fn89_op_c3 (i : Nat) (hi : i < 40) :
   unfold mv3Fn_89__t1_0; rw [Array.getElem_append_right (by rw [mv3Fn_89__sz_t0_0]; omega)]
   simp only [mv3Fn_89__sz_t0_0, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_89__t0_1; rw [Array.getElem_append_right (by rw [mv3Fn_89__sz_c2]; omega)]
-  simp only [mv3Fn_89__sz_c2, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_89__sz_c2, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn89_op_c4 (i : Nat) (hi : i < 40) :
     mv3FnOps_89[160 + i]'(by rw [mv3FnOps_89_size]; omega) = mv3Fn_89__c4[i]'hi := by
   unfold mv3FnOps_89; rw [Array.getElem_append_right (by rw [mv3Fn_89__sz_t1_0]; omega)]
   simp only [mv3Fn_89__sz_t1_0, show 160 + i - 160 = i by omega]
   unfold mv3Fn_89__t1_1; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_t0_2]; omega)]
-  unfold mv3Fn_89__t0_2; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_c4]; omega)]
+  unfold mv3Fn_89__t0_2; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_c4]; omega)]; rfl
 
 theorem mv3Fn89_op_c5 (i : Nat) (hi : i < 40) :
     mv3FnOps_89[200 + i]'(by rw [mv3FnOps_89_size]; omega) = mv3Fn_89__c5[i]'hi := by
@@ -71,14 +71,14 @@ theorem mv3Fn89_op_c5 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_89__sz_t1_0, show 200 + i - 160 = 40 + i by omega]
   unfold mv3Fn_89__t1_1; rw [Array.getElem_append_left (by rw [mv3Fn_89__sz_t0_2]; omega)]
   unfold mv3Fn_89__t0_2; rw [Array.getElem_append_right (by rw [mv3Fn_89__sz_c4]; omega)]
-  simp only [mv3Fn_89__sz_c4, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_89__sz_c4, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn89_op_c6 (i : Nat) (hi : i < 5) :
     mv3FnOps_89[240 + i]'(by rw [mv3FnOps_89_size]; omega) = mv3Fn_89__c6[i]'hi := by
   unfold mv3FnOps_89; rw [Array.getElem_append_right (by rw [mv3Fn_89__sz_t1_0]; omega)]
   simp only [mv3Fn_89__sz_t1_0, show 240 + i - 160 = 80 + i by omega]
   unfold mv3Fn_89__t1_1; rw [Array.getElem_append_right (by rw [mv3Fn_89__sz_t0_2]; omega)]
-  simp only [mv3Fn_89__sz_t0_2, show 80 + i - 80 = i by omega]
+  simp only [mv3Fn_89__sz_t0_2, show 80 + i - 80 = i by omega]; rfl
 
 theorem mv3_t0_lk_small {fn : List (ByteArray × ByteArray)} (htbl : HasMiniVmV3Table fn)
     (n : Nat) (b : UInt8) (body : ByteArray)
@@ -226,7 +226,7 @@ theorem ba_extract_append_left_exact (a b : ByteArray) (s e : Nat) (hse : s ≤ 
   apply ba_ext
   rw [ba_data_extract (a ++ b) s e hse, ba_data_extract a s e hse]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   rw [List.drop_append_of_le_length (by change s ≤ a.size; omega),
       List.take_append_of_le_length (by simp only [List.length_drop]; change e - s ≤ a.size - s; omega)]
 
@@ -236,17 +236,15 @@ theorem ba_extract_append_right_exact (a b : ByteArray) (s e : Nat)
   apply ba_ext
   rw [ba_data_extract (a ++ b) s e hse, ba_data_extract b (s - a.size) (e - a.size) (by omega)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
-  have hs' : s = a.data.toList.length + (s - a.size) := by change s = a.size + (s - a.size); omega
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   have hsub : e - s = (e - a.size) - (s - a.size) := by omega
-  rw [hsub]
-  conv => lhs; arg 2; rw [hs', List.drop_append]
+  rw [List.drop_append, List.drop_eq_nil_of_le (by change a.size ≤ s; exact hs), List.nil_append, hsub]; rfl
 
 theorem ba_extract_full (a : ByteArray) : a.extract 0 a.size = a := by
   apply ba_ext
   rw [ba_data_extract a 0 a.size (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
   exact List.take_of_length_le (Nat.le_refl _)
 
 theorem mkPowIter_step_props (m : Nat) (base : Int) (stride start : Nat) (tbl : ByteArray)
@@ -294,7 +292,7 @@ theorem mkPowIter_step_props (m : Nat) (base : Int) (stride start : Nat) (tbl : 
           apply ba_ext
           rw [ba_data_extract entry 0 9 (by decide)]
           apply Array.toList_inj.mp
-          simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+          simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
           exact List.take_of_length_le (by change entry.size ≤ 9; omega)
         rw [hexFull]
         exact decodeScriptNum_encodeNatFixed_9 _ hvalC
@@ -367,7 +365,8 @@ theorem encodeScriptNum_pos_size_ne_zero (x : Int) (hx : 0 < x) :
     | nil => rfl
     | cons _ _ =>
       have : (encodeScriptNum x).data.size = (encodeScriptNum x).data.toList.length := rfl
-      rw [h] at this; simp at this; omega
+      rw [h, List.length_cons] at this
+      exact absurd (h0.symm.trans this) (Nat.zero_ne_add_one _)
   unfold toBool at htb
   rw [hempty] at htb
   simp [toBoolBytes] at htb
@@ -526,7 +525,7 @@ theorem mv3_fn89_phase1 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
   have hsibLe' : sibs.size ≤ target := hsibLe
   have hsubEq : Int.ofNat target - Int.ofNat sibs.data.size = Int.ofNat (target - sibs.size) := by
     change Int.ofNat target - Int.ofNat sibs.size = Int.ofNat (target - sibs.size)
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have hPost : RunsTo 7
       { ops := mv3FnOps_89, ip := 12, codeSep := cs,
         stack := encodeScriptNum (Int.ofNat target) :: ByteArray.empty :: pad :: sibs :: leaves :: [],
@@ -619,7 +618,7 @@ theorem mv3_fn89_phase2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
     rw [ba_size_extract shared 777 (777 + 4 * qCount) (Nat.le_add_right 777 _), Nat.min_eq_left hqFit', Nat.add_sub_cancel_left]
   have hshl : Int.ofNat qCount * Int.ofNat (2 ^ 2) = Int.ofNat (4 * qCount) := by
     change Int.ofNat qCount * Int.ofNat 4 = Int.ofNat (4 * qCount)
-    simp only [Int.ofNat_eq_coe, ← Int.natCast_mul, Nat.mul_comm]
+    simp only [Int.ofNat_eq_natCast, ← Int.natCast_mul, Nat.mul_comm]
   have hPre : RunsTo 43
       { ops := mv3FnOps_89, ip := 19, codeSep := cs,
         stack := [sibs, leaves], altStack := alt,
@@ -765,7 +764,7 @@ theorem mv3_fn89_phase2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
       rw [hqS, ba_size_extract qAll 36 (4 * qCount) (Nat.mul_le_mul_left 4 hqGe'), Nat.min_eq_left (by rw [hqAllSz]; exact Nat.le_refl _), Nat.mul_sub_left_distrib]
   have hqsPos : (0 : Int) < Int.ofNat qShard.data.size := by
     have hpos : 0 < qShard.size := by rw [hqsSz]; exact Nat.mul_pos (by decide) hmPos'
-    exact Int.ofNat_pos.mpr hpos
+    exact Int.natCast_pos.mpr hpos
   have hqsLt : qShard.data.size < 2000 := by
     change qShard.size < 2000; rw [hqsSz]; split <;> omega
   have hPost : RunsTo 4
@@ -913,7 +912,7 @@ theorem mv3_fn89_loop1 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteAr
       rw [hEnc]
       exact rt_cast_cost (by omega) (runsTo_trans hBody hExit)
     | succ k'' =>
-      have hbf : ((4 * (k'' + 1)) == 0) = false := by simp [BEq.beq]; omega
+      have hbf : ((4 * (k'' + 1)) == 0) = false := by simp [BEq.beq]
       rw [hbf] at hBody
       have hCont := runsTo_until_continue
         { ops := mv3FnOps_89, ip := 69, codeSep := cs,
@@ -1016,7 +1015,8 @@ theorem mv3RoleT0Pairs_snoc (qShard leaves : ByteArray) (off k : Nat) :
     simp only [mv3RoleT0Pairs, List.cons_append]
     congr 1
     have h := ih (off + 1)
-    simpa [Nat.add_assoc, Nat.add_comm 1 k'] using h
+    rw [show off + 1 + k' = off + (k' + 1) by omega] at h
+    exact h
 
 theorem roleT0MerkleLeaves_mem (qShard leaves : ByteArray) :
     ∀ (k off i : Nat), i < k →
@@ -1142,7 +1142,7 @@ theorem mv3_fn89_loop2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteAr
       rw [hAlt1]
       exact rt_cast_cost (by omega) (runsTo_trans hBody hExit)
     | succ k'' =>
-      have hbf : ((4 * (k'' + 1)) == 0) = false := by simp [BEq.beq]; omega
+      have hbf : ((4 * (k'' + 1)) == 0) = false := by simp [BEq.beq]
       rw [hbf] at hBody
       have hCont := runsTo_until_continue
         { ops := mv3FnOps_89, ip := 116, codeSep := cs,
@@ -1286,7 +1286,7 @@ theorem mv3_fn89_loop3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteAr
       change lPref.size = 528 * (k' + 1)
       rw [ba_size_extract leaves 0 (528 * (k' + 1)) (by omega)]; omega
     have hsubEq : Int.ofNat (528 * (k' + 1)) - Int.ofNat 528 = Int.ofNat (528 * k') := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     have hsp0 : lPref.extract 0 (528 * k') = lInit := by
       have h := ba_extract_extract leaves 0 (528 * (k' + 1)) 0 (528 * k') (by omega) (by omega)
       simpa [lPref, lInit] using h
@@ -1364,7 +1364,7 @@ theorem mv3_fn89_loop3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteAr
       rw [hStk1]
       exact rt_cast_cost (by decide) (runsTo_trans hBody hExit)
     | succ k'' =>
-      have hbf : ((528 * (k'' + 1)) == 0) = false := by simp [BEq.beq]; omega
+      have hbf : ((528 * (k'' + 1)) == 0) = false := by simp [BEq.beq]
       rw [hbf] at hBody
       have hCont := runsTo_until_continue
         { ops := mv3FnOps_89, ip := 136, codeSep := cs,

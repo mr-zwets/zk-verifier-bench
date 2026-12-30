@@ -161,7 +161,7 @@ theorem mv3Fn83_op_c0 (i : Nat) (hi : i < 40) :
   unfold mv3Fn_83__t1_0
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_0]; omega)]
   unfold mv3Fn_83__t0_0
-  rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c0]; omega)]
+  rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c0]; omega)]; rfl
 
 theorem mv3Fn83_op_c1 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[40 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c1[i]'hi := by
@@ -175,7 +175,7 @@ theorem mv3Fn83_op_c1 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_0]; omega)]
   unfold mv3Fn_83__t0_0
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c0]; omega)]
-  simp only [mv3Fn_83__sz_c0, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c0, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c2 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[80 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c2[i]'hi := by
@@ -190,7 +190,7 @@ theorem mv3Fn83_op_c2 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_0, show 80 + i - 80 = 0 + i by omega]
   unfold mv3Fn_83__t0_1
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c2]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c3 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[120 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c3[i]'hi := by
@@ -205,7 +205,7 @@ theorem mv3Fn83_op_c3 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_0, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_83__t0_1
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c2]; omega)]
-  simp only [mv3Fn_83__sz_c2, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c2, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c4 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[160 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c4[i]'hi := by
@@ -220,7 +220,7 @@ theorem mv3Fn83_op_c4 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_2]; omega)]
   unfold mv3Fn_83__t0_2
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c4]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c5 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[200 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c5[i]'hi := by
@@ -235,7 +235,7 @@ theorem mv3Fn83_op_c5 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_2]; omega)]
   unfold mv3Fn_83__t0_2
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c4]; omega)]
-  simp only [mv3Fn_83__sz_c4, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c4, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c6 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[240 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c6[i]'hi := by
@@ -251,7 +251,7 @@ theorem mv3Fn83_op_c6 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_2, show 80 + i - 80 = 0 + i by omega]
   unfold mv3Fn_83__t0_3
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c6]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c7 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[280 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c7[i]'hi := by
@@ -267,7 +267,7 @@ theorem mv3Fn83_op_c7 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_2, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_83__t0_3
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c6]; omega)]
-  simp only [mv3Fn_83__sz_c6, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c6, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c8 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[320 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c8[i]'hi := by
@@ -282,7 +282,7 @@ theorem mv3Fn83_op_c8 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_4]; omega)]
   unfold mv3Fn_83__t0_4
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c8]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c9 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[360 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c9[i]'hi := by
@@ -297,7 +297,7 @@ theorem mv3Fn83_op_c9 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_4]; omega)]
   unfold mv3Fn_83__t0_4
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c8]; omega)]
-  simp only [mv3Fn_83__sz_c8, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c8, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c10 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[400 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c10[i]'hi := by
@@ -313,7 +313,7 @@ theorem mv3Fn83_op_c10 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_4, show 80 + i - 80 = 0 + i by omega]
   unfold mv3Fn_83__t0_5
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c10]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c11 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[440 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c11[i]'hi := by
@@ -329,7 +329,7 @@ theorem mv3Fn83_op_c11 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_4, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_83__t0_5
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c10]; omega)]
-  simp only [mv3Fn_83__sz_c10, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c10, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c12 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[480 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c12[i]'hi := by
@@ -345,7 +345,7 @@ theorem mv3Fn83_op_c12 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_6]; omega)]
   unfold mv3Fn_83__t0_6
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c12]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c13 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[520 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c13[i]'hi := by
@@ -361,7 +361,7 @@ theorem mv3Fn83_op_c13 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_6]; omega)]
   unfold mv3Fn_83__t0_6
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c12]; omega)]
-  simp only [mv3Fn_83__sz_c12, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c12, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c14 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[560 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c14[i]'hi := by
@@ -378,7 +378,7 @@ theorem mv3Fn83_op_c14 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_6, show 80 + i - 80 = 0 + i by omega]
   unfold mv3Fn_83__t0_7
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c14]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c15 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[600 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c15[i]'hi := by
@@ -395,7 +395,7 @@ theorem mv3Fn83_op_c15 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_6, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_83__t0_7
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c14]; omega)]
-  simp only [mv3Fn_83__sz_c14, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c14, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c16 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[640 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c16[i]'hi := by
@@ -410,7 +410,7 @@ theorem mv3Fn83_op_c16 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_8]; omega)]
   unfold mv3Fn_83__t0_8
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c16]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c17 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[680 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c17[i]'hi := by
@@ -425,7 +425,7 @@ theorem mv3Fn83_op_c17 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_8]; omega)]
   unfold mv3Fn_83__t0_8
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c16]; omega)]
-  simp only [mv3Fn_83__sz_c16, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c16, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c18 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[720 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c18[i]'hi := by
@@ -441,7 +441,7 @@ theorem mv3Fn83_op_c18 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_8, show 80 + i - 80 = 0 + i by omega]
   unfold mv3Fn_83__t0_9
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c18]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c19 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[760 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c19[i]'hi := by
@@ -457,7 +457,7 @@ theorem mv3Fn83_op_c19 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_8, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_83__t0_9
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c18]; omega)]
-  simp only [mv3Fn_83__sz_c18, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c18, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c20 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[800 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c20[i]'hi := by
@@ -473,7 +473,7 @@ theorem mv3Fn83_op_c20 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_10]; omega)]
   unfold mv3Fn_83__t0_10
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c20]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c21 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[840 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c21[i]'hi := by
@@ -489,7 +489,7 @@ theorem mv3Fn83_op_c21 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_t0_10]; omega)]
   unfold mv3Fn_83__t0_10
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c20]; omega)]
-  simp only [mv3Fn_83__sz_c20, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c20, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c22 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[880 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c22[i]'hi := by
@@ -506,7 +506,7 @@ theorem mv3Fn83_op_c22 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_10, show 80 + i - 80 = 0 + i by omega]
   unfold mv3Fn_83__t0_11
   rw [Array.getElem_append_left (by rw [mv3Fn_83__sz_c22]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem mv3Fn83_op_c23 (i : Nat) (hi : i < 40) :
     mv3FnOps_83[920 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c23[i]'hi := by
@@ -523,7 +523,7 @@ theorem mv3Fn83_op_c23 (i : Nat) (hi : i < 40) :
   simp only [mv3Fn_83__sz_t0_10, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_83__t0_11
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_c22]; omega)]
-  simp only [mv3Fn_83__sz_c22, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_83__sz_c22, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn83_op_c24 (i : Nat) (hi : i < 25) :
     mv3FnOps_83[960 + i]'(by rw [mv3FnOps_83_size]; omega) = mv3Fn_83__c24[i]'hi := by
@@ -532,7 +532,7 @@ theorem mv3Fn83_op_c24 (i : Nat) (hi : i < 25) :
   simp only [mv3Fn_83__sz_t3_0, show 960 + i - 640 = 320 + i by omega]
   unfold mv3Fn_83__t3_1
   rw [Array.getElem_append_right (by rw [mv3Fn_83__sz_t2_2]; omega)]
-  simp only [mv3Fn_83__sz_t2_2, show 320 + i - 320 = i by omega]
+  simp only [mv3Fn_83__sz_t2_2, show 320 + i - 320 = i by omega]; rfl
 
 /-! ## Section 2: Byte-Encoding & Pure Algebraic Helpers -/
 
@@ -837,7 +837,7 @@ theorem airAccStep_unpack {alpha c : EF3} {acc : Int}
   have hsum : airAccStep alpha c acc =
       Int.ofNat ((x0 + y0) + 256 ^ 17 * ((x1 + y1) + 256 ^ 17 * (x2 + y2))) := by
     unfold airAccStep; rw [hxe, hye]
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]; omega
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]; omega
   have hu1 : unpack17 (mulCol17Pk (colsk alpha) (unpack17 acc)) =
       ⟨Int.ofNat x0 % P, Int.ofNat x1 % P, Int.ofNat x2 % P⟩ := by
     rw [hxe]; exact unpack17_of_packed (by omega) (by omega) (by omega)
@@ -847,7 +847,7 @@ theorem airAccStep_unpack {alpha c : EF3} {acc : Int}
   rw [← unpack17_mulCol17Pk alpha (unpack17 acc) ha (mv3_air_unpack17_canon acc),
       ← unpack17_pack17 c hc, hu1, hu2]
   unfold EF3.add fAdd
-  congr 1 <;> simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.add_emod_emod, Int.emod_add_emod]
+  congr 1 <;> simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.add_emod_emod, Int.emod_add_emod]
 
 theorem mv3_air_ef3Horner_foldl (alpha : EF3) (ha : alpha.canonical) (cs : List EF3)
     (hcs : ∀ c ∈ cs, c.canonical) :
@@ -1091,9 +1091,9 @@ theorem mv3_air_expandEqSpec_map (rs : List EF3) (h1 : 1 ≤ rs.length) (h2 : rs
     have h136 : B136 = Int.ofNat (256 ^ 17) := by decide
     have h272 : B272 = Int.ofNat (256 ^ 17) * Int.ofNat (256 ^ 17) := by decide
     have hsub : ∀ {u v : Nat}, v ≤ u → (↑(u - v) : Int) = ↑u - ↑v := fun h => by
-      have := Int.ofNat_sub h; simpa only [Int.ofNat_eq_coe] using this
+      have := Int.ofNat_sub h; simpa only [Int.ofNat_eq_natCast] using this
     unfold pack17 P_PACKED; rw [h136, h272, hP]
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at he0 he1 he2 ⊢
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at he0 he1 he2 ⊢
     rw [hsub (by omega), hsub (by omega), hsub (by omega)]
     simp only [Int.natCast_add, Int.mul_add, Int.mul_sub, Int.add_mul, Int.sub_mul, Int.mul_assoc]
     rw [Int.mul_comm b.c1, Int.mul_comm (↑PNat : Int), Int.mul_comm b.c2, Int.mul_comm (↑PNat : Int) (_ * _)]
@@ -1148,7 +1148,7 @@ theorem mv3_air_expandEqSpec_map (rs : List EF3) (h1 : 1 ≤ rs.length) (h2 : rs
           have hP : (P : Int) = Int.ofNat PNat := rfl
           have heq : Int.ofNat (a + PNat - b.toNat) = Int.ofNat a - b + P := by
             have hs := Int.ofNat_sub (show b.toNat ≤ a + PNat by omega)
-            simp only [Int.ofNat_eq_coe, Int.natCast_add] at hs hbe hP ⊢; omega
+            simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hs hbe hP ⊢; omega
           rw [heq]; simp only [Int.add_emod, Int.sub_emod, Int.emod_emod]
         have h0 := hsub a0 _ hb0; have h1' := hsub a1 _ hb1; have h2' := hsub a2 _ hb2
         rw [hce, unpack17_of_packed (by omega) (by omega) (by omega)]
@@ -1227,9 +1227,9 @@ theorem mv3_air_expandEqSpec_map (rs : List EF3) (h1 : 1 ≤ rs.length) (h2 : rs
       have hs0 := Int.ofNat_sub (show rLast.c0.toNat ≤ 1 + PNat by omega)
       have hs1 := Int.ofNat_sub (show rLast.c1.toNat ≤ 0 + PNat by omega)
       have hs2 := Int.ofNat_sub (show rLast.c2.toNat ≤ 0 + PNat by omega)
-      have g0 : Int.ofNat (1 + PNat - rLast.c0.toNat) = 1 - rLast.c0 + P := by simp only [Int.ofNat_eq_coe, Int.natCast_add] at hs0 he0 hP ⊢; omega
-      have g1 : Int.ofNat (0 + PNat - rLast.c1.toNat) = 0 - rLast.c1 + P := by simp only [Int.ofNat_eq_coe, Int.natCast_add] at hs1 he1 hP ⊢; omega
-      have g2 : Int.ofNat (0 + PNat - rLast.c2.toNat) = 0 - rLast.c2 + P := by simp only [Int.ofNat_eq_coe, Int.natCast_add] at hs2 he2 hP ⊢; omega
+      have g0 : Int.ofNat (1 + PNat - rLast.c0.toNat) = 1 - rLast.c0 + P := by simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hs0 he0 hP ⊢; omega
+      have g1 : Int.ofNat (0 + PNat - rLast.c1.toNat) = 0 - rLast.c1 + P := by simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hs1 he1 hP ⊢; omega
+      have g2 : Int.ofNat (0 + PNat - rLast.c2.toNat) = 0 - rLast.c2 + P := by simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hs2 he2 hP ⊢; omega
       rw [g0, g1, g2]
 
 theorem mv3_air_list_sum_append : ∀ l1 l2 : List Nat, (l1 ++ l2).sum = l1.sum + l2.sum
@@ -1259,9 +1259,9 @@ theorem mv3_air_expandEqSpec_sumBound5 (rs : List EF3) (hlen : rs.length = 5)
     have h136 : B136 = Int.ofNat (256 ^ 17) := by decide
     have h272 : B272 = Int.ofNat (256 ^ 17) * Int.ofNat (256 ^ 17) := by decide
     have hsub : ∀ {u v : Nat}, v ≤ u → (↑(u - v) : Int) = ↑u - ↑v := fun h => by
-      have := Int.ofNat_sub h; simpa only [Int.ofNat_eq_coe] using this
+      have := Int.ofNat_sub h; simpa only [Int.ofNat_eq_natCast] using this
     unfold pack17 P_PACKED; rw [h136, h272, hP]
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at he0 he1 he2 ⊢
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at he0 he1 he2 ⊢
     rw [hsub (by omega), hsub (by omega), hsub (by omega)]
     simp only [Int.natCast_add, Int.mul_add, Int.mul_sub, Int.add_mul, Int.sub_mul, Int.mul_assoc]
     rw [Int.mul_comm b.c1, Int.mul_comm (↑PNat : Int), Int.mul_comm b.c2, Int.mul_comm (↑PNat : Int) (_ * _)]
@@ -1659,10 +1659,10 @@ theorem mv3_air_inline_addBase_mule {ops ip cs} {a b : EF3} {C : Nat} {encC : By
   have hb2 : b.c2.toNat < 2 * PNat := by have := fpCanon_toNat_lt hb.2.2; omega
   have hClt : Int.ofNat C < P := by change Int.ofNat C < Int.ofNat PNat; exact Int.ofNat_lt.mpr hC
   have hfC : FitsNum (Int.ofNat C) :=
-    fitsNum_of_nonneg_lt (bound := P) (Int.ofNat_nonneg C) hClt (by decide)
+    fitsNum_of_nonneg_lt (bound := P) (Int.natCast_nonneg C) hClt (by decide)
   have hfSum : FitsNum (b.c0 + Int.ofNat C) :=
     fitsNum_of_nonneg_lt (bound := 2 * P)
-      (Int.add_nonneg hb.1.1 (Int.ofNat_nonneg C))
+      (Int.add_nonneg hb.1.1 (Int.natCast_nonneg C))
       (by have := hb.1.2; omega) (by decide)
   have hsumEq : b.c0 + Int.ofNat C = Int.ofNat (b.c0.toNat + C) := by
     rw [← ofNat_toNat_eq hb.1.1]; rfl
@@ -1674,7 +1674,7 @@ theorem mv3_air_inline_addBase_mule {ops ip cs} {a b : EF3} {C : Nat} {encC : By
     unfold ef3AddBase
     have hcMod : Int.ofNat C % P = Int.ofNat C := by
       have hP : P = Int.ofNat PNat := by decide
-      exact Int.emod_eq_of_lt (Int.ofNat_nonneg C) (by rw [hP]; exact Int.ofNat_lt.mpr hC)
+      exact Int.emod_eq_of_lt (Int.natCast_nonneg C) (by rw [hP]; exact Int.ofNat_lt.mpr hC)
     rw [ofNat_toNat_eq hb.2.1.1, ofNat_toNat_eq hb.2.2.1, hcMod, ← hsumEq]
   apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + (1 + 46 + cost))))))) (by omega)
   apply rt_rot hact h0 hop0
@@ -1710,7 +1710,7 @@ def mv3DigitLoop_ops : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x28]
 
 set_option maxRecDepth 40000 in
 theorem decode_mv3DigitLoop : decodeBytecode mv3DigitLoop_bytes = some mv3DigitLoop_ops :=
-  decode_of_list_eq mv3DigitLoop_bytes mv3DigitLoop_ops (by decide) (by decide)
+  decode_of_list_eq mv3DigitLoop_bytes mv3DigitLoop_ops (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem mv3DigitLoop_ops_size : mv3DigitLoop_ops.size = 47 := rfl
 
@@ -1726,7 +1726,7 @@ private theorem digit_pack_add_const {x : EF3} {C : Nat} (hx : x.canonical) (hC 
       Int.ofNat ((x.c0.toNat + C) + 256 ^ 17 * (x.c1.toNat + 256 ^ 17 * x.c2.toNat)) := by
     unfold pack17
     rw [hB1, hB2, ← ofNat_toNat_eq hx.1.1, ← ofNat_toNat_eq hx.2.1.1, ← ofNat_toNat_eq hx.2.2.1]
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     rw [Int.mul_add, Int.mul_comm (x.c1.toNat : Int), Int.mul_comm (x.c2.toNat : Int), Int.mul_assoc]
     omega
   refine ⟨⟨x.c0.toNat + C, x.c1.toNat, x.c2.toNat, by omega, by omega, by omega, hpk⟩, ?_⟩
@@ -1735,7 +1735,7 @@ private theorem digit_pack_add_const {x : EF3} {C : Nat} (hx : x.canonical) (hC 
   unfold ef3AddBase
   have hcMod : Int.ofNat C % P = Int.ofNat C := by
     have hP : P = Int.ofNat PNat := by decide
-    exact Int.emod_eq_of_lt (Int.ofNat_nonneg C) (by rw [hP]; exact Int.ofNat_lt.mpr hC)
+    exact Int.emod_eq_of_lt (Int.natCast_nonneg C) (by rw [hP]; exact Int.ofNat_lt.mpr hC)
   rw [hcMod, ofNat_toNat_eq hx.2.1.1, ofNat_toNat_eq hx.2.2.1]
   have hsum : Int.ofNat (x.c0.toNat + C) = x.c0 + Int.ofNat C := by
     rw [← ofNat_toNat_eq hx.1.1]; rfl
@@ -1768,7 +1768,7 @@ private theorem digit_unpack17_add {M1 M2 : Nat} {u v : Int}
       unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega)]
   unfold EF3.add fAdd
-  congr 1 <;> simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.add_emod, Int.emod_emod]
+  congr 1 <;> simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.add_emod, Int.emod_emod]
 
 private theorem digit_fitsNum_lo_hi85 {lo hi : Nat} (hlo : lo < 128 * 256 ^ 50) (hhi : hi < 128 * 256 ^ 33) :
     FitsNum (Int.ofNat (lo + 256 ^ 51 * hi)) := by

@@ -19,6 +19,8 @@ Direct zero-`sorry` Lean 4 bytecode certification of:
 
 namespace CashVM.MiniVmV3Cert
 
+set_option maxRecDepth 4000
+
 open CashVM CashVM.Hoare CashVM.HoareStep CashVM.WhirLayer2
 open CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert
 open CashVM.WhirD13V2Bytes CashVM.WhirD13V2Spec CashVM.WhirD13V2Cert

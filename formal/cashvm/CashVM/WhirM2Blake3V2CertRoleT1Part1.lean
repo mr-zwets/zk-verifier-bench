@@ -262,10 +262,9 @@ theorem t1_rt_define {ops ip cs fnId body rest alt ctrl fn tx idx cfg c stEnd}
       { ops, ip := ip + 1, codeSep := cs, stack := rest, altStack := alt,
         controlStack := ctrl, fnTable := (fnId, body) :: fn, tx, inputIndex := idx, cfg, error := none } := by
     apply runsTo_step_eq _ _ .opDefine rfl hip hop
-    have hle : fnId.data.size ≤ 7 := hlen
-    have hle2 : fnId.data.size ≤ cfg.maxFunctionIdLength := Nat.le_trans hle hcfg.2.2.2
-    have hnot : ¬ (cfg.maxFunctionIdLength < fnId.data.size) := Nat.not_lt.mpr hle2
-    simp [stepOne, stepActive, hact, hcfg.1, hcfg.2.1, hcfg.2.2.1, hnot, hfresh, ByteArray.size]
+    have hle2 : fnId.size ≤ cfg.maxFunctionIdLength := Nat.le_trans hlen hcfg.2.2.2
+    have hnot : ¬ (cfg.maxFunctionIdLength < fnId.size) := Nat.not_lt.mpr hle2
+    simp [stepOne, stepActive, hact, hnot, hfresh]
   exact runsTo_trans h1 hnext
 
 /-- Certified `FnSpec` wrapper for invoking `whirM2V2_blob4_ops` (`9` ops installing `blob4`'s 3 defs). -/
@@ -293,7 +292,7 @@ theorem cert_m2v2_blob4_install_fnSpec :
     hd _ hmem24
   have hd25 : fnLookup ((ByteArray.mk #[0x24], m2v2B4FnBody_0) :: (ByteArray.mk #[0x82], whirM2V2_blob4) :: whirM2V2_fnTable ++ tail) (ByteArray.mk #[0x25]) = none := by
     change (if (ByteArray.mk #[0x24] == ByteArray.mk #[0x25]) then some m2v2B4FnBody_0 else fnLookup ((ByteArray.mk #[0x82], whirM2V2_blob4) :: whirM2V2_fnTable ++ tail) (ByteArray.mk #[0x25])) = none
-    rw [show (ByteArray.mk #[0x24] == ByteArray.mk #[0x25]) = false by decide, if_neg (by decide)]
+    rw [show (ByteArray.mk #[0x24] == ByteArray.mk #[0x25]) = false by decide, ite_eq_right (by decide)]
     exact hd _ hmem25
   have hd26 : fnLookup ((ByteArray.mk #[0x25], m2v2B4FnBody_1) :: (ByteArray.mk #[0x24], m2v2B4FnBody_0) :: (ByteArray.mk #[0x82], whirM2V2_blob4) :: whirM2V2_fnTable ++ tail) (ByteArray.mk #[0x26]) = none := by
     change (if (ByteArray.mk #[0x25] == ByteArray.mk #[0x26]) then some m2v2B4FnBody_1
@@ -301,7 +300,7 @@ theorem cert_m2v2_blob4_install_fnSpec :
       else fnLookup ((ByteArray.mk #[0x82], whirM2V2_blob4) :: whirM2V2_fnTable ++ tail) (ByteArray.mk #[0x26])) = none
     rw [show (ByteArray.mk #[0x25] == ByteArray.mk #[0x26]) = false by decide,
         show (ByteArray.mk #[0x24] == ByteArray.mk #[0x26]) = false by decide,
-        if_neg (by decide), if_neg (by decide)]
+        ite_eq_right (by decide), ite_eq_right (by decide)]
     exact hd _ hmem26
   have h1data : m2v2B4FnBody_1.data.size = 30 := m2v2B4FnBody_1_size
   rw [whirM2V2_blob4_ops_size]
@@ -1466,7 +1465,7 @@ private theorem fn94_ep_drop2_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg 
   | succ k' ih =>
     have hactL : executionIsActive (.loop 664 false :: ctrl) = true := by simp [executionIsActive, hact]
     cases xs with
-    | nil => simp at hxs; omega
+    | nil => simp at hxs
     | cons a xs1 =>
       cases xs1 with
       | nil => simp at hxs; omega
@@ -1549,7 +1548,7 @@ theorem fn94_epilogue (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
     apply rt_pick hcfg hact (ip94 506 (by decide)) (by rw [fn94_op_c12 26 (by decide)]; rfl) (fitsNum_small 2 (by decide)) rfl
     apply rt_not hcfg hact (ip94 507 (by decide)) (by rw [fn94_op_c12 27 (by decide)]; rfl) (fitsNum_small 0 (by decide))
     apply t0_rt_if hact (ip94 508 (by decide)) (by rw [fn94_op_c12 28 (by decide)]; rfl)
-    rw [show (Int.ofNat 0 == 0) = true by decide, if_pos rfl, t1_toBool_one]
+    rw [show (Int.ofNat 0 == 0) = true by decide, ite_eq_left rfl, t1_toBool_one]
     apply rt_2drop hactT (ip94 509 (by decide)) (by rw [fn94_op_c12 29 (by decide)]; rfl)
     apply rt_2drop hactT (ip94 510 (by decide)) (by rw [fn94_op_c12 30 (by decide)]; rfl)
     apply rt_smallInt 1 hactT (ip94 511 (by decide)) (by rw [fn94_op_c12 31 (by decide)]; rfl)
@@ -1681,7 +1680,7 @@ theorem fn94_epilogue (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
       apply rt_not hcfg hact (ip94 507 (by decide)) (by rw [fn94_op_c12 27 (by decide)]; rfl) (fitsNum_small n1 (by omega))
       rw [hnNz]
       apply t0_rt_if hact (ip94 508 (by decide)) (by rw [fn94_op_c12 28 (by decide)]; rfl)
-      rw [if_neg (by decide : ¬ (false = true)), t1_toBool_zero]
+      rw [ite_eq_right (by decide : ¬ (false = true)), t1_toBool_zero]
       apply t0_rt_skip_inactive hinactF fn94_skip_509_511
       apply t0_rt_else (ip94 512 (by decide)) (by rw [fn94_op_c12 32 (by decide)]; rfl)
       -- `513..533`: drop `n1`, slice `alphas1 = shared[288..384)`, `MK_POW 6 M2V2_W23_INV`, pick `qList`
@@ -1782,7 +1781,7 @@ theorem fn94_epilogue (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
       apply rt_drop hactE (ip94 673 (by decide)) (by rw [fn94_op_c16 33 (by decide)]; rfl)
       apply rt_depth hactE (ip94 674 (by decide)) (by rw [fn94_op_c16 34 (by decide)]; rfl)
       apply rt_not hcfg hactE (ip94 675 (by decide)) (by rw [fn94_op_c16 35 (by decide)]; rfl) (fitsNum_small 0 (by decide))
-      rw [show (Int.ofNat 0 == 0) = true by decide, if_pos rfl]
+      rw [show (Int.ofNat 0 == 0) = true by decide, ite_eq_left rfl]
       apply rt_verify hactE (ip94 676 (by decide)) (by rw [fn94_op_c16 36 (by decide)]; rfl) t1_toBool_one
       apply rt_smallInt 1 hactE (ip94 677 (by decide)) (by rw [fn94_op_c16 37 (by decide)]; rfl)
       apply t0_rt_endif (ip94 678 (by decide)) (by rw [fn94_op_c16 38 (by decide)]; rfl)

@@ -560,7 +560,7 @@ private theorem mv3_run_fn62_pre (ops : Array Opcode) (hslice : Mv3SliceAt ops m
       { ops, ip := 1, codeSep := cs, stack := encodeScriptNum u :: (mv3UPowStack u 1 ++ tail),
         altStack := alt, controlStack := ctrl, fnTable := fn, tx, inputIndex := idx, cfg, error := none } := by
     apply rt_cast_cost (c1 := 1 + 0) (by decide)
-    apply rt_dup hact (by omega) (by simpa using hslice.get 0 (by rw [hsz]; omega))
+    apply rt_dup hact (by omega) (by have hg := hslice.get 0 (by rw [hsz]; omega); simp only [Nat.zero_add] at hg; rw [hg]; rfl)
     have hstk1 : encodeScriptNum u :: encodeScriptNum u :: tail =
         encodeScriptNum u :: (mv3UPowStack u 1 ++ tail) := by
       simp only [mv3UPowStack, List.cons_append, List.nil_append, mv3_fe_fpPow_one u hu]
@@ -571,7 +571,7 @@ private theorem mv3_run_fn62_pre (ops : Array Opcode) (hslice : Mv3SliceAt ops m
       { ops, ip := 12, codeSep := cs, stack := mv3UPowStack u 16 ++ tail,
         altStack := alt, controlStack := ctrl, fnTable := fn, tx, inputIndex := idx, cfg, error := none } := by
     apply rt_cast_cost (c1 := 1 + 0) (by decide)
-    apply rt_drop hact (by omega) (by simpa using hslice.get 11 (by rw [hsz]; omega))
+    apply rt_drop hact (by omega) (by have hg := hslice.get 11 (by rw [hsz]; omega); simp only [Nat.zero_add] at hg; rw [hg]; rfl)
     exact runsTo_refl _
   have h01 := runsTo_trans hDup (hstep3 0 (by decide))
   have h02 := runsTo_trans h01 (hstep3 1 (by decide))

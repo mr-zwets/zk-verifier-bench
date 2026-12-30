@@ -416,6 +416,37 @@ private theorem b3_pack51_prepend2 (a b : EF3) (xs : List EF3) :
 
 /-! ## Section 4: Modular Certification of `b3Fn19` (`id = 0x62`, 228 ops) -/
 
+private theorem b3_cost_p1 (a b c d : Nat) :
+    1+(1+(1+(1+(1+(1+(1+((1+30)+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+6)+
+    (1+(1+(1+((1+(2+39*8))+(1+((1+317)+(1+(1+(1+(1+(1+(1+((1+30)+(1+((1+34)+(1+(1+(1+(1+(1+
+    ((1+(1+47*(a+1)))+(1+(1+(1+(1+(1+(1+((1+(1+47*(b+1)))+(1+(1+(1+(1+(1+(1+(1+(1+(1+
+    (1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+348)+(1+(1+(1+
+    ((1+(1+47*(c+1)))+(1+(1+(1+(1+(1+(1+((1+40)+(1+(1+(1+(1+(1+(1+((1+131)+(1+(1+(1+(1+(1+
+    (1+((1+23)+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+(948+47*(d+1)))+0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    = 2344 + 47 * (a + b + c + d + 4) := by
+  simp only [← Nat.add_assoc, Nat.add_zero, Nat.reduceAdd, Nat.reduceMul]; omega
+
+private theorem b3_cost_p2 (d0 d1 d2 d3 d4 d5 k00 k01 k02 k19 k10 k11 k12 k29 k20 k21 k22 k39 k30 k31 k32 k49 k40 k41 k42 k59 k50 k51 k52 k09 c1 c2 c3 c4 c5 c6 : Nat)
+    (h1 : c1 = d0 + 47 * (k09 + k00 + k01 + k02 + 4))
+    (h2 : c2 = c1 + d1 + 47 * (k19 + k10 + k11 + k12 + 4))
+    (h3 : c3 = c2 + d2 + 47 * (k29 + k20 + k21 + k22 + 4))
+    (h4 : c4 = c3 + d3 + 47 * (k39 + k30 + k31 + k32 + 4))
+    (h5 : c5 = c4 + d4 + 47 * (k49 + k40 + k41 + k42 + 4))
+    (h6 : c6 = c5 + d5 + 47 * (k59 + k50 + k51 + k52 + 4)) :
+    (1+(1+(1+(1+((1+(703+d0))+(1+(1+((1+(1801+101*2+47*(k00+k01+k02+k19+4)))+
+      ((2512+d1+101*4+47*(k10+k11+k12+k29+4))+
+      ((2512+d2+101*6+47*(k20+k21+k22+k39+4))+
+      ((2512+d3+101*8+47*(k30+k31+k32+k49+4))+
+      ((2512+d4+101*10+47*(k40+k41+k42+k59+4))+
+      (1+(1+((1+(703+d5))+(1+(1+((1+(210+101*12+47*(k50+k51+k52+3)))+0)))))))))))))))))) =
+      17721 + c6 - 47 * (k09 + 1) := by
+  subst h1 h2 h3 h4 h5 h6; simp only [← Nat.add_assoc, Nat.add_zero, Nat.reduceAdd, Nat.reduceMul]; omega
+
+private theorem b3_cost_role (cSpec : Nat) :
+    1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+13)+(1+(1+(1+(1+(1+((1+5)+(1+(1+(1+(1+(1+((1+5)+(1+
+    ((1+(62+cSpec))+2941)))))))))))))))))))))))) = 3051 + cSpec := by
+  simp only [← Nat.add_assoc, Nat.add_zero, Nat.reduceAdd]; omega
+
 set_option maxHeartbeats 800000 in
 /-- Phase 1 of `b3Fn19` (`ops 0..120`, exact cost `2344 + 47*(k0_0+k0_1+k0_2+k9_0+4)`):
     checks `gkrProof.size = 7272`, unpacks `eta`, observes `w0`, verifies root sum `c4P = 0` &
@@ -566,15 +597,7 @@ private theorem b3Fn19_phase1 (tx : Tx) (idx cs : Nat) (cfg : VmConfig) (hcfg : 
         sc_unpack17_pack17 hsHat0C, sc_unpack17_pack17 hu0C]
   have hSZ : m2v2B3FnOps_19.size = 228 := m2v2B3FnOps_19_size
   -- Ops 0..120
-  apply rt_cast_cost (show
-    1+(1+(1+(1+(1+(1+(1+((1+30)+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+6)+
-    (1+(1+(1+((1+(2+39*8))+(1+((1+317)+(1+(1+(1+(1+(1+(1+((1+30)+(1+((1+34)+(1+(1+(1+(1+(1+
-    ((1+(1+47*(P.k0_0+1)))+(1+(1+(1+(1+(1+(1+((1+(1+47*(P.k0_1+1)))+(1+(1+(1+(1+(1+(1+(1+(1+(1+
-    (1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+348)+(1+(1+(1+
-    ((1+(1+47*(P.k0_2+1)))+(1+(1+(1+(1+(1+(1+((1+40)+(1+(1+(1+(1+(1+(1+((1+131)+(1+(1+(1+(1+(1+
-    (1+((1+23)+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+(948+47*(P.L0.k9+1)))+0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    = 2344 + 47 * (P.k0_0 + P.k0_1 + P.k0_2 + P.L0.k9 + 4) by
-      clear hr00_51 hr01_51 hSumB h2le hfSum hSumU; omega)
+  apply rt_cast_cost (b3_cost_p1 P.k0_0 P.k0_1 P.k0_2 P.L0.k9)
   -- 0..5: 1 PICK SIZE NIP 7272 NUMEQUALVERIFY
   apply rt_smallInt 1 hact (by rw [hSZ]; decide) (b3Fn19_op_c0 0 (by decide))
   apply rt_pick hcfg hact (by rw [hSZ]; decide) (b3Fn19_op_c0 1 (by decide)) (fitsNum_small 1 (by decide)) rfl
@@ -1067,16 +1090,16 @@ private theorem b3Fn19_phase2 (tx : Tx) (idx cs : Nat) (cfg : VmConfig) (hcfg : 
     rw [hS5]; exact b3_layerEval_cost eta S4 P.L4
   have hC6 : L5R.2.1.cost = S5.cost + (m2v2Gkr4LayerEval eta S5 P.L5).2.2.2.2.2.2.2.2.2.2.2 + 47 * (P.L5.k9 + P.L5.k0 + P.L5.k1 + P.L5.k2 + 4) := by
     rw [hL5R]; exact b3_layerEval_cost eta S5 P.L5
-  have hCostEq :
-      (1+(1+(1+(1+((1+(703+(m2v2Gkr4LayerEval eta S0 P.L0).2.2.2.2.2.2.2.2.2.2.2))+(1+(1+((1+(1801+101*2+47*(P.L0.k0+P.L0.k1+P.L0.k2+P.L1.k9+4)))+
-      ((2512+(m2v2Gkr4LayerEval eta S1 P.L1).2.2.2.2.2.2.2.2.2.2.2+101*4+47*(P.L1.k0+P.L1.k1+P.L1.k2+P.L2.k9+4))+
-      ((2512+(m2v2Gkr4LayerEval eta S2 P.L2).2.2.2.2.2.2.2.2.2.2.2+101*6+47*(P.L2.k0+P.L2.k1+P.L2.k2+P.L3.k9+4))+
-      ((2512+(m2v2Gkr4LayerEval eta S3 P.L3).2.2.2.2.2.2.2.2.2.2.2+101*8+47*(P.L3.k0+P.L3.k1+P.L3.k2+P.L4.k9+4))+
-      ((2512+(m2v2Gkr4LayerEval eta S4 P.L4).2.2.2.2.2.2.2.2.2.2.2+101*10+47*(P.L4.k0+P.L4.k1+P.L4.k2+P.L5.k9+4))+
-      (1+(1+((1+(703+(m2v2Gkr4LayerEval eta S5 P.L5).2.2.2.2.2.2.2.2.2.2.2))+(1+(1+((1+(210+101*12+47*(P.L5.k0+P.L5.k1+P.L5.k2+3)))+0)))))))))))))))))) =
-      17721 + L5R.2.1.cost - 47 * (P.L0.k9 + 1) := by
-    omega
-  apply rt_cast_cost hCostEq
+  apply rt_cast_cost (b3_cost_p2
+    (m2v2Gkr4LayerEval eta S0 P.L0).2.2.2.2.2.2.2.2.2.2.2
+    (m2v2Gkr4LayerEval eta S1 P.L1).2.2.2.2.2.2.2.2.2.2.2
+    (m2v2Gkr4LayerEval eta S2 P.L2).2.2.2.2.2.2.2.2.2.2.2
+    (m2v2Gkr4LayerEval eta S3 P.L3).2.2.2.2.2.2.2.2.2.2.2
+    (m2v2Gkr4LayerEval eta S4 P.L4).2.2.2.2.2.2.2.2.2.2.2
+    (m2v2Gkr4LayerEval eta S5 P.L5).2.2.2.2.2.2.2.2.2.2.2
+    P.L0.k0 P.L0.k1 P.L0.k2 P.L1.k9 P.L1.k0 P.L1.k1 P.L1.k2 P.L2.k9 P.L2.k0 P.L2.k1 P.L2.k2
+    P.L3.k9 P.L3.k0 P.L3.k1 P.L3.k2 P.L4.k9 P.L4.k0 P.L4.k1 P.L4.k2 P.L5.k9 P.L5.k0 P.L5.k1 P.L5.k2
+    P.L0.k9 S1.cost S2.cost S3.cost S4.cost S5.cost L5R.2.1.cost hC1 hC2 hC3 hC4 hC5 hC6)
   -- Ops 120..124: 3 ROLL 120 16 INVOKE (L0 LAYER_DEG5_BND)
   apply rt_smallInt 3 hact (by rw [hSZ]; decide) (b3Fn19_op_c3 120 (by decide) (by decide))
   apply rt_roll hcfg hact (by rw [hSZ]; decide) (b3Fn19_op_c3 121 (by decide) (by decide)) (fitsNum_small 3 (by decide)) rfl
@@ -1117,7 +1140,7 @@ private theorem b3Fn19_phase2 (tx : Tx) (idx cs : Nat) (cfg : VmConfig) (hcfg : 
      [r00, r01], (sqzEfIter P.L0.k9 _).2 :: (m2v2Gkr4Deg5RoundsSpec _ _ P.L0.deg5Rounds).2.2.1,
      tailL0, P.L0.bnd, (m2v2Gkr4Deg5RoundsSpec _ _ P.L0.deg5Rounds).1,
      ByteArray.empty, ByteArray.empty, ByteArray.empty, _, rest, alt,
-     by decide, by simp, by simp [hD0.2.2.1, hL0len], by simp, by simp [hD0.2.2.1, hL0len]; decide,
+     by decide, by simp, by simp [hD0.2.2.1, hL0len], by simp, by simp [hD0.2.2.1, hL0len],
      by decide, by decide, by simp [hD0.2.2.1, hL0len], hTailL0Sz,
      fun e he => (List.mem_cons.mp he).elim (fun h => h ▸ hr00C) (fun h => (List.mem_singleton.mp h) ▸ hr01C),
      fun e he => (List.mem_cons.mp he).elim (fun h => h ▸ sqzEfIter_canonical _ _ hSqz90) (hD0.2.2.2 e),
@@ -2375,10 +2398,7 @@ theorem cert_m2v2_fn92_ROLE_GKR4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
   have hlk95Mid : fnLookup fnMid (ByteArray.mk #[0x95]) = some m2v2FnBody_1 := hextMid _ _ m2v2FnLookup_1
   have hlkB5Mid : fnLookup fnMid (ByteArray.mk #[0xb5]) = some m2v2FnBody_33 := hextMid _ _ m2v2FnLookup_33
   have hSZ : m2v2FnOps_92.size = 101 := m2v2FnOps_92_size
-  apply rt_cast_cost (show
-    1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+13)+(1+(1+(1+(1+(1+((1+5)+(1+(1+(1+(1+(1+((1+5)+(1+
-    ((1+(62+(m2v2Gkr4ZkSpec stBeforeGkr eta24 P).2.2))+2941))))))))))))))))))))))))
-    = 3051 + (m2v2Gkr4ZkSpec stBeforeGkr eta24 P).2.2 by omega)
+  apply rt_cast_cost (b3_cost_role (m2v2Gkr4ZkSpec stBeforeGkr eta24 P).2.2)
   -- 0..6: DEPTH 3 NUMEQUALVERIFY DUP SHA256 PUSH(blob3Hash) EQUALVERIFY
   apply rt_depth hact (by rw [hSZ]; decide) (fn92_op_c0 0 (by decide))
   apply rt_smallInt 3 hact (by rw [hSZ]; decide) (fn92_op_c0 1 (by decide))

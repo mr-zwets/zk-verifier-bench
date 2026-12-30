@@ -36,6 +36,10 @@ instance : Lean.Grind.CommRing Fp where
   intCast := ⟨fun z => match z with
     | .ofNat n => Fp.ofNat n
     | .negSucc n => -(Fp.ofNat (n + 1))⟩
+  nsmul := ⟨fun n a => Fp.ofNat n * a⟩
+  zsmul := ⟨fun z a => (match z with
+    | .ofNat n => Fp.ofNat n
+    | .negSucc n => -(Fp.ofNat (n + 1))) * a⟩
   add_assoc := add_assoc
   add_comm := add_comm
   add_zero := add_zero
@@ -58,6 +62,24 @@ instance : Lean.Grind.CommRing Fp where
       | zero => show Fp.ofNat 0 = -(Fp.ofNat 0); decide
       | succ n => rfl
     | negSucc n => show Fp.ofNat (n + 1) = - -(Fp.ofNat (n + 1)); rw [neg_neg]
+  neg_zsmul := fun i a => by
+    have hneg_mul : ∀ x y : Fp, (-x) * y = -(x * y) := fun x y => by
+      have h : (-x) * y + x * y = 0 := by rw [← right_distrib, add_comm (-x), add_neg_cancel, zero_mul]
+      have h2 := congrArg (· + -(x * y)) h
+      rw [add_assoc, add_neg_cancel, add_zero, zero_add] at h2
+      exact h2
+    cases i with
+    | ofNat n =>
+      cases n with
+      | zero =>
+        show Fp.ofNat 0 * a = -(Fp.ofNat 0 * a)
+        rw [show Fp.ofNat 0 = 0 from rfl, zero_mul]; decide
+      | succ n =>
+        show -(Fp.ofNat (n + 1)) * a = -(Fp.ofNat (n + 1) * a)
+        exact hneg_mul _ _
+    | negSucc n =>
+      show Fp.ofNat (n + 1) * a = -(-(Fp.ofNat (n + 1)) * a)
+      rw [hneg_mul, neg_neg]
 
 section Identities
 open Lean.Grind.CommRing
@@ -67,7 +89,7 @@ private abbrev Y : Expr := .var 1
 private abbrev Z : Expr := .var 2
 private abbrev N (n : Int) : Expr := .num n
 
-private theorem ident (ctx : Context Fp) (a b : Expr) (h : (a.toPoly == b.toPoly) = true) :
+private theorem ident (ctx : Context Fp) (a b : Expr) (h : a.toPoly_k.beq' b.toPoly_k = true) :
     a.denote ctx = b.denote ctx := Expr.eq_of_toPoly_eq ctx a b h
 
 private theorem digit_factor (x : Fp) :
@@ -332,7 +354,6 @@ theorem shr2_v3_complete (src : Fp) :
     have hadd : Fp.ofNat (src.val / 4) * Fp.ofNat 4 + Fp.ofNat (src.val % 4) = src := by
       rw [← ofNat_mul, ← ofNat_add, Nat.mul_comm, Nat.div_add_mod, ofNat_val_eq]
     have := congrArg (· - Fp.ofNat (src.val / 4) * Fp.ofNat 4) hadd
-    dsimp only at this
     rw [add_comm, add_sub_cancel] at this
     exact this.symm
   have hQ := shrQ_eq
@@ -355,8 +376,8 @@ theorem shr2_v3_complete (src : Fp) :
   let a : Nat := if src.val % 4 = 0 then 1 else 0
   have hbound : src.val / 4 + 1 ≤ shrQ + a := by
     by_cases h : src.val % 4 = 0
-    · simp only [a, if_pos h]; omega
-    · simp only [a, if_neg h]; omega
+    · simp only [a, ite_eq_left h]; omega
+    · simp only [a, ite_eq_right h]; omega
   have ha1 : a ≤ 1 := by simp only [a]; split <;> decide
   have hrem : 6 * Fp.ofNat a + (Fp.ofNat (src.val % 4) - 2) *
       ((Fp.ofNat (src.val % 4) - 2) * (Fp.ofNat (src.val % 4) - 2) - 1) = 0 ∧
@@ -387,17 +408,17 @@ def patch (col : Fin 32 → Fp) (a z : Fp) : Fin 32 → Fp :=
 
 private theorem patch_lt (col : Fin 32 → Fp) (a z : Fp) (i : Nat) (h : i < 30) :
     patch col a z ⟨i, by omega⟩ = col ⟨i, by omega⟩ := by
-  unfold patch; rw [if_neg (by dsimp only; omega), if_neg (by dsimp only; omega)]
+  unfold patch; rw [ite_eq_right (by dsimp only; omega), ite_eq_right (by dsimp only; omega)]
 
 private theorem patch_self (col : Fin 32 → Fp) :
     patch col (col ⟨30, by decide⟩) (col ⟨31, by decide⟩) = col := by
   funext c; unfold patch
   by_cases h : c.val = 30
-  · rw [if_pos h]; congr 1; exact Fin.ext h.symm
-  · rw [if_neg h]
+  · rw [ite_eq_left h]; congr 1; exact Fin.ext h.symm
+  · rw [ite_eq_right h]
     by_cases h' : c.val = 31
-    · rw [if_pos h']; congr 1; exact Fin.ext h'.symm
-    · rw [if_neg h']
+    · rw [ite_eq_left h']; congr 1; exact Fin.ext h'.symm
+    · rw [ite_eq_right h']
 
 private theorem opBits_patch (col : Fin 32 → Fp) (a z : Fp) :
     (((List.finRange 32).map (patch col a z)).drop 16).take 4 = (((List.finRange 32).map col).drop 16).take 4 := rfl
@@ -501,20 +522,20 @@ private theorem grpC_v2_of_v3 (col : Fin 32 → Fp) (dig : Fin 22 → Fp) (o : N
   by_cases h11 : 11 = o
   · -- SHR2 row: `aux := d * (d - 1)`, `is_zero := 0`
     subst h11
-    simp only [Nat.reduceEqDiff, ite_true, ite_false, zero_mul, one_mul, zero_add, add_zero] at c0 c1 c5 c6
+    simp only [Nat.reduceEqDiff, ite_true, ite_false, zero_mul, one_mul, add_zero] at c0 c1 c5 c6
     refine ⟨(col ⟨28, by decide⟩ - col ⟨29, by decide⟩ * Fp.ofNat 4) *
       (col ⟨28, by decide⟩ - col ⟨29, by decide⟩ * Fp.ofNat 4 - 1), 0, by decide, Or.inr rfl, goalC _ _ ?_⟩
     have hd := (shr2_rem_constraint_iff _).mpr (rem_of_v3 c5 c6)
     simp only [Nat.reduceEqDiff, ite_true, ite_false, zero_mul, one_mul, zero_add, add_zero, mul_zero, sub_self,
       true_and, and_true]
     exact ⟨c0, hd⟩
-  · rw [if_neg h11] at c8 c9
+  · rw [ite_eq_right h11] at c8 c9
     simp only [add_zero] at c8 c9
     rcases hz01 with hz | hz
     · -- `is_zero = 0`: the row is unchanged
       refine ⟨col ⟨30, by decide⟩, 0, by decide, Or.inl hz.symm, goalC _ _ ?_⟩
       rw [hz] at c1 c2 c3
-      simp only [if_neg h11, zero_mul, mul_zero, add_zero, true_and, and_true]
+      simp only [ite_eq_right h11, zero_mul, mul_zero, add_zero, true_and, and_true]
       simp only [mul_zero] at c2
       exact ⟨c0, c1, c3, c4, c7, c8⟩
     · -- `is_zero = 1`: opcode 7 or 8 and `src = 0`; `aux` is unused and set to 0
@@ -524,10 +545,10 @@ private theorem grpC_v2_of_v3 (col : Fin 32 → Fp) (dig : Fin 22 → Fp) (o : N
         · exact Or.inl h7
         · by_cases h8 : 8 = o
           · exact Or.inr h8
-          · rw [if_neg h7, if_neg h8] at c9; exact absurd c9 (by decide)
+          · rw [ite_eq_right h7, ite_eq_right h8] at c9; exact absurd c9 (by decide)
       have h12 : 12 ≠ o := by omega
       refine ⟨0, 1, by decide, Or.inl hz.symm, goalC _ _ ?_⟩
-      simp only [if_neg h11, if_neg h12, zero_mul, mul_zero, sub_self, add_zero, true_and, and_true] at c1 c2 c8 ⊢
+      simp only [ite_eq_right h11, ite_eq_right h12, zero_mul, mul_zero, sub_self, add_zero, true_and, and_true] at c1 c2 c8 ⊢
       refine ⟨c0, c1, c2, c4, ?_⟩
       rcases h78 with rfl | rfl <;> decide
 
@@ -559,15 +580,15 @@ private theorem grpC_v3_of_v2 (col : Fin 32 → Fp) (o : Nat)
   · obtain ⟨a, z, dig, h5, h6, hbit, hchk, hlink⟩ := shr2_v3_complete (col ⟨28, by decide⟩)
     have hres := hex h11
     subst h11
-    simp only [Nat.reduceEqDiff, ite_true, ite_false, zero_mul, one_mul, zero_add, add_zero] at c0 c1
+    simp only [Nat.reduceEqDiff, ite_false, zero_mul, add_zero] at c0 c1
     refine ⟨a, z, dig, hbit, Or.inr rfl, hchk, goalC _ _ _ ?_⟩
     rw [← hres] at h5 h6 hlink
     simp only [Nat.reduceEqDiff, ite_true, ite_false, zero_mul, one_mul, zero_add, add_zero, sub_self,
-      true_and, and_true]
+      true_and]
     exact ⟨c0, h5, h6, hlink⟩
   · refine ⟨col ⟨30, by decide⟩, col ⟨31, by decide⟩, fun _ => 0, hz01, Or.inl rfl,
       fun _ => (by decide : digitChk 0 = 0), goalC _ _ _ ?_⟩
-    simp only [if_neg h11, zero_mul, add_zero, true_and, and_true] at c8 ⊢
+    simp only [ite_eq_right h11, zero_mul, add_zero, true_and, and_true] at c8 ⊢
     exact ⟨c0, c1, c2, c3, c4, c7, c8, c9⟩
 
 /-! ### Group D and the next row -/
@@ -581,7 +602,7 @@ private theorem grpD_patch (t : Fin 64) (col : Fin 32 → Fp) (a z : Fp) (next :
       (expandEqBits ((((List.finRange 32).map col).drop 16).take 4)).getD 8 0 * (1 - col ⟨31, by decide⟩) := by
     rcases hz with rfl | rfl
     · rfl
-    · rw [ho 8 (by decide), if_neg (by decide), zero_mul, zero_mul]
+    · rw [ho 8 (by decide), ite_eq_right (by decide), zero_mul, zero_mul]
   have hdst : (((List.finRange 32).map (patch col a z)).drop 20).take 3 =
       (((List.finRange 32).map col).drop 20).take 3 := rfl
   have hreg : ∀ k : Fin 8, patch col a z ⟨k.val, by omega⟩ = col ⟨k.val, by omega⟩ :=
@@ -662,7 +683,7 @@ theorem g1_run_satisfies_v3_air
     obtain ⟨⟨⟨⟨hA, hB⟩, hC⟩, hD⟩, hE⟩ := ht
     obtain ⟨o, ho⟩ := selectors (tr t) hA
     obtain ⟨a, z, dig, hz, hzo, hchk, hC3⟩ := grpC_v3_of_v2 (tr t) o ho (bool31 (tr t) hA)
-      (fun h => hex (by rw [ho 11 (by decide), if_pos h])) hC
+      (fun h => hex (by rw [ho 11 (by decide), ite_eq_left h])) hC
     refine ⟨a, z, dig, ?_⟩
     simp only [minivmV3AirConstraints, List.mem_append, or_imp, forall_and]
     refine ⟨⟨⟨⟨⟨grpA_patch (tr t) a z hz hA, ?_⟩, hC3⟩, ?_⟩, ?_⟩, ?_⟩

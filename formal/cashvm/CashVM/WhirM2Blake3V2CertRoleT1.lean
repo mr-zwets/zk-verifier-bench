@@ -788,7 +788,7 @@ private theorem fn94_t1a_t0b_pos (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
       have huLt : u < 256 := by
         have h := decodeNatLE_lt_256_pow (mults.extract off (off + 1)).data.toList
         have hl : (mults.extract off (off + 1)).data.toList.length = 1 := by rw [Array.length_toList]; exact hb0Sz
-        rw [hl] at h; simpa using h
+        rw [hl] at h; exact h
       have huCatSz : (mults.extract off (off + 1) ++ ByteArray.mk #[0x00]).data.size = 2 := by
         rw [t0_ba_data_size_append]; change (mults.extract off (off + 1)).size + 1 = 2; omega
       have huDec : decodeScriptNum (mults.extract off (off + 1) ++ ByteArray.mk #[0x00]) = Int.ofNat u := by
@@ -821,7 +821,7 @@ private theorem fn94_t1a_t0b_pos (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
         · have hCondT : cond = true := by
             dsimp only [cond]; rw [decide_eq_true hIn.1, decide_eq_true hIn.2]; rfl
           have hAcc'Eq : acc' = EF3.add acc (EF3.mul (wsB.getD (u - 11) EF3.zero) gPow) := by
-            dsimp only [acc']; rw [if_pos hIn]
+            dsimp only [acc']; rw [ite_eq_left hIn]
           have hwMem : wsB.getD (u - 11) EF3.zero ∈ wsB := by
             rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
             exact List.getElem_mem _
@@ -889,7 +889,7 @@ private theorem fn94_t1a_t0b_pos (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
             · have h2 : ¬ (u < 11 + n0B) := fun h => hIn ⟨h1, h⟩
               rw [decide_eq_false h2, Bool.and_false]
             · rw [decide_eq_false h1, Bool.false_and]
-          have hAcc'Eq : acc' = acc := by dsimp only [acc']; rw [if_neg hIn]
+          have hAcc'Eq : acc' = acc := by dsimp only [acc']; rw [ite_eq_right hIn]
           rw [hCondF, hAcc'Eq]
           apply Exists.intro
           apply t0_rt_if hactL (ip94 194 (by decide)) (by rw [fn94_op_c4 34 (by decide)]; rfl)
@@ -1368,12 +1368,12 @@ theorem fn94_branch_T1A (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg
     rw [t0_ofNat_fdiv]; exact congrArg Int.ofNat (by omega)
   have hMaxN0B : (if Int.ofNat m0 - Int.ofNat 11 > Int.ofNat 0 then Int.ofNat m0 - Int.ofNat 11 else Int.ofNat 0) = Int.ofNat n0B := by
     by_cases h : m0 > 11
-    · rw [if_pos (by simp only [Int.ofNat_eq_natCast]; omega), t0_ofNat_sub (by omega)]
-    · rw [if_neg (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
+    · rw [ite_eq_left (by simp only [Int.ofNat_eq_natCast]; omega), t0_ofNat_sub (by omega)]
+    · rw [ite_eq_right (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
   have hMinN1A : (if Int.ofNat m1 < Int.ofNat 7 then Int.ofNat m1 else Int.ofNat 7) = Int.ofNat n1A := by
     by_cases h : m1 < 7
-    · rw [if_pos (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
-    · rw [if_neg (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
+    · rw [ite_eq_left (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
+    · rw [ite_eq_right (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
   -- Middle T0B branch (`48..249`): handles both `n0B = 0` and `n0B > 0`
   have hT0BRun : ∃ cM, RunsTo cM
       { ops := m2v2FnOps_94, ip := 48, codeSep := cs,
@@ -1386,11 +1386,11 @@ theorem fn94_branch_T1A (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg
     · have hactT : executionIsActive (.cond true :: ctrl) = true := by simp [executionIsActive, hact]
       have hinactF : executionIsActive (.cond false :: ctrl) = false := by simp [executionIsActive]
       have hOut0Zero : out6.extract 0 24 = m2v2ZeroBytes 24 := by
-        dsimp only at hT0B; rw [if_pos hn0] at hT0B; exact hT0B
+        dsimp only at hT0B; rw [ite_eq_left hn0] at hT0B; exact hT0B
       apply Exists.intro
       apply rt_dup hact (ip94 48 (by decide)) (by rw [fn94_op_c1 8 (by decide)]; rfl)
       apply rt_not hcfg hact (ip94 49 (by decide)) (by rw [fn94_op_c1 9 (by decide)]; rfl) (fitsNum_small n0B (by omega))
-      rw [hn0, show (Int.ofNat 0 == 0) = true by decide, if_pos rfl]
+      rw [hn0, show (Int.ofNat 0 == 0) = true by decide, ite_eq_left rfl]
       apply t0_rt_if hact (ip94 50 (by decide)) (by rw [fn94_op_c1 10 (by decide)]; rfl)
       rw [t1_toBool_one']
       apply rt_2drop hactT (ip94 51 (by decide)) (by rw [fn94_op_c1 11 (by decide)]; rfl)
@@ -1414,14 +1414,14 @@ theorem fn94_branch_T1A (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg
       exact runsTo_refl _
     · have hactE : executionIsActive (.cond true :: ctrl) = true := by simp [executionIsActive, hact]
       have hinactF : executionIsActive (.cond false :: ctrl) = false := by simp [executionIsActive]
-      dsimp only at hT0B; rw [if_neg hn0] at hT0B
+      dsimp only at hT0B; rw [ite_eq_right hn0] at hT0B
       rcases hT0B with ⟨hqLt, hZsCan, hGam1Can, hOut0Eq⟩
       obtain ⟨cPos, hPos⟩ := fn94_t1a_t0b_pos tx idx cfg hcfg fn4 htbl4 cs (.cond true :: ctrl) hactE
         shared leaves1A out6 m0 hShSz hOut6Sz (by omega) hm0Hi hqLt hZsCan hGam1Can hOut0Eq
       apply Exists.intro
       apply rt_dup hact (ip94 48 (by decide)) (by rw [fn94_op_c1 8 (by decide)]; rfl)
       apply rt_not hcfg hact (ip94 49 (by decide)) (by rw [fn94_op_c1 9 (by decide)]; rfl) (fitsNum_small n0B (by omega))
-      rw [t1_ofNat_beq0 n0B hn0, if_neg (by decide : ¬ (false = true))]
+      rw [t1_ofNat_beq0 n0B hn0, ite_eq_right (by decide : ¬ (false = true))]
       apply t0_rt_if hact (ip94 50 (by decide)) (by rw [fn94_op_c1 10 (by decide)]; rfl)
       rw [t1_toBool_zero']
       apply t0_rt_skip_inactive hinactF fn94_skip_51_61
@@ -1937,20 +1937,20 @@ theorem fn94_branch_T1B (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg
   have hTotFit : FitsNum (Int.ofNat tot1) := fitsNum_of_natAbs_lt (Int.ofNat tot1) 4 (by decide) (by change s1Cnt * 32 < 256 ^ 4; omega)
   have hMinT0 : (if Int.ofNat tot1 < Int.ofNat 7104 then Int.ofNat tot1 else Int.ofNat 7104) = Int.ofNat t0 := by
     by_cases h : tot1 < 7104
-    · rw [if_pos (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
-    · rw [if_neg (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
+    · rw [ite_eq_left (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
+    · rw [ite_eq_right (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
   have hSubRem1 : Int.ofNat tot1 - Int.ofNat t0 = Int.ofNat rem1 := t0_ofNat_sub (by omega)
   have hq1BlobSz : q1Blob.size = 4 * m1 := by rw [ba_size_extract _ 1081 (1081 + 4 * m1) (by omega)]; omega
   have hRshiftM1 : Int.fdiv (Int.ofNat (4 * m1)) (Int.ofNat 4) = Int.ofNat m1 := by
     rw [t0_ofNat_fdiv]; exact congrArg Int.ofNat (by omega)
   have hMaxN1B : (if Int.ofNat m1 - Int.ofNat 7 > Int.ofNat 0 then Int.ofNat m1 - Int.ofNat 7 else Int.ofNat 0) = Int.ofNat n1B := by
     by_cases h : m1 > 7
-    · rw [if_pos (by simp only [Int.ofNat_eq_natCast]; omega), t0_ofNat_sub (by omega)]
-    · rw [if_neg (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
+    · rw [ite_eq_left (by simp only [Int.ofNat_eq_natCast]; omega), t0_ofNat_sub (by omega)]
+    · rw [ite_eq_right (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
   have hMinN1A : (if Int.ofNat m1 < Int.ofNat 7 then Int.ofNat m1 else Int.ofNat 7) = Int.ofNat n1A := by
     by_cases h : m1 < 7
-    · rw [if_pos (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
-    · rw [if_neg (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
+    · rw [ite_eq_left (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
+    · rw [ite_eq_right (by simp only [Int.ofNat_eq_natCast]; omega)]; exact congrArg Int.ofNat (by omega)
   have hL1BActSz : leaves1BAct.size = 400 * n1B := by rw [ba_size_extract _ 0 (400 * n1B) (by omega)]; omega
   have hOut6RestSz : out6Rest.size = 224 := by rw [ba_size_extract _ 26 250 (by omega)]; omega
   have hH1ASz : hashes1A.size = 32 * n1A := by rw [ba_size_extract _ 0 (32 * n1A) (by omega), hOut6RestSz]; omega

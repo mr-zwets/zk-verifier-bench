@@ -17,6 +17,8 @@ import CashVM.Plonky3D28CertQuery
 
 namespace CashVM.Plonky3D28Cert
 
+set_option maxRecDepth 2000
+
 open CashVM CashVM.Hoare CashVM.HoareStep CashVM.WhirLayer2 CashVM.WhirD13Spec CashVM.WhirD13Cert
 open CashVM.Plonky3D28Bytes CashVM.Plonky3D28Spec CashVM.Plonky3D28Decode
 
@@ -39,11 +41,11 @@ private theorem p3rq_not_succ_toBool (n : Nat) :
 
 private theorem p3rq_sub_nat {a b : Nat} (h : b ≤ a) :
     (Int.ofNat a - Int.ofNat b : Int) = Int.ofNat (a - b) := by
-  simp only [Int.ofNat_eq_coe]; omega
+  simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem p3rq_add_nat (a b : Nat) :
     (Int.ofNat a + Int.ofNat b : Int) = Int.ofNat (a + b) := by
-  simp only [Int.ofNat_eq_coe]; omega
+  simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem p3rq_decodeNatLE_lt (l : List UInt8) : decodeNatLE l < 256 ^ l.length := by
   induction l with
@@ -67,7 +69,7 @@ private theorem p3rq_fits_decode_le (bs : ByteArray) (hsz : bs.data.size ≤ 999
     unfold decodeScriptNum decodeScriptNumBytes
     have hlt : decodeNatLE (splitSign bs.data.toList).2 < 256 ^ bs.data.toList.length := by
       rw [← p3rq_splitSign_len]; exact p3rq_decodeNatLE_lt _
-    cases h : (splitSign bs.data.toList).1 <;> simp [h, hlt]
+    cases h : (splitSign bs.data.toList).1 <;> simpa [h] using hlt
   have h2 : bs.data.toList.length ≤ 9999 := by simpa using hsz
   exact fitsNum_of_natAbs_lt _ bs.data.toList.length h2 h1
 
@@ -231,22 +233,22 @@ private theorem p3rq_pow2_le_256_k (k : Nat) {s : Nat} (hs : s ≤ 8 * k) : 2 ^ 
 private theorem p3rq_shift_bound {x : Int} (hx0 : 0 ≤ x) (hx : x < P) {s : Nat} (hs : s ≤ 8 * 90) :
     0 ≤ x * Int.ofNat (2 ^ s) ∧ x * Int.ofNat (2 ^ s) < Int.ofNat (256 ^ 98) := by
   have hP : P < Int.ofNat (256 ^ 8) := by unfold P pGoldilocks; decide
-  have h2sPos : (0 : Int) < Int.ofNat (2 ^ s) := Int.ofNat_pos.mpr (Nat.two_pow_pos s)
+  have h2sPos : (0 : Int) < Int.ofNat (2 ^ s) := Int.natCast_pos.mpr (Nat.two_pow_pos s)
   have h2sLe : Int.ofNat (2 ^ s) ≤ Int.ofNat (256 ^ 90) := Int.ofNat_le.mpr (p3rq_pow2_le_256_k 90 hs)
   have h1 : x * Int.ofNat (2 ^ s) < Int.ofNat (256 ^ 8) * Int.ofNat (2 ^ s) :=
     Int.mul_lt_mul_of_pos_right (by omega) h2sPos
   have h2 : Int.ofNat (256 ^ 8) * Int.ofNat (2 ^ s) ≤ Int.ofNat (256 ^ 8) * Int.ofNat (256 ^ 90) :=
-    Int.mul_le_mul_of_nonneg_left h2sLe (Int.ofNat_nonneg _)
+    Int.mul_le_mul_of_nonneg_left h2sLe (Int.natCast_nonneg _)
   have h3 : Int.ofNat (256 ^ 8) * Int.ofNat (256 ^ 90) = Int.ofNat (256 ^ 98) :=
     congrArg Int.ofNat ((Nat.pow_add 256 8 90).symm)
-  exact ⟨Int.mul_nonneg hx0 (Int.ofNat_nonneg _), Int.lt_of_lt_of_le h1 (h3 ▸ h2)⟩
+  exact ⟨Int.mul_nonneg hx0 (Int.natCast_nonneg _), Int.lt_of_lt_of_le h1 (h3 ▸ h2)⟩
 
 private theorem p3rq_fits_of_lt_6_256_98 {z : Int} (h0 : 0 ≤ z) (hlt : z < 6 * Int.ofNat (256 ^ 98)) :
     FitsNum z := by
   have h6 : 6 * Int.ofNat (256 ^ 98) < Int.ofNat (256 ^ 100) := by
     have hsplit : (256 : Nat) ^ 100 = 256 ^ 98 * 256 ^ 2 := by rw [← Nat.pow_add]
-    rw [hsplit]; simp only [Int.ofNat_eq_coe, Int.natCast_mul]
-    have hpos : (0 : Int) < (256 ^ 98 : Nat) := Int.ofNat_pos.mpr (Nat.pow_pos (by decide))
+    rw [hsplit]; simp only [Int.ofNat_eq_natCast, Int.natCast_mul]
+    have hpos : (0 : Int) < (256 ^ 98 : Nat) := Int.natCast_pos.mpr (Nat.pow_pos (by decide))
     have h4 : (6 : Int) < (256 ^ 2 : Nat) := by decide
     have := Int.mul_lt_mul_of_pos_left h4 hpos; omega
   have hnat : z.natAbs < 256 ^ 100 := by
@@ -408,7 +410,7 @@ private theorem p3Fn4PackInner_props (n : Nat) (bs : ByteArray) (bks : List Byte
     (p3Fn4PackInner n bs bks).length = 32 ∧
     ∀ b ∈ p3Fn4PackInner n bs bks, b.size ≤ maxSz + 51 * n := by
   induction n generalizing bs bks maxSz with
-  | zero => exact ⟨hlen, by simpa using hsz⟩
+  | zero => exact ⟨hlen, by simpa [p3Fn4PackInner] using hsz⟩
   | succ k ih =>
     have hb24 : (bs.extract 0 24).size = 24 := by rw [ba_size_extract _ _ _ (by decide)]; omega
     have hrem : (bs.extract 24 bs.size).size = 24 * k := by rw [ba_size_extract _ _ _ (by omega)]; omega
@@ -426,7 +428,7 @@ private theorem p3Fn4PackOuter_props (n : Nat) (bs : ByteArray) (bks : List Byte
     (p3Fn4PackOuter n bs bks).length = 32 ∧
     ∀ b ∈ p3Fn4PackOuter n bs bks, b.size ≤ maxSz + 816 * n := by
   induction n generalizing bs bks maxSz with
-  | zero => exact ⟨hlen, by simpa using hsz⟩
+  | zero => exact ⟨hlen, by simpa [p3Fn4PackOuter] using hsz⟩
   | succ k ih =>
     have hb384 : (bs.extract 0 384).size = 24 * 16 := by rw [ba_size_extract _ _ _ (by decide)]; omega
     have hrem : (bs.extract 384 bs.size).size = 384 * k := by rw [ba_size_extract _ _ _ (by omega)]; omega
@@ -711,9 +713,9 @@ private theorem p3_fn4_loop2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
         (p3FnLookup_of_hasTable htbl p3FnLookup_26) decode_p3FnBody_26
         ⟨hcfg, htbl, rfl, rfl, Int.ofNat (k + 1), m, c, r,
          p3rq_fits_nat (k + 1) (by omega),
-         by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat k (by omega),
+         by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat k (by omega),
          hm, hc, rfl, rfl, rfl⟩
-      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]
+      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 8 (by decide))
       apply rt_not hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 9 (by decide)) (p3rq_fits_nat k (by omega))
       exact runsTo_refl _
@@ -773,9 +775,9 @@ private theorem p3_fn4_loop3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
         (p3FnLookup_of_hasTable htbl p3FnLookup_24) decode_p3FnBody_24
         ⟨hcfg, htbl, rfl, rfl, Int.ofNat (k + 1), m, c, r,
          p3rq_fits_nat (k + 1) (by omega),
-         by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat k (by omega),
+         by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat k (by omega),
          hm, hc, rfl, rfl, rfl⟩
-      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]
+      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 16 (by decide))
       apply rt_not hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 17 (by decide)) (p3rq_fits_nat k (by omega))
       exact runsTo_refl _
@@ -835,9 +837,9 @@ private theorem p3_fn4_loop4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
         (p3FnLookup_of_hasTable htbl p3FnLookup_26) decode_p3FnBody_26
         ⟨hcfg, htbl, rfl, rfl, Int.ofNat (k + 1), m, c, r,
          p3rq_fits_nat (k + 1) (by omega),
-         by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat k (by omega),
+         by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat k (by omega),
          hm, hc, rfl, rfl, rfl⟩
-      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]
+      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 24 (by decide))
       apply rt_not hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 25 (by decide)) (p3rq_fits_nat k (by omega))
       exact runsTo_refl _
@@ -895,8 +897,8 @@ private theorem p3_fn4_loop5 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       apply rt_fromAlt hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 33 (by decide))
       apply rt_swap hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 34 (by decide))
       apply rt_1sub hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 35 (by decide)) (p3rq_fits_nat (rest.length + 1) (by simp at hmax; omega))
-        (by rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat rest.length (by simp at hmax; omega))
-      rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_coe]; omega]
+        (by rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat rest.length (by simp at hmax; omega))
+      rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 36 (by decide))
       apply rt_not hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c1 37 (by decide)) (p3rq_fits_nat rest.length (by simp at hmax; omega))
       exact runsTo_refl _
@@ -956,8 +958,8 @@ private theorem p3_fn4_loop6 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       apply rt_fromAlt hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 2 (by decide))
       apply rt_swap hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 3 (by decide))
       apply rt_1sub hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 4 (by decide)) (p3rq_fits_nat (rest.length + 1) (by simp at hmax; omega))
-        (by rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat rest.length (by simp at hmax; omega))
-      rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_coe]; omega]
+        (by rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat rest.length (by simp at hmax; omega))
+      rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 5 (by decide))
       apply rt_not hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 6 (by decide)) (p3rq_fits_nat rest.length (by simp at hmax; omega))
       exact runsTo_refl _
@@ -1017,8 +1019,8 @@ private theorem p3_fn4_loop8 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       apply rt_fromAlt hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 23 (by decide))
       apply rt_swap hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 24 (by decide))
       apply rt_1sub hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 25 (by decide)) (p3rq_fits_nat (rest.length + 1) (by simp at hmax; omega))
-        (by rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat rest.length (by simp at hmax; omega))
-      rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_coe]; omega]
+        (by rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat rest.length (by simp at hmax; omega))
+      rw [show (Int.ofNat (rest.length + 1) - 1 : Int) = Int.ofNat rest.length from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 26 (by decide))
       apply rt_not hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 27 (by decide)) (p3rq_fits_nat rest.length (by simp at hmax; omega))
       exact runsTo_refl _
@@ -1113,8 +1115,8 @@ private theorem p3_fn4_loop7 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
           (p3rq_fits_of_lt_6_256_98 (by omega) (by omega))
         apply rt_swap hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 15 (by decide))
         apply rt_1sub hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 16 (by decide)) (p3rq_fits_nat (ls.length + 1) (by omega))
-          (by rw [show (Int.ofNat (ls.length + 1) - 1 : Int) = Int.ofNat ls.length from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat ls.length (by omega))
-        rw [show (Int.ofNat (ls.length + 1) - 1 : Int) = Int.ofNat ls.length from by simp only [Int.ofNat_eq_coe]; omega]
+          (by rw [show (Int.ofNat (ls.length + 1) - 1 : Int) = Int.ofNat ls.length from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat ls.length (by omega))
+        rw [show (Int.ofNat (ls.length + 1) - 1 : Int) = Int.ofNat ls.length from by simp only [Int.ofNat_eq_natCast]; omega]
         apply rt_dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 17 (by decide))
         apply rt_not hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c2 18 (by decide)) (p3rq_fits_nat ls.length (by omega))
         exact runsTo_refl _
@@ -1178,8 +1180,8 @@ private theorem p3_fn4_loop9 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       apply rt_push .op0 ByteArray.empty hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c4 13 (by decide)) (by decide) (by decide)
       apply rt_swap hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c4 14 (by decide))
       apply rt_1sub hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c4 15 (by decide)) (p3rq_fits_nat (k + 1) (by omega))
-        (by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat k (by omega))
-      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]
+        (by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat k (by omega))
+      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c4 16 (by decide))
       apply rt_not hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c4 17 (by decide)) (p3rq_fits_nat k (by omega))
       exact runsTo_refl _
@@ -1461,8 +1463,8 @@ private theorem p3_fn4_loop11 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
       apply rt_bin2num hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c5 29 (by decide)) (by omega) (p3rq_fits_decode_le _ hcatSz)
       apply rt_fromAlt hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c5 30 (by decide))
       apply rt_1sub hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c5 31 (by decide)) (p3rq_fits_nat (bs.length + 1) (by omega))
-        (by rw [show (Int.ofNat (bs.length + 1) - 1 : Int) = Int.ofNat bs.length from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat bs.length (by omega))
-      rw [show (Int.ofNat (bs.length + 1) - 1 : Int) = Int.ofNat bs.length from by simp only [Int.ofNat_eq_coe]; omega]
+        (by rw [show (Int.ofNat (bs.length + 1) - 1 : Int) = Int.ofNat bs.length from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat bs.length (by omega))
+      rw [show (Int.ofNat (bs.length + 1) - 1 : Int) = Int.ofNat bs.length from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c5 32 (by decide))
       apply rt_toAlt hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c5 33 (by decide))
       apply rt_not hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c5 34 (by decide)) (p3rq_fits_nat bs.length (by omega))
@@ -1527,8 +1529,8 @@ private theorem p3_fn4_loop12 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
         (p3FnLookup_of_hasTable htbl p3FnLookup_2) decode_p3FnBody_2
         ⟨hcfg, htbl, rfl, rfl, rfl, q, q + 1, tbl, [], qb, by decide, hv, rfl, rfl⟩
       apply rt_1add hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c6 5 (by decide)) (p3rq_fits_nat q (by omega))
-        (by rw [show (Int.ofNat q + 1 : Int) = Int.ofNat (q + 1) from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat (q + 1) (by omega))
-      rw [show (Int.ofNat q + 1 : Int) = Int.ofNat (q + 1) from by simp only [Int.ofNat_eq_coe]; omega]
+        (by rw [show (Int.ofNat q + 1 : Int) = Int.ofNat (q + 1) from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat (q + 1) (by omega))
+      rw [show (Int.ofNat q + 1 : Int) = Int.ofNat (q + 1) from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_2dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c6 6 (by decide))
       apply rt_numEq hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c6 7 (by decide)) (p3rq_fits_nat (q + 1) (by omega)) (p3rq_fits_nat (q + 1) (by omega))
       exact runsTo_refl _
@@ -1560,8 +1562,8 @@ private theorem p3_fn4_loop12 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
         (p3FnLookup_of_hasTable htbl p3FnLookup_2) decode_p3FnBody_2
         ⟨hcfg, htbl, rfl, rfl, rfl, q, endQ, tbl, qbs, qb, by omega, hv, rfl, rfl⟩
       apply rt_1add hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c6 5 (by decide)) (p3rq_fits_nat q (by omega))
-        (by rw [show (Int.ofNat q + 1 : Int) = Int.ofNat (q + 1) from by simp only [Int.ofNat_eq_coe]; omega]; exact p3rq_fits_nat (q + 1) (by omega))
-      rw [show (Int.ofNat q + 1 : Int) = Int.ofNat (q + 1) from by simp only [Int.ofNat_eq_coe]; omega]
+        (by rw [show (Int.ofNat q + 1 : Int) = Int.ofNat (q + 1) from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3rq_fits_nat (q + 1) (by omega))
+      rw [show (Int.ofNat q + 1 : Int) = Int.ofNat (q + 1) from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_2dup hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c6 6 (by decide))
       apply rt_numEq hcfg hact1 (p3_fn4_lt _ (by decide)) (p3Fn4_op_c6 7 (by decide)) (p3rq_fits_nat endQ (by omega)) (p3rq_fits_nat (q + 1) (by omega))
       exact runsTo_refl _

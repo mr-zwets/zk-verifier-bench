@@ -85,7 +85,7 @@ theorem nat_xor_concat (k x0 x1 y0 y1 : Nat) (hx0 : x0 < 2 ^ k) (hy0 : y0 < 2 ^ 
     intro a b i ha
     simp only [Nat.testBit, Nat.shiftRight_eq_div_pow]
     by_cases hi : i < k
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       have hpow : 2 ^ k = 2 ^ i * 2 ^ (k - i) := by rw [← Nat.pow_add, Nat.add_sub_cancel' (Nat.le_of_lt hi)]
       have hge1 : 1 ≤ k - i := by omega
       have h2dvd : 2 ∣ 2 ^ (k - i) := by
@@ -98,8 +98,8 @@ theorem nat_xor_concat (k x0 x1 y0 y1 : Nat) (hx0 : x0 < 2 ^ k) (hy0 : y0 < 2 ^ 
       rcases h2dvd with ⟨q, hq⟩
       rw [hq, Nat.mul_assoc]
       have hmod : (a / 2 ^ i + 2 * (q * b)) % 2 = (a / 2 ^ i) % 2 := Nat.add_mul_mod_self_left _ _ _
-      simp [Nat.and_one_is_mod, hmod]
-    · rw [if_neg hi]
+      simp [hmod]
+    · rw [ite_eq_right hi]
       have hpow : 2 ^ i = 2 ^ k * 2 ^ (i - k) := by rw [← Nat.pow_add, Nat.add_sub_cancel' (by omega)]
       have hdiv : (a + 2 ^ k * b) / 2 ^ i = b / 2 ^ (i - k) := by
         rw [hpow, ← Nat.div_div_eq_div_mul, Nat.add_mul_div_left _ _ (Nat.two_pow_pos k),
@@ -111,7 +111,7 @@ theorem nat_xor_concat (k x0 x1 y0 y1 : Nat) (hx0 : x0 < 2 ^ k) (hy0 : y0 < 2 ^ 
     Nat.testBit_xor u v j
   have hxlt : Nat.xor x0 y0 < 2 ^ k := Nat.xor_lt_two_pow hx0 hy0
   rw [htx, hbit_add _ _ i hx0, hbit_add _ _ i hy0, hbit_add _ _ i hxlt]
-  by_cases hi : i < k <;> simp [hi, htx]
+  by_cases hi : i < k <;> simp [hi]
 
 theorem reconA_val {v0 v1 v2 v3 v4 : Fp}
     (h0 : v0.val < 64) (h1 : v1.val < 64) (h2 : v2.val < 128) (h3 : v3.val < 128) (h4 : v4.val < 64) :
@@ -381,7 +381,7 @@ theorem extractWord_lt (x : Fp) : extractWord x < 2 ^ 32 := by
 theorem extractWord_of_lt {x : Fp} (hx : x.val < 2 ^ 32) : extractWord x = x.val := by
   unfold extractWord signedResidue
   have h3 : x.val < 3 * 2 ^ 32 := by omega
-  rw [if_pos h3]
+  rw [ite_eq_left h3]
   have hcast : ((x.val : Int) % (2 ^ 32 : Int)) = ((x.val % 2 ^ 32 : Nat) : Int) :=
     (Int.natCast_emod x.val (2 ^ 32)).symm
   rw [hcast, Nat.mod_eq_of_lt hx]
@@ -460,7 +460,7 @@ theorem carry3_extract {a b m out : Fp}
     by_cases hwrap : a.val + b.val + m.val < P
     · rw [Nat.mod_eq_of_lt hwrap] at hval
       have hm3 : m.val < 3 * 2 ^ 32 := by omega
-      rw [if_pos hm3]; omega
+      rw [ite_eq_left hm3]; omega
     · have hlt2P : a.val + b.val + m.val < 2 * P := by omega
       have hmod : (a.val + b.val + m.val) % P = a.val + b.val + m.val - P := by
         have h1 : a.val + b.val + m.val = P + (a.val + b.val + m.val - P) := by omega
@@ -468,7 +468,7 @@ theorem carry3_extract {a b m out : Fp}
         rw [Nat.add_mod_left, Nat.mod_eq_of_lt (by omega)]
       rw [hmod] at hval
       have hm_ge : ¬ (m.val < 3 * 2 ^ 32) := by omega
-      rw [if_neg hm_ge]; omega
+      rw [ite_eq_right hm_ge]; omega
   -- Take `% 2^32` on both sides of `a + b + signedResidue m = out + 2^32 * k`
   have hmodZ : ((a.val : Int) + (b.val : Int) + signedResidue m) % (2 ^ 32 : Int) = (out.val : Int) := by
     have hsum : (a.val : Int) + (b.val : Int) + signedResidue m =
@@ -984,14 +984,14 @@ theorem evalTableSlot_bools (c : Fin 32) (loc : Fin 64) (s : Fin 32) (gamma beta
   by_cases hact : c.val < 22
   · have h6f : ¬ (c.val = 22 ∨ c.val = 23) := by omega
     have h7f : ¬ (24 ≤ c.val) := by omega
-    simp only [if_pos hact, h6f, h7f, decide_false, ofBool, Bool.false_eq_true, ite_false,
+    simp only [ite_eq_left hact, h6f, h7f, decide_false, ofBool, Bool.false_eq_true, ite_false,
                zero_mul, add_zero, ite_self]
     rfl
-  · simp only [if_neg hact]
+  · simp only [ite_eq_right hact]
     by_cases h6t : c.val = 22 ∨ c.val = 23
     · have h7f : ¬ (24 ≤ c.val) := by omega
       simp only [h6t, h7f, decide_true, decide_false, ofBool, Bool.false_eq_true, ite_true, ite_false,
-                 one_mul, zero_mul, add_zero, zero_add]
+                 one_mul, zero_mul, add_zero]
       rw [hfold_lin]
       have hdk : ∀ k : Fin 5,
           ((beta * beta + beta * beta * beta * (1 - rowBits (mkRow c loc) ⟨k.val + 1, by omega⟩ * Fp.ofNat 2)) *
@@ -1035,7 +1035,7 @@ theorem evalTableSlot_bools (c : Fin 32) (loc : Fin 64) (s : Fin 32) (gamma beta
         exact haux (List.finRange 5) 0
       rw [hfold_congr, hfold_distrib]
       unfold tableSlotTuple evalTupleFP enc4T
-      rw [if_pos h6t]
+      rw [ite_eq_left h6t]
       dsimp only
       rw [mul_zero, add_zero]
       let cOff : Fin 2 := ⟨c.val - 22, by omega⟩
@@ -1066,7 +1066,7 @@ theorem evalTableSlot_bools (c : Fin 32) (loc : Fin 64) (s : Fin 32) (gamma beta
     · -- `c ∈ 24..31` (`is_t7 = 1`)
       have h7t : 24 ≤ c.val := by omega
       simp only [h6t, h7t, decide_true, decide_false, ofBool, Bool.false_eq_true, ite_true, ite_false,
-                 one_mul, zero_mul, add_zero, zero_add]
+                 one_mul, zero_mul, zero_add]
       rw [hfold_lin]
       have hdk : ∀ k : Fin 5,
           ((beta * beta + beta * beta * beta * (1 - rowBits (mkRow c loc) ⟨k.val + 2, by omega⟩ * Fp.ofNat 2)) *
@@ -1120,7 +1120,7 @@ theorem evalTableSlot_bools (c : Fin 32) (loc : Fin 64) (s : Fin 32) (gamma beta
         exact haux (List.finRange 5) 0
       rw [hfold_congr, hfold_distrib]
       unfold tableSlotTuple evalTupleFP enc4T
-      rw [if_neg h6t]
+      rw [ite_eq_right h6t]
       dsimp only
       rw [mul_zero, add_zero]
       let cOff : Fin 8 := ⟨c.val - 24, by omega⟩
@@ -1275,7 +1275,7 @@ theorem m2V2ActiveSlot_zero_on_table (c : Fin 32) (loc : Fin 64) (hc : 22 ≤ c.
   match sv with
   | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
   | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 =>
-    simp only [zero_mul, mul_zero, add_zero, zero_add, hneg0, hsub0]
+    simp only [zero_mul, add_zero, hneg0, hsub0]
   | _ + 32 => omega
 
 /-- Sum of LogUp multiplicities emitted for `tup` across all `2,048 × 32 = 65,536` trace slots. -/
@@ -1354,18 +1354,18 @@ theorem logup_exists_nonunit_writer {tr : Fin 2048 → Fin 64 → Fp} (hbal : Lo
       (r = r0.val → 1 ≤ cr) := by
     intro r
     by_cases hr : r < 2048
-    · rw [dif_pos hr]
+    · rw [dite_eq_left hr]
       obtain ⟨cr, hle, hsum, hpos⟩ := sumRange_bool_bound 32
         (fun s => if hs : s < 32 then
           let p := m2V2Slot tr ⟨r, hr⟩ ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0)
-        (fun s hs => by dsimp only; rw [dif_pos hs]; exact hall01 ⟨r, hr⟩ ⟨s, hs⟩)
+        (fun s hs => by dsimp only; rw [dite_eq_left hs]; exact hall01 ⟨r, hr⟩ ⟨s, hs⟩)
       refine ⟨cr, hle, hsum, fun hreq => hpos ⟨s0.val, s0.isLt, ?_⟩⟩
-      rw [dif_pos s0.isLt]
+      rw [dite_eq_left s0.isLt]
       have hrEq : (⟨r, hr⟩ : Fin 2048) = r0 := Fin.ext hreq
       have hsEq : (⟨s0.val, s0.isLt⟩ : Fin 32) = s0 := rfl
       dsimp only
-      rw [hrEq, hsEq, h0, if_pos rfl]
-    · rw [dif_neg hr]
+      rw [hrEq, hsEq, h0, ite_eq_left rfl]
+    · rw [dite_eq_right hr]
       exact ⟨0, by omega, rfl, fun hreq => absurd (hreq ▸ r0.isLt) hr⟩
   have h2d : ∀ k ≤ 2048, ∃ tot : Nat, tot ≤ 32 * k ∧
       sumRange k (fun r =>
@@ -1455,10 +1455,10 @@ private theorem active_nonunit_classify (c : Fin 32) (loc : Fin 64) (hc : c.val 
                  mul_zero, zero_mul, add_zero, one_mul] at hn0 hn1
       by_cases hG : loc.val < 56
       · have hF : ¬ (56 ≤ loc.val ∧ loc.val < 60) := by omega
-        simp only [hG, hF, decide_true, decide_false, ite_true, ite_false, add_zero] at hn1
+        simp only [hG, hF, decide_true, decide_false, ite_true] at hn1
         exact absurd rfl hn1
       · by_cases hF : 56 ≤ loc.val ∧ loc.val < 60
-        · simp only [hG, hF, decide_true, decide_false, ite_true, ite_false, zero_add] at hn1
+        · simp only [hG, hF, decide_false] at hn1
           exact absurd rfl hn1
         · omega
   | 16 | 20 | 24 | 28 =>
@@ -1471,7 +1471,7 @@ private theorem active_nonunit_classify (c : Fin 32) (loc : Fin 64) (hc : c.val 
                  mul_zero, zero_mul, add_zero, one_mul] at hn0 hn1
       by_cases hG : loc.val < 56
       · simp only [hG, decide_true, ite_true] at hn1; exact absurd rfl hn1
-      · simp only [hG, decide_false, ite_false] at hn0; exact absurd rfl hn0
+      · simp only [hG, decide_false] at hn0; exact absurd rfl hn0
   | 1 | 2 | 3 | 5 | 6 | 7 =>
     exfalso
     by_cases hG : loc.val < 56
@@ -1480,11 +1480,11 @@ private theorem active_nonunit_classify (c : Fin 32) (loc : Fin 64) (hc : c.val 
                  ite_true, ite_false, add_zero, one_mul] at hn1
       exact hn1 rfl
     · by_cases hF : 56 ≤ loc.val ∧ loc.val < 60
-      · simp only [hG, hF, decide_true, decide_false, ofBool, Bool.false_eq_true,
-                   ite_true, ite_false, zero_add, one_mul] at hn1
+      · simp only [hG, hF, decide_false, ofBool, Bool.false_eq_true,
+                   ite_false, zero_add, one_mul] at hn1
         exact hn1 rfl
-      · simp only [hG, hF, decide_true, decide_false, ofBool, Bool.false_eq_true,
-                   ite_true, ite_false, add_zero, mul_zero] at hn0
+      · simp only [hG, hF, decide_false, ofBool, Bool.false_eq_true,
+                   ite_false, add_zero, mul_zero] at hn0
         exact hn0 rfl
   | 9 | 10 | 11 | 13 =>
     exfalso
@@ -1591,7 +1591,7 @@ private theorem active_nonunit_classify (c : Fin 32) (loc : Fin 64) (hc : c.val 
         exact hn1 rfl
       · have hsrf : decide (4 ≤ loc.val ∧ loc.val < 56) = false := decide_eq_false hsr
         have hFf : decide (56 ≤ loc.val ∧ loc.val < 60) = false := decide_eq_false hF
-        simp only [hsrf, hFf, ofBool, Bool.false_eq_true, ite_true, ite_false, add_zero, mul_zero] at hn0
+        simp only [hsrf, hFf, ofBool, Bool.false_eq_true, ite_false, add_zero, mul_zero] at hn0
         exact hn0 rfl
   | 27 =>
     simp only [enc5T]
@@ -1643,16 +1643,16 @@ theorem logup_xor6_valid {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalanced
   let cW := rowComp rW
   let locW := rowLocal rW
   by_cases hc : cW.val < 22
-  · rw [if_pos hc] at htup hn0 hn1
+  · rw [ite_eq_left hc] at htup hn0 hn1
     have hcl := active_nonunit_classify cW locW hc (tr (mkRow cW locW)) sW hn0 hn1
     dsimp only at hcl
     rw [htup] at hcl
     exact absurd rfl hcl.1
-  · rw [if_neg hc] at htup
+  · rw [ite_eq_right hc] at htup
     dsimp only at htup
     unfold tableSlotTuple enc4T at htup
     by_cases h6 : cW.val = 22 ∨ cW.val = 23
-    · rw [if_pos h6] at htup
+    · rw [ite_eq_left h6] at htup
       have h1 := congrArg (fun t : LogUpTuple => t.2.1) htup
       have h2 := congrArg (fun t : LogUpTuple => t.2.2.1) htup
       have h3 := congrArg (fun t : LogUpTuple => t.2.2.2.1) htup
@@ -1669,7 +1669,7 @@ theorem logup_xor6_valid {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalanced
       have hzV : z.val = Nat.xor a6 b6 := by rw [← h3, ofNat_eq_of_lt (Nat.lt_trans hz6 hP)]
       rw [haV, hbV, hzV]
       exact ⟨ha6, hb6, rfl⟩
-    · rw [if_neg h6] at htup
+    · rw [ite_eq_right h6] at htup
       have htag := congrArg Prod.fst htup
       dsimp only at htag
       have hne : TAG_XOR7 ≠ TAG_XOR6 := by decide
@@ -1686,21 +1686,21 @@ theorem logup_xor7_valid {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalanced
   let cW := rowComp rW
   let locW := rowLocal rW
   by_cases hc : cW.val < 22
-  · rw [if_pos hc] at htup hn0 hn1
+  · rw [ite_eq_left hc] at htup hn0 hn1
     have hcl := active_nonunit_classify cW locW hc (tr (mkRow cW locW)) sW hn0 hn1
     dsimp only at hcl
     rw [htup] at hcl
     exact absurd rfl hcl.2.1
-  · rw [if_neg hc] at htup
+  · rw [ite_eq_right hc] at htup
     dsimp only at htup
     unfold tableSlotTuple enc4T at htup
     by_cases h6 : cW.val = 22 ∨ cW.val = 23
-    · rw [if_pos h6] at htup
+    · rw [ite_eq_left h6] at htup
       have htag := congrArg Prod.fst htup
       dsimp only at htag
       have hne : TAG_XOR6 ≠ TAG_XOR7 := by decide
       exact absurd htag hne
-    · rw [if_neg h6] at htup
+    · rw [ite_eq_right h6] at htup
       have h1 := congrArg (fun t : LogUpTuple => t.2.1) htup
       have h2 := congrArg (fun t : LogUpTuple => t.2.2.1) htup
       have h3 := congrArg (fun t : LogUpTuple => t.2.2.2.1) htup
@@ -1747,7 +1747,7 @@ theorem logup_state_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalan
   let cW := rowComp rW
   let locW := rowLocal rW
   by_cases hc : cW.val < 22
-  · rw [if_pos hc] at htup hn0 hn1
+  · rw [ite_eq_left hc] at htup hn0 hn1
     have hcl := active_nonunit_classify cW locW hc (tr (mkRow cW locW)) sW hn0 hn1
     have htag : (m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow cW locW))) (tr (mkRow cW locW)) sW).2.1 = TAG_STATE := by
       rw [htup]; rfl
@@ -1775,8 +1775,7 @@ theorem logup_state_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalan
         have hsFin : sW = ⟨sVal, hsVal⟩ := Fin.ext hsEq
         rw [hsFin] at htup
         rcases hks with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-        · unfold m2V2ActiveSlot enc5T at htup
-          dsimp only at htup
+        · simp only [m2V2ActiveSlot, enc5T] at htup
           rw [hCVal, hEpOut] at htup
           try rw [hIsG1, hR70, one_mul, zero_mul, add_zero] at htup
           try rw [hIa] at htup
@@ -1812,14 +1811,13 @@ theorem logup_state_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalan
       exfalso
       have hsFin : sW = ⟨27, by decide⟩ := Fin.ext hs27
       rw [hsFin] at htup
-      unfold m2V2ActiveSlot enc5T at htup
-      dsimp only at htup
+      simp only [m2V2ActiveSlot, enc5T] at htup
       rw [hEpOut, hloc56eq] at htup
       have hepEq : Fp.ofNat 15 = Fp.ofNat ep := congrArg (fun t : LogUpTuple => t.2.2.1) htup
       have hv := congrArg Fp.val hepEq
       rw [ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega)] at hv
       omega
-  · rw [if_neg hc] at htup
+  · rw [ite_eq_right hc] at htup
     dsimp only at htup
     unfold tableSlotTuple enc4T at htup
     split at htup
@@ -1850,9 +1848,8 @@ theorem logup_dir_const {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalanced 
           (reconB (tr row0 ⟨35, by decide⟩) (tr row0 ⟨36, by decide⟩) (tr row0 ⟨37, by decide⟩)
                   (tr row0 ⟨38, by decide⟩) (tr row0 ⟨39, by decide⟩))) := by
       unfold m2V2Slot
-      rw [mkRow_comp, mkRow_local, if_pos hc22]
-      unfold m2V2ActiveSlot
-      dsimp only [row0]
+      rw [mkRow_comp, mkRow_local, ite_eq_left hc22]
+      simp only [m2V2ActiveSlot, row0]
       rw [hAct, hFM, hCVal, hR7, hIsG, hFin, hFin0, hEpOut]
       have hG : ¬ (56 + i2.val < 56) := by omega
       have hF : 56 ≤ 56 + i2.val ∧ 56 + i2.val < 60 := by omega
@@ -1874,7 +1871,7 @@ theorem logup_dir_const {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalanced 
     let cW := rowComp rW
     let locW := rowLocal rW
     by_cases hcW : cW.val < 22
-    · rw [if_pos hcW] at htup hn0 hn1
+    · rw [ite_eq_left hcW] at htup hn0 hn1
       have hcl := active_nonunit_classify cW locW hcW (tr (mkRow cW locW)) sW hn0 hn1
       have htag : (m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow cW locW))) (tr (mkRow cW locW)) sW).2.1 = TAG_STATE := by
         rw [htup]; rfl
@@ -1905,8 +1902,7 @@ theorem logup_dir_const {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalanced 
       · have hsF : sW = ⟨27, by decide⟩ := Fin.ext hs27
         have hlocF : rowLocal rW = ⟨56, by decide⟩ := Fin.ext hloc56eq
         rw [hsF] at htup
-        unfold m2V2ActiveSlot enc5T at htup
-        dsimp only at htup
+        simp only [m2V2ActiveSlot, enc5T] at htup
         rw [hCValW] at htup
         have hcEq : Fp.ofNat cW.val = Fp.ofNat c.val := congrArg (fun t : LogUpTuple => t.2.1) htup
         have hcNat : cW.val = c.val := by
@@ -1917,7 +1913,7 @@ theorem logup_dir_const {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalanced 
         dsimp only at hval
         rw [hcF, hlocF] at hval
         exact hval.symm
-    · rw [if_neg hcW] at htup
+    · rw [ite_eq_right hcW] at htup
       dsimp only at htup
       unfold tableSlotTuple enc4T at htup
       split at htup
@@ -1962,7 +1958,7 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
   let cW := rowComp rW
   let locW := rowLocal rW
   by_cases hcW : cW.val < 22
-  · rw [if_pos hcW] at htup hn0 hn1
+  · rw [ite_eq_left hcW] at htup hn0 hn1
     have hcl := active_nonunit_classify cW locW hcW (tr (mkRow cW locW)) sW hn0 hn1
     have htag : (m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow cW locW))) (tr (mkRow cW locW)) sW).2.1 = TAG_MSG := by
       rw [htup]; rfl
@@ -1990,9 +1986,9 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
         have h : (locW.val / 4) % 2 = 0 := by omega
         simp [h, ofBool]
       have himx0 : (evalRowCoordsV2 (rowBits (mkRow cW locW))).imx = 0 := by
-        rw [hImxW, dif_neg (by omega : ¬ locW.val < 56)]
+        rw [hImxW, dite_eq_right (by omega : ¬ locW.val < 56)]
       have himy0 : (evalRowCoordsV2 (rowBits (mkRow cW locW))).imy = 0 := by
-        rw [hImyW, dif_neg (by omega : ¬ locW.val < 56)]
+        rw [hImyW, dite_eq_right (by omega : ¬ locW.val < 56)]
       let targetC : Nat := if cW.val = 0 then 2 else cW.val + 1
       have htarget_lt : targetC < 64 := by dsimp [targetC]; split <;> omega
       have hcMsgEq : (evalRowCoordsV2 (rowBits (mkRow cW locW))).cVal +
@@ -2019,7 +2015,7 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
       · have hsF : sW = ⟨14, by decide⟩ := Fin.ext h14
         rw [hsF] at htup; unfold m2V2ActiveSlot enc4T at htup; dsimp only at htup
         rw [hG0, hR71, hI2W, hcMsgEq] at htup
-        simp only [zero_mul, zero_add, one_mul, mul_one] at htup
+        simp only [zero_mul, zero_add, one_mul] at htup
         have hcN : targetC = c.val := hEqNat _ _ htarget_lt (by omega) (congrArg (fun t : LogUpTuple => t.2.1) htup)
         have hwEq : Fp.ofNat (1 + 2 * (locW.val % 4)) = Fp.ofNat w.val := by
           have := congrArg (fun t : LogUpTuple => t.2.2.1) htup
@@ -2029,16 +2025,16 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
         dsimp only at hval
         obtain ⟨hcne0, hcne1, hsrcEq⟩ := hsrcC hcN
         unfold msgWriterVal
-        rw [if_neg hcne0, if_neg hcne1, hsrcEq]
+        rw [ite_eq_right hcne0, ite_eq_right hcne1, hsrcEq]
         have hlt8 : w.val < 8 := by omega
         have hodd : ¬ (w.val % 2 = 0) := by omega
         have hlocEq : (⟨56 + w.val % 8 / 2, by omega⟩ : Fin 64) = rowLocal rW := by ext; dsimp only; omega
-        rw [if_pos hlt8, if_neg hodd, hlocEq]
+        rw [ite_eq_left hlt8, ite_eq_right hodd, hlocEq]
         exact hval.symm
       · have hsF : sW = ⟨15, by decide⟩ := Fin.ext h15
         rw [hsF] at htup; unfold m2V2ActiveSlot enc4T at htup; dsimp only at htup
         rw [hG0, hR71, hI2W, hcMsgEq] at htup
-        simp only [zero_mul, zero_add, one_mul, mul_one] at htup
+        simp only [zero_mul, zero_add, one_mul] at htup
         have hcN : targetC = c.val := hEqNat _ _ htarget_lt (by omega) (congrArg (fun t : LogUpTuple => t.2.1) htup)
         have hwEq : Fp.ofNat (9 + 2 * (locW.val % 4)) = Fp.ofNat w.val := by
           have := congrArg (fun t : LogUpTuple => t.2.2.1) htup
@@ -2048,32 +2044,32 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
         dsimp only at hval
         obtain ⟨hcne0, hcne1, hsrcEq⟩ := hsrcC hcN
         unfold msgWriterVal
-        rw [if_neg hcne0, if_neg hcne1, hsrcEq]
+        rw [ite_eq_right hcne0, ite_eq_right hcne1, hsrcEq]
         have hlt8 : ¬ (w.val < 8) := by omega
         have hodd : ¬ (w.val % 2 = 0) := by omega
         have hlocEq : (⟨56 + w.val % 8 / 2, by omega⟩ : Fin 64) = rowLocal rW := by ext; dsimp only; omega
-        rw [if_neg hlt8, if_neg hodd, hlocEq]
+        rw [ite_eq_right hlt8, ite_eq_right hodd, hlocEq]
         exact hval.symm
       · have hsF : sW = ⟨19, by decide⟩ := Fin.ext h19
         rw [hsF] at htup; unfold m2V2ActiveSlot enc4T at htup; dsimp only at htup
         rw [hcMsgEq2, himx0, hR71, hI2W] at htup
-        simp only [zero_mul, zero_add, one_mul, mul_one] at htup
+        simp only [zero_add, one_mul] at htup
         have hcN : targetC = c.val := hEqNat _ _ htarget_lt (by omega) (congrArg (fun t : LogUpTuple => t.2.1) htup)
         have hwN : 2 * (locW.val % 4) = w.val := hEqNat _ _ (by omega) (by omega) (congrArg (fun t : LogUpTuple => t.2.2.1) htup)
         have hval := congrArg (fun t : LogUpTuple => t.2.2.2.1) htup
         dsimp only at hval
         obtain ⟨hcne0, hcne1, hsrcEq⟩ := hsrcC hcN
         unfold msgWriterVal
-        rw [if_neg hcne0, if_neg hcne1, hsrcEq]
+        rw [ite_eq_right hcne0, ite_eq_right hcne1, hsrcEq]
         have hlt8 : w.val < 8 := by omega
         have hev : w.val % 2 = 0 := by omega
         have hlocEq : (⟨56 + w.val % 8 / 2, by omega⟩ : Fin 64) = rowLocal rW := by ext; dsimp only; omega
-        rw [if_pos hlt8, if_pos hev, hlocEq]
+        rw [ite_eq_left hlt8, ite_eq_left hev, hlocEq]
         exact hval.symm
       · have hsF : sW = ⟨21, by decide⟩ := Fin.ext h21
         rw [hsF] at htup; unfold m2V2ActiveSlot enc4T at htup; dsimp only at htup
         rw [hcMsgEq2, himy0, hR71, hI2W] at htup
-        simp only [zero_mul, zero_add, one_mul, mul_one] at htup
+        simp only [zero_add, one_mul] at htup
         have hcN : targetC = c.val := hEqNat _ _ htarget_lt (by omega) (congrArg (fun t : LogUpTuple => t.2.1) htup)
         have hwEq : Fp.ofNat (8 + 2 * (locW.val % 4)) = Fp.ofNat w.val := by
           have := congrArg (fun t : LogUpTuple => t.2.2.1) htup
@@ -2083,11 +2079,11 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
         dsimp only at hval
         obtain ⟨hcne0, hcne1, hsrcEq⟩ := hsrcC hcN
         unfold msgWriterVal
-        rw [if_neg hcne0, if_neg hcne1, hsrcEq]
+        rw [ite_eq_right hcne0, ite_eq_right hcne1, hsrcEq]
         have hlt8 : ¬ (w.val < 8) := by omega
         have hev : w.val % 2 = 0 := by omega
         have hlocEq : (⟨56 + w.val % 8 / 2, by omega⟩ : Fin 64) = rowLocal rW := by ext; dsimp only; omega
-        rw [if_neg hlt8, if_pos hev, hlocEq]
+        rw [ite_eq_right hlt8, ite_eq_left hev, hlocEq]
         exact hval.symm
     · -- `cW = 0, 60 ≤ locW`, `sW ∈ {14, 15, 19, 21}` (writes `c = 0`)
       have hcW0 : rowComp rW = ⟨0, by decide⟩ := Fin.ext hc0
@@ -2102,9 +2098,9 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
         have h : (locW.val / 4) % 2 = 1 := by omega
         simp [h, ofBool]
       have himx0 : (evalRowCoordsV2 (rowBits (mkRow cW locW))).imx = 0 := by
-        rw [hImxW, dif_neg (by omega : ¬ locW.val < 56)]
+        rw [hImxW, dite_eq_right (by omega : ¬ locW.val < 56)]
       have himy0 : (evalRowCoordsV2 (rowBits (mkRow cW locW))).imy = 0 := by
-        rw [hImyW, dif_neg (by omega : ¬ locW.val < 56)]
+        rw [hImyW, dite_eq_right (by omega : ¬ locW.val < 56)]
       have hcMsg0 : (evalRowCoordsV2 (rowBits (mkRow cW locW))).cVal +
           (1 - (evalRowCoordsV2 (rowBits (mkRow cW locW))).x ⟨2, by decide⟩) *
             (1 + (evalRowCoordsV2 (rowBits (mkRow cW locW))).isC0) = Fp.ofNat 0 := by
@@ -2118,7 +2114,7 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
       · have hsF : sW = ⟨14, by decide⟩ := Fin.ext h14
         rw [hsF] at htup; unfold m2V2ActiveSlot enc4T at htup; dsimp only at htup
         rw [hG0, hR71, hI2W, hcMsg0] at htup
-        simp only [zero_mul, zero_add, one_mul, mul_one] at htup
+        simp only [zero_mul, zero_add, one_mul] at htup
         have hcN : 0 = c.val := hEqNat _ _ (by decide) (by omega) (congrArg (fun t : LogUpTuple => t.2.1) htup)
         have hwEq : Fp.ofNat (1 + 2 * (locW.val % 4)) = Fp.ofNat w.val := by
           have := congrArg (fun t : LogUpTuple => t.2.2.1) htup
@@ -2126,13 +2122,13 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
         have hwN : 1 + 2 * (locW.val % 4) = w.val := hEqNat _ _ (by omega) (by omega) hwEq
         have hval := congrArg (fun t : LogUpTuple => t.2.2.2.1) htup
         dsimp only at hval
-        unfold msgWriterVal; rw [if_pos hcN.symm, if_pos (by omega : w.val < 8), if_neg (by omega : ¬ w.val % 2 = 0)]
+        unfold msgWriterVal; rw [ite_eq_left hcN.symm, ite_eq_left (by omega : w.val < 8), ite_eq_right (by omega : ¬ w.val % 2 = 0)]
         have hlocEq : (⟨60 + w.val % 8 / 2, by omega⟩ : Fin 64) = rowLocal rW := by ext; dsimp only; omega
         rw [hlocEq, ← hcW0]; exact hval.symm
       · have hsF : sW = ⟨15, by decide⟩ := Fin.ext h15
         rw [hsF] at htup; unfold m2V2ActiveSlot enc4T at htup; dsimp only at htup
         rw [hG0, hR71, hI2W, hcMsg0] at htup
-        simp only [zero_mul, zero_add, one_mul, mul_one] at htup
+        simp only [zero_mul, zero_add, one_mul] at htup
         have hcN : 0 = c.val := hEqNat _ _ (by decide) (by omega) (congrArg (fun t : LogUpTuple => t.2.1) htup)
         have hwEq : Fp.ofNat (9 + 2 * (locW.val % 4)) = Fp.ofNat w.val := by
           have := congrArg (fun t : LogUpTuple => t.2.2.1) htup
@@ -2140,24 +2136,24 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
         have hwN : 9 + 2 * (locW.val % 4) = w.val := hEqNat _ _ (by omega) (by omega) hwEq
         have hval := congrArg (fun t : LogUpTuple => t.2.2.2.1) htup
         dsimp only at hval
-        unfold msgWriterVal; rw [if_pos hcN.symm, if_neg (by omega : ¬ w.val < 8), if_neg (by omega : ¬ w.val % 2 = 0)]
+        unfold msgWriterVal; rw [ite_eq_left hcN.symm, ite_eq_right (by omega : ¬ w.val < 8), ite_eq_right (by omega : ¬ w.val % 2 = 0)]
         have hlocEq : (⟨60 + w.val % 8 / 2, by omega⟩ : Fin 64) = rowLocal rW := by ext; dsimp only; omega
         rw [hlocEq, ← hcW0]; exact hval.symm
       · have hsF : sW = ⟨19, by decide⟩ := Fin.ext h19
         rw [hsF] at htup; unfold m2V2ActiveSlot enc4T at htup; dsimp only at htup
         rw [hcMsg02, himx0, hR71, hI2W] at htup
-        simp only [zero_mul, zero_add, one_mul, mul_one] at htup
+        simp only [zero_add, one_mul] at htup
         have hcN : 0 = c.val := hEqNat _ _ (by decide) (by omega) (congrArg (fun t : LogUpTuple => t.2.1) htup)
         have hwN : 2 * (locW.val % 4) = w.val := hEqNat _ _ (by omega) (by omega) (congrArg (fun t : LogUpTuple => t.2.2.1) htup)
         have hval := congrArg (fun t : LogUpTuple => t.2.2.2.1) htup
         dsimp only at hval
-        unfold msgWriterVal; rw [if_pos hcN.symm, if_pos (by omega : w.val < 8), if_pos (by omega : w.val % 2 = 0)]
+        unfold msgWriterVal; rw [ite_eq_left hcN.symm, ite_eq_left (by omega : w.val < 8), ite_eq_left (by omega : w.val % 2 = 0)]
         have hlocEq : (⟨60 + w.val % 8 / 2, by omega⟩ : Fin 64) = rowLocal rW := by ext; dsimp only; omega
         rw [hlocEq, ← hcW0]; exact hval.symm
       · have hsF : sW = ⟨21, by decide⟩ := Fin.ext h21
         rw [hsF] at htup; unfold m2V2ActiveSlot enc4T at htup; dsimp only at htup
         rw [hcMsg02, himy0, hR71, hI2W] at htup
-        simp only [zero_mul, zero_add, one_mul, mul_one] at htup
+        simp only [zero_add, one_mul] at htup
         have hcN : 0 = c.val := hEqNat _ _ (by decide) (by omega) (congrArg (fun t : LogUpTuple => t.2.1) htup)
         have hwEq : Fp.ofNat (8 + 2 * (locW.val % 4)) = Fp.ofNat w.val := by
           have := congrArg (fun t : LogUpTuple => t.2.2.1) htup
@@ -2165,7 +2161,7 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
         have hwN : 8 + 2 * (locW.val % 4) = w.val := hEqNat _ _ (by omega) (by omega) hwEq
         have hval := congrArg (fun t : LogUpTuple => t.2.2.2.1) htup
         dsimp only at hval
-        unfold msgWriterVal; rw [if_pos hcN.symm, if_neg (by omega : ¬ w.val < 8), if_pos (by omega : w.val % 2 = 0)]
+        unfold msgWriterVal; rw [ite_eq_left hcN.symm, ite_eq_right (by omega : ¬ w.val < 8), ite_eq_left (by omega : w.val % 2 = 0)]
         have hlocEq : (⟨60 + w.val % 8 / 2, by omega⟩ : Fin 64) = rowLocal rW := by ext; dsimp only; omega
         rw [hlocEq, ← hcW0]; exact hval.symm
     · -- `cW = 0, 56 ≤ locW`, `sW ∈ {17, 18}` (writes `c = 1`)
@@ -2198,7 +2194,7 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
         have hval := congrArg (fun t : LogUpTuple => t.2.2.2.1) htup
         dsimp only at hval
         unfold msgWriterVal
-        rw [if_neg (by omega : ¬ c.val = 0), if_pos hcN.symm, if_pos (by dsimp [off8] at hwN; split at hwN <;> omega : w.val % 2 = 0)]
+        rw [ite_eq_right (by omega : ¬ c.val = 0), ite_eq_left hcN.symm, ite_eq_left (by dsimp [off8] at hwN; split at hwN <;> omega : w.val % 2 = 0)]
         have hlocEq : (⟨if w.val < 8 then 60 + w.val % 8 / 2 else 56 + w.val % 8 / 2, by split <;> omega⟩ : Fin 64) = rowLocal rW := by
           ext; dsimp [off8] at hwN ⊢; split at hwN <;> split <;> omega
         rw [hlocEq, ← hcW0]; exact hval.symm
@@ -2214,11 +2210,11 @@ theorem logup_msg_read_eq {tr : Fin 2048 → Fin 64 → Fp} (hbal : LogUpBalance
         have hval := congrArg (fun t : LogUpTuple => t.2.2.2.1) htup
         dsimp only at hval
         unfold msgWriterVal
-        rw [if_neg (by omega : ¬ c.val = 0), if_pos hcN.symm, if_neg (by dsimp [off8] at hwN; split at hwN <;> omega : ¬ w.val % 2 = 0)]
+        rw [ite_eq_right (by omega : ¬ c.val = 0), ite_eq_left hcN.symm, ite_eq_right (by dsimp [off8] at hwN; split at hwN <;> omega : ¬ w.val % 2 = 0)]
         have hlocEq : (⟨if w.val < 8 then 60 + w.val % 8 / 2 else 56 + w.val % 8 / 2, by split <;> omega⟩ : Fin 64) = rowLocal rW := by
           ext; dsimp [off8] at hwN ⊢; split at hwN <;> split <;> omega
         rw [hlocEq, ← hcW0]; exact hval.symm
-  · rw [if_neg hcW] at htup
+  · rw [ite_eq_right hcW] at htup
     dsimp only at htup
     unfold tableSlotTuple enc4T at htup
     split at htup
@@ -2246,7 +2242,7 @@ private theorem eq2_dot4_local (c : Fin 32) (loc : Fin 64) (f : Fin 4 → Nat) :
   have h1 := heq2 ⟨1, by decide⟩
   have h2 := heq2 ⟨2, by decide⟩
   have h3 := heq2 ⟨3, by decide⟩
-  simp only [List.finRange, List.ofFn, Fin.foldr, List.foldl_cons, List.foldl_nil, zero_add]
+  simp only [List.finRange, List.ofFn, Fin.foldr]
   change (((0 + (evalRowCoordsV2 (rowBits (mkRow c loc))).eq2 ⟨0, by decide⟩ * Fp.ofNat (f ⟨0, by decide⟩)) +
            (evalRowCoordsV2 (rowBits (mkRow c loc))).eq2 ⟨1, by decide⟩ * Fp.ofNat (f ⟨1, by decide⟩)) +
           (evalRowCoordsV2 (rowBits (mkRow c loc))).eq2 ⟨2, by decide⟩ * Fp.ofNat (f ⟨2, by decide⟩)) +
@@ -2318,18 +2314,18 @@ theorem g_row_computes_blake3G {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf 
   have h600 : (evalRowCoordsV2 (rowBits row)).is60_63 = 0 := by
     rw [h60]; simp only [decide_eq_false (by omega : ¬ 60 ≤ loc.val), ofBool, Bool.false_eq_true, ite_false]
   have hImxEq : (evalRowCoordsV2 (rowBits row)).imx = Fp.ofNat (MSG_SCHED r g ⟨0, by decide⟩).val := by
-    rw [hImx, dif_pos hloc56]
+    rw [hImx, dite_eq_left hloc56]
     have hr' : (⟨loc.val / 8, by omega⟩ : Fin 7) = r := by ext; dsimp [loc]; omega
     have hg' : (⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ : Fin 8) = g := by ext; dsimp [loc]; omega
     rw [hr', hg']
   have hImyEq : (evalRowCoordsV2 (rowBits row)).imy = Fp.ofNat (MSG_SCHED r g ⟨1, by decide⟩).val := by
-    rw [hImy, dif_pos hloc56]
+    rw [hImy, dite_eq_left hloc56]
     have hr' : (⟨loc.val / 8, by omega⟩ : Fin 7) = r := by ext; dsimp [loc]; omega
     have hg' : (⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ : Fin 8) = g := by ext; dsimp [loc]; omega
     rw [hr', hg']
   -- Helper to extract XOR6 / XOR7 lookups on this G-row
   have hslot_act : ∀ s : Fin 32, m2V2Slot tr row s = m2V2ActiveSlot (evalRowCoordsV2 (rowBits row)) col s := by
-    intro s; dsimp [row]; rw [m2V2Slot_mkRow, if_pos hc22]
+    intro s; dsimp [row]; rw [m2V2Slot_mkRow, ite_eq_left hc22]
   have hxor6 : ∀ (s : Fin 32) (a b z : Fp),
       m2V2ActiveSlot (evalRowCoordsV2 (rowBits row)) col s = (1, enc4T TAG_XOR6 a b z) →
       a.val < 64 ∧ b.val < 64 ∧ z.val = Nat.xor a.val b.val := by
@@ -2342,72 +2338,72 @@ theorem g_row_computes_blake3G {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf 
     exact logup_xor7_valid hsat.2 (by rw [hslot_act s]; exact hs)
   -- Extract all 22 XOR lookups!
   have hx0_0 := hxor6 ⟨1, by decide⟩ (col ⟨0, by decide⟩) (col ⟨5, by decide⟩) (col ⟨10, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
   have hx0_1 := hxor6 ⟨2, by decide⟩ (col ⟨1, by decide⟩) (col ⟨6, by decide⟩) (col ⟨11, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
   have hx0_2 := hxor7 ⟨0, by decide⟩ (col ⟨2, by decide⟩) (col ⟨7, by decide⟩) (col ⟨12, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', h600]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', h600]
     simp only [add_zero, one_mul, mul_zero, zero_mul])
   have hx0_3 := hxor7 ⟨4, by decide⟩ (col ⟨3, by decide⟩) (col ⟨8, by decide⟩) (col ⟨13, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', h600]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', h600]
     simp only [add_zero, one_mul, mul_zero, zero_mul])
   have hx0_4 := hxor6 ⟨3, by decide⟩ (col ⟨4, by decide⟩) (col ⟨9, by decide⟩) (col ⟨14, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
   have hx1_0 := hxor6 ⟨5, by decide⟩ (col ⟨15, by decide⟩) (col ⟨20, by decide⟩) (col ⟨25, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
   have hx1_1 := hxor6 ⟨6, by decide⟩ (col ⟨16, by decide⟩) (col ⟨21, by decide⟩) (col ⟨26, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
   have hx1_2 := hxor7 ⟨8, by decide⟩ (col ⟨17, by decide⟩) (col ⟨22, by decide⟩) (col ⟨27, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', h600]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', h600]
     simp only [add_zero, one_mul, mul_zero, zero_mul])
   have hx1_3 := hxor7 ⟨12, by decide⟩ (col ⟨18, by decide⟩) (col ⟨23, by decide⟩) (col ⟨28, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', h600]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', h600]
     simp only [add_zero, one_mul, mul_zero, zero_mul])
   have hx1_4 := hxor6 ⟨7, by decide⟩ (col ⟨19, by decide⟩) (col ⟨24, by decide⟩) (col ⟨29, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', add_zero, one_mul])
   have hx2_0 := hxor7 ⟨16, by decide⟩ (col ⟨30, by decide⟩) (col ⟨35, by decide⟩) (col ⟨40, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, h600]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, h600]
     simp only [add_zero, one_mul, mul_zero, zero_mul])
   have hx2_1 := hxor7 ⟨20, by decide⟩ (col ⟨31, by decide⟩) (col ⟨36, by decide⟩) (col ⟨41, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, h600]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, h600]
     simp only [add_zero, one_mul, mul_zero, zero_mul])
   have hx2_2 := hxor6 ⟨14, by decide⟩ (col ⟨32, by decide⟩) (col ⟨37, by decide⟩) (col ⟨42, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', h600, hR70]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', h600, hR70]
     simp only [add_zero, one_mul, mul_zero, zero_mul, sub_zero])
   have hx2_3 := hxor6 ⟨15, by decide⟩ (col ⟨33, by decide⟩) (col ⟨38, by decide⟩) (col ⟨43, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hFin0', h600, hR70]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hFin0', h600, hR70]
     simp only [add_zero, one_mul, mul_zero, zero_mul, sub_zero])
   have hx2_4 := hxor6 ⟨17, by decide⟩ (col ⟨34, by decide⟩) (col ⟨39, by decide⟩) (col ⟨44, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hR70]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hR70]
     simp only [add_zero, one_mul, mul_zero, zero_mul, sub_zero])
   have hx3_0 := hxor7 ⟨24, by decide⟩ (col ⟨27, by decide⟩) (col ⟨45, by decide⟩) (col ⟨50, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, h600]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, h600]
     simp only [add_zero, one_mul, mul_zero, zero_mul])
   have hx3_1 := hxor7 ⟨28, by decide⟩ (col ⟨28, by decide⟩) (col ⟨46, by decide⟩) (col ⟨51, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, h600]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, h600]
     simp only [add_zero, one_mul, mul_zero, zero_mul])
   have hx3_2 := hxor6 ⟨18, by decide⟩ (col ⟨29, by decide⟩) (col ⟨47, by decide⟩) (col ⟨52, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, hR70]
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, hR70]
     simp only [add_zero, one_mul, mul_zero, zero_mul, sub_zero])
   have hx3_3 := hxor6 ⟨9, by decide⟩ (col ⟨25, by decide⟩) (col ⟨48, by decide⟩) (col ⟨53, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, one_mul])
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, one_mul])
   have hx3_4 := hxor6 ⟨10, by decide⟩ (col ⟨26, by decide⟩) (col ⟨49, by decide⟩) (col ⟨54, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, one_mul])
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, one_mul])
   let hi3 := col ⟨59, by decide⟩ + col ⟨60, by decide⟩ * Fp.ofNat 2 + col ⟨61, by decide⟩ * Fp.ofNat 4
   let lo4 := col ⟨12, by decide⟩ - hi3 * Fp.ofNat 16
   have hlo4_xor := hxor6 ⟨11, by decide⟩ lo4 (Fp.ofNat 48) (lo4 + Fp.ofNat 48) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, one_mul])
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, one_mul])
   have hz2hi6_xor := hxor6 ⟨13, by decide⟩ (col ⟨63, by decide⟩) 0 (col ⟨63, by decide⟩) (by
-    unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG1, one_mul])
+    simp only [m2V2ActiveSlot]; rw [hAct1, hIsG1, one_mul])
   -- Extract message reads `mx` and `my`!
   have hmx_eq : col ⟨57, by decide⟩ = msgWriterVal tr c (MSG_SCHED r g ⟨0, by decide⟩) :=
     logup_msg_read_eq hsat.2 (r0 := row) (s0 := ⟨19, by decide⟩) (by
-      rw [hslot_act ⟨19, by decide⟩]; unfold m2V2ActiveSlot; dsimp only
+      rw [hslot_act ⟨19, by decide⟩]; simp only [m2V2ActiveSlot]
       rw [hAct1, hIsG1, hFin0', h600, hR70, hCVal, hImxEq]
       simp only [add_zero, one_mul, mul_zero, zero_mul, sub_zero]; rfl)
   have hmy_eq : col ⟨58, by decide⟩ = msgWriterVal tr c (MSG_SCHED r g ⟨1, by decide⟩) :=
     logup_msg_read_eq hsat.2 (r0 := row) (s0 := ⟨21, by decide⟩) (by
-      rw [hslot_act ⟨21, by decide⟩]; unfold m2V2ActiveSlot; dsimp only
+      rw [hslot_act ⟨21, by decide⟩]; simp only [m2V2ActiveSlot]
       rw [hAct1, hIsG1, hFin0', h600, hR70, hCVal, hImyEq]
       simp only [add_zero, one_mul, mul_zero, zero_mul, sub_zero]; rfl)
   -- Extract AIR constraints 0..9!
@@ -2494,7 +2490,7 @@ theorem g_row_computes_blake3G {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf 
                             hx3_0.2.2 hx3_1.2.2 hx3_2.2.2 hx3_3.2.2 hx3_4.2.2
   have hr7 := rotr7_exact hz3_lt.1 hz3_lt.2.1 hz3_lt.2.2.1 hz3_lt.2.2.2.1 hz3_lt.2.2.2.2
   -- Assemble `blake3G`!
-  dsimp only [gRowOutVal, blake3G]
+  simp only [gRowOutVal, blake3G]
   refine ⟨hmx_eq, hmy_eq, ?_, ?_, ?_, ?_, ha2_lt, hr7.2, hc2_lt, hr8.2⟩
   · rw [ha2_eq, hb1.1, hz1_eq, hc1_eq, hd1_eq, ha1_eq]
   · rw [hr7.1, hz3_eq, hc2_eq, hr8.1, hz2_eq, ha2_eq, hb1.1, hz1_eq, hc1_eq, hd1_eq, ha1_eq]
@@ -2605,12 +2601,12 @@ private theorem comp_epoch_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubN
           · rw [h3]; simp only [decide_true, ofBool, ite_true, one_mul]
             by_cases hc0' : c.val = 0
             · have hc1' : ¬ (c.val = 1) := by omega
-              simp only [cF, compFlags, hc0', hc1', decide_true, decide_false, Bool.false_eq_true,
-                         ite_true, ite_false, one_mul, zero_mul, add_zero]
+              simp only [cF, compFlags, hc0', decide_true,
+                         ite_true, one_mul]
               decide
             · by_cases hc1' : c.val = 1
-              · simp only [cF, compFlags, hc0', hc1', decide_true, decide_false, Bool.false_eq_true,
-                           ite_true, ite_false, one_mul, zero_mul, zero_add]
+              · simp only [cF, compFlags, hc1', decide_true,
+                           ite_true, one_mul]
                 decide
               · simp only [cF, hc0', hc1', decide_false, Bool.false_eq_true, ite_false,
                            zero_mul, add_zero]
@@ -2675,30 +2671,30 @@ private theorem comp_epoch_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubN
           intro s idx val hs
           have hs' : m2V2Slot tr row s =
               (1, enc5T TAG_STATE (Fp.ofNat c.val) (Fp.ofNat (ep'' + 1)) (Fp.ofNat idx.val) val) := by
-            dsimp [row]; rw [m2V2Slot_mkRow, if_pos c.isLt]; exact hs
+            dsimp [row]; rw [m2V2Slot_mkRow, ite_eq_left c.isLt]; exact hs
           obtain ⟨locW, kW, _, hdivW, hidxW, hvalW⟩ :=
             logup_state_read_eq hsat.2 (c := c) (ep := ep'' + 1) (idx := idx) (by omega) (by omega) hs'
           have hih := ih (by omega) (by omega) locW kW hdivW
           rw [hidxW] at hih
           rw [hvalW]; exact hih
         have hA := hslot_rd ⟨22, by decide⟩ (G_INDICES g ⟨0, by decide⟩) (col ⟨55, by decide⟩) (by
-          unfold m2V2ActiveSlot; dsimp only
+          simp only [m2V2ActiveSlot]
           rw [hAct1, hStRd1, hFin0', hCVal, hEpIn, hIsG1, hR70, hIa, hdiv]
           simp only [add_zero, one_mul, zero_mul]; rfl)
         have hB := hslot_rd ⟨23, by decide⟩ (G_INDICES g ⟨1, by decide⟩)
           (reconA (col ⟨15, by decide⟩) (col ⟨16, by decide⟩) (col ⟨17, by decide⟩)
                   (col ⟨18, by decide⟩) (col ⟨19, by decide⟩)) (by
-          unfold m2V2ActiveSlot; dsimp only
+          simp only [m2V2ActiveSlot]
           rw [hAct1, hStRd1, hFin0', hCVal, hEpIn, hIsG1, hR70, hIb, hdiv]
           simp only [add_zero, one_mul, zero_mul]; rfl)
         have hC := hslot_rd ⟨25, by decide⟩ (G_INDICES g ⟨2, by decide⟩) (col ⟨56, by decide⟩) (by
-          unfold m2V2ActiveSlot; dsimp only
+          simp only [m2V2ActiveSlot]
           rw [hAct1, hStRd1, hFin0', hCVal, hEpIn, hIsG1, hR70, hIc, hdiv]
           simp only [add_zero, one_mul, zero_mul]; rfl)
         have hD := hslot_rd ⟨26, by decide⟩ (G_INDICES g ⟨3, by decide⟩)
           (reconA (col ⟨0, by decide⟩) (col ⟨1, by decide⟩) (col ⟨2, by decide⟩)
                   (col ⟨3, by decide⟩) (col ⟨4, by decide⟩)) (by
-          unfold m2V2ActiveSlot; dsimp only
+          simp only [m2V2ActiveSlot]
           rw [hAct1, hStRd1, hFin0', hCVal, hEpIn, hIsG1, hR70, hId, hdiv]
           simp only [add_zero, one_mul, zero_mul]; rfl)
         exact ⟨hA.1, hB.1, hC.1, hD.1, hA.2, hC.2⟩
@@ -2791,7 +2787,7 @@ theorem comp_computes_blake3Compress {tr : Fin 2048 → Fin 64 → Fp} {pubRoot 
     intro s idx val hs
     have hs' : m2V2Slot tr row s =
         (1, enc5T TAG_STATE (Fp.ofNat c.val) (Fp.ofNat 14) (Fp.ofNat idx.val) val) := by
-      dsimp [row]; rw [m2V2Slot_mkRow, if_pos c.isLt]; exact hs
+      dsimp [row]; rw [m2V2Slot_mkRow, ite_eq_left c.isLt]; exact hs
     obtain ⟨locW, kW, _, hdivW, hidxW, hvalW⟩ :=
       logup_state_read_eq hsat.2 (c := c) (ep := 14) (idx := idx) (by decide) (by decide) hs'
     have h14 := comp_epoch_sound hsat c 14 (by decide) (by decide) locW kW hdivW
@@ -2799,7 +2795,7 @@ theorem comp_computes_blake3Compress {tr : Fin 2048 → Fin 64 → Fp} {pubRoot 
     rw [hvalW]; exact h14.1
   -- Helper for XOR6/XOR7 lookups on `isFin`
   have hslot_act : ∀ s : Fin 32, m2V2Slot tr row s = m2V2ActiveSlot (evalRowCoordsV2 (rowBits row)) col s := by
-    intro s; dsimp [row]; rw [m2V2Slot_mkRow, if_pos c.isLt]
+    intro s; dsimp [row]; rw [m2V2Slot_mkRow, ite_eq_left c.isLt]
   -- Extract constraints 14 & 15 (`aIn = a1`, `cIn = c1`)
   have hc14 := air_constraint_zero hsat row ⟨14, by decide⟩
   have hc15 := air_constraint_zero hsat row ⟨15, by decide⟩
@@ -2811,30 +2807,30 @@ theorem comp_computes_blake3Compress {tr : Fin 2048 → Fin 64 → Fp} {pubRoot 
   unfold finOutWord
   dsimp only
   by_cases hev : w.val % 2 = 0
-  · rw [if_pos hev]
+  · rw [ite_eq_left hev]
     have hx0 := logup_xor6_valid hsat.2 (r0 := row) (s0 := ⟨1, by decide⟩) (by
-      rw [hslot_act]; unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
+      rw [hslot_act]; simp only [m2V2ActiveSlot]; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
     have hx1 := logup_xor6_valid hsat.2 (r0 := row) (s0 := ⟨2, by decide⟩) (by
-      rw [hslot_act]; unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
+      rw [hslot_act]; simp only [m2V2ActiveSlot]; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
     have hx2 := logup_xor7_valid hsat.2 (r0 := row) (s0 := ⟨0, by decide⟩) (by
-      rw [hslot_act]; unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG0, hFin1, h600]
+      rw [hslot_act]; simp only [m2V2ActiveSlot]; rw [hAct1, hIsG0, hFin1, h600]
       simp only [zero_add, one_mul, mul_zero, zero_mul, add_zero]; rfl)
     have hx3 := logup_xor7_valid hsat.2 (r0 := row) (s0 := ⟨4, by decide⟩) (by
-      rw [hslot_act]; unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG0, hFin1, h600]
+      rw [hslot_act]; simp only [m2V2ActiveSlot]; rw [hAct1, hIsG0, hFin1, h600]
       simp only [zero_add, one_mul, mul_zero, zero_mul, add_zero]; rfl)
     have hx4 := logup_xor6_valid hsat.2 (r0 := row) (s0 := ⟨3, by decide⟩) (by
-      rw [hslot_act]; unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
+      rw [hslot_act]; simp only [m2V2ActiveSlot]; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
     have hxor := reconA_xor hx0.1 hx1.1 hx2.1 hx3.1 hx4.1
                             hx0.2.1 hx1.2.1 hx2.2.1 hx3.2.1 hx4.2.1
                             hx0.2.2 hx1.2.2 hx2.2.2 hx3.2.2 hx4.2.2
     have hlo := hrd14 ⟨26, by decide⟩ ⟨2 * i2.val, by omega⟩
       (reconA (col ⟨0, by decide⟩) (col ⟨1, by decide⟩) (col ⟨2, by decide⟩)
               (col ⟨3, by decide⟩) (col ⟨4, by decide⟩)) (by
-      unfold m2V2ActiveSlot; dsimp only
+      simp only [m2V2ActiveSlot]
       rw [hAct1, hStRd0, hFin1, hCVal, hEp14, hIsG0, hR71, hI2Eq]
       simp only [zero_add, one_mul, zero_mul]; rfl)
     have hhi := hrd14 ⟨22, by decide⟩ ⟨8 + 2 * i2.val, by omega⟩ (col ⟨55, by decide⟩) (by
-      unfold m2V2ActiveSlot; dsimp only
+      simp only [m2V2ActiveSlot]
       rw [hAct1, hStRd0, hFin1, hCVal, hEp14, hIsG0, hR71, hI2Eq]
       simp only [zero_add, one_mul, zero_mul, ← ofNat_add]; rfl)
     have hw0 : (⟨w.val, by omega⟩ : Fin 16) = ⟨2 * i2.val, by omega⟩ := by ext; dsimp [i2]; omega
@@ -2844,32 +2840,32 @@ theorem comp_computes_blake3Compress {tr : Fin 2048 → Fin 64 → Fp} {pubRoot 
       rw [hxor]; exact xor32_lt _ _
     refine ⟨?_, houtLt⟩
     rw [hxor, ← haIn_eq_a1, hlo, hhi, hw0, hw8]
-  · rw [if_neg hev]
+  · rw [ite_eq_right hev]
     have hx0 := logup_xor6_valid hsat.2 (r0 := row) (s0 := ⟨5, by decide⟩) (by
-      rw [hslot_act]; unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
+      rw [hslot_act]; simp only [m2V2ActiveSlot]; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
     have hx1 := logup_xor6_valid hsat.2 (r0 := row) (s0 := ⟨6, by decide⟩) (by
-      rw [hslot_act]; unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
+      rw [hslot_act]; simp only [m2V2ActiveSlot]; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
     have hx2 := logup_xor7_valid hsat.2 (r0 := row) (s0 := ⟨8, by decide⟩) (by
-      rw [hslot_act]; unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG0, hFin1, h600]
+      rw [hslot_act]; simp only [m2V2ActiveSlot]; rw [hAct1, hIsG0, hFin1, h600]
       simp only [zero_add, one_mul, mul_zero, zero_mul, add_zero]; rfl)
     have hx3 := logup_xor7_valid hsat.2 (r0 := row) (s0 := ⟨12, by decide⟩) (by
-      rw [hslot_act]; unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG0, hFin1, h600]
+      rw [hslot_act]; simp only [m2V2ActiveSlot]; rw [hAct1, hIsG0, hFin1, h600]
       simp only [zero_add, one_mul, mul_zero, zero_mul, add_zero]; rfl)
     have hx4 := logup_xor6_valid hsat.2 (r0 := row) (s0 := ⟨7, by decide⟩) (by
-      rw [hslot_act]; unfold m2V2ActiveSlot; dsimp only; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
+      rw [hslot_act]; simp only [m2V2ActiveSlot]; rw [hAct1, hIsG0, hFin1, zero_add, one_mul])
     have hxor := reconA_xor hx0.1 hx1.1 hx2.1 hx3.1 hx4.1
                             hx0.2.1 hx1.2.1 hx2.2.1 hx3.2.1 hx4.2.1
                             hx0.2.2 hx1.2.2 hx2.2.2 hx3.2.2 hx4.2.2
     have hlo := hrd14 ⟨23, by decide⟩ ⟨1 + 2 * i2.val, by omega⟩
       (reconA (col ⟨15, by decide⟩) (col ⟨16, by decide⟩) (col ⟨17, by decide⟩)
               (col ⟨18, by decide⟩) (col ⟨19, by decide⟩)) (by
-      unfold m2V2ActiveSlot; dsimp only
+      simp only [m2V2ActiveSlot]
       rw [hAct1, hStRd0, hFin1, hCVal, hEp14, hIsG0, hR71, hI2Eq]
       simp only [zero_add, one_mul, zero_mul]
       rw [show (1 : Fp) + Fp.ofNat (2 * i2.val) = Fp.ofNat (1 + 2 * i2.val) from
         (ofNat_add 1 (2 * i2.val)).symm])
     have hhi := hrd14 ⟨25, by decide⟩ ⟨9 + 2 * i2.val, by omega⟩ (col ⟨56, by decide⟩) (by
-      unfold m2V2ActiveSlot; dsimp only
+      simp only [m2V2ActiveSlot]
       rw [hAct1, hStRd0, hFin1, hCVal, hEp14, hIsG0, hR71, hI2Eq]
       simp only [zero_add, one_mul, zero_mul, ← ofNat_add]; rfl)
     have hw0 : (⟨w.val, by omega⟩ : Fin 16) = ⟨1 + 2 * i2.val, by omega⟩ := by ext; dsimp [i2]; omega
@@ -2912,11 +2908,11 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
       unfold msgWriterVal concat8
       simp only [ite_true]
       by_cases hw : w.val < 8
-      · rw [dif_pos hw, if_pos hw]; dsimp [sk]
+      · rw [dite_eq_left hw, ite_eq_left hw]; dsimp [sk]
         have hlocEq : (⟨60 + w.val % 8 / 2, by omega⟩ : Fin 64) = ⟨60 + w.val / 2, by omega⟩ := by
           ext; dsimp; omega
         rw [hlocEq]
-      · rw [dif_neg hw, if_neg hw]; dsimp [noteRand]
+      · rw [dite_eq_right hw, ite_eq_right hw]; dsimp [noteRand]
         have hlocEq : (⟨60 + w.val % 8 / 2, by omega⟩ : Fin 64) = ⟨60 + (w.val - 8) / 2, by omega⟩ := by
           ext; dsimp; omega
         have hpar : (w.val - 8) % 2 = w.val % 2 := by omega
@@ -2935,9 +2931,9 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
       unfold msgWriterVal concat8
       simp only [show ¬ ((1 : Nat) = 0) by decide, ite_false, ite_true]
       by_cases hw : w.val < 8
-      · rw [dif_pos hw]
+      · rw [dite_eq_left hw]
         have hlocIf : (⟨if w.val < 8 then 60 + w.val % 8 / 2 else 56 + w.val % 8 / 2, by split <;> omega⟩ : Fin 64) =
-            ⟨60 + w.val % 8 / 2, by omega⟩ := by ext; dsimp; rw [if_pos hw]
+            ⟨60 + w.val % 8 / 2, by omega⟩ := by ext; dsimp; rw [ite_eq_left hw]
         rw [hlocIf]
         let loc : Fin 64 := ⟨60 + w.val % 8 / 2, by omega⟩
         let row := mkRow ⟨0, by decide⟩ loc
@@ -2958,11 +2954,11 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
         have hlocEq : (⟨60 + w.val % 8 / 2, by omega⟩ : Fin 64) = ⟨60 + w.val / 2, by omega⟩ := by
           ext; dsimp; omega
         by_cases hev : w.val % 2 = 0
-        · rw [if_pos hev, if_pos hev]; dsimp [row, loc] at h44; rw [h44, hlocEq]
-        · rw [if_neg hev, if_neg hev]; dsimp [row, loc] at h52; rw [h52, hlocEq]
-      · rw [dif_neg hw]
+        · rw [ite_eq_left hev, ite_eq_left hev]; dsimp [row, loc] at h44; rw [h44, hlocEq]
+        · rw [ite_eq_right hev, ite_eq_right hev]; dsimp [row, loc] at h52; rw [h52, hlocEq]
+      · rw [dite_eq_right hw]
         have hlocIf : (⟨if w.val < 8 then 60 + w.val % 8 / 2 else 56 + w.val % 8 / 2, by split <;> omega⟩ : Fin 64) =
-            ⟨56 + w.val % 8 / 2, by omega⟩ := by ext; dsimp; rw [if_neg hw]
+            ⟨56 + w.val % 8 / 2, by omega⟩ := by ext; dsimp; rw [ite_eq_right hw]
         rw [hlocIf]
         let loc : Fin 64 := ⟨56 + w.val % 8 / 2, by omega⟩
         let row := mkRow ⟨0, by decide⟩ loc
@@ -2985,7 +2981,7 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
           ext; dsimp [j]; omega
         have hpar : w.val % 2 = j.val % 2 := by dsimp [j]; omega
         by_cases hev : w.val % 2 = 0
-        · rw [if_pos hev]
+        · rw [ite_eq_left hev]
           dsimp only [row, loc] at h44
           rw [h44]
           have hfinEq : finOutWord tr ⟨0, by decide⟩ j =
@@ -2994,9 +2990,9 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
                      (tr (mkRow ⟨0, by decide⟩ ⟨56 + w.val % 8 / 2, by omega⟩) ⟨12, by decide⟩)
                      (tr (mkRow ⟨0, by decide⟩ ⟨56 + w.val % 8 / 2, by omega⟩) ⟨13, by decide⟩)
                      (tr (mkRow ⟨0, by decide⟩ ⟨56 + w.val % 8 / 2, by omega⟩) ⟨14, by decide⟩) := by
-            unfold finOutWord; rw [if_pos (hpar ▸ hev), hlocEq]
+            unfold finOutWord; rw [ite_eq_left (hpar ▸ hev), hlocEq]
           rw [← hfinEq, extractWord_of_lt hcmj.2, hcmj.1]; rfl
-        · rw [if_neg hev]
+        · rw [ite_eq_right hev]
           dsimp only [row, loc] at h52
           rw [h52]
           have hfinEq : finOutWord tr ⟨0, by decide⟩ j =
@@ -3005,7 +3001,7 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
                      (tr (mkRow ⟨0, by decide⟩ ⟨56 + w.val % 8 / 2, by omega⟩) ⟨27, by decide⟩)
                      (tr (mkRow ⟨0, by decide⟩ ⟨56 + w.val % 8 / 2, by omega⟩) ⟨28, by decide⟩)
                      (tr (mkRow ⟨0, by decide⟩ ⟨56 + w.val % 8 / 2, by omega⟩) ⟨29, by decide⟩) := by
-            unfold finOutWord; rw [if_neg (hpar ▸ hev), hlocEq]
+            unfold finOutWord; rw [ite_eq_right (hpar ▸ hev), hlocEq]
           rw [← hfinEq, extractWord_of_lt hcmj.2, hcmj.1]; rfl
     -- Public NF boundary (constraints 25..26 on `c = 1, isFin`)
     funext i
@@ -3031,14 +3027,14 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
     have hP : 2 ^ 32 < P := by decide
     rw [← h1.1]; unfold finOutWord; dsimp only
     by_cases hev : i.val % 2 = 0
-    · rw [if_pos hev]
+    · rw [ite_eq_left hev]
       have heq := sub_eq_zero.mp hc25
       have hiEq : (⟨2 * (loc.val % 4), by omega⟩ : Fin 8) = i := by ext; dsimp [loc, i2]; omega
       rw [hiEq] at heq
       have hv := congrArg Fp.val heq
       rw [ofNat_eq_of_lt (Nat.lt_trans (hNfLt i) hP)] at hv
       exact hv.symm
-    · rw [if_neg hev]
+    · rw [ite_eq_right hev]
       have heq := sub_eq_zero.mp hc26
       have hiEq : (⟨2 * (loc.val % 4) + 1, by omega⟩ : Fin 8) = i := by ext; dsimp [loc, i2]; omega
       rw [hiEq] at heq
@@ -3060,11 +3056,11 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
         have hblk0 : (fun w : Fin 16 => extractWord (msgWriterVal tr ⟨0, by decide⟩ w)) = concat8 sk noteRand := by
           funext w; unfold msgWriterVal concat8; simp only [ite_true]
           by_cases hw : w.val < 8
-          · rw [dif_pos hw, if_pos hw]; dsimp [sk]
+          · rw [dite_eq_left hw, ite_eq_left hw]; dsimp [sk]
             have hlocEq : (⟨60 + w.val % 8 / 2, by omega⟩ : Fin 64) = ⟨60 + w.val / 2, by omega⟩ := by
               ext; dsimp; omega
             rw [hlocEq]
-          · rw [dif_neg hw, if_neg hw]; dsimp [noteRand]
+          · rw [dite_eq_right hw, ite_eq_right hw]; dsimp [noteRand]
             have hlocEq : (⟨60 + w.val % 8 / 2, by omega⟩ : Fin 64) = ⟨60 + (w.val - 8) / 2, by omega⟩ := by
               ext; dsimp; omega
             have hpar : (w.val - 8) % 2 = w.val % 2 := by omega
@@ -3134,7 +3130,7 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
           unfold msgWriterVal
           have hne0 : ¬ (curComp.val = 0) := by dsimp [curComp]; omega
           have hne1 : ¬ (curComp.val = 1) := by dsimp [curComp]; omega
-          rw [if_neg hne0, if_neg hne1]
+          rw [ite_eq_right hne0, ite_eq_right hne1]
           have hsrc_if : (if curComp.val = 2 then (⟨0, by decide⟩ : Fin 32) else ⟨curComp.val - 1, by omega⟩) = srcComp dF := by
             ext; dsimp [curComp, srcComp, dF]; split <;> split <;> omega
           rw [hsrc_if]
@@ -3167,43 +3163,43 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
           have hfinE : j.val % 2 = 0 → finOutWord tr prevComp j =
               reconA (tr row ⟨10, by decide⟩) (tr row ⟨11, by decide⟩) (tr row ⟨12, by decide⟩)
                      (tr row ⟨13, by decide⟩) (tr row ⟨14, by decide⟩) := by
-            intro hev; unfold finOutWord; rw [if_pos hev]; dsimp [row, loc, hj_div]; rw [← hsrc_eq]
+            intro hev; unfold finOutWord; rw [ite_eq_left hev]; dsimp [row, loc, hj_div]; rw [← hsrc_eq]
           have hfinO : j.val % 2 ≠ 0 → finOutWord tr prevComp j =
               reconA (tr row ⟨25, by decide⟩) (tr row ⟨26, by decide⟩) (tr row ⟨27, by decide⟩)
                      (tr row ⟨28, by decide⟩) (tr row ⟨29, by decide⟩) := by
-            intro hodd; unfold finOutWord; rw [if_neg hodd]; dsimp [row, loc, hj_div]; rw [← hsrc_eq]
+            intro hodd; unfold finOutWord; rw [ite_eq_right hodd]; dsimp [row, loc, hj_div]; rw [← hsrc_eq]
           unfold swap8 concat8
           cases hdb : dirs dF
           · -- `dirs dF = false`: `cur ‖ sib`
             simp only [hdb, Bool.false_eq_true, ite_false, ofBool, sub_zero, one_mul, zero_mul, add_zero, zero_add] at hmxM hmyM h42M h43M ⊢
             by_cases hw : w.val < 8
-            · rw [if_pos hw, dif_pos hw]
+            · rw [ite_eq_left hw, dite_eq_left hw]
               have hjW : (⟨w.val, hw⟩ : Fin 8) = j := by ext; dsimp [j]; omega
               rw [hjW]
               by_cases hev : w.val % 2 = 0
-              · rw [if_pos hev]; dsimp only [row, loc, i2] at hmxM; rw [hmxM, ← hfinE (hj_par ▸ hev), extractWord_of_lt hpj.2, hpj.1]
-              · rw [if_neg hev]; dsimp only [row, loc, i2] at h42M; rw [h42M, ← hfinO (hj_par ▸ hev), extractWord_of_lt hpj.2, hpj.1]
-            · rw [if_neg hw, dif_neg hw]
+              · rw [ite_eq_left hev]; dsimp only [row, loc, i2] at hmxM; rw [hmxM, ← hfinE (hj_par ▸ hev), extractWord_of_lt hpj.2, hpj.1]
+              · rw [ite_eq_right hev]; dsimp only [row, loc, i2] at h42M; rw [h42M, ← hfinO (hj_par ▸ hev), extractWord_of_lt hpj.2, hpj.1]
+            · rw [ite_eq_right hw, dite_eq_right hw]
               have hjW : (⟨w.val - 8, by omega⟩ : Fin 8) = j := by ext; dsimp [j]; omega
               rw [hjW]; dsimp only [sibs]
               by_cases hev : w.val % 2 = 0
-              · rw [if_pos hev, if_pos (hj_par ▸ hev)]; dsimp only [row, loc, i2] at hmyM; rw [hmyM]
-              · rw [if_neg hev, if_neg (hj_par ▸ hev)]; dsimp only [row, loc, i2] at h43M; rw [h43M]
+              · rw [ite_eq_left hev, ite_eq_left (hj_par ▸ hev)]; dsimp only [row, loc, i2] at hmyM; rw [hmyM]
+              · rw [ite_eq_right hev, ite_eq_right (hj_par ▸ hev)]; dsimp only [row, loc, i2] at h43M; rw [h43M]
           · -- `dirs dF = true`: `sib ‖ cur`
             simp only [hdb, ite_true, ofBool, sub_self, one_mul, zero_mul, add_zero, zero_add] at hmxM hmyM h42M h43M ⊢
             by_cases hw : w.val < 8
-            · rw [if_pos hw, dif_pos hw]
+            · rw [ite_eq_left hw, dite_eq_left hw]
               have hjW : (⟨w.val, hw⟩ : Fin 8) = j := by ext; dsimp [j]; omega
               rw [hjW]; dsimp only [sibs]
               by_cases hev : w.val % 2 = 0
-              · rw [if_pos hev, if_pos (hj_par ▸ hev)]; dsimp only [row, loc, i2] at hmxM; rw [hmxM]
-              · rw [if_neg hev, if_neg (hj_par ▸ hev)]; dsimp only [row, loc, i2] at h42M; rw [h42M]
-            · rw [if_neg hw, dif_neg hw]
+              · rw [ite_eq_left hev, ite_eq_left (hj_par ▸ hev)]; dsimp only [row, loc, i2] at hmxM; rw [hmxM]
+              · rw [ite_eq_right hev, ite_eq_right (hj_par ▸ hev)]; dsimp only [row, loc, i2] at h42M; rw [h42M]
+            · rw [ite_eq_right hw, dite_eq_right hw]
               have hjW : (⟨w.val - 8, by omega⟩ : Fin 8) = j := by ext; dsimp [j]; omega
               rw [hjW]
               by_cases hev : w.val % 2 = 0
-              · rw [if_pos hev]; dsimp only [row, loc, i2] at hmyM; rw [hmyM, ← hfinE (hj_par ▸ hev), extractWord_of_lt hpj.2, hpj.1]
-              · rw [if_neg hev]; dsimp only [row, loc, i2] at h43M; rw [h43M, ← hfinO (hj_par ▸ hev), extractWord_of_lt hpj.2, hpj.1]
+              · rw [ite_eq_left hev]; dsimp only [row, loc, i2] at hmyM; rw [hmyM, ← hfinE (hj_par ▸ hev), extractWord_of_lt hpj.2, hpj.1]
+              · rw [ite_eq_right hev]; dsimp only [row, loc, i2] at h43M; rw [h43M, ← hfinO (hj_par ▸ hev), extractWord_of_lt hpj.2, hpj.1]
         have hcur := comp_computes_blake3Compress hsat curComp i
         have hcf : compFlags curComp.val = FLAG_NODE := by dsimp [curComp, compFlags]; rfl
         rw [hblkCur, hcf] at hcur
@@ -3230,14 +3226,14 @@ theorem m2_v2_air_sound {tr : Fin 2048 → Fin 64 → Fp} {pubRoot pubNf : Fin 8
     have hP : 2 ^ 32 < P := by decide
     rw [← h20.1]; unfold finOutWord; dsimp only
     by_cases hev : i.val % 2 = 0
-    · rw [if_pos hev]
+    · rw [ite_eq_left hev]
       have heq := sub_eq_zero.mp hc27
       have hiEq : (⟨2 * (loc.val % 4), by omega⟩ : Fin 8) = i := by ext; dsimp [loc, i2]; omega
       rw [hiEq] at heq
       have hv := congrArg Fp.val heq
       rw [ofNat_eq_of_lt (Nat.lt_trans (hRootLt i) hP)] at hv
       exact hv
-    · rw [if_neg hev]
+    · rw [ite_eq_right hev]
       have heq := sub_eq_zero.mp hc28
       have hiEq : (⟨2 * (loc.val % 4) + 1, by omega⟩ : Fin 8) = i := by ext; dsimp [loc, i2]; omega
       rw [hiEq] at heq
@@ -3307,7 +3303,7 @@ private theorem reconA_splitA {x : Nat} (hx : x < 2 ^ 32) :
   apply Fp.ext
   rw [hv.1, ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega),
       ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega)]
-  unfold splitA; dsimp only; omega
+  simp only [splitA]; omega
 
 private theorem reconB_splitB {x : Nat} (hx : x < 2 ^ 32) :
     reconB (Fp.ofNat (splitB x ⟨0, by decide⟩)) (Fp.ofNat (splitB x ⟨1, by decide⟩))
@@ -3329,7 +3325,7 @@ private theorem reconB_splitB {x : Nat} (hx : x < 2 ^ 32) :
   apply Fp.ext
   rw [hv.1, ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega),
       ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega)]
-  unfold splitB; dsimp only; omega
+  simp only [splitB]; omega
 
 private theorem nat_div_mod_xor (x y k w : Nat) :
     ((Nat.xor x y) / 2 ^ k) % 2 ^ w = Nat.xor ((x / 2 ^ k) % 2 ^ w) ((y / 2 ^ k) % 2 ^ w) := by
@@ -3638,7 +3634,7 @@ private theorem buildM2V2Trace_active_eq (sk noteRand : Fin 8 → Nat) (dirs : F
   funext col
   unfold buildM2V2Trace
   dsimp only
-  rw [mkRow_comp, mkRow_local, dif_pos c.isLt]
+  rw [mkRow_comp, mkRow_local, dite_eq_left c.isLt]
 
 private theorem splitA_rotr12 {z : Nat} (hz : z < 2 ^ 32) :
     reconB (Fp.ofNat (splitA z ⟨2, by decide⟩)) (Fp.ofNat (splitA z ⟨3, by decide⟩))
@@ -3820,47 +3816,47 @@ private theorem buildM2V2Trace_air_zero_G {pubRoot pubNf sk noteRand : Fin 8 →
   generalize hcolDef : buildM2V2ActiveRow sk noteRand dirs sibs c loc = col
   have hcol_dIn : reconA (col ⟨0, by decide⟩) (col ⟨1, by decide⟩) (col ⟨2, by decide⟩)
                          (col ⟨3, by decide⟩) (col ⟨4, by decide⟩) = Fp.ofNat dIn := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact reconA_splitA hdInLt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact reconA_splitA hdInLt
   have hcol_a1 : reconA (col ⟨5, by decide⟩) (col ⟨6, by decide⟩) (col ⟨7, by decide⟩)
                         (col ⟨8, by decide⟩) (col ⟨9, by decide⟩) = Fp.ofNat a1 := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact reconA_splitA ha1Lt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact reconA_splitA ha1Lt
   have hcol_bIn : reconA (col ⟨15, by decide⟩) (col ⟨16, by decide⟩) (col ⟨17, by decide⟩)
                          (col ⟨18, by decide⟩) (col ⟨19, by decide⟩) = Fp.ofNat bIn := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact reconA_splitA hbInLt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact reconA_splitA hbInLt
   have hcol_c1 : reconA (col ⟨20, by decide⟩) (col ⟨21, by decide⟩) (col ⟨22, by decide⟩)
                         (col ⟨23, by decide⟩) (col ⟨24, by decide⟩) = Fp.ofNat c1 := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact reconA_splitA hc1Lt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact reconA_splitA hc1Lt
   have hcol_d1 : reconB (col ⟨30, by decide⟩) (col ⟨31, by decide⟩) (col ⟨32, by decide⟩)
                         (col ⟨33, by decide⟩) (col ⟨34, by decide⟩) = Fp.ofNat d1 := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact reconB_splitB hd1Lt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact reconB_splitB hd1Lt
   have hcol_a2 : reconB (col ⟨35, by decide⟩) (col ⟨36, by decide⟩) (col ⟨37, by decide⟩)
                         (col ⟨38, by decide⟩) (col ⟨39, by decide⟩) = Fp.ofNat a2 := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact reconB_splitB ha2Lt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact reconB_splitB ha2Lt
   have hcol_c2 : reconB (col ⟨45, by decide⟩) (col ⟨46, by decide⟩) (col ⟨47, by decide⟩)
                         (col ⟨48, by decide⟩) (col ⟨49, by decide⟩) = Fp.ofNat c2 := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact reconB_splitB hc2Lt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact reconB_splitB hc2Lt
   have hcol_b1 : reconB (col ⟨27, by decide⟩) (col ⟨28, by decide⟩) (col ⟨29, by decide⟩)
                         (col ⟨25, by decide⟩) (col ⟨26, by decide⟩) = Fp.ofNat b1 := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact splitA_rotr12 hz1Lt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact splitA_rotr12 hz1Lt
   have hcol_r16 :
       let hi3 := col ⟨59, by decide⟩ + col ⟨60, by decide⟩ * Fp.ofNat 2 + col ⟨61, by decide⟩ * Fp.ofNat 4
       let lo4 := col ⟨12, by decide⟩ - hi3 * Fp.ofNat 16
       hi3 + col ⟨13, by decide⟩ * Fp.ofNat 8 + col ⟨14, by decide⟩ * Fp.ofNat 1024 +
         col ⟨10, by decide⟩ * Fp.ofNat 65536 + col ⟨11, by decide⟩ * Fp.ofNat 4194304 +
         lo4 * Fp.ofNat 268435456 = Fp.ofNat d1 := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact splitA_rotr16 hz0Lt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact splitA_rotr16 hz0Lt
   have hcol_r8 :
       col ⟨63, by decide⟩ + col ⟨42, by decide⟩ * Fp.ofNat 64 + col ⟨43, by decide⟩ * Fp.ofNat 4096 +
         col ⟨44, by decide⟩ * Fp.ofNat 262144 + col ⟨40, by decide⟩ * Fp.ofNat 16777216 +
         col ⟨62, by decide⟩ * Fp.ofNat 2147483648 = Fp.ofNat d2 := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact splitB_rotr8 hz2Lt
-  have hcol_aIn : col ⟨55, by decide⟩ = Fp.ofNat aIn := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; rfl
-  have hcol_cIn : col ⟨56, by decide⟩ = Fp.ofNat cIn := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; rfl
-  have hcol_mx : col ⟨57, by decide⟩ = Fp.ofNat mx := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; rfl
-  have hcol_my : col ⟨58, by decide⟩ = Fp.ofNat my := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; rfl
-  have hcol_41 : col ⟨41, by decide⟩ = Fp.ofNat (splitB z2 ⟨1, by decide⟩) := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; rfl
-  have hcol_62 : col ⟨62, by decide⟩ = Fp.ofNat (splitB z2 ⟨1, by decide⟩ % 2) := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; rfl
-  have hcol_63 : col ⟨63, by decide⟩ = Fp.ofNat (splitB z2 ⟨1, by decide⟩ / 2) := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; rfl
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact splitB_rotr8 hz2Lt
+  have hcol_aIn : col ⟨55, by decide⟩ = Fp.ofNat aIn := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl
+  have hcol_cIn : col ⟨56, by decide⟩ = Fp.ofNat cIn := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl
+  have hcol_mx : col ⟨57, by decide⟩ = Fp.ofNat mx := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl
+  have hcol_my : col ⟨58, by decide⟩ = Fp.ofNat my := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl
+  have hcol_41 : col ⟨41, by decide⟩ = Fp.ofNat (splitB z2 ⟨1, by decide⟩) := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl
+  have hcol_62 : col ⟨62, by decide⟩ = Fp.ofNat (splitB z2 ⟨1, by decide⟩ % 2) := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl
+  have hcol_63 : col ⟨63, by decide⟩ = Fp.ofNat (splitB z2 ⟨1, by decide⟩ / 2) := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl
   change ∀ eqv ∈ m2V2AirConstraints rc col pubRoot pubNf, eqv = 0
   intro eqv hmem
   simp only [m2V2AirConstraints, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -3871,9 +3867,9 @@ private theorem buildM2V2Trace_air_zero_G {pubRoot pubNf sk noteRand : Fin 8 →
   · rw [hAct1, hIsG1, one_mul, hcol_cIn, hcol_d1, hcol_c1, one_mul]; exact add32_carry2 hcInLt hd1Lt
   · rw [hAct1, hIsG1, one_mul, hcol_a1, hcol_b1, hcol_my, hcol_a2, one_mul]; exact add32_carry3 ha1Lt hb1Lt hmyLt
   · rw [hAct1, hIsG1, one_mul, hcol_c1, hcol_r8, hcol_c2, one_mul]; exact add32_carry2 hc1Lt hd2Lt
-  · rw [hAct1, hIsG1, one_mul, one_mul, ← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact hbit01 _
-  · rw [hAct1, hIsG1, one_mul, one_mul, ← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact hbit01 _
-  · rw [hAct1, hIsG1, one_mul, one_mul, ← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; exact hbit01 _
+  · rw [hAct1, hIsG1, one_mul, one_mul, ← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact hbit01 _
+  · rw [hAct1, hIsG1, one_mul, one_mul, ← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact hbit01 _
+  · rw [hAct1, hIsG1, one_mul, one_mul, ← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; exact hbit01 _
   · rw [hAct1, hIsG1, one_mul, one_mul, hcol_d1, hcol_r16, sub_self]
   · rw [hAct1, hIsG1, hFin0, add_zero, one_mul, one_mul, hcol_62]; exact hbit01 _
   · rw [hAct1, hIsG1, one_mul, one_mul, hcol_41, hcol_62, hcol_63]
@@ -3930,12 +3926,12 @@ private theorem buildM2V2Trace_air_zero_G {pubRoot pubNf sk noteRand : Fin 8 →
           simp only [ofBool, ite_true, one_mul]
           by_cases hc0 : c.val = 0
           · have hc1 : ¬ (c.val = 1) := by omega
-            have hfl : flags = FLAG_CM := by dsimp [flags, compFlags]; rw [hc0]
-            rw [hfl]; simp only [cF, hc0, hc1, decide_true, decide_false, Bool.false_eq_true, ite_true, ite_false, one_mul, zero_mul, add_zero]
+            have hfl : flags = FLAG_CM := by simp only [flags, compFlags, hc0]
+            rw [hfl]; simp only [cF, hc0, decide_true, ite_true, one_mul]
             decide
           · by_cases hc1 : c.val = 1
-            · have hfl : flags = FLAG_NF := by dsimp [flags, compFlags]; rw [hc1]
-              rw [hfl]; simp only [cF, hc0, hc1, decide_true, decide_false, Bool.false_eq_true, ite_true, ite_false, one_mul, zero_mul, zero_add]
+            · have hfl : flags = FLAG_NF := by simp only [flags, compFlags, hc1]
+              rw [hfl]; simp only [cF, hc1, decide_true, ite_true, one_mul]
               decide
             · have hfl : flags = 0x0B := by
                 dsimp [flags, compFlags]; cases h' : c.val with
@@ -4014,38 +4010,38 @@ private theorem buildM2V2Trace_air_zero_fin {pubRoot pubNf sk noteRand : Fin 8 �
   generalize hcolDef : buildM2V2ActiveRow sk noteRand dirs sibs c loc = col
   have hcol_a1 : reconA (col ⟨5, by decide⟩) (col ⟨6, by decide⟩) (col ⟨7, by decide⟩)
                         (col ⟨8, by decide⟩) (col ⟨9, by decide⟩) = Fp.ofNat hiE := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; exact reconA_splitA hhiELt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; exact reconA_splitA hhiELt
   have hcol_c1 : reconA (col ⟨20, by decide⟩) (col ⟨21, by decide⟩) (col ⟨22, by decide⟩)
                         (col ⟨23, by decide⟩) (col ⟨24, by decide⟩) = Fp.ofNat hiO := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; exact reconA_splitA hhiOLt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; exact reconA_splitA hhiOLt
   have hcol_outE : reconA (col ⟨10, by decide⟩) (col ⟨11, by decide⟩) (col ⟨12, by decide⟩)
                           (col ⟨13, by decide⟩) (col ⟨14, by decide⟩) = Fp.ofNat outE := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; exact reconA_splitA houtELt
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; exact reconA_splitA houtELt
   have hcol_outO : reconA (col ⟨25, by decide⟩) (col ⟨26, by decide⟩) (col ⟨27, by decide⟩)
                           (col ⟨28, by decide⟩) (col ⟨29, by decide⟩) = Fp.ofNat outO := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; exact reconA_splitA houtOLt
-  have hcol_aIn : col ⟨55, by decide⟩ = Fp.ofNat hiE := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
-  have hcol_cIn : col ⟨56, by decide⟩ = Fp.ofNat hiO := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
-  have hcol_dir : col ⟨62, by decide⟩ = Fp.ofBool dirB := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
-  have hcol_sibE : col ⟨30, by decide⟩ = Fp.ofNat sibE := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
-  have hcol_sibO : col ⟨31, by decide⟩ = Fp.ofNat sibO := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
-  have hcol_35 : col ⟨35, by decide⟩ = Fp.ofBool dirB := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
-  have hcol_36 : col ⟨36, by decide⟩ = 0 := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
-  have hcol_37 : col ⟨37, by decide⟩ = 0 := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
-  have hcol_38 : col ⟨38, by decide⟩ = 0 := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
-  have hcol_39 : col ⟨39, by decide⟩ = 0 := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; exact reconA_splitA houtOLt
+  have hcol_aIn : col ⟨55, by decide⟩ = Fp.ofNat hiE := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
+  have hcol_cIn : col ⟨56, by decide⟩ = Fp.ofNat hiO := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
+  have hcol_dir : col ⟨62, by decide⟩ = Fp.ofBool dirB := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
+  have hcol_sibE : col ⟨30, by decide⟩ = Fp.ofNat sibE := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
+  have hcol_sibO : col ⟨31, by decide⟩ = Fp.ofNat sibO := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
+  have hcol_35 : col ⟨35, by decide⟩ = Fp.ofBool dirB := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
+  have hcol_36 : col ⟨36, by decide⟩ = 0 := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
+  have hcol_37 : col ⟨37, by decide⟩ = 0 := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
+  have hcol_38 : col ⟨38, by decide⟩ = 0 := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
+  have hcol_39 : col ⟨39, by decide⟩ = 0 := by rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
   have hcol_57 : col ⟨57, by decide⟩ = Fp.ofNat (if hasMux then (if dirB then sibE else outE) else 0) := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
   have hcol_58 : col ⟨58, by decide⟩ = Fp.ofNat (if hasMux then (if dirB then outE else sibE) else 0) := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
   have hcol_42 : col ⟨42, by decide⟩ = Fp.ofNat (if hasMux then (if dirB then sibO else outO) else 0) := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
   have hcol_43 : col ⟨43, by decide⟩ = Fp.ofNat (if hasMux then (if dirB then outO else sibO) else 0) := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
   have hcol_44 : col ⟨44, by decide⟩ = (if c.val = 0 then Fp.ofNat outE else 0) := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
   have hcol_52 : col ⟨52, by decide⟩ = (if c.val = 0 then Fp.ofNat outO else 0) := by
-    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+    rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
   have hcol_a2 : reconB (col ⟨35, by decide⟩) (col ⟨36, by decide⟩) (col ⟨37, by decide⟩)
                         (col ⟨38, by decide⟩) (col ⟨39, by decide⟩) = Fp.ofBool dirB := by
     rw [hcol_35, hcol_36, hcol_37, hcol_38, hcol_39]; unfold reconB; simp only [zero_mul, add_zero]
@@ -4100,11 +4096,11 @@ private theorem buildM2V2Trace_air_zero_fin {pubRoot pubNf sk noteRand : Fin 8 �
     · have hFM0 : rc.isFinMuxComp = 0 := by dsimp [rc]; rw [hFM]; simp only [cF, decide_eq_false hfm, ofBool, Bool.false_eq_true, ite_false]
       rw [hFM0, zero_mul, zero_mul]
   · by_cases hc0 : c.val = 0
-    · rw [hcol_44, if_pos hc0, hcol_outE, sub_self, mul_zero]
+    · rw [hcol_44, ite_eq_left hc0, hcol_outE, sub_self, mul_zero]
     · have hC00 : rc.isC0 = 0 := by dsimp [rc]; rw [hC0]; simp only [cF, decide_eq_false hc0, ofBool, Bool.false_eq_true, ite_false]
       rw [hC00, zero_mul, zero_mul]
   · by_cases hc0 : c.val = 0
-    · rw [hcol_52, if_pos hc0, hcol_outO, sub_self, mul_zero]
+    · rw [hcol_52, ite_eq_left hc0, hcol_outO, sub_self, mul_zero]
     · have hC00 : rc.isC0 = 0 := by dsimp [rc]; rw [hC0]; simp only [cF, decide_eq_false hc0, ofBool, Bool.false_eq_true, ite_false]
       rw [hC00, zero_mul, zero_mul]
   · rw [h600, mul_zero, zero_mul]
@@ -4212,11 +4208,11 @@ private theorem buildM2V2Trace_air_zero_60_63 {pubRoot pubNf sk noteRand : Fin 8
   · rw [hFin0, mul_zero, zero_mul]
   · rw [hFin0, mul_zero, zero_mul]
   · by_cases hc0 : c.val = 0
-    · rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_neg hF, if_pos hc0]; simp only [sub_self, mul_zero]
+    · rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_right hF, ite_eq_left hc0]; simp only [sub_self, mul_zero]
     · have hC00 : rc.isC0 = 0 := by dsimp [rc]; rw [hC0]; simp only [cF, decide_eq_false hc0, ofBool, Bool.false_eq_true, ite_false]
       rw [hC00, zero_mul, zero_mul]
   · by_cases hc0 : c.val = 0
-    · rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_neg hF, if_pos hc0]; simp only [sub_self, mul_zero]
+    · rw [← hcolDef]; dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_right hF, ite_eq_left hc0]; simp only [sub_self, mul_zero]
     · have hC00 : rc.isC0 = 0 := by dsimp [rc]; rw [hC0]; simp only [cF, decide_eq_false hc0, ofBool, Bool.false_eq_true, ite_false]
       rw [hC00, zero_mul, zero_mul]
   · rw [hFin0, mul_zero, zero_mul]
@@ -4291,8 +4287,8 @@ private theorem sumRange_single (n j : Nat) (hj : j < n) (f : Nat → Fp)
   have hc : sumRange n f = sumRange n (fun k => (if k = j then (1 : Fp) else 0) * f k) :=
     sumRange_congr fun k hk => by
       by_cases hkj : k = j
-      · rw [if_pos hkj, one_mul]
-      · rw [if_neg hkj, zero_mul, h k hk hkj]
+      · rw [ite_eq_left hkj, one_mul]
+      · rw [ite_eq_right hkj, zero_mul, h k hk hkj]
   rw [hc]
   exact sumRange_indicator n j hj f
 
@@ -4308,7 +4304,6 @@ private theorem sumRange_neg (n : Nat) (f : Nat → Fp) :
       rw [add_assoc, ← add_assoc (f n), add_comm (f n) (-(sumRange n f)),
           add_assoc (-(sumRange n f)), add_neg_cancel, add_zero, add_neg_cancel]
     have h := congrArg (fun x => x + -(sumRange n f + f n)) hadd
-    dsimp only at h
     rw [zero_add, add_comm (sumRange n f + f n), add_assoc, add_neg_cancel, add_zero] at h
     exact h
 
@@ -4361,23 +4356,23 @@ private theorem tableSlotTuple_inj {c1 c2 : Fin 32} {loc1 loc2 : Fin 64} {s1 s2 
   have hP : 128 < P := by decide
   unfold tableSlotTuple at heq
   by_cases h1 : c1.val = 22 ∨ c1.val = 23
-  · rw [if_pos h1] at heq
+  · rw [ite_eq_left h1] at heq
     by_cases h2 : c2.val = 22 ∨ c2.val = 23
-    · rw [if_pos h2] at heq
+    · rw [ite_eq_left h2] at heq
       have ht1 := congrArg (fun t : LogUpTuple => t.2.1.val) heq
       have ht2 := congrArg (fun t : LogUpTuple => t.2.2.1.val) heq
       dsimp only [enc4T] at ht1 ht2
       rw [ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega)] at ht1 ht2
       exact ⟨Fin.ext (by omega), Fin.ext (by omega), Fin.ext (by omega)⟩
-    · rw [if_neg h2] at heq
+    · rw [ite_eq_right h2] at heq
       have htag := congrArg (fun t : LogUpTuple => t.1) heq
       dsimp only [enc4T] at htag; exact absurd htag (by decide)
-  · rw [if_neg h1] at heq
+  · rw [ite_eq_right h1] at heq
     by_cases h2 : c2.val = 22 ∨ c2.val = 23
-    · rw [if_pos h2] at heq
+    · rw [ite_eq_left h2] at heq
       have htag := congrArg (fun t : LogUpTuple => t.1) heq
       dsimp only [enc4T] at htag; exact absurd htag (by decide)
-    · rw [if_neg h2] at heq
+    · rw [ite_eq_right h2] at heq
       have ht1 := congrArg (fun t : LogUpTuple => t.2.1.val) heq
       have ht2 := congrArg (fun t : LogUpTuple => t.2.2.1.val) heq
       dsimp only [enc4T] at ht1 ht2
@@ -4413,29 +4408,29 @@ private theorem slotMultiplicitySum_buildM2V2_split (sk noteRand : Fin 8 → Nat
   rw [h2048]
   apply add_congr
   · refine sumRange_congr fun r hr => ?_
-    rw [dif_pos (by omega : r < 2048), dif_pos hr]
+    rw [dite_eq_left (by omega : r < 2048), dite_eq_left hr]
     refine sumRange_congr fun s hs => ?_
-    rw [dif_pos hs, dif_pos hs]
+    rw [dite_eq_left hs, dite_eq_left hs]
     have hrow : (⟨r, by omega⟩ : Fin 2048) = mkRow ⟨r / 64, by omega⟩ ⟨r % 64, Nat.mod_lt _ (by decide)⟩ := by
       ext; dsimp [mkRow]; omega
-    rw [hrow, m2V2Slot_mkRow, if_pos (by dsimp only; omega : (⟨r / 64, by omega⟩ : Fin 32).val < 22)]
+    rw [hrow, m2V2Slot_mkRow, ite_eq_left (by dsimp only; omega : (⟨r / 64, by omega⟩ : Fin 32).val < 22)]
     have htr : buildM2V2Trace sk noteRand dirs sibs (mkRow ⟨r / 64, by omega⟩ ⟨r % 64, Nat.mod_lt _ (by decide)⟩) =
         actRow ⟨r / 64, by omega⟩ ⟨r % 64, Nat.mod_lt _ (by decide)⟩ :=
       buildM2V2Trace_active_eq sk noteRand dirs sibs ⟨r / 64, by omega⟩ ⟨r % 64, Nat.mod_lt _ (by decide)⟩
     rw [htr, ← hrow]
   · refine sumRange_congr fun off hoff => ?_
-    rw [dif_pos (by omega : 1408 + off < 2048), dif_pos hoff]
+    rw [dite_eq_left (by omega : 1408 + off < 2048), dite_eq_left hoff]
     refine sumRange_congr fun s hs => ?_
-    rw [dif_pos hs, dif_pos hs]
+    rw [dite_eq_left hs, dite_eq_left hs]
     let c : Fin 32 := ⟨22 + off / 64, by omega⟩
     let loc : Fin 64 := ⟨off % 64, Nat.mod_lt _ (by decide)⟩
     have hrow : (⟨1408 + off, by omega⟩ : Fin 2048) = mkRow c loc := by
       ext; dsimp [mkRow, c, loc]; omega
-    rw [hrow, m2V2Slot_mkRow, if_neg (by dsimp [c]; omega : ¬ c.val < 22)]
+    rw [hrow, m2V2Slot_mkRow, ite_eq_right (by dsimp [c]; omega : ¬ c.val < 22)]
     have htr : buildM2V2Trace sk noteRand dirs sibs (mkRow c loc) ⟨s, by omega⟩ =
         activeSlotMultSum actRow (tableSlotTuple c loc ⟨s, hs⟩) := by
       unfold buildM2V2Trace; dsimp only
-      rw [mkRow_comp, mkRow_local, dif_neg (by dsimp [c]; omega), dif_pos hs]
+      rw [mkRow_comp, mkRow_local, dite_eq_right (by dsimp [c]; omega), dite_eq_left hs]
     rw [htr]
 
 /-- When `tup` is hit by a table supply slot `(c0, loc0, s0)` (`22 ≤ c0`), `tableSlotMultSum` equals `-activeSlotMultSum`! -/
@@ -4447,22 +4442,22 @@ private theorem tableSlotMultSum_of_hit (actRow : Fin 22 → Fin 64 → Fin 64 �
   let off0 : Nat := (c0.val - 22) * 64 + loc0.val
   have hoff0 : off0 < 640 := by dsimp [off0]; omega
   rw [sumRange_single 640 off0 hoff0]
-  · rw [dif_pos hoff0]
+  · rw [dite_eq_left hoff0]
     have hcEq : (⟨22 + off0 / 64, by omega⟩ : Fin 32) = c0 := by ext; dsimp [off0]; omega
     have hlEq : (⟨off0 % 64, Nat.mod_lt _ (by decide)⟩ : Fin 64) = loc0 := by ext; dsimp [off0]; omega
     rw [sumRange_single 32 s0.val s0.isLt]
-    · rw [dif_pos s0.isLt, hcEq, hlEq, hhit, if_pos rfl]
+    · rw [dite_eq_left s0.isLt, hcEq, hlEq, hhit, ite_eq_left rfl]
     · intro s hs hne
-      rw [dif_pos hs, hcEq, hlEq]; dsimp only
+      rw [dite_eq_left hs, hcEq, hlEq]; dsimp only
       split
       · next h =>
         have hinj := tableSlotTuple_inj hc0 hc0 (h.trans hhit.symm)
         exact absurd (congrArg Fin.val hinj.2.2) hne
       · rfl
   · intro off hoff hne
-    rw [dif_pos hoff]
+    rw [dite_eq_left hoff]
     refine sumRange_zero_all fun s hs => ?_
-    rw [dif_pos hs]; dsimp only
+    rw [dite_eq_left hs]; dsimp only
     split
     · next h =>
       have hinj := tableSlotTuple_inj (by dsimp only; omega) hc0 (h.trans hhit.symm)
@@ -4479,9 +4474,9 @@ private theorem tableSlotMultSum_of_miss (actRow : Fin 22 → Fin 64 → Fin 64 
     tableSlotMultSum actRow tup = 0 := by
   unfold tableSlotMultSum
   refine sumRange_zero_all fun off hoff => ?_
-  rw [dif_pos hoff]
+  rw [dite_eq_left hoff]
   refine sumRange_zero_all fun s hs => ?_
-  rw [dif_pos hs, if_neg (hmiss ⟨22 + off / 64, by omega⟩ ⟨off % 64, Nat.mod_lt _ (by decide)⟩ ⟨s, hs⟩ (by dsimp only; omega))]
+  rw [dite_eq_left hs, ite_eq_right (hmiss ⟨22 + off / 64, by omega⟩ ⟨off % 64, Nat.mod_lt _ (by decide)⟩ ⟨s, hs⟩ (by dsimp only; omega))]
 
 /-- Surjectivity of `tableSlotTuple` on all valid 6-bit XOR triples. -/
 private theorem tableSlotTuple_surj_xor6 {a b : Nat} (ha : a < 64) (hb : b < 64) :
@@ -4492,7 +4487,7 @@ private theorem tableSlotTuple_surj_xor6 {a b : Nat} (ha : a < 64) (hb : b < 64)
           ⟨b % 32, Nat.mod_lt _ (by decide)⟩, by dsimp only; omega, ?_⟩
   unfold tableSlotTuple
   have h6 : 22 + rowIdx / 64 = 22 ∨ 22 + rowIdx / 64 = 23 := by dsimp [rowIdx]; omega
-  rw [if_pos h6]
+  rw [ite_eq_left h6]
   have haEq : ((22 + rowIdx / 64 - 22) * 64 + rowIdx % 64) / 2 = a := by dsimp [rowIdx]; omega
   have hbEq : b % 32 + 32 * (((22 + rowIdx / 64 - 22) * 64 + rowIdx % 64) % 2) = b := by dsimp [rowIdx]; omega
   dsimp only; rw [haEq, hbEq]
@@ -4506,7 +4501,7 @@ private theorem tableSlotTuple_surj_xor7 {a b : Nat} (ha : a < 128) (hb : b < 12
           ⟨b % 32, Nat.mod_lt _ (by decide)⟩, by dsimp only; omega, ?_⟩
   unfold tableSlotTuple
   have h6 : ¬ (24 + rowIdx / 64 = 22 ∨ 24 + rowIdx / 64 = 23) := by dsimp [rowIdx]; omega
-  rw [if_neg h6]
+  rw [ite_eq_right h6]
   have haEq : ((24 + rowIdx / 64 - 24) * 64 + rowIdx % 64) / 4 = a := by dsimp [rowIdx]; omega
   have hbEq : b % 32 + 32 * (((24 + rowIdx / 64 - 24) * 64 + rowIdx % 64) % 4) = b := by dsimp [rowIdx]; omega
   dsimp only; rw [haEq, hbEq]
@@ -4601,58 +4596,58 @@ private theorem activeSlot_xor_and_tag_valid_G {sk noteRand : Fin 8 → Nat} {di
     (p.2.1 = TAG_XOR7 → ∃ a b, a < 128 ∧ b < 128 ∧ p.2 = enc4T TAG_XOR7 (Fp.ofNat a) (Fp.ofNat b) (Fp.ofNat (Nat.xor a b))) ∧
     (p.2.1 = TAG_XOR6 ∨ p.2.1 = TAG_XOR7 ∨ p.2.1 = TAG_STATE ∨ p.2.1 = TAG_MSG))
   dsimp only
-  unfold m2V2ActiveSlot; dsimp only
+  simp only [m2V2ActiveSlot]
   rcases s with ⟨sv, hsv⟩
   match sv with
   | 0 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot7A dIn a1 hdInLt ha1Lt ⟨2, by decide⟩ (splitA_lt _).2.2.1 (splitA_lt _).2.2.1
   | 1 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot6A dIn a1 hdInLt ha1Lt ⟨0, by decide⟩ (splitA_lt _).1 (splitA_lt _).1
   | 2 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot6A dIn a1 hdInLt ha1Lt ⟨1, by decide⟩ (splitA_lt _).2.1 (splitA_lt _).2.1
   | 3 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot6A dIn a1 hdInLt ha1Lt ⟨4, by decide⟩ (splitA_lt _).2.2.2.2 (splitA_lt _).2.2.2.2
   | 4 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot7A dIn a1 hdInLt ha1Lt ⟨3, by decide⟩ (splitA_lt _).2.2.2.1 (splitA_lt _).2.2.2.1
   | 5 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot6A bIn c1 hbInLt hc1Lt ⟨0, by decide⟩ (splitA_lt _).1 (splitA_lt _).1
   | 6 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot6A bIn c1 hbInLt hc1Lt ⟨1, by decide⟩ (splitA_lt _).2.1 (splitA_lt _).2.1
   | 7 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot6A bIn c1 hbInLt hc1Lt ⟨4, by decide⟩ (splitA_lt _).2.2.2.2 (splitA_lt _).2.2.2.2
   | 8 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot7A bIn c1 hbInLt hc1Lt ⟨2, by decide⟩ (splitA_lt _).2.2.1 (splitA_lt _).2.2.1
   | 9 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     show ∃ a b, a < 64 ∧ b < 64 ∧
       enc4T TAG_XOR6 (Fp.ofNat (splitA z1 ⟨0, by decide⟩)) (Fp.ofNat (splitB c2 ⟨3, by decide⟩)) (Fp.ofNat (splitB (xor32 b1 c2) ⟨3, by decide⟩)) =
       enc4T TAG_XOR6 (Fp.ofNat a) (Fp.ofNat b) (Fp.ofNat (Nat.xor a b))
@@ -4661,7 +4656,7 @@ private theorem activeSlot_xor_and_tag_valid_G {sk noteRand : Fin 8 → Nat} {di
   | 10 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     show ∃ a b, a < 64 ∧ b < 64 ∧
       enc4T TAG_XOR6 (Fp.ofNat (splitA z1 ⟨1, by decide⟩)) (Fp.ofNat (splitB c2 ⟨4, by decide⟩)) (Fp.ofNat (splitB (xor32 b1 c2) ⟨4, by decide⟩)) =
       enc4T TAG_XOR6 (Fp.ofNat a) (Fp.ofNat b) (Fp.ofNat (Nat.xor a b))
@@ -4670,7 +4665,7 @@ private theorem activeSlot_xor_and_tag_valid_G {sk noteRand : Fin 8 → Nat} {di
   | 11 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     let l2 := splitA z0 ⟨2, by decide⟩
     have hl2 : l2 < 128 := (splitA_lt z0).2.2.1
     have hhi3 : Fp.ofNat ((l2 / 16) % 2) + Fp.ofNat ((l2 / 32) % 2) * Fp.ofNat 2 +
@@ -4690,12 +4685,12 @@ private theorem activeSlot_xor_and_tag_valid_G {sk noteRand : Fin 8 → Nat} {di
   | 12 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot7A bIn c1 hbInLt hc1Lt ⟨3, by decide⟩ (splitA_lt _).2.2.2.1 (splitA_lt _).2.2.2.1
   | 13 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     let l1 := splitB z2 ⟨1, by decide⟩
     have hl1 : l1 < 128 := (splitB_lt z2).2.1
     have hxz : Nat.xor (l1 / 2) 0 = l1 / 2 := Nat.xor_zero (l1 / 2)
@@ -4704,30 +4699,30 @@ private theorem activeSlot_xor_and_tag_valid_G {sk noteRand : Fin 8 → Nat} {di
     rw [hR70, hIsG1, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
     simp only [zero_mul, one_mul, add_zero]
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot6B d1 a2 hd1Lt ha2Lt ⟨2, by decide⟩ (splitB_lt _).2.2.1 (splitB_lt _).2.2.1
   | 15 =>
     rw [hR70, hIsG1, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
     simp only [zero_mul, one_mul, add_zero]
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot6B d1 a2 hd1Lt ha2Lt ⟨3, by decide⟩ (splitB_lt _).2.2.2.1 (splitB_lt _).2.2.2.1
   | 16 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot7B d1 a2 hd1Lt ha2Lt ⟨0, by decide⟩ (splitB_lt _).1 (splitB_lt _).1
   | 17 =>
     rw [hR70, hIsG1, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
     simp only [zero_mul, one_mul, add_zero]
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot6B d1 a2 hd1Lt ha2Lt ⟨4, by decide⟩ (splitB_lt _).2.2.2.2 (splitB_lt _).2.2.2.2
   | 18 =>
     rw [hR70, hIsG1, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
     simp only [zero_mul, one_mul, add_zero]
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     show ∃ a b, a < 64 ∧ b < 64 ∧
       enc4T TAG_XOR6 (Fp.ofNat (splitA z1 ⟨4, by decide⟩)) (Fp.ofNat (splitB c2 ⟨2, by decide⟩)) (Fp.ofNat (splitB (xor32 b1 c2) ⟨2, by decide⟩)) =
       enc4T TAG_XOR6 (Fp.ofNat a) (Fp.ofNat b) (Fp.ofNat (Nat.xor a b))
@@ -4737,7 +4732,7 @@ private theorem activeSlot_xor_and_tag_valid_G {sk noteRand : Fin 8 → Nat} {di
   | 20 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     exact hslot7B d1 a2 hd1Lt ha2Lt ⟨1, by decide⟩ (splitB_lt _).2.1 (splitB_lt _).2.1
   | 21 => exact ⟨fun h => absurd h hx6_neM.symm, fun h => absurd h hx7_neM.symm, Or.inr (Or.inr (Or.inr rfl))⟩
   | 22 => exact ⟨fun h => absurd h hx6_neS.symm, fun h => absurd h hx7_neS.symm, Or.inr (Or.inr (Or.inl rfl))⟩
@@ -4745,7 +4740,7 @@ private theorem activeSlot_xor_and_tag_valid_G {sk noteRand : Fin 8 → Nat} {di
   | 24 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     show ∃ a b, a < 128 ∧ b < 128 ∧
       enc4T TAG_XOR7 (Fp.ofNat (splitA z1 ⟨2, by decide⟩)) (Fp.ofNat (splitB c2 ⟨0, by decide⟩)) (Fp.ofNat (splitB (xor32 b1 c2) ⟨0, by decide⟩)) =
       enc4T TAG_XOR7 (Fp.ofNat a) (Fp.ofNat b) (Fp.ofNat (Nat.xor a b))
@@ -4757,7 +4752,7 @@ private theorem activeSlot_xor_and_tag_valid_G {sk noteRand : Fin 8 → Nat} {di
   | 28 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only
     show ∃ a b, a < 128 ∧ b < 128 ∧
       enc4T TAG_XOR7 (Fp.ofNat (splitA z1 ⟨3, by decide⟩)) (Fp.ofNat (splitB c2 ⟨1, by decide⟩)) (Fp.ofNat (splitB (xor32 b1 c2) ⟨1, by decide⟩)) =
       enc4T TAG_XOR7 (Fp.ofNat a) (Fp.ofNat b) (Fp.ofNat (Nat.xor a b))
@@ -4828,47 +4823,47 @@ private theorem activeSlot_xor_and_tag_valid_fin {sk noteRand : Fin 8 → Nat} {
   | 0 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; dsimp only
     exact hslot7A loE hiE hloELt hhiELt ⟨2, by decide⟩ (splitA_lt _).2.2.1 (splitA_lt _).2.2.1
   | 1 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; dsimp only
     exact hslot6A loE hiE hloELt hhiELt ⟨0, by decide⟩ (splitA_lt _).1 (splitA_lt _).1
   | 2 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; dsimp only
     exact hslot6A loE hiE hloELt hhiELt ⟨1, by decide⟩ (splitA_lt _).2.1 (splitA_lt _).2.1
   | 3 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; dsimp only
     exact hslot6A loE hiE hloELt hhiELt ⟨4, by decide⟩ (splitA_lt _).2.2.2.2 (splitA_lt _).2.2.2.2
   | 4 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; dsimp only
     exact hslot7A loE hiE hloELt hhiELt ⟨3, by decide⟩ (splitA_lt _).2.2.2.1 (splitA_lt _).2.2.2.1
   | 5 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; dsimp only
     exact hslot6A loO hiO hloOLt hhiOLt ⟨0, by decide⟩ (splitA_lt _).1 (splitA_lt _).1
   | 6 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; dsimp only
     exact hslot6A loO hiO hloOLt hhiOLt ⟨1, by decide⟩ (splitA_lt _).2.1 (splitA_lt _).2.1
   | 7 =>
     dsimp only [enc4T]
     refine ⟨fun _ => ?_, fun h => absurd h hx6_ne7, Or.inl rfl⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; dsimp only
     exact hslot6A loO hiO hloOLt hhiOLt ⟨4, by decide⟩ (splitA_lt _).2.2.2.2 (splitA_lt _).2.2.2.2
   | 8 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; dsimp only
     exact hslot7A loO hiO hloOLt hhiOLt ⟨2, by decide⟩ (splitA_lt _).2.2.1 (splitA_lt _).2.2.1
   | 9 => simp only [hIsG0, mul_zero] at hne; exact absurd rfl hne
   | 10 => simp only [hIsG0, mul_zero] at hne; exact absurd rfl hne
@@ -4876,7 +4871,7 @@ private theorem activeSlot_xor_and_tag_valid_fin {sk noteRand : Fin 8 → Nat} {
   | 12 =>
     rw [h600, zero_mul, add_zero]; dsimp only [enc4T]
     refine ⟨fun h => absurd h hx6_ne7.symm, fun _ => ?_, Or.inr (Or.inl rfl)⟩
-    dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; dsimp only
+    dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; dsimp only
     exact hslot7A loO hiO hloOLt hhiOLt ⟨3, by decide⟩ (splitA_lt _).2.2.2.1 (splitA_lt _).2.2.2.1
   | 13 => simp only [hIsG0, mul_zero] at hne; exact absurd rfl hne
   | 14 => rw [hR71, htagM]; dsimp only [enc4T]; exact ⟨fun h => absurd h hx6_neM.symm, fun h => absurd h hx7_neM.symm, Or.inr (Or.inr (Or.inr rfl))⟩
@@ -4927,7 +4922,7 @@ private theorem activeSlot_xor_and_tag_valid_60_63 {sk noteRand : Fin 8 → Nat}
     by_cases h47 : 4 ≤ c.val ∧ c.val ≤ 7
     · have hne0 : ¬ (c.val = 0) := by omega
       have hcol0 : buildM2V2ActiveRow sk noteRand dirs sibs c loc k = 0 := by
-        dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_neg hF, if_neg hne0]
+        dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_right hF, ite_eq_right hne0]
       rw [hcol0, mul_zero]
     · have h470 : rc.isC4_7 = 0 := by dsimp [rc]; rw [hC47]; simp only [cF, decide_eq_false h47, ofBool, Bool.false_eq_true, ite_false]
       rw [h470, zero_mul, zero_mul]
@@ -4942,7 +4937,7 @@ private theorem activeSlot_xor_and_tag_valid_60_63 {sk noteRand : Fin 8 → Nat}
     by_cases h47 : 4 ≤ c.val ∧ c.val ≤ 7
     · have hne0 : ¬ (c.val = 0) := by omega
       have hcol0 : ∀ k : Fin 64, buildM2V2ActiveRow sk noteRand dirs sibs c loc k = 0 := fun k => by
-        dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_neg hF, if_neg hne0]
+        dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_right hF, ite_eq_right hne0]
       simp only [hcol0, add_zero, show -(0 : Fp) = 0 by decide, mul_zero]
     · have h470 : rc.isC4_7 = 0 := by dsimp [rc]; rw [hC47]; simp only [cF, decide_eq_false h47, ofBool, Bool.false_eq_true, ite_false]
       rw [h470, zero_mul, zero_mul]
@@ -4956,19 +4951,19 @@ private theorem activeSlot_xor_and_tag_valid_60_63 {sk noteRand : Fin 8 → Nat}
   unfold m2V2ActiveSlot at hne ⊢; dsimp only at hne ⊢
   rcases s with ⟨sv, hsv⟩
   match sv with
-  | 0  => simp only [hIsG0, hFin0, add_zero, mul_zero, zero_add, hbl0] at hne; exact absurd rfl hne
+  | 0  => simp only [hIsG0, hFin0, add_zero, mul_zero, hbl0] at hne; exact absurd rfl hne
   | 1  => simp only [hIsG0, hFin0, add_zero, mul_zero] at hne; exact absurd rfl hne
   | 2  => simp only [hIsG0, hFin0, add_zero, mul_zero] at hne; exact absurd rfl hne
   | 3  => simp only [hIsG0, hFin0, add_zero, mul_zero] at hne; exact absurd rfl hne
-  | 4  => simp only [hIsG0, hFin0, add_zero, mul_zero, zero_add, hbl0] at hne; exact absurd rfl hne
+  | 4  => simp only [hIsG0, hFin0, add_zero, mul_zero, hbl0] at hne; exact absurd rfl hne
   | 5  => simp only [hIsG0, hFin0, add_zero, mul_zero] at hne; exact absurd rfl hne
   | 6  => simp only [hIsG0, hFin0, add_zero, mul_zero] at hne; exact absurd rfl hne
   | 7  => simp only [hIsG0, hFin0, add_zero, mul_zero] at hne; exact absurd rfl hne
-  | 8  => simp only [hIsG0, hFin0, add_zero, mul_zero, zero_add, hbl0] at hne; exact absurd rfl hne
+  | 8  => simp only [hIsG0, hFin0, add_zero, mul_zero, hbl0] at hne; exact absurd rfl hne
   | 9  => simp only [hIsG0, mul_zero] at hne; exact absurd rfl hne
   | 10 => simp only [hIsG0, mul_zero] at hne; exact absurd rfl hne
   | 11 => simp only [hIsG0, mul_zero] at hne; exact absurd rfl hne
-  | 12 => simp only [hIsG0, hFin0, add_zero, mul_zero, zero_add, hbl0] at hne; exact absurd rfl hne
+  | 12 => simp only [hIsG0, hFin0, add_zero, mul_zero, hbl0] at hne; exact absurd rfl hne
   | 13 => simp only [hIsG0, mul_zero] at hne; exact absurd rfl hne
   | 14 => rw [hR71, htagM]; dsimp only [enc4T]; exact ⟨fun h => absurd h hx6_neM.symm, fun h => absurd h hx7_neM.symm, Or.inr (Or.inr (Or.inr rfl))⟩
   | 15 => rw [hR71, htagM]; dsimp only [enc4T]; exact ⟨fun h => absurd h hx6_neM.symm, fun h => absurd h hx7_neM.symm, Or.inr (Or.inr (Or.inr rfl))⟩
@@ -5027,13 +5022,13 @@ private theorem sumRange_two (n i j : Nat) (hi : i < n) (hj : j < n) (hij : i �
     sumRange_congr fun k hk => by
       by_cases hki : k = i
       · have hkj : k ≠ j := by omega
-        rw [if_pos hki, if_neg hkj, add_zero]
+        rw [ite_eq_left hki, ite_eq_right hkj, add_zero]
       · by_cases hkj : k = j
-        · rw [if_neg hki, if_pos hkj, zero_add]
-        · rw [if_neg hki, if_neg hkj, add_zero, h0 k hk hki hkj]
+        · rw [ite_eq_right hki, ite_eq_left hkj, zero_add]
+        · rw [ite_eq_right hki, ite_eq_right hkj, add_zero, h0 k hk hki hkj]
   rw [hc, sumRange_add_fn]
-  rw [sumRange_single n i hi _ (fun k _ hne => if_neg hne), if_pos rfl]
-  rw [sumRange_single n j hj _ (fun k _ hne => if_neg hne), if_pos rfl]
+  rw [sumRange_single n i hi _ (fun k _ hne => ite_eq_right hne), ite_eq_left rfl]
+  rw [sumRange_single n j hj _ (fun k _ hne => ite_eq_right hne), ite_eq_left rfl]
 
 private theorem sumRange_four (n a b c d : Nat) (ha : a < n) (hb : b < n) (hc : c < n) (hd : d < n)
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
@@ -5044,20 +5039,20 @@ private theorem sumRange_four (n a b c d : Nat) (ha : a < n) (hb : b < n) (hc : 
       ((if k = c then f k else 0) + (if k = d then f k else 0))) :=
     sumRange_congr fun k hk => by
       by_cases hka : k = a
-      · rw [if_pos hka, if_neg (by omega), if_neg (by omega), if_neg (by omega), add_zero, add_zero, add_zero]
+      · rw [ite_eq_left hka, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), add_zero, add_zero, add_zero]
       · by_cases hkb : k = b
-        · rw [if_neg hka, if_pos hkb, if_neg (by omega), if_neg (by omega), zero_add, add_zero, add_zero]
+        · rw [ite_eq_right hka, ite_eq_left hkb, ite_eq_right (by omega), ite_eq_right (by omega), zero_add, add_zero, add_zero]
         · by_cases hkc : k = c
-          · rw [if_neg hka, if_neg hkb, if_pos hkc, if_neg (by omega), add_zero, zero_add, add_zero]
+          · rw [ite_eq_right hka, ite_eq_right hkb, ite_eq_left hkc, ite_eq_right (by omega), add_zero, zero_add, add_zero]
           · by_cases hkd : k = d
-            · rw [if_neg hka, if_neg hkb, if_neg hkc, if_pos hkd, add_zero, zero_add, zero_add]
-            · rw [if_neg hka, if_neg hkb, if_neg hkc, if_neg hkd, add_zero, add_zero, h0 k hk hka hkb hkc hkd]
+            · rw [ite_eq_right hka, ite_eq_right hkb, ite_eq_right hkc, ite_eq_left hkd, add_zero, zero_add, zero_add]
+            · rw [ite_eq_right hka, ite_eq_right hkb, ite_eq_right hkc, ite_eq_right hkd, add_zero, add_zero, h0 k hk hka hkb hkc hkd]
   rw [hcongr, sumRange_add_fn, sumRange_add_fn, sumRange_add_fn]
-  rw [sumRange_single n a ha _ (fun k _ hne => if_neg hne)]
-  rw [sumRange_single n b hb _ (fun k _ hne => if_neg hne)]
-  rw [sumRange_single n c hc _ (fun k _ hne => if_neg hne)]
-  rw [sumRange_single n d hd _ (fun k _ hne => if_neg hne)]
-  rw [if_pos rfl, if_pos rfl, if_pos rfl, if_pos rfl, ← add_assoc]
+  rw [sumRange_single n a ha _ (fun k _ hne => ite_eq_right hne)]
+  rw [sumRange_single n b hb _ (fun k _ hne => ite_eq_right hne)]
+  rw [sumRange_single n c hc _ (fun k _ hne => ite_eq_right hne)]
+  rw [sumRange_single n d hd _ (fun k _ hne => ite_eq_right hne)]
+  rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_left rfl, ite_eq_left rfl, ← add_assoc]
 
 /-- Purely combinatorial state-write multiplicity sum over the 4 rows of half-round `ep`. -/
 private def stateWriteComb (ep : Fin 14) (idx : Fin 16) : Fp :=
@@ -5149,25 +5144,25 @@ private theorem activeRow_G_outputs {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨2, by decide⟩))
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨3, by decide⟩))
       (blk (MSG_SCHED r g ⟨0, by decide⟩)) (blk (MSG_SCHED r g ⟨1, by decide⟩))).1 := by
-    dsimp only [a2, col, buildM2V2ActiveRow, blake3G]; rw [dif_pos hG]; exact reconB_splitB (add32_lt _ _)
+    dsimp only [a2, col, buildM2V2ActiveRow, blake3G]; rw [dite_eq_left hG]; exact reconB_splitB (add32_lt _ _)
   have hb2 : r7Z3 = Fp.ofNat (blake3G (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨0, by decide⟩))
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨1, by decide⟩))
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨2, by decide⟩))
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨3, by decide⟩))
       (blk (MSG_SCHED r g ⟨0, by decide⟩)) (blk (MSG_SCHED r g ⟨1, by decide⟩))).2.1 := by
-    dsimp only [r7Z3, col, buildM2V2ActiveRow, blake3G]; rw [dif_pos hG]; exact splitB_rotr7 (xor32_lt _ _)
+    dsimp only [r7Z3, col, buildM2V2ActiveRow, blake3G]; rw [dite_eq_left hG]; exact splitB_rotr7 (xor32_lt _ _)
   have hc2 : c2 = Fp.ofNat (blake3G (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨0, by decide⟩))
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨1, by decide⟩))
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨2, by decide⟩))
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨3, by decide⟩))
       (blk (MSG_SCHED r g ⟨0, by decide⟩)) (blk (MSG_SCHED r g ⟨1, by decide⟩))).2.2.1 := by
-    dsimp only [c2, col, buildM2V2ActiveRow, blake3G]; rw [dif_pos hG]; exact reconB_splitB (add32_lt _ _)
+    dsimp only [c2, col, buildM2V2ActiveRow, blake3G]; rw [dite_eq_left hG]; exact reconB_splitB (add32_lt _ _)
   have hd2 : r8Z2 = Fp.ofNat (blake3G (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨0, by decide⟩))
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨1, by decide⟩))
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨2, by decide⟩))
       (blake3EpochState blk (compFlags c.val) ep (G_INDICES g ⟨3, by decide⟩))
       (blk (MSG_SCHED r g ⟨0, by decide⟩)) (blk (MSG_SCHED r g ⟨1, by decide⟩))).2.2.2 := by
-    dsimp only [r8Z2, col, buildM2V2ActiveRow, blake3G]; rw [dif_pos hG]; exact splitB_rotr8 (xor32_lt _ _)
+    dsimp only [r8Z2, col, buildM2V2ActiveRow, blake3G]; rw [dite_eq_left hG]; exact splitB_rotr8 (xor32_lt _ _)
   rw [hstep, hlane.1, hlane.2.1, hlane.2.2.1, hlane.2.2.2]
   exact ⟨ha2, hb2, hc2, hd2⟩
 
@@ -5192,27 +5187,29 @@ private theorem activeSlot_state_nonState_zero {sk noteRand : Fin 8 → Nat} {di
       have htg : (m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc)))
                                  (buildM2V2ActiveRow sk noteRand dirs sibs c loc) ⟨s, hs⟩).2.1 = TAG_STATE := by
         rw [heq]; exact htag
-      unfold m2V2ActiveSlot at htg
       have hloc' := evalRowCoordsV2_local ⟨c.val, by omega⟩ loc
-      match s with
-      | 0 | 4 | 8 | 12 | 16 | 20 | 24 | 28 =>
-        have h60 := hloc'.2.2.2.2.2.2.2.2.2.1
-        dsimp only [enc4T] at htg
-        by_cases h60b : 60 ≤ loc.val
-        · rw [h60, decide_eq_true h60b] at htg; exact absurd htg (by decide)
-        · rw [h60, decide_eq_false h60b] at htg; exact absurd htg (by decide)
-      | 1 | 2 | 3 | 5 | 6 | 7 | 9 | 10 | 11 | 13 =>
-        dsimp only [enc4T] at htg; exact absurd htg hx6_neS
-      | 14 | 15 | 17 | 18 =>
-        have hr7 := hloc'.2.2.2.1
-        dsimp only [enc4T] at htg
-        by_cases hr7b : 56 ≤ loc.val
-        · rw [hr7, decide_eq_true hr7b] at htg; exact absurd htg (by decide)
-        · rw [hr7, decide_eq_false hr7b] at htg; exact absurd htg (by decide)
-      | 19 | 21 =>
-        dsimp only [enc4T] at htg; exact absurd htg hM_neS
-      | 22 | 23 | 25 | 26 | 27 | 29 | 30 | 31 => omega
-      | _ + 32 => omega
+      have hs_cases :
+          (s = 0 ∨ s = 4 ∨ s = 8 ∨ s = 12 ∨ s = 16 ∨ s = 20 ∨ s = 24 ∨ s = 28) ∨
+          (s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 5 ∨ s = 6 ∨ s = 7 ∨ s = 9 ∨ s = 10 ∨ s = 11 ∨ s = 13) ∨
+          (s = 14 ∨ s = 15 ∨ s = 17 ∨ s = 18) ∨
+          (s = 19 ∨ s = 21) := by omega
+      rcases hs_cases with h | h | h | h
+      · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (
+          have h60 := hloc'.2.2.2.2.2.2.2.2.2.1
+          simp only [m2V2ActiveSlot, enc4T] at htg
+          by_cases h60b : 60 ≤ loc.val
+          · rw [h60, decide_eq_true h60b] at htg; exact absurd htg (by decide)
+          · rw [h60, decide_eq_false h60b] at htg; exact absurd htg (by decide))
+      · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (
+          simp only [m2V2ActiveSlot, enc4T] at htg; exact absurd htg hx6_neS)
+      · rcases h with rfl | rfl | rfl | rfl <;> (
+          have hr7 := hloc'.2.2.2.1
+          simp only [m2V2ActiveSlot, enc4T] at htg
+          by_cases hr7b : 56 ≤ loc.val
+          · rw [hr7, decide_eq_true hr7b] at htg; exact absurd htg (by decide)
+          · rw [hr7, decide_eq_false hr7b] at htg; exact absurd htg (by decide))
+      · rcases h with rfl | rfl <;> (
+          simp only [m2V2ActiveSlot, enc4T] at htg; exact absurd htg hM_neS)
   · rfl
 
 /-- Case 1 of `TAG_STATE` cancellation: `dir` broadcast `(15, 16)` on `loc = 56..59`. -/
@@ -5249,11 +5246,11 @@ private theorem activeSlot_state_dir_zero {sk noteRand : Fin 8 → Nat} {dirs : 
     intro grp hgrpLt hne14
     refine sumRange_zero_all fun j hj => ?_
     have hloc : grp * 4 + j < 64 := by omega
-    rw [dif_pos hloc]
+    rw [dite_eq_left hloc]
     let loc : Fin 64 := ⟨grp * 4 + j, hloc⟩
     change sumRange 32 (fun s => if hs : s < 32 then let p := m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))) (actRow c loc) ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0) = 0
     refine sumRange_zero_all fun s hs => ?_
-    rw [dif_pos hs]
+    rw [dite_eq_left hs]
     by_cases hst : s = 22 ∨ s = 23 ∨ s = 25 ∨ s = 26 ∨ s = 27 ∨ s = 29 ∨ s = 30 ∨ s = 31
     · have hloc' := evalRowCoordsV2_local ⟨c.val, by omega⟩ loc
       have hEpIn := hloc'.2.2.2.2.2.2.2.2.2.2.2.1
@@ -5269,7 +5266,7 @@ private theorem activeSlot_state_dir_zero {sk noteRand : Fin 8 → Nat} {dirs : 
         have hFin00 : (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))).isFin0 = 0 := by
           rw [hloc'.2.2.2.2.2.2.2.2.1]; simp only [decide_eq_false (by omega : ¬ loc.val = 56), ofBool, Bool.false_eq_true, ite_false]
         rcases hst with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          (dsimp only; unfold m2V2ActiveSlot; dsimp only;
+          (dsimp only; simp only [m2V2ActiveSlot];
            simp only [hIsG0, hSt0, hFin0, hFin00, add_zero, sub_zero, mul_zero, zero_mul, show -(0 : Fp) = 0 by decide]; split <;> rfl)
       · have hlt14 : grp < 14 := by omega
         have hepIn_ne : Fp.ofNat (loc.val / 4) ≠ Fp.ofNat 15 := by
@@ -5279,14 +5276,14 @@ private theorem activeSlot_state_dir_zero {sk noteRand : Fin 8 → Nat} {dirs : 
           intro h; have hv := congrArg Fp.val h
           rw [ofNat_eq_of_lt (by dsimp [loc]; omega), ofNat_eq_of_lt (by omega)] at hv; dsimp [loc] at hv; omega
         rcases hst with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-        · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn, ← hdirT.1, ← h]; rfl))]
-        · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn, ← hdirT.1, ← h]; rfl))]
-        · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn, ← hdirT.1, ← h]; rfl))]
-        · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn, ← hdirT.1, ← h]; rfl))]
-        · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut, ← hdirT.1, ← h]; rfl))]
-        · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut, ← hdirT.1, ← h]; rfl))]
-        · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut, ← hdirT.1, ← h]; rfl))]
-        · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut, ← hdirT.1, ← h]; rfl))]
     · exact activeSlot_state_nonState_zero c tup htag loc s hs (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
   have h64 : ∀ f, sumRange 64 f = sumRange 16 (fun grp => sumRange 4 (fun j => f (grp * 4 + j))) :=
     fun f => sumRange_mul 16 4 f
@@ -5306,7 +5303,7 @@ private theorem activeSlot_state_dir_zero {sk noteRand : Fin 8 → Nat} {dirs : 
       else 0 := by
     intro j hj
     have hloc : 14 * 4 + j < 64 := by omega
-    rw [dif_pos hloc]
+    rw [dite_eq_left hloc]
     let loc : Fin 64 := ⟨14 * 4 + j, hloc⟩
     change sumRange 32 (fun s => if hs : s < 32 then let p := m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))) (actRow c loc) ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0) = _
     have hcomp := evalRowCoordsV2_comp ⟨c.val, by omega⟩ loc
@@ -5324,8 +5321,8 @@ private theorem activeSlot_state_dir_zero {sk noteRand : Fin 8 → Nat} {dirs : 
       rw [hloc'.2.2.2.2.2.2.2.2.2.2.2.2.1]; congr 1; dsimp [loc]; omega
     have h14ne15 : Fp.ofNat 14 ≠ Fp.ofNat 15 := by decide
     rw [sumRange_single 32 27 (by decide)]
-    · rw [dif_pos (by decide)]
-      unfold m2V2ActiveSlot; dsimp only
+    · rw [dite_eq_left (by decide)]
+      simp only [m2V2ActiveSlot]
       rw [hcomp.2.2.2.2.2.2.2.2, hcomp.2.2.2.2.2.2.2.1, hloc'.2.2.2.2.2.2.2.2.1,
           hIsG0, hR71, hFin1, hEp15]
       have ha2 : reconB (actRow c loc ⟨35, by decide⟩) (actRow c loc ⟨36, by decide⟩)
@@ -5334,15 +5331,15 @@ private theorem activeSlot_state_dir_zero {sk noteRand : Fin 8 → Nat} {dirs : 
         have hG' : ¬ loc.val < 56 := by dsimp [loc]; omega
         have hF' : loc.val < 60 := by dsimp [loc]; omega
         have h35 : actRow c loc ⟨35, by decide⟩ = Fp.ofBool dirB := by
-          dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG', dif_pos hF']; rfl
+          dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG', dite_eq_left hF']; rfl
         have h36 : actRow c loc ⟨36, by decide⟩ = 0 := by
-          dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG', dif_pos hF']; rfl
+          dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG', dite_eq_left hF']; rfl
         have h37 : actRow c loc ⟨37, by decide⟩ = 0 := by
-          dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG', dif_pos hF']; rfl
+          dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG', dite_eq_left hF']; rfl
         have h38 : actRow c loc ⟨38, by decide⟩ = 0 := by
-          dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG', dif_pos hF']; rfl
+          dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG', dite_eq_left hF']; rfl
         have h39 : actRow c loc ⟨39, by decide⟩ = 0 := by
-          dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG', dif_pos hF']; rfl
+          dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG', dite_eq_left hF']; rfl
         unfold reconB; rw [h35, h36, h37, h38, h39]; simp only [zero_mul, add_zero]
       rw [ha2]
       simp only [mul_zero, zero_mul, zero_add, one_mul, show -(0 : Fp) = 0 by decide]
@@ -5356,32 +5353,32 @@ private theorem activeSlot_state_dir_zero {sk noteRand : Fin 8 → Nat} {dirs : 
       by_cases hfm : c.val = 0 ∨ (2 ≤ c.val ∧ c.val ≤ 20)
       · rw [decide_eq_true hfm, show Fp.ofBool true = 1 from rfl, one_mul]
         by_cases hv : tup.2.2.2.2 = Fp.ofBool dirB
-        · rw [if_pos (htEq.mpr hv), if_pos ⟨hfm, hv⟩]
+        · rw [ite_eq_left (htEq.mpr hv), ite_eq_left ⟨hfm, hv⟩]
           by_cases hj0 : j = 0
           · have hl56 : loc.val = 56 := by dsimp [loc]; omega
             simp only [hl56, hj0, decide_true, ofBool, ite_true, one_mul]; decide
           · have hl56 : ¬ (loc.val = 56) := by dsimp [loc]; omega
             simp only [hl56, hj0, decide_false, ofBool, Bool.false_eq_true, ite_false, zero_mul, sub_zero]
-        · rw [if_neg (fun h => hv (htEq.mp h)), if_neg (fun h => hv h.2)]
+        · rw [ite_eq_right (fun h => hv (htEq.mp h)), ite_eq_right (fun h => hv h.2)]
       · rw [decide_eq_false hfm, show Fp.ofBool false = 0 from rfl, zero_mul,
-            if_neg (fun h : (c.val = 0 ∨ (2 ≤ c.val ∧ c.val ≤ 20)) ∧ _ => hfm h.1)]
+            ite_eq_right (fun h : (c.val = 0 ∨ (2 ≤ c.val ∧ c.val ≤ 20)) ∧ _ => hfm h.1)]
         split <;> rfl
     · intro s hs hne27
-      rw [dif_pos hs]
+      rw [dite_eq_left hs]
       by_cases hst : s = 22 ∨ s = 23 ∨ s = 25 ∨ s = 26 ∨ s = 29 ∨ s = 30 ∨ s = 31
       · rcases hst with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-        · rw [if_neg (fun h => h14ne15 (by rw [← hEp14, ← hdirT.1, ← h]; rfl))]
-        · rw [if_neg (fun h => h14ne15 (by rw [← hEp14, ← hdirT.1, ← h]; rfl))]
-        · rw [if_neg (fun h => h14ne15 (by rw [← hEp14, ← hdirT.1, ← h]; rfl))]
-        · rw [if_neg (fun h => h14ne15 (by rw [← hEp14, ← hdirT.1, ← h]; rfl))]
-        · unfold m2V2ActiveSlot; dsimp only; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide]; split <;> rfl
-        · unfold m2V2ActiveSlot; dsimp only; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide]; split <;> rfl
-        · unfold m2V2ActiveSlot; dsimp only; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide]; split <;> rfl
+        · rw [ite_eq_right (fun h => h14ne15 (by rw [← hEp14, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => h14ne15 (by rw [← hEp14, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => h14ne15 (by rw [← hEp14, ← hdirT.1, ← h]; rfl))]
+        · rw [ite_eq_right (fun h => h14ne15 (by rw [← hEp14, ← hdirT.1, ← h]; rfl))]
+        · simp only [m2V2ActiveSlot]; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide]; split <;> rfl
+        · simp only [m2V2ActiveSlot]; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide]; split <;> rfl
+        · simp only [m2V2ActiveSlot]; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide]; split <;> rfl
       · exact activeSlot_state_nonState_zero c tup htag loc s hs (by omega) (by omega) (by omega) (by omega) hne27 (by omega) (by omega) (by omega)
   rw [sumRange_congr hfin_row]
   by_cases hcond : (c.val = 0 ∨ (2 ≤ c.val ∧ c.val ≤ 20)) ∧ tup.2.2.2.2 = Fp.ofBool dirB
-  · simp only [if_pos hcond]; decide
-  · simp only [if_neg hcond]; exact sumRange_zero_all fun _ _ => rfl
+  · simp only [ite_eq_left hcond]; decide
+  · simp only [ite_eq_right hcond]; exact sumRange_zero_all fun _ _ => rfl
 
 /-- Case 2a of `TAG_STATE` cancellation: honest `(ep+1, idx, st (ep+1) idx)` tuple. -/
 private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20 → Bool}
@@ -5417,11 +5414,11 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
     intro grp hgrpLt hneW hneR
     refine sumRange_zero_all fun j hj => ?_
     have hloc : grp * 4 + j < 64 := by omega
-    rw [dif_pos hloc]
+    rw [dite_eq_left hloc]
     let loc : Fin 64 := ⟨grp * 4 + j, hloc⟩
     change sumRange 32 (fun s => if hs : s < 32 then let p := m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))) (actRow c loc) ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0) = 0
     refine sumRange_zero_all fun s hs => ?_
-    rw [dif_pos hs]
+    rw [dite_eq_left hs]
     by_cases hst : s = 22 ∨ s = 23 ∨ s = 25 ∨ s = 26 ∨ s = 27 ∨ s = 29 ∨ s = 30 ∨ s = 31
     · have hloc' := evalRowCoordsV2_local ⟨c.val, by omega⟩ loc
       have hEpIn := hloc'.2.2.2.2.2.2.2.2.2.2.2.1
@@ -5433,14 +5430,14 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
         intro h; have hv := congrArg Fp.val h
         rw [ofNat_eq_of_lt (by dsimp [loc]; omega), ofNat_eq_of_lt (by omega)] at hv; dsimp [loc] at hv; omega
       rcases hst with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-      · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-      · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-      · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-      · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-      · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-      · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-      · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+      · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+      · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+      · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+      · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+      · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+      · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+      · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+      · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
     · exact activeSlot_state_nonState_zero c tup htag loc s hs (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
   have h64 : ∀ f, sumRange 64 f = sumRange 16 (fun grp => sumRange 4 (fun j => f (grp * 4 + j))) :=
     fun f => sumRange_mul 16 4 f
@@ -5459,7 +5456,7 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
     refine sumRange_congr fun j hj => ?_
     have hloc : ep.val * 4 + j < 64 := by omega
     have hG : ep.val * 4 + j < 56 := by omega
-    rw [dif_pos hloc]
+    rw [dite_eq_left hloc]
     let loc : Fin 64 := ⟨ep.val * 4 + j, hloc⟩
     change sumRange 32 (fun s => if hs : s < 32 then let p := m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))) (actRow c loc) ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0) = _
     have hcomp := evalRowCoordsV2_comp ⟨c.val, by omega⟩ loc
@@ -5500,8 +5497,8 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
           rw [ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega)] at hv
           exact Fin.ext hv
         · intro hk; rw [hk]
-      rw [dif_pos (by decide), dif_pos (by decide), dif_pos (by decide), dif_pos (by decide)]
-      unfold m2V2ActiveSlot; dsimp only
+      rw [dite_eq_left (by decide), dite_eq_left (by decide), dite_eq_left (by decide), dite_eq_left (by decide)]
+      simp only [m2V2ActiveSlot]
       rw [hAct1, hIsG1, hR70, hFin0, hFin00, hcomp.2.2.2.2.2.2.2.2, hEpOut, hdiv,
           hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
           hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]
@@ -5513,25 +5510,25 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
       · apply add_congr
         · apply add_congr
           · by_cases h : G_INDICES ⟨(4 * ep.val + j) % 8, Nat.mod_lt _ (by decide)⟩ ⟨0, by decide⟩ = idx
-            · rw [if_pos (h0.mpr h), if_pos h]
-            · rw [if_neg (fun hm => h (h0.mp hm)), if_neg h]
+            · rw [ite_eq_left (h0.mpr h), ite_eq_left h]
+            · rw [ite_eq_right (fun hm => h (h0.mp hm)), ite_eq_right h]
           · by_cases h : G_INDICES ⟨(4 * ep.val + j) % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩ = idx
-            · rw [if_pos (h1.mpr h), if_pos h]
-            · rw [if_neg (fun hm => h (h1.mp hm)), if_neg h]
+            · rw [ite_eq_left (h1.mpr h), ite_eq_left h]
+            · rw [ite_eq_right (fun hm => h (h1.mp hm)), ite_eq_right h]
         · by_cases h : G_INDICES ⟨(4 * ep.val + j) % 8, Nat.mod_lt _ (by decide)⟩ ⟨2, by decide⟩ = idx
-          · rw [if_pos (h2.mpr h), if_pos h]
-          · rw [if_neg (fun hm => h (h2.mp hm)), if_neg h]
+          · rw [ite_eq_left (h2.mpr h), ite_eq_left h]
+          · rw [ite_eq_right (fun hm => h (h2.mp hm)), ite_eq_right h]
       · by_cases h : G_INDICES ⟨(4 * ep.val + j) % 8, Nat.mod_lt _ (by decide)⟩ ⟨3, by decide⟩ = idx
-        · rw [if_pos (h3.mpr h), if_pos h]
-        · rw [if_neg (fun hm => h (h3.mp hm)), if_neg h]
+        · rw [ite_eq_left (h3.mpr h), ite_eq_left h]
+        · rw [ite_eq_right (fun hm => h (h3.mp hm)), ite_eq_right h]
     · intro s hs h27 h29 h30 h31
-      rw [dif_pos hs]
+      rw [dite_eq_left hs]
       by_cases hst : s = 22 ∨ s = 23 ∨ s = 25 ∨ s = 26
       · rcases hst with rfl | rfl | rfl | rfl
-        · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-        · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-        · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-        · rw [if_neg (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+        · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+        · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+        · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+        · rw [ite_eq_right (fun h => hepIn_ne (by rw [← hEpIn]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
       · exact activeSlot_state_nonState_zero c tup htag loc s hs (by omega) (by omega) (by omega) (by omega) h27 h29 h30 h31
   have hR : sumRange 4 (fun j =>
       if hloc : (ep.val + 1) * 4 + j < 64 then
@@ -5546,7 +5543,7 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
     unfold stateReadComb
     refine sumRange_congr fun j hj => ?_
     have hloc : (ep.val + 1) * 4 + j < 64 := by omega
-    rw [dif_pos hloc]
+    rw [dite_eq_left hloc]
     let loc : Fin 64 := ⟨(ep.val + 1) * 4 + j, hloc⟩
     change sumRange 32 (fun s => if hs : s < 32 then let p := m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))) (actRow c loc) ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0) = _
     have hcomp := evalRowCoordsV2_comp ⟨c.val, by omega⟩ loc
@@ -5562,9 +5559,9 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
       rw [ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega)] at hv; omega
     rw [sumRange_four 32 22 23 25 26 (by decide) (by decide) (by decide) (by decide)
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)]
-    · rw [dif_pos (by decide), dif_pos (by decide), dif_pos (by decide), dif_pos (by decide)]
+    · rw [dite_eq_left (by decide), dite_eq_left (by decide), dite_eq_left (by decide), dite_eq_left (by decide)]
       by_cases h13 : ep.val < 13
-      · rw [if_pos h13]
+      · rw [ite_eq_left h13]
         have hG : loc.val < 56 := by dsimp [loc]; omega
         have hIsG1 : (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))).isG = 1 := by
           rw [hloc'.2.2.2.2.1]; simp only [decide_eq_true hG, ofBool, ite_true]
@@ -5577,17 +5574,17 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
         have hgEq : (⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ : Fin 8) =
             ⟨(4 * (ep.val + 1) + j) % 8, Nat.mod_lt _ (by decide)⟩ := by ext; dsimp [loc]; omega
         have haV : actRow c loc ⟨55, by decide⟩ = Fp.ofNat (blake3EpochState blk flags (ep.val + 1) (G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨0, by decide⟩)) := by
-          dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only; rw [hdiv]; rfl
+          dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only; rw [hdiv]; rfl
         have hbV : reconA (actRow c loc ⟨15, by decide⟩) (actRow c loc ⟨16, by decide⟩)
                           (actRow c loc ⟨17, by decide⟩) (actRow c loc ⟨18, by decide⟩)
                           (actRow c loc ⟨19, by decide⟩) = Fp.ofNat (blake3EpochState blk flags (ep.val + 1) (G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩)) := by
-          dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only; rw [hdiv]; exact reconA_splitA (blake3EpochState_lt _ _ _ _)
+          dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only; rw [hdiv]; exact reconA_splitA (blake3EpochState_lt _ _ _ _)
         have hcV : actRow c loc ⟨56, by decide⟩ = Fp.ofNat (blake3EpochState blk flags (ep.val + 1) (G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨2, by decide⟩)) := by
-          dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only; rw [hdiv]; rfl
+          dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only; rw [hdiv]; rfl
         have hdV : reconA (actRow c loc ⟨0, by decide⟩) (actRow c loc ⟨1, by decide⟩)
                           (actRow c loc ⟨2, by decide⟩) (actRow c loc ⟨3, by decide⟩)
                           (actRow c loc ⟨4, by decide⟩) = Fp.ofNat (blake3EpochState blk flags (ep.val + 1) (G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨3, by decide⟩)) := by
-          dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hG]; dsimp only; rw [hdiv]; exact reconA_splitA (blake3EpochState_lt _ _ _ _)
+          dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hG]; dsimp only; rw [hdiv]; exact reconA_splitA (blake3EpochState_lt _ _ _ _)
         have hidx_iff : ∀ k : Fin 4,
             enc5T TAG_STATE (Fp.ofNat c.val) (Fp.ofNat (ep.val + 1))
                   (Fp.ofNat (G_INDICES ⟨(4 * (ep.val + 1) + j) % 8, Nat.mod_lt _ (by decide)⟩ k).val)
@@ -5600,7 +5597,7 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
             rw [ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega)] at hv
             exact Fin.ext hv
           · intro hk; rw [hk]
-        unfold m2V2ActiveSlot; dsimp only
+        simp only [m2V2ActiveSlot]
         rw [hAct1, hStRd1, hFin0, hIsG1, hR70, hcomp.2.2.2.2.2.2.2.2, hEpIn, hdiv,
             hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
             hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]
@@ -5612,18 +5609,18 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
         · apply add_congr
           · apply add_congr
             · by_cases h : G_INDICES ⟨(4 * (ep.val + 1) + j) % 8, Nat.mod_lt _ (by decide)⟩ ⟨0, by decide⟩ = idx
-              · rw [if_pos (h0.mpr h), if_pos h]
-              · rw [if_neg (fun hm => h (h0.mp hm)), if_neg h]
+              · rw [ite_eq_left (h0.mpr h), ite_eq_left h]
+              · rw [ite_eq_right (fun hm => h (h0.mp hm)), ite_eq_right h]
             · by_cases h : G_INDICES ⟨(4 * (ep.val + 1) + j) % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩ = idx
-              · rw [if_pos (h1.mpr h), if_pos h]
-              · rw [if_neg (fun hm => h (h1.mp hm)), if_neg h]
+              · rw [ite_eq_left (h1.mpr h), ite_eq_left h]
+              · rw [ite_eq_right (fun hm => h (h1.mp hm)), ite_eq_right h]
           · by_cases h : G_INDICES ⟨(4 * (ep.val + 1) + j) % 8, Nat.mod_lt _ (by decide)⟩ ⟨2, by decide⟩ = idx
-            · rw [if_pos (h2.mpr h), if_pos h]
-            · rw [if_neg (fun hm => h (h2.mp hm)), if_neg h]
+            · rw [ite_eq_left (h2.mpr h), ite_eq_left h]
+            · rw [ite_eq_right (fun hm => h (h2.mp hm)), ite_eq_right h]
         · by_cases h : G_INDICES ⟨(4 * (ep.val + 1) + j) % 8, Nat.mod_lt _ (by decide)⟩ ⟨3, by decide⟩ = idx
-          · rw [if_pos (h3.mpr h), if_pos h]
-          · rw [if_neg (fun hm => h (h3.mp hm)), if_neg h]
-      · rw [if_neg h13]
+          · rw [ite_eq_left (h3.mpr h), ite_eq_left h]
+          · rw [ite_eq_right (fun hm => h (h3.mp hm)), ite_eq_right h]
+      · rw [ite_eq_right h13]
         have hep13 : ep.val = 13 := by omega
         have hG : ¬ loc.val < 56 := by dsimp [loc]; omega
         have hF : loc.val < 60 := by dsimp [loc]; omega
@@ -5639,7 +5636,7 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
           rw [hloc'.2.2.2.2.2.2.2.2.2.2.1]; congr 1; dsimp [loc]; omega
         have hhiE : actRow c loc ⟨55, by decide⟩ = Fp.ofNat (blake3EpochState blk flags (ep.val + 1) ⟨8 + 2 * j, by omega⟩) := by
           have h55 : actRow c loc ⟨55, by decide⟩ = Fp.ofNat (blake3EpochState blk flags 14 ⟨8 + 2 * (loc.val - 56), by omega⟩) := by
-            dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+            dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
           have hidx : (⟨8 + 2 * (loc.val - 56), by omega⟩ : Fin 16) = ⟨8 + 2 * j, by omega⟩ := by ext; dsimp [loc]; omega
           rw [h55, hidx, hep13]
         have hloO : reconA (actRow c loc ⟨15, by decide⟩) (actRow c loc ⟨16, by decide⟩)
@@ -5653,12 +5650,12 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
                      (Fp.ofNat (splitA (blake3EpochState blk flags 14 ⟨1 + 2 * (loc.val - 56), by omega⟩) ⟨2, by decide⟩))
                      (Fp.ofNat (splitA (blake3EpochState blk flags 14 ⟨1 + 2 * (loc.val - 56), by omega⟩) ⟨3, by decide⟩))
                      (Fp.ofNat (splitA (blake3EpochState blk flags 14 ⟨1 + 2 * (loc.val - 56), by omega⟩) ⟨4, by decide⟩)) := by
-            dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+            dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
           have hidx : (⟨1 + 2 * (loc.val - 56), by omega⟩ : Fin 16) = ⟨1 + 2 * j, by omega⟩ := by ext; dsimp [loc]; omega
           rw [hrec, reconA_splitA (blake3EpochState_lt _ _ _ _), hidx, hep13]
         have hhiO : actRow c loc ⟨56, by decide⟩ = Fp.ofNat (blake3EpochState blk flags (ep.val + 1) ⟨9 + 2 * j, by omega⟩) := by
           have h56' : actRow c loc ⟨56, by decide⟩ = Fp.ofNat (blake3EpochState blk flags 14 ⟨9 + 2 * (loc.val - 56), by omega⟩) := by
-            dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+            dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
           have hidx : (⟨9 + 2 * (loc.val - 56), by omega⟩ : Fin 16) = ⟨9 + 2 * j, by omega⟩ := by ext; dsimp [loc]; omega
           rw [h56', hidx, hep13]
         have hloE : reconA (actRow c loc ⟨0, by decide⟩) (actRow c loc ⟨1, by decide⟩)
@@ -5672,7 +5669,7 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
                      (Fp.ofNat (splitA (blake3EpochState blk flags 14 ⟨2 * (loc.val - 56), by omega⟩) ⟨2, by decide⟩))
                      (Fp.ofNat (splitA (blake3EpochState blk flags 14 ⟨2 * (loc.val - 56), by omega⟩) ⟨3, by decide⟩))
                      (Fp.ofNat (splitA (blake3EpochState blk flags 14 ⟨2 * (loc.val - 56), by omega⟩) ⟨4, by decide⟩)) := by
-            dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+            dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
           have hidx : (⟨2 * (loc.val - 56), by omega⟩ : Fin 16) = ⟨2 * j, by omega⟩ := by ext; dsimp [loc]; omega
           rw [hrec, reconA_splitA (blake3EpochState_lt _ _ _ _), hidx, hep13]
         have hidx_fin : ∀ (m : Fin 16),
@@ -5684,7 +5681,7 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
             dsimp only [enc5T] at hv
             rw [ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega)] at hv; exact hv
           · intro hm; have hmeq : m = idx := Fin.ext hm; rw [hmeq]
-        unfold m2V2ActiveSlot; dsimp only
+        simp only [m2V2ActiveSlot]
         rw [hAct1, hStRd0, hFin1, hIsG0, hR71, hcomp.2.2.2.2.2.2.2.2, hEpIn, hdiv, hI2]
         simp only [one_mul, zero_mul, zero_add]
         rw [hhiE, hloO, hhiO, hloE, ← ofNat_add, ← ofNat_add,
@@ -5697,25 +5694,25 @@ private theorem activeSlot_state_epoch_zero {sk noteRand : Fin 8 → Nat} {dirs 
         · apply add_congr
           · apply add_congr
             · by_cases h : 8 + 2 * j = idx.val
-              · rw [if_pos (h0.mpr h), if_pos h]
-              · rw [if_neg (fun hm => h (h0.mp hm)), if_neg h]
+              · rw [ite_eq_left (h0.mpr h), ite_eq_left h]
+              · rw [ite_eq_right (fun hm => h (h0.mp hm)), ite_eq_right h]
             · by_cases h : 1 + 2 * j = idx.val
-              · rw [if_pos (h1.mpr h), if_pos h]
-              · rw [if_neg (fun hm => h (h1.mp hm)), if_neg h]
+              · rw [ite_eq_left (h1.mpr h), ite_eq_left h]
+              · rw [ite_eq_right (fun hm => h (h1.mp hm)), ite_eq_right h]
           · by_cases h : 9 + 2 * j = idx.val
-            · rw [if_pos (h2.mpr h), if_pos h]
-            · rw [if_neg (fun hm => h (h2.mp hm)), if_neg h]
+            · rw [ite_eq_left (h2.mpr h), ite_eq_left h]
+            · rw [ite_eq_right (fun hm => h (h2.mp hm)), ite_eq_right h]
         · by_cases h : 2 * j = idx.val
-          · rw [if_pos (h3.mpr h), if_pos h]
-          · rw [if_neg (fun hm => h (h3.mp hm)), if_neg h]
+          · rw [ite_eq_left (h3.mpr h), ite_eq_left h]
+          · rw [ite_eq_right (fun hm => h (h3.mp hm)), ite_eq_right h]
     · intro s hs h22 h23 h25 h26
-      rw [dif_pos hs]
+      rw [dite_eq_left hs]
       by_cases hst : s = 27 ∨ s = 29 ∨ s = 30 ∨ s = 31
       · rcases hst with rfl | rfl | rfl | rfl
-        · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-        · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-        · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
-        · rw [if_neg (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+        · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+        · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+        · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
+        · rw [ite_eq_right (fun h => hepOut_ne (by rw [← hEpOut]; exact congrArg (fun t : LogUpTuple => t.2.2.1) (h.trans htupEq)))]
       · exact activeSlot_state_nonState_zero c tup htag loc s hs h22 h23 h25 h26 (by omega) (by omega) (by omega) (by omega)
   rw [hW, hR, stateWriteComb_eq_neg_one ep idx, stateReadComb_eq_one ep idx, add_comm, add_neg_cancel]
 
@@ -5738,11 +5735,11 @@ private theorem activeSlot_state_other_zero {sk noteRand : Fin 8 → Nat} {dirs 
       else 0) = 0 := by
   let actRow := buildM2V2ActiveRow sk noteRand dirs sibs
   refine sumRange_zero_all fun locV hlocV => ?_
-  rw [dif_pos hlocV]
+  rw [dite_eq_left hlocV]
   let loc : Fin 64 := ⟨locV, hlocV⟩
   change sumRange 32 (fun s => if hs : s < 32 then let p := m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))) (actRow c loc) ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0) = 0
   refine sumRange_zero_all fun s hs => ?_
-  rw [dif_pos hs]
+  rw [dite_eq_left hs]
   by_cases hst : s = 22 ∨ s = 23 ∨ s = 25 ∨ s = 26 ∨ s = 27 ∨ s = 29 ∨ s = 30 ∨ s = 31
   · dsimp only
     by_cases hn0 : (m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))) (actRow c loc) ⟨s, hs⟩).1 = 0
@@ -5776,14 +5773,14 @@ private theorem activeSlot_state_other_zero {sk noteRand : Fin 8 → Nat} {dirs 
           rcases hst with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
           · have h4 := h4_of_rd ⟨22, by decide⟩ (Or.inl rfl) hn0
             exact hex ⟨⟨loc.val / 4 - 1, by omega⟩, G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨0, by decide⟩, by
-              rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+              rw [← heq]; simp only [m2V2ActiveSlot]
               rw [hcomp.2.2.2.2.2.2.2.2, hloc'.2.2.2.2.2.2.2.2.2.2.2.1, hIsG1, hR70,
                   hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.1, one_mul, zero_mul, add_zero]
               have hsub : loc.val / 4 - 1 + 1 = loc.val / 4 := by omega
-              rw [hsub]; dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hG]; rfl⟩
+              rw [hsub]; dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl⟩
           · have h4 := h4_of_rd ⟨23, by decide⟩ (Or.inr (Or.inl rfl)) hn0
             exact hex ⟨⟨loc.val / 4 - 1, by omega⟩, G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩, by
-              rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+              rw [← heq]; simp only [m2V2ActiveSlot]
               rw [hcomp.2.2.2.2.2.2.2.2, hloc'.2.2.2.2.2.2.2.2.2.2.2.1, hIsG1, hR70,
                   hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, one_mul, zero_mul, add_zero]
               have hsub : loc.val / 4 - 1 + 1 = loc.val / 4 := by omega
@@ -5800,19 +5797,19 @@ private theorem activeSlot_state_other_zero {sk noteRand : Fin 8 → Nat} {dirs 
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) (loc.val / 4) (G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩)) ⟨2, by decide⟩))
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) (loc.val / 4) (G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩)) ⟨3, by decide⟩))
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) (loc.val / 4) (G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩)) ⟨4, by decide⟩)) := by
-                  dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hG]; rfl
+                  dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl
                 rw [h0, reconA_splitA (blake3EpochState_lt _ _ _ _)]
               rw [hsub, hrec]⟩
           · have h4 := h4_of_rd ⟨25, by decide⟩ (Or.inr (Or.inr (Or.inl rfl))) hn0
             exact hex ⟨⟨loc.val / 4 - 1, by omega⟩, G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨2, by decide⟩, by
-              rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+              rw [← heq]; simp only [m2V2ActiveSlot]
               rw [hcomp.2.2.2.2.2.2.2.2, hloc'.2.2.2.2.2.2.2.2.2.2.2.1, hIsG1, hR70,
                   hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, one_mul, zero_mul, add_zero]
               have hsub : loc.val / 4 - 1 + 1 = loc.val / 4 := by omega
-              rw [hsub]; dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hG]; rfl⟩
+              rw [hsub]; dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl⟩
           · have h4 := h4_of_rd ⟨26, by decide⟩ (Or.inr (Or.inr (Or.inr rfl))) hn0
             exact hex ⟨⟨loc.val / 4 - 1, by omega⟩, G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨3, by decide⟩, by
-              rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+              rw [← heq]; simp only [m2V2ActiveSlot]
               rw [hcomp.2.2.2.2.2.2.2.2, hloc'.2.2.2.2.2.2.2.2.2.2.2.1, hIsG1, hR70,
                   hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, one_mul, zero_mul, add_zero]
               have hsub : loc.val / 4 - 1 + 1 = loc.val / 4 := by omega
@@ -5829,23 +5826,23 @@ private theorem activeSlot_state_other_zero {sk noteRand : Fin 8 → Nat} {dirs 
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) (loc.val / 4) (G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨3, by decide⟩)) ⟨2, by decide⟩))
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) (loc.val / 4) (G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨3, by decide⟩)) ⟨3, by decide⟩))
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) (loc.val / 4) (G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨3, by decide⟩)) ⟨4, by decide⟩)) := by
-                  dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hG]; rfl
+                  dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hG]; rfl
                 rw [h0, reconA_splitA (blake3EpochState_lt _ _ _ _)]
               rw [hsub, hrec]⟩
           · exact hex ⟨⟨loc.val / 4, by omega⟩, G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨0, by decide⟩, by
-              rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+              rw [← heq]; simp only [m2V2ActiveSlot]
               rw [hcomp.2.2.2.2.2.2.2.2, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.1, hIsG1, hR70,
                   hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.1, one_mul, zero_mul, add_zero, hout.1]⟩
           · exact hex ⟨⟨loc.val / 4, by omega⟩, G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩, by
-              rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+              rw [← heq]; simp only [m2V2ActiveSlot]
               rw [hcomp.2.2.2.2.2.2.2.2, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.1,
                   hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hout.2.1]⟩
           · exact hex ⟨⟨loc.val / 4, by omega⟩, G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨2, by decide⟩, by
-              rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+              rw [← heq]; simp only [m2V2ActiveSlot]
               rw [hcomp.2.2.2.2.2.2.2.2, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.1,
                   hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hout.2.2.1]⟩
           · exact hex ⟨⟨loc.val / 4, by omega⟩, G_INDICES ⟨loc.val % 8, Nat.mod_lt _ (by decide)⟩ ⟨3, by decide⟩, by
-              rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+              rw [← heq]; simp only [m2V2ActiveSlot]
               rw [hcomp.2.2.2.2.2.2.2.2, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.1,
                   hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hout.2.2.2]⟩
         · by_cases hF : loc.val < 60
@@ -5862,11 +5859,11 @@ private theorem activeSlot_state_other_zero {sk noteRand : Fin 8 → Nat} {dirs 
               rw [hloc'.2.2.2.2.2.2.2.2.2.2.1]; congr 1; dsimp [i2]; omega
             rcases hst with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
             · exact hex ⟨⟨13, by decide⟩, ⟨8 + 2 * i2, by omega⟩, by
-                rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+                rw [← heq]; simp only [m2V2ActiveSlot]
                 rw [hcomp.2.2.2.2.2.2.2.2, hEp14, hIsG0, hR71, hI2, zero_mul, zero_add, one_mul, ← ofNat_add]
-                dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl⟩
+                dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl⟩
             · exact hex ⟨⟨13, by decide⟩, ⟨1 + 2 * i2, by omega⟩, by
-                rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+                rw [← heq]; simp only [m2V2ActiveSlot]
                 rw [hcomp.2.2.2.2.2.2.2.2, hEp14, hIsG0, hR71, hI2, zero_mul, zero_add, one_mul,
                     show (1 : Fp) + Fp.ofNat (2 * i2) = Fp.ofNat (1 + 2 * i2) from (ofNat_add 1 (2 * i2)).symm]
                 have h0 : reconA (actRow c loc ⟨15, by decide⟩) (actRow c loc ⟨16, by decide⟩)
@@ -5877,14 +5874,14 @@ private theorem activeSlot_state_other_zero {sk noteRand : Fin 8 → Nat} {dirs 
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨1 + 2 * i2, by omega⟩) ⟨2, by decide⟩))
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨1 + 2 * i2, by omega⟩) ⟨3, by decide⟩))
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨1 + 2 * i2, by omega⟩) ⟨4, by decide⟩)) := by
-                  dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+                  dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
                 rw [h0, reconA_splitA (blake3EpochState_lt _ _ _ _)]⟩
             · exact hex ⟨⟨13, by decide⟩, ⟨9 + 2 * i2, by omega⟩, by
-                rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+                rw [← heq]; simp only [m2V2ActiveSlot]
                 rw [hcomp.2.2.2.2.2.2.2.2, hEp14, hIsG0, hR71, hI2, zero_mul, zero_add, one_mul, ← ofNat_add]
-                dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl⟩
+                dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl⟩
             · exact hex ⟨⟨13, by decide⟩, ⟨2 * i2, by omega⟩, by
-                rw [← heq]; unfold m2V2ActiveSlot; dsimp only
+                rw [← heq]; simp only [m2V2ActiveSlot]
                 rw [hcomp.2.2.2.2.2.2.2.2, hEp14, hIsG0, hR71, hI2, zero_mul, zero_add, one_mul]
                 have h0 : reconA (actRow c loc ⟨0, by decide⟩) (actRow c loc ⟨1, by decide⟩)
                                  (actRow c loc ⟨2, by decide⟩) (actRow c loc ⟨3, by decide⟩)
@@ -5894,14 +5891,14 @@ private theorem activeSlot_state_other_zero {sk noteRand : Fin 8 → Nat} {dirs 
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨2 * i2, by omega⟩) ⟨2, by decide⟩))
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨2 * i2, by omega⟩) ⟨3, by decide⟩))
                            (Fp.ofNat (splitA (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨2 * i2, by omega⟩) ⟨4, by decide⟩)) := by
-                  dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+                  dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
                 rw [h0, reconA_splitA (blake3EpochState_lt _ _ _ _)]⟩
             · exact hdirT (by
-                rw [← heq]; unfold m2V2ActiveSlot; dsimp only [enc5T]
+                rw [← heq]; simp only [m2V2ActiveSlot, enc5T]
                 rw [hEp15, hIsG0, hR71, zero_mul, zero_add, one_mul]; exact ⟨rfl, rfl⟩)
-            · unfold m2V2ActiveSlot at hn0; dsimp only at hn0; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide] at hn0; exact absurd rfl hn0
-            · unfold m2V2ActiveSlot at hn0; dsimp only at hn0; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide] at hn0; exact absurd rfl hn0
-            · unfold m2V2ActiveSlot at hn0; dsimp only at hn0; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide] at hn0; exact absurd rfl hn0
+            · simp only [m2V2ActiveSlot] at hn0; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide] at hn0; exact absurd rfl hn0
+            · simp only [m2V2ActiveSlot] at hn0; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide] at hn0; exact absurd rfl hn0
+            · simp only [m2V2ActiveSlot] at hn0; rw [hIsG0, mul_zero, show -(0 : Fp) = 0 by decide] at hn0; exact absurd rfl hn0
           · have hIsG0 : (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))).isG = 0 := by
               rw [hloc'.2.2.2.2.1]; simp only [decide_eq_false hG, ofBool, Bool.false_eq_true, ite_false]
             have hSt0 : (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))).isStateRd = 0 := by
@@ -5911,7 +5908,7 @@ private theorem activeSlot_state_other_zero {sk noteRand : Fin 8 → Nat} {dirs 
             have hFin00 : (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))).isFin0 = 0 := by
               rw [hloc'.2.2.2.2.2.2.2.2.1]; simp only [decide_eq_false (by omega : ¬ loc.val = 56), ofBool, Bool.false_eq_true, ite_false]
             rcases hst with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-              (unfold m2V2ActiveSlot at hn0; dsimp only at hn0;
+              (simp only [m2V2ActiveSlot] at hn0;
                simp only [hIsG0, hSt0, hFin0, hFin00, add_zero, sub_zero, mul_zero, zero_mul, show -(0 : Fp) = 0 by decide] at hn0;
                exact hn0 trivial)
       · rfl
@@ -5940,15 +5937,15 @@ private theorem activeSlot_state_comp_zero {sk noteRand : Fin 8 → Nat} {dirs :
         exact activeSlot_state_epoch_zero c tup htag ep idx htupEq
       · exact activeSlot_state_other_zero c tup htag hdirT hex
   · refine sumRange_zero_all fun locV hlocV => ?_
-    rw [dif_pos hlocV]
+    rw [dite_eq_left hlocV]
     let loc : Fin 64 := ⟨locV, hlocV⟩
     change sumRange 32 (fun s => if hs : s < 32 then let p := m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))) (buildM2V2ActiveRow sk noteRand dirs sibs c loc) ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0) = 0
     refine sumRange_zero_all fun s hs => ?_
-    rw [dif_pos hs]
+    rw [dite_eq_left hs]
     by_cases hst : s = 22 ∨ s = 23 ∨ s = 25 ∨ s = 26 ∨ s = 27 ∨ s = 29 ∨ s = 30 ∨ s = 31
     · have hCVal := (evalRowCoordsV2_comp ⟨c.val, by omega⟩ loc).2.2.2.2.2.2.2.2
       rcases hst with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        rw [if_neg (fun h => hcMatch (by rw [← h]; unfold m2V2ActiveSlot; dsimp only [enc5T]; exact hCVal))]
+        rw [ite_eq_right (fun h => hcMatch (by rw [← h]; simp only [m2V2ActiveSlot, enc5T]; exact hCVal))]
     · exact activeSlot_state_nonState_zero c tup htag loc s hs (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
 /-- Helper: BLAKE3 output of the Merkle-source compression `src(d)` equals `merkleClimbM2 cm dirs sibs d`. -/
@@ -5997,13 +5994,13 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
     have h2 : ((0 : Fp) - Fp.ofNat 7) + Fp.ofNat 7 = -(Fp.ofNat 7) + Fp.ofNat 7 := by
       rw [sub_add_cancel, add_comm, add_neg_cancel]
     have h3 := congrArg (fun x => x - Fp.ofNat 7) h2
-    dsimp only at h3; rw [add_sub_cancel, add_sub_cancel] at h3; exact h3
+    rw [add_sub_cancel, add_sub_cancel] at h3; exact h3
   have hx2_eq : rc.x ⟨2, by decide⟩ = Fp.ofBool (decide (60 ≤ loc.val)) := by
     dsimp only [rc, evalRowCoordsV2]; rw [rowBits_lo cF loc 2 (by decide)]
     unfold locBits; congr 1; apply Bool.eq_iff_iff.mpr; simp only [beq_iff_eq, decide_eq_true_eq]; omega
   have hI2 : rc.i2_2 = Fp.ofNat (2 * (loc.val % 4)) := hloc'.2.2.2.2.2.2.2.2.2.2.1
-  have hImx : rc.imx = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dif_neg hG]
-  have hImy : rc.imy = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dif_neg hG]
+  have hImx : rc.imx = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dite_eq_right hG]
+  have hImy : rc.imy = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dite_eq_right hG]
   have hCVal : rc.cVal = Fp.ofNat c.val := hcomp.2.2.2.2.2.2.2.2
   let i2 := loc.val - 56
   have hi2_mod : loc.val % 4 = i2 := by dsimp [i2]; omega
@@ -6024,26 +6021,26 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
       ∀ k : Fin 8, (if h : c.val = 0 then sibs ⟨0, by decide⟩ k else if h2 : 2 ≤ c.val ∧ c.val ≤ 20 then sibs ⟨c.val - 1, by omega⟩ k else 0) = sibs d k := by
     intro hfm d cDst
     by_cases hc0 : c.val = 0
-    · have hd0 : d = ⟨0, by decide⟩ := by dsimp [d]; rw [dif_pos hc0]
+    · have hd0 : d = ⟨0, by decide⟩ := by dsimp [d]; rw [dite_eq_left hc0]
       have hdv : d.val = 0 := by rw [hd0]
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · rw [if_pos hdv]; exact Fin.ext hc0.symm
+      · rw [ite_eq_left hdv]; exact Fin.ext hc0.symm
       · have hle : cDst.val ≤ 2 := by dsimp [cDst]; omega
-        rw [if_pos hle]; exact Fin.ext hc0.symm
-      · dsimp only [rc, cDst]; rw [hcomp.2.2.2.1, hdv]; simp only [cF, hc0, decide_true, ofBool, ite_true, zero_add]; decide
-      · rw [dif_pos hc0, hd0]
-      · intro k; rw [dif_pos hc0, hd0]
+        rw [ite_eq_left hle]; exact Fin.ext hc0.symm
+      · dsimp only [rc, cDst]; rw [hcomp.2.2.2.1, hdv]; simp only [cF, hc0, decide_true, ofBool, ite_true]; decide
+      · rw [dite_eq_left hc0, hd0]
+      · intro k; rw [dite_eq_left hc0, hd0]
     · have h220 : 2 ≤ c.val ∧ c.val ≤ 20 := by omega
-      have hd1 : d = ⟨c.val - 1, by omega⟩ := by dsimp [d]; rw [dif_neg hc0]
+      have hd1 : d = ⟨c.val - 1, by omega⟩ := by dsimp [d]; rw [dite_eq_right hc0]
       have hdv : d.val = c.val - 1 := by rw [hd1]
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · rw [if_neg (by omega : ¬ d.val = 0)]; ext; dsimp only; omega
-      · rw [if_neg (by dsimp [cDst]; omega : ¬ cDst.val ≤ 2)]; ext; dsimp [cDst]; omega
+      · rw [ite_eq_right (by omega : ¬ d.val = 0)]; ext; dsimp only; omega
+      · rw [ite_eq_right (by dsimp [cDst]; omega : ¬ cDst.val ≤ 2)]; ext; dsimp [cDst]; omega
       · dsimp only [rc, cDst]; rw [hcomp.2.2.2.1, hdv]
         simp only [cF, hc0, decide_false, ofBool, Bool.false_eq_true, ite_false, add_zero]
         rw [show (1 : Fp) = Fp.ofNat 1 from rfl, ← ofNat_add]; congr 1; omega
-      · rw [dif_neg hc0, dif_pos h220, hd1]
-      · intro k; rw [dif_neg hc0, dif_pos h220, hd1]
+      · rw [dite_eq_right hc0, dite_eq_left h220, hd1]
+      · intro k; rw [dite_eq_right hc0, dite_eq_left h220, hd1]
   rcases hs_msg with hs | hs | hs | hs | hs | hs
   · -- s = 14 (leftO)
     have hfm : c.val = 0 ∨ (2 ≤ c.val ∧ c.val ≤ 20) := by
@@ -6060,11 +6057,11 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
     · unfold msgWriterLoc; dsimp only [w]
       have hne0 : ¬ (cDst.val = 0) := by dsimp [cDst]; omega
       have hne1 : ¬ (cDst.val = 1) := by dsimp [cDst]; omega
-      simp only [hne0, hne1, false_and, or_self, if_neg, show 1 + 2 * i2 < 8 by omega, show ¬ ((1 + 2 * i2) % 2 = 0) by omega, ite_true, ite_false]
+      simp only [hne0, hne1, false_and, or_self, show 1 + 2 * i2 < 8 by omega, show ¬ ((1 + 2 * i2) % 2 = 0) by omega, ite_true, ite_false]
       exact Prod.ext hcW.symm (Prod.ext (by ext; dsimp [i2]; omega) (Fin.ext hs))
     · unfold m2V2ActiveSlot; rw [hs]; dsimp only
       rw [hIsG0, hR71, hFin1, h600, hFM1, hx20, hCVal, hI2, hi2_mod]
-      simp only [sub_zero, one_mul, zero_mul, mul_zero, add_zero, zero_add, htagM, h0_sub_7]
+      simp only [sub_zero, one_mul, zero_mul, mul_zero, add_zero, zero_add, h0_sub_7]
       rw [hCDel, show (1 : Fp) + Fp.ofNat (2 * i2) = Fp.ofNat (1 + 2 * i2) from (ofNat_add 1 (2 * i2)).symm]
       congr 1; unfold enc4T; congr 2
       have hcol42 : buildM2V2ActiveRow sk noteRand dirs sibs c loc ⟨42, by decide⟩ =
@@ -6077,13 +6074,13 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
                else xor32 (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨1 + 2 * i2, by omega⟩)
                           (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨9 + 2 * i2, by omega⟩))
               else 0) := by
-          dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+          dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
         have h9 : (⟨9 + 2 * i2, by omega⟩ : Fin 16) = ⟨(1 + 2 * i2) + 8, by omega⟩ := by ext; dsimp only; omega
         have hco := compMsgBlock_merkle_out sk noteRand dirs sibs d
         dsimp only at hco; rw [hcSrc] at hco
         have hout := congrFun ((blake3Compress_eq_epoch14 (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val)).symm.trans hco) ⟨1 + 2 * i2, by omega⟩
         dsimp only at hout
-        rw [h42, decide_eq_true hfm, if_pos rfl, hdirEq, hsibEq ⟨1 + 2 * i2, by omega⟩, h9, hout]
+        rw [h42, decide_eq_true hfm, ite_eq_left rfl, hdirEq, hsibEq ⟨1 + 2 * i2, by omega⟩, h9, hout]
       rw [hcol42]; congr 1
       unfold compMsgBlock swap8 concat8; dsimp only [cDst, w]
       simp only [show ¬ (d.val + 2 = 0) by omega, show ¬ (d.val + 2 = 1) by omega, ite_false]
@@ -6104,11 +6101,11 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
     · unfold msgWriterLoc; dsimp only [w]
       have hne0 : ¬ (cDst.val = 0) := by dsimp [cDst]; omega
       have hne1 : ¬ (cDst.val = 1) := by dsimp [cDst]; omega
-      simp only [hne0, hne1, false_and, or_self, if_neg, show ¬ (9 + 2 * i2 < 8) by omega, show ¬ ((9 + 2 * i2) % 2 = 0) by omega, ite_false]
+      simp only [hne0, hne1, false_and, or_self, show ¬ (9 + 2 * i2 < 8) by omega, show ¬ ((9 + 2 * i2) % 2 = 0) by omega, ite_false]
       exact Prod.ext hcW.symm (Prod.ext (by ext; dsimp [i2]; omega) (Fin.ext hs))
     · unfold m2V2ActiveSlot; rw [hs]; dsimp only
       rw [hIsG0, hR71, hFin1, h600, hFM1, hx20, hCVal, hI2, hi2_mod]
-      simp only [sub_zero, one_mul, zero_mul, mul_zero, add_zero, zero_add, htagM, h0_sub_7]
+      simp only [sub_zero, one_mul, zero_mul, mul_zero, add_zero, zero_add, h0_sub_7]
       rw [hCDel, ← ofNat_add]
       congr 1; unfold enc4T; congr 2
       have hcol43 : buildM2V2ActiveRow sk noteRand dirs sibs c loc ⟨43, by decide⟩ =
@@ -6121,13 +6118,13 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
                           (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨9 + 2 * i2, by omega⟩)
                else (if h : c.val = 0 then sibs ⟨0, by decide⟩ ⟨1 + 2 * i2, by omega⟩ else if h2 : 2 ≤ c.val ∧ c.val ≤ 20 then sibs ⟨c.val - 1, by omega⟩ ⟨1 + 2 * i2, by omega⟩ else 0))
               else 0) := by
-          dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+          dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
         have h9 : (⟨9 + 2 * i2, by omega⟩ : Fin 16) = ⟨(1 + 2 * i2) + 8, by omega⟩ := by ext; dsimp only; omega
         have hco := compMsgBlock_merkle_out sk noteRand dirs sibs d
         dsimp only at hco; rw [hcSrc] at hco
         have hout := congrFun ((blake3Compress_eq_epoch14 (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val)).symm.trans hco) ⟨1 + 2 * i2, by omega⟩
         dsimp only at hout
-        rw [h43, decide_eq_true hfm, if_pos rfl, hdirEq, hsibEq ⟨1 + 2 * i2, by omega⟩, h9, hout]
+        rw [h43, decide_eq_true hfm, ite_eq_left rfl, hdirEq, hsibEq ⟨1 + 2 * i2, by omega⟩, h9, hout]
       rw [hcol43]; congr 1
       unfold compMsgBlock swap8 concat8; dsimp only [cDst, w]
       simp only [show ¬ (d.val + 2 = 0) by omega, show ¬ (d.val + 2 = 1) by omega, ite_false]
@@ -6148,15 +6145,15 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
       refine Prod.ext (Fin.ext hc0) (Prod.ext (by ext; dsimp [i2]; omega) (Fin.ext hs))
     · unfold m2V2ActiveSlot; rw [hs]; dsimp only
       rw [hIsG0, hR71, hC01, hx20, hI2, hi2_mod]
-      simp only [sub_zero, one_mul, zero_mul, mul_zero, zero_add, htagM, h0_sub_7, ← ofNat_add]
+      simp only [sub_zero, one_mul, zero_mul, mul_zero, zero_add, h0_sub_7, ← ofNat_add]
       congr 1; unfold enc4T; congr 2
       have hcol44 : buildM2V2ActiveRow sk noteRand dirs sibs c loc ⟨44, by decide⟩ =
           Fp.ofNat (blake3Compress BLAKE3_IV (concat8 sk noteRand) 0 64 FLAG_CM ⟨2 * i2, by omega⟩) := by
-        dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]
+        dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]
         have hcEq : c = ⟨0, by decide⟩ := Fin.ext hc0
         have h8 : (⟨8 + 2 * i2, by omega⟩ : Fin 16) = ⟨2 * i2 + 8, by omega⟩ := by ext; dsimp only; omega
         have hout := congrFun (blake3Compress_eq_epoch14 (concat8 sk noteRand) FLAG_CM).symm ⟨2 * i2, by omega⟩
-        dsimp only; rw [if_pos hc0, hcEq, h8]; exact congrArg Fp.ofNat hout
+        dsimp only; rw [ite_eq_left hc0, hcEq, h8]; exact congrArg Fp.ofNat hout
       rw [hcol44]; congr 1
       unfold compMsgBlock concat8; dsimp only [w]
       simp only [show ¬ ((1 : Nat) = 0) by decide, ite_false, ite_true, show ¬ (8 + 2 * i2 < 8) by omega, dite_false]
@@ -6176,17 +6173,17 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
       refine Prod.ext (Fin.ext hc0) (Prod.ext (by ext; dsimp [i2]; omega) (Fin.ext hs))
     · unfold m2V2ActiveSlot; rw [hs]; dsimp only
       rw [hIsG0, hR71, hC01, hx20, hI2, hi2_mod]
-      simp only [sub_zero, one_mul, zero_mul, mul_zero, zero_add, htagM, h0_sub_7]
+      simp only [sub_zero, one_mul, zero_mul, mul_zero, zero_add, h0_sub_7]
       rw [show Fp.ofNat 8 + 1 + Fp.ofNat (2 * i2) = Fp.ofNat (9 + 2 * i2) by
         rw [show (1 : Fp) = Fp.ofNat 1 from rfl, ← ofNat_add, ← ofNat_add]]
       congr 1; unfold enc4T; congr 2
       have hcol52 : buildM2V2ActiveRow sk noteRand dirs sibs c loc ⟨52, by decide⟩ =
           Fp.ofNat (blake3Compress BLAKE3_IV (concat8 sk noteRand) 0 64 FLAG_CM ⟨1 + 2 * i2, by omega⟩) := by
-        dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]
+        dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]
         have hcEq : c = ⟨0, by decide⟩ := Fin.ext hc0
         have h9 : (⟨9 + 2 * i2, by omega⟩ : Fin 16) = ⟨(1 + 2 * i2) + 8, by omega⟩ := by ext; dsimp only; omega
         have hout := congrFun (blake3Compress_eq_epoch14 (concat8 sk noteRand) FLAG_CM).symm ⟨1 + 2 * i2, by omega⟩
-        dsimp only; rw [if_pos hc0, hcEq, h9]; exact congrArg Fp.ofNat hout
+        dsimp only; rw [ite_eq_left hc0, hcEq, h9]; exact congrArg Fp.ofNat hout
       rw [hcol52]; congr 1
       unfold compMsgBlock concat8; dsimp only [w]
       simp only [show ¬ ((1 : Nat) = 0) by decide, ite_false, ite_true, show ¬ (9 + 2 * i2 < 8) by omega, dite_false]
@@ -6206,11 +6203,11 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
     · unfold msgWriterLoc; dsimp only [w]
       have hne0 : ¬ (cDst.val = 0) := by dsimp [cDst]; omega
       have hne1 : ¬ (cDst.val = 1) := by dsimp [cDst]; omega
-      simp only [hne0, hne1, false_and, or_self, if_neg, show 2 * i2 < 8 by omega, show (2 * i2) % 2 = 0 by omega, ite_true, ite_false]
+      simp only [hne0, hne1, false_and, or_self, show 2 * i2 < 8 by omega, show (2 * i2) % 2 = 0 by omega, ite_true, ite_false]
       exact Prod.ext hcW.symm (Prod.ext (by ext; dsimp [i2]; omega) (Fin.ext hs))
     · unfold m2V2ActiveSlot; rw [hs]; dsimp only
       rw [hIsG0, hR71, hFin1, h600, hFM1, hx20, hCVal, hImx, hI2, hi2_mod]
-      simp only [sub_zero, one_mul, zero_mul, mul_zero, add_zero, zero_add, h0_sub_7]
+      simp only [sub_zero, one_mul, mul_zero, add_zero, zero_add, h0_sub_7]
       rw [hCDel]
       congr 1; unfold enc4T; congr 2
       have hcol57 : buildM2V2ActiveRow sk noteRand dirs sibs c loc ⟨57, by decide⟩ =
@@ -6223,13 +6220,13 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
                else xor32 (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨2 * i2, by omega⟩)
                           (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨8 + 2 * i2, by omega⟩))
               else 0) := by
-          dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+          dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
         have h8 : (⟨8 + 2 * i2, by omega⟩ : Fin 16) = ⟨2 * i2 + 8, by omega⟩ := by ext; dsimp only; omega
         have hco := compMsgBlock_merkle_out sk noteRand dirs sibs d
         dsimp only at hco; rw [hcSrc] at hco
         have hout := congrFun ((blake3Compress_eq_epoch14 (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val)).symm.trans hco) ⟨2 * i2, by omega⟩
         dsimp only at hout
-        rw [h57, decide_eq_true hfm, if_pos rfl, hdirEq, hsibEq ⟨2 * i2, by omega⟩, h8, hout]
+        rw [h57, decide_eq_true hfm, ite_eq_left rfl, hdirEq, hsibEq ⟨2 * i2, by omega⟩, h8, hout]
       rw [hcol57]; congr 1
       unfold compMsgBlock swap8 concat8; dsimp only [cDst, w]
       simp only [show ¬ (d.val + 2 = 0) by omega, show ¬ (d.val + 2 = 1) by omega, ite_false]
@@ -6250,11 +6247,11 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
     · unfold msgWriterLoc; dsimp only [w]
       have hne0 : ¬ (cDst.val = 0) := by dsimp [cDst]; omega
       have hne1 : ¬ (cDst.val = 1) := by dsimp [cDst]; omega
-      simp only [hne0, hne1, false_and, or_self, if_neg, show ¬ (8 + 2 * i2 < 8) by omega, show (8 + 2 * i2) % 2 = 0 by omega, ite_true, ite_false]
+      simp only [hne0, hne1, false_and, or_self, show ¬ (8 + 2 * i2 < 8) by omega, show (8 + 2 * i2) % 2 = 0 by omega, ite_true, ite_false]
       exact Prod.ext hcW.symm (Prod.ext (by ext; dsimp [i2]; omega) (Fin.ext hs))
     · unfold m2V2ActiveSlot; rw [hs]; dsimp only
       rw [hIsG0, hR71, hFin1, h600, hFM1, hx20, hCVal, hImy, hI2, hi2_mod]
-      simp only [sub_zero, one_mul, zero_mul, mul_zero, add_zero, zero_add, h0_sub_7, ← ofNat_add]
+      simp only [sub_zero, one_mul, mul_zero, add_zero, zero_add, h0_sub_7, ← ofNat_add]
       rw [hCDel]
       congr 1; unfold enc4T; congr 2
       have hcol58 : buildM2V2ActiveRow sk noteRand dirs sibs c loc ⟨58, by decide⟩ =
@@ -6267,13 +6264,13 @@ private theorem activeSlot_msg_writer_iff_fin {sk noteRand : Fin 8 → Nat} {dir
                           (blake3EpochState (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val) 14 ⟨8 + 2 * i2, by omega⟩)
                else (if h : c.val = 0 then sibs ⟨0, by decide⟩ ⟨2 * i2, by omega⟩ else if h2 : 2 ≤ c.val ∧ c.val ≤ 20 then sibs ⟨c.val - 1, by omega⟩ ⟨2 * i2, by omega⟩ else 0))
               else 0) := by
-          dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_pos hF]; rfl
+          dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_left hF]; rfl
         have h8 : (⟨8 + 2 * i2, by omega⟩ : Fin 16) = ⟨2 * i2 + 8, by omega⟩ := by ext; dsimp only; omega
         have hco := compMsgBlock_merkle_out sk noteRand dirs sibs d
         dsimp only at hco; rw [hcSrc] at hco
         have hout := congrFun ((blake3Compress_eq_epoch14 (compMsgBlock sk noteRand dirs sibs c) (compFlags c.val)).symm.trans hco) ⟨2 * i2, by omega⟩
         dsimp only at hout
-        rw [h58, decide_eq_true hfm, if_pos rfl, hdirEq, hsibEq ⟨2 * i2, by omega⟩, h8, hout]
+        rw [h58, decide_eq_true hfm, ite_eq_left rfl, hdirEq, hsibEq ⟨2 * i2, by omega⟩, h8, hout]
       rw [hcol58]; congr 1
       unfold compMsgBlock swap8 concat8; dsimp only [cDst, w]
       simp only [show ¬ (d.val + 2 = 0) by omega, show ¬ (d.val + 2 = 1) by omega, ite_false]
@@ -6303,13 +6300,13 @@ private theorem activeSlot_msg_writer_iff_60_63 {sk noteRand : Fin 8 → Nat} {d
     have h2 : ((0 : Fp) - Fp.ofNat 7) + Fp.ofNat 7 = -(Fp.ofNat 7) + Fp.ofNat 7 := by
       rw [sub_add_cancel, add_comm, add_neg_cancel]
     have h3 := congrArg (fun x => x - Fp.ofNat 7) h2
-    dsimp only at h3; rw [add_sub_cancel, add_sub_cancel] at h3; exact h3
+    rw [add_sub_cancel, add_sub_cancel] at h3; exact h3
   have hx2_eq : rc.x ⟨2, by decide⟩ = Fp.ofBool (decide (60 ≤ loc.val)) := by
     dsimp only [rc, evalRowCoordsV2]; rw [rowBits_lo cF loc 2 (by decide)]
     unfold locBits; congr 1; apply Bool.eq_iff_iff.mpr; simp only [beq_iff_eq, decide_eq_true_eq]; omega
   have hI2 : rc.i2_2 = Fp.ofNat (2 * (loc.val % 4)) := hloc'.2.2.2.2.2.2.2.2.2.2.1
-  have hImx : rc.imx = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dif_neg hG]
-  have hImy : rc.imy = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dif_neg hG]
+  have hImx : rc.imx = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dite_eq_right hG]
+  have hImy : rc.imy = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dite_eq_right hG]
   have hCVal : rc.cVal = Fp.ofNat c.val := hcomp.2.2.2.2.2.2.2.2
   let i2 := loc.val - 60
   have hi2_mod : loc.val % 4 = i2 := by dsimp [i2]; omega
@@ -6333,38 +6330,38 @@ private theorem activeSlot_msg_writer_iff_60_63 {sk noteRand : Fin 8 → Nat} {d
       refine Prod.ext (Fin.ext hc0) (Prod.ext (by ext; dsimp [i2]; omega) (Fin.ext hs))
     · unfold m2V2ActiveSlot; rw [hs]; dsimp only
       rw [hIsG0, hR71, hFin0, h601, hC01, hx21, hCVal, hc0, hI2, hi2_mod]
-      simp only [sub_self, one_mul, zero_mul, mul_zero, add_zero, zero_add, htagM, h0_sub_7]
+      simp only [sub_self, one_mul, zero_mul, mul_zero, add_zero, zero_add, h0_sub_7]
       rw [show (1 : Fp) + Fp.ofNat (2 * i2) = Fp.ofNat (1 + 2 * i2) from (ofNat_add 1 (2 * i2)).symm]
       congr 1; unfold enc4T; congr 2
-      dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_neg hF, if_pos hc0]
+      dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_right hF, ite_eq_left hc0]
       unfold compMsgBlock concat8; simp only [ite_true, show 1 + 2 * i2 < 8 by omega]; rfl
   · refine ⟨⟨0, by decide⟩, ⟨9 + 2 * i2, by omega⟩, ?_, ?_⟩
-    · unfold msgWriterLoc; simp only [ite_true, show ¬ ((0 : Nat) = 1) by decide, ite_false, show ¬ (9 + 2 * i2 < 8) by omega, show ¬ ((9 + 2 * i2) % 2 = 0) by omega]
+    · unfold msgWriterLoc; simp only [show ¬ ((0 : Nat) = 1) by decide, ite_false, show ¬ (9 + 2 * i2 < 8) by omega, show ¬ ((9 + 2 * i2) % 2 = 0) by omega]
       refine Prod.ext (Fin.ext hc0) (Prod.ext (by ext; dsimp [i2]; omega) (Fin.ext hs))
     · unfold m2V2ActiveSlot; rw [hs]; dsimp only
       rw [hIsG0, hR71, hFin0, h601, hC01, hx21, hCVal, hc0, hI2, hi2_mod]
-      simp only [sub_self, one_mul, zero_mul, mul_zero, add_zero, zero_add, htagM, h0_sub_7, ← ofNat_add]
+      simp only [sub_self, one_mul, zero_mul, mul_zero, add_zero, zero_add, h0_sub_7, ← ofNat_add]
       congr 1; unfold enc4T; congr 2
-      dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_neg hF, if_pos hc0]
+      dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_right hF, ite_eq_left hc0]
       unfold compMsgBlock concat8; simp only [ite_true, show ¬ (9 + 2 * i2 < 8) by omega, show 9 + 2 * i2 - 8 = 1 + 2 * i2 by omega]; rfl
   · refine ⟨⟨1, by decide⟩, ⟨2 * i2, by omega⟩, ?_, ?_⟩
-    · unfold msgWriterLoc; simp only [show ¬ ((1 : Nat) = 0) by decide, show 2 * i2 < 8 by omega, show (2 * i2) % 2 = 0 by omega, ite_true, ite_false, and_self, or_true]
+    · unfold msgWriterLoc; simp only [show ¬ ((1 : Nat) = 0) by decide, show 2 * i2 < 8 by omega, show (2 * i2) % 2 = 0 by omega, ite_true, and_self, or_true]
       refine Prod.ext (Fin.ext hc0) (Prod.ext (by ext; dsimp [i2]; omega) (Fin.ext hs))
     · unfold m2V2ActiveSlot; rw [hs]; dsimp only
       rw [hIsG0, hR71, hC01, hx21, hI2, hi2_mod]
-      simp only [sub_self, one_mul, zero_mul, mul_zero, add_zero, zero_add, htagM, h0_sub_7]
+      simp only [sub_self, one_mul, zero_mul, mul_zero, zero_add, h0_sub_7]
       congr 1; unfold enc4T; congr 2
-      dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_neg hF, if_pos hc0]
+      dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_right hF, ite_eq_left hc0]
       unfold compMsgBlock concat8; simp only [show ¬ ((1 : Nat) = 0) by decide, ite_false, ite_true, show 2 * i2 < 8 by omega]; rfl
   · refine ⟨⟨1, by decide⟩, ⟨1 + 2 * i2, by omega⟩, ?_, ?_⟩
     · unfold msgWriterLoc; simp only [show ¬ ((1 : Nat) = 0) by decide, show 1 + 2 * i2 < 8 by omega, show ¬ ((1 + 2 * i2) % 2 = 0) by omega, ite_true, ite_false, and_self, or_true]
       refine Prod.ext (Fin.ext hc0) (Prod.ext (by ext; dsimp [i2]; omega) (Fin.ext hs))
     · unfold m2V2ActiveSlot; rw [hs]; dsimp only
       rw [hIsG0, hR71, hC01, hx21, hI2, hi2_mod]
-      simp only [sub_self, one_mul, zero_mul, mul_zero, add_zero, zero_add, htagM, h0_sub_7]
+      simp only [sub_self, one_mul, zero_mul, mul_zero, zero_add, h0_sub_7]
       rw [show (1 : Fp) + Fp.ofNat (2 * i2) = Fp.ofNat (1 + 2 * i2) from (ofNat_add 1 (2 * i2)).symm]
       congr 1; unfold enc4T; congr 2
-      dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_neg hF, if_pos hc0]
+      dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_right hF, ite_eq_left hc0]
       unfold compMsgBlock concat8; simp only [show ¬ ((1 : Nat) = 0) by decide, ite_false, ite_true, show 1 + 2 * i2 < 8 by omega]; rfl
   · refine ⟨⟨0, by decide⟩, ⟨2 * i2, by omega⟩, ?_, ?_⟩
     · unfold msgWriterLoc; simp only [ite_true, show ¬ ((0 : Nat) = 1) by decide, ite_false, show 2 * i2 < 8 by omega, show (2 * i2) % 2 = 0 by omega]
@@ -6373,7 +6370,7 @@ private theorem activeSlot_msg_writer_iff_60_63 {sk noteRand : Fin 8 → Nat} {d
       rw [hIsG0, hR71, hFin0, h601, hC01, hx21, hCVal, hc0, hImx, hI2, hi2_mod]
       simp only [sub_self, one_mul, zero_mul, mul_zero, add_zero, zero_add, h0_sub_7]
       congr 1; unfold enc4T; congr 2
-      dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_neg hF, if_pos hc0]
+      dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_right hF, ite_eq_left hc0]
       unfold compMsgBlock concat8; simp only [ite_true, show 2 * i2 < 8 by omega]; rfl
   · refine ⟨⟨0, by decide⟩, ⟨8 + 2 * i2, by omega⟩, ?_, ?_⟩
     · unfold msgWriterLoc; simp only [ite_true, show ¬ ((0 : Nat) = 1) by decide, ite_false, show ¬ (8 + 2 * i2 < 8) by omega, show (8 + 2 * i2) % 2 = 0 by omega]
@@ -6382,7 +6379,7 @@ private theorem activeSlot_msg_writer_iff_60_63 {sk noteRand : Fin 8 → Nat} {d
       rw [hIsG0, hR71, hFin0, h601, hC01, hx21, hCVal, hc0, hImy, hI2, hi2_mod]
       simp only [sub_self, one_mul, zero_mul, mul_zero, add_zero, zero_add, h0_sub_7, ← ofNat_add]
       congr 1; unfold enc4T; congr 2
-      dsimp only [buildM2V2ActiveRow]; rw [dif_neg hG, dif_neg hF, if_pos hc0]
+      dsimp only [buildM2V2ActiveRow]; rw [dite_eq_right hG, dite_eq_right hF, ite_eq_left hc0]
       unfold compMsgBlock concat8; simp only [ite_true, show ¬ (8 + 2 * i2 < 8) by omega, show 8 + 2 * i2 - 8 = 2 * i2 by omega]; rfl
 
 /-- Exact classification of every `TAG_MSG` writer slot (`56 ≤ loc < 64`) on `buildM2V2ActiveRow`! -/
@@ -6413,16 +6410,16 @@ private theorem activeSlot_msg_writer_iff {sk noteRand : Fin 8 → Nat} {dirs : 
     | 19 => exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
     | 21 => exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
     | 0 | 4 | 8 | 12 | 16 | 20 | 24 | 28 =>
-      unfold m2V2ActiveSlot at htg; dsimp only [enc4T] at htg
+      simp only [m2V2ActiveSlot, enc4T] at htg
       by_cases h60 : 60 ≤ loc.val
       · have h601 : rc.is60_63 = 1 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.1]; simp only [decide_eq_true h60, ofBool, ite_true]
         rw [h601] at htg; exact absurd htg (by decide)
       · have h600 : rc.is60_63 = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.1]; simp only [decide_eq_false h60, ofBool, Bool.false_eq_true, ite_false]
         rw [h600] at htg; exact absurd htg (by decide)
     | 1 | 2 | 3 | 5 | 6 | 7 | 9 | 10 | 11 | 13 =>
-      unfold m2V2ActiveSlot at htg; exact absurd htg hx6_neM
+      simp only [m2V2ActiveSlot] at htg; exact absurd htg hx6_neM
     | 22 | 23 | 25 | 26 | 27 | 29 | 30 | 31 =>
-      unfold m2V2ActiveSlot at htg; exact absurd htg hS_neM
+      simp only [m2V2ActiveSlot] at htg; exact absurd htg hS_neM
     | _ + 32 => omega
   by_cases hF : loc.val < 60
   · exact activeSlot_msg_writer_iff_fin c loc hG hF s hs_msg hn0
@@ -6489,18 +6486,18 @@ private theorem activeSlot_msg_writer_hit {sk noteRand : Fin 8 → Nat} {dirs : 
     have hR71 : rc.r7 = 1 := by dsimp [rc]; rw [hloc'.2.2.2.1]; simp only [decide_eq_true h56, ofBool, ite_true]
     have hne7 : (0 : Fp) - Fp.ofNat 7 ≠ 0 := by decide
     change (m2V2ActiveSlot rc _ _).1 ≠ 0
-    unfold m2V2ActiveSlot; dsimp only
+    simp only [m2V2ActiveSlot]
     rcases hcase with ⟨hl1, hl2, hs⟩ | ⟨hl1, hs⟩ | ⟨hfm, hf1, hf2, hs⟩
     · have hC01 : rc.isC0 = 1 := by dsimp [rc]; rw [hcomp.2.2.2.1]; dsimp only [cF]; rw [hl1]; decide
       have h601 : rc.is60_63 = 1 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.1]; simp only [decide_eq_true hl2, ofBool, ite_true]
       have hFin0 : rc.isFin = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.1]; simp only [decide_eq_false (by omega : ¬ (56 ≤ loc3.2.1.val ∧ loc3.2.1.val < 60)), ofBool, Bool.false_eq_true, ite_false]
-      rcases hs with h | h | h | h <;> (rw [h]; dsimp only; simp only [hIsG0, hFin0, h601, hC01, mul_zero, zero_mul, zero_add, one_mul]; exact hne7)
+      rcases hs with h | h | h | h <;> (rw [h]; simp only [hIsG0, hFin0, h601, hC01, mul_zero, zero_mul, zero_add, one_mul]; exact hne7)
     · have hC01 : rc.isC0 = 1 := by dsimp [rc]; rw [hcomp.2.2.2.1]; dsimp only [cF]; rw [hl1]; decide
-      rcases hs with h | h <;> (rw [h]; dsimp only; simp only [hIsG0, hR71, hC01, mul_zero, one_mul]; exact hne7)
+      rcases hs with h | h <;> (rw [h]; simp only [hIsG0, hR71, hC01, mul_zero, one_mul]; exact hne7)
     · have hFM1 : rc.isFinMuxComp = 1 := by dsimp [rc]; rw [hcomp.2.2.2.2.2.2.2.1]; simp only [cF, decide_eq_true hfm, ofBool, ite_true]
       have hFin1 : rc.isFin = 1 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.1, decide_eq_true (And.intro hf1 hf2)]; rfl
       have h600 : rc.is60_63 = 0 := by dsimp [rc]; rw [hloc'.2.2.2.2.2.2.2.2.2.1]; simp only [decide_eq_false (by omega : ¬ 60 ≤ loc3.2.1.val), ofBool, Bool.false_eq_true, ite_false]
-      rcases hs with h | h | h | h <;> (rw [h]; dsimp only; simp only [hIsG0, hFM1, hFin1, h600, mul_zero, zero_mul, add_zero, one_mul]; exact hne7)
+      rcases hs with h | h | h | h <;> (rw [h]; simp only [hIsG0, hFM1, hFin1, h600, mul_zero, zero_mul, add_zero, one_mul]; exact hne7)
   have htg : (m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨loc3.1.val, by omega⟩ loc3.2.1)))
                  (buildM2V2ActiveRow sk noteRand dirs sibs loc3.1 loc3.2.1) loc3.2.2).2.1 = TAG_MSG := by
     have hR71 : (evalRowCoordsV2 (rowBits (mkRow ⟨loc3.1.val, by omega⟩ loc3.2.1))).r7 = 1 := by
@@ -6564,16 +6561,16 @@ private theorem activeSlot_msg_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
       fun f => sumRange_add 56 8 f
     rw [h1408, ← sumRange_add_fn]
     refine sumRange_congr fun c hc => ?_
-    rw [dif_pos hc, dif_pos hc, h64]
+    rw [dite_eq_left hc, dite_eq_left hc, h64]
     apply add_congr
     · refine sumRange_congr fun loc hloc => ?_
-      rw [dif_pos (by omega : c * 64 + loc < 1408), dif_pos hloc]
+      rw [dite_eq_left (by omega : c * 64 + loc < 1408), dite_eq_left hloc]
       have hrow : (⟨c * 64 + loc, by omega⟩ : Fin 2048) = mkRow ⟨c, by omega⟩ ⟨loc, by omega⟩ := by ext; dsimp [mkRow]; omega
       have hcEq : (⟨(c * 64 + loc) / 64, by omega⟩ : Fin 22) = ⟨c, hc⟩ := by ext; dsimp only; omega
       have hlEq : (⟨(c * 64 + loc) % 64, Nat.mod_lt _ (by decide)⟩ : Fin 64) = ⟨loc, by omega⟩ := by ext; dsimp only; omega
       rw [hrow, hcEq, hlEq]
     · refine sumRange_congr fun off hoff => ?_
-      rw [dif_pos (by omega : c * 64 + (56 + off) < 1408), dif_pos hoff]
+      rw [dite_eq_left (by omega : c * 64 + (56 + off) < 1408), dite_eq_left hoff]
       have hrow : (⟨c * 64 + (56 + off), by omega⟩ : Fin 2048) = mkRow ⟨c, by omega⟩ ⟨56 + off, by omega⟩ := by ext; dsimp [mkRow]; omega
       have hcEq : (⟨(c * 64 + (56 + off)) / 64, by omega⟩ : Fin 22) = ⟨c, hc⟩ := by ext; dsimp only; omega
       have hlEq : (⟨(c * 64 + (56 + off)) % 64, Nat.mod_lt _ (by decide)⟩ : Fin 64) = ⟨56 + off, by omega⟩ := by ext; dsimp only; omega
@@ -6594,19 +6591,22 @@ private theorem activeSlot_msg_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
         rw [hloc'.2.2.2.1]; simp only [decide_eq_false (by omega : ¬ 56 ≤ loc.val), ofBool, Bool.false_eq_true, ite_false]
       have h600 : (evalRowCoordsV2 (rowBits (mkRow ⟨c.val, by omega⟩ loc))).is60_63 = 0 := by
         rw [hloc'.2.2.2.2.2.2.2.2.2.1]; simp only [decide_eq_false (by omega : ¬ 60 ≤ loc.val), ofBool, Bool.false_eq_true, ite_false]
-      match s with
-      | 0 | 4 | 8 | 12 | 16 | 20 | 24 | 28 =>
-        unfold m2V2ActiveSlot at htg; dsimp only [enc4T] at htg
-        rw [h600, zero_mul, add_zero] at htg; exact absurd htg hx7_neM
-      | 1 | 2 | 3 | 5 | 6 | 7 | 9 | 10 | 11 | 13 =>
-        unfold m2V2ActiveSlot at htg; exact absurd htg hx6_neM
-      | 14 | 15 | 17 | 18 =>
-        unfold m2V2ActiveSlot at htg; dsimp only [enc4T] at htg
-        rw [hR70, zero_mul, add_zero] at htg; exact absurd htg hx6_neM
-      | 19 | 21 => omega
-      | 22 | 23 | 25 | 26 | 27 | 29 | 30 | 31 =>
-        unfold m2V2ActiveSlot at htg; exact absurd htg hS_neM
-      | _ + 32 => omega
+      have hs_cases :
+          (s = 0 ∨ s = 4 ∨ s = 8 ∨ s = 12 ∨ s = 16 ∨ s = 20 ∨ s = 24 ∨ s = 28) ∨
+          (s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 5 ∨ s = 6 ∨ s = 7 ∨ s = 9 ∨ s = 10 ∨ s = 11 ∨ s = 13) ∨
+          (s = 14 ∨ s = 15 ∨ s = 17 ∨ s = 18) ∨
+          (s = 22 ∨ s = 23 ∨ s = 25 ∨ s = 26 ∨ s = 27 ∨ s = 29 ∨ s = 30 ∨ s = 31) := by omega
+      rcases hs_cases with h | h | h | h
+      · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (
+          simp only [m2V2ActiveSlot, enc4T] at htg
+          rw [h600, zero_mul, add_zero] at htg; exact absurd htg hx7_neM)
+      · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (
+          simp only [m2V2ActiveSlot] at htg; exact absurd htg hx6_neM)
+      · rcases h with rfl | rfl | rfl | rfl <;> (
+          simp only [m2V2ActiveSlot, enc4T] at htg
+          rw [hR70, zero_mul, add_zero] at htg; exact absurd htg hx6_neM)
+      · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (
+          simp only [m2V2ActiveSlot] at htg; exact absurd htg hS_neM)
     · rfl
   by_cases hex : ∃ (cDst : Fin 22) (w : Fin 16),
       tup = enc4T TAG_MSG (Fp.ofNat cDst.val) (Fp.ofNat w.val)
@@ -6626,10 +6626,10 @@ private theorem activeSlot_msg_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
             else 0)
         else 0) = msgReadComb w := by
       rw [sumRange_single 22 cDst.val cDst.isLt]
-      · rw [dif_pos cDst.isLt]
+      · rw [dite_eq_left cDst.isLt]
         unfold msgReadComb
         refine sumRange_congr fun loc hloc => ?_
-        rw [dif_pos hloc, dif_pos hloc]
+        rw [dite_eq_left hloc, dite_eq_left hloc]
         let locF : Fin 64 := ⟨loc, by omega⟩
         change sumRange 32 (fun s => if hs : s < 32 then let p := m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨cDst.val, by omega⟩ locF))) (actRow cDst locF) ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0) = _
         have hcomp := evalRowCoordsV2_comp ⟨cDst.val, by omega⟩ locF
@@ -6646,16 +6646,16 @@ private theorem activeSlot_msg_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
         have h600 : (evalRowCoordsV2 (rowBits (mkRow ⟨cDst.val, by omega⟩ locF))).is60_63 = 0 := by
           rw [hloc'.2.2.2.2.2.2.2.2.2.1]; dsimp only [locF]; simp only [decide_eq_false (by omega : ¬ 60 ≤ loc), ofBool, Bool.false_eq_true, ite_false]
         rw [sumRange_two 32 19 21 (by decide) (by decide) (by decide)]
-        · rw [dif_pos (by decide), dif_pos (by decide)]
-          unfold m2V2ActiveSlot; dsimp only
+        · rw [dite_eq_left (by decide), dite_eq_left (by decide)]
+          simp only [m2V2ActiveSlot]
           rw [hAct1, hIsG1, hR70, hFin0, h600, hcomp.2.2.2.2.2.2.2.2,
               hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-              dif_pos hloc, dif_pos hloc]
+              dite_eq_left hloc, dite_eq_left hloc]
           simp only [one_mul, zero_mul, mul_zero, add_zero, sub_zero]
           have h57 : actRow cDst locF ⟨57, by decide⟩ = Fp.ofNat (compMsgBlock sk noteRand dirs sibs cDst (MSG_SCHED ⟨loc / 8, by omega⟩ ⟨loc % 8, Nat.mod_lt _ (by decide)⟩ ⟨0, by decide⟩)) := by
-            dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hloc]; rfl
+            dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hloc]; rfl
           have h58 : actRow cDst locF ⟨58, by decide⟩ = Fp.ofNat (compMsgBlock sk noteRand dirs sibs cDst (MSG_SCHED ⟨loc / 8, by omega⟩ ⟨loc % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩)) := by
-            dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hloc]; rfl
+            dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hloc]; rfl
           rw [h57, h58]
           have hw_iff : ∀ side : Fin 2,
               enc4T TAG_MSG (Fp.ofNat cDst.val)
@@ -6670,19 +6670,19 @@ private theorem activeSlot_msg_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
           have h0 := hw_iff ⟨0, by decide⟩; have h1 := hw_iff ⟨1, by decide⟩
           apply add_congr
           · by_cases h : MSG_SCHED ⟨loc / 8, by omega⟩ ⟨loc % 8, Nat.mod_lt _ (by decide)⟩ ⟨0, by decide⟩ = w
-            · rw [if_pos (h0.mpr h), if_pos h]
-            · rw [if_neg (fun hm => h (h0.mp hm)), if_neg h]
+            · rw [ite_eq_left (h0.mpr h), ite_eq_left h]
+            · rw [ite_eq_right (fun hm => h (h0.mp hm)), ite_eq_right h]
           · by_cases h : MSG_SCHED ⟨loc / 8, by omega⟩ ⟨loc % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩ = w
-            · rw [if_pos (h1.mpr h), if_pos h]
-            · rw [if_neg (fun hm => h (h1.mp hm)), if_neg h]
-        · intro s hs h19 h21; rw [dif_pos hs]; exact hG_nonMsg cDst locF hloc s hs h19 h21
+            · rw [ite_eq_left (h1.mpr h), ite_eq_left h]
+            · rw [ite_eq_right (fun hm => h (h1.mp hm)), ite_eq_right h]
+        · intro s hs h19 h21; rw [dite_eq_left hs]; exact hG_nonMsg cDst locF hloc s hs h19 h21
       · intro c hc hne
-        rw [dif_pos hc]
+        rw [dite_eq_left hc]
         refine sumRange_zero_all fun loc hloc => ?_
-        rw [dif_pos hloc]
+        rw [dite_eq_left hloc]
         let locF : Fin 64 := ⟨loc, by omega⟩
         refine sumRange_zero_all fun s hs => ?_
-        rw [dif_pos hs]
+        rw [dite_eq_left hs]
         by_cases h1921 : s = 19 ∨ s = 21
         · have hR70 : (evalRowCoordsV2 (rowBits (mkRow ⟨c, by omega⟩ locF))).r7 = 0 := by
             rw [(evalRowCoordsV2_local ⟨c, by omega⟩ locF).2.2.2.1]; dsimp only [locF]; simp only [decide_eq_false (by omega : ¬ 56 ≤ loc), ofBool, Bool.false_eq_true, ite_false]
@@ -6691,9 +6691,9 @@ private theorem activeSlot_msg_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
             intro h; have hv := congrArg Fp.val h
             rw [ofNat_eq_of_lt (by omega), ofNat_eq_of_lt (by omega)] at hv; exact hne hv
           rcases h1921 with rfl | rfl <;>
-            rw [if_neg (fun h => hneC (by
+            rw [ite_eq_right (fun h => hneC (by
               have h1 := congrArg (fun t : LogUpTuple => t.2.1) (h.trans htupEq)
-              unfold m2V2ActiveSlot at h1; dsimp only [enc4T] at h1
+              simp only [m2V2ActiveSlot, enc4T] at h1
               rw [hCVal, hR70, zero_mul, add_zero] at h1; exact h1))]
         · exact hG_nonMsg ⟨c, hc⟩ locF hloc s hs (by omega) (by omega)
     -- 2. Writer sum = `-(Fp.ofNat 7)` at unique `msgWriterLoc cDst w`!
@@ -6738,22 +6738,22 @@ private theorem activeSlot_msg_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
             exact hneLoc hlocEq
           · rfl
       rw [sumRange_single 22 loc3.1.val loc3.1.isLt]
-      · rw [dif_pos loc3.1.isLt]
+      · rw [dite_eq_left loc3.1.isLt]
         have h56 : 56 ≤ loc3.2.1.val := hhit.1
         have hoffLt : loc3.2.1.val - 56 < 8 := by have := loc3.2.1.isLt; omega
         rw [sumRange_single 8 (loc3.2.1.val - 56) hoffLt]
-        · rw [dif_pos hoffLt]
+        · rw [dite_eq_left hoffLt]
           have hlocEq : (⟨56 + (loc3.2.1.val - 56), by omega⟩ : Fin 64) = loc3.2.1 := by ext; dsimp only; omega
           rw [sumRange_single 32 loc3.2.2.val loc3.2.2.isLt]
-          · rw [dif_pos loc3.2.2.isLt, hlocEq, hhit.2, htupEq, if_pos rfl]
-          · intro s hs hneS; rw [dif_pos hs]
+          · rw [dite_eq_left loc3.2.2.isLt, hlocEq, hhit.2, htupEq, ite_eq_left rfl]
+          · intro s hs hneS; rw [dite_eq_left hs]
             exact hmissW loc3.1 ⟨loc3.2.1.val - 56, hoffLt⟩ ⟨s, hs⟩ (fun h => hneS (by have hv := congrArg (fun x => x.2.2.val) h; dsimp only at hv; exact hv))
-        · intro off hoff hneO; rw [dif_pos hoff]
-          refine sumRange_zero_all fun s hs => ?_; rw [dif_pos hs]
+        · intro off hoff hneO; rw [dite_eq_left hoff]
+          refine sumRange_zero_all fun s hs => ?_; rw [dite_eq_left hs]
           exact hmissW loc3.1 ⟨off, hoff⟩ ⟨s, hs⟩ (fun h => hneO (by have hv := congrArg (fun x => x.2.1.val) h; dsimp only at hv; omega))
-      · intro c hc hneC; rw [dif_pos hc]
-        refine sumRange_zero_all fun off hoff => ?_; rw [dif_pos hoff]
-        refine sumRange_zero_all fun s hs => ?_; rw [dif_pos hs]
+      · intro c hc hneC; rw [dite_eq_left hc]
+        refine sumRange_zero_all fun off hoff => ?_; rw [dite_eq_left hoff]
+        refine sumRange_zero_all fun s hs => ?_; rw [dite_eq_left hs]
         exact hmissW ⟨c, hc⟩ ⟨off, hoff⟩ ⟨s, hs⟩ (fun h => hneC (by have hv := congrArg (fun x => x.1.val) h; dsimp only at hv; exact hv))
     rw [hRd, hWr, msgReadComb_eq_seven w, add_neg_cancel]
   · -- Not of the form `enc4T TAG_MSG cDst w (compMsgBlock cDst w)`: BOTH sums are 0!
@@ -6769,8 +6769,8 @@ private theorem activeSlot_msg_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
                 else 0)
             else 0)
         else 0) = 0 := by
-      refine sumRange_zero_all fun c hc => ?_; rw [dif_pos hc]
-      refine sumRange_zero_all fun loc hloc => ?_; rw [dif_pos hloc]
+      refine sumRange_zero_all fun c hc => ?_; rw [dite_eq_left hc]
+      refine sumRange_zero_all fun loc hloc => ?_; rw [dite_eq_left hloc]
       let locF : Fin 64 := ⟨loc, by omega⟩
       change sumRange 32 (fun s => if hs : s < 32 then let p := m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c, by omega⟩ locF))) (actRow ⟨c, hc⟩ locF) ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0) = 0
       have hcomp := evalRowCoordsV2_comp ⟨c, by omega⟩ locF
@@ -6778,17 +6778,17 @@ private theorem activeSlot_msg_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
       dsimp only at hcomp hloc'
       have hR70 : (evalRowCoordsV2 (rowBits (mkRow ⟨c, by omega⟩ locF))).r7 = 0 := by
         rw [hloc'.2.2.2.1]; dsimp only [locF]; simp only [decide_eq_false (by omega : ¬ 56 ≤ loc), ofBool, Bool.false_eq_true, ite_false]
-      refine sumRange_zero_all fun s hs => ?_; rw [dif_pos hs]
+      refine sumRange_zero_all fun s hs => ?_; rw [dite_eq_left hs]
       by_cases h1921 : s = 19 ∨ s = 21
       · rcases h1921 with rfl | rfl
-        · rw [if_neg (fun heq => hex ⟨⟨c, hc⟩, MSG_SCHED ⟨loc / 8, by omega⟩ ⟨loc % 8, Nat.mod_lt _ (by decide)⟩ ⟨0, by decide⟩, by
-            rw [← heq]; unfold m2V2ActiveSlot; dsimp only
-            rw [hcomp.2.2.2.2.2.2.2.2, hR70, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dif_pos hloc, zero_mul, add_zero, zero_mul, add_zero]
-            dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hloc]; rfl⟩)]
-        · rw [if_neg (fun heq => hex ⟨⟨c, hc⟩, MSG_SCHED ⟨loc / 8, by omega⟩ ⟨loc % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩, by
-            rw [← heq]; unfold m2V2ActiveSlot; dsimp only
-            rw [hcomp.2.2.2.2.2.2.2.2, hR70, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dif_pos hloc, zero_mul, add_zero, zero_mul, add_zero]
-            dsimp only [actRow, buildM2V2ActiveRow]; rw [dif_pos hloc]; rfl⟩)]
+        · rw [ite_eq_right (fun heq => hex ⟨⟨c, hc⟩, MSG_SCHED ⟨loc / 8, by omega⟩ ⟨loc % 8, Nat.mod_lt _ (by decide)⟩ ⟨0, by decide⟩, by
+            rw [← heq]; simp only [m2V2ActiveSlot]
+            rw [hcomp.2.2.2.2.2.2.2.2, hR70, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dite_eq_left hloc, zero_mul, add_zero, zero_mul, add_zero]
+            dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hloc]; rfl⟩)]
+        · rw [ite_eq_right (fun heq => hex ⟨⟨c, hc⟩, MSG_SCHED ⟨loc / 8, by omega⟩ ⟨loc % 8, Nat.mod_lt _ (by decide)⟩ ⟨1, by decide⟩, by
+            rw [← heq]; simp only [m2V2ActiveSlot]
+            rw [hcomp.2.2.2.2.2.2.2.2, hR70, hloc'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, dite_eq_left hloc, zero_mul, add_zero, zero_mul, add_zero]
+            dsimp only [actRow, buildM2V2ActiveRow]; rw [dite_eq_left hloc]; rfl⟩)]
       · exact hG_nonMsg ⟨c, hc⟩ locF hloc s hs (by omega) (by omega)
     have hWr0 : sumRange 22 (fun c =>
         if hc : c < 22 then
@@ -6802,9 +6802,9 @@ private theorem activeSlot_msg_zero {sk noteRand : Fin 8 → Nat} {dirs : Fin 20
                 else 0)
             else 0)
         else 0) = 0 := by
-      refine sumRange_zero_all fun c hc => ?_; rw [dif_pos hc]
-      refine sumRange_zero_all fun off hoff => ?_; rw [dif_pos hoff]
-      refine sumRange_zero_all fun s hs => ?_; rw [dif_pos hs]; dsimp only
+      refine sumRange_zero_all fun c hc => ?_; rw [dite_eq_left hc]
+      refine sumRange_zero_all fun off hoff => ?_; rw [dite_eq_left hoff]
+      refine sumRange_zero_all fun s hs => ?_; rw [dite_eq_left hs]; dsimp only
       by_cases hn0 : (m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨c, by omega⟩ ⟨56 + off, by omega⟩)))
                                      (actRow ⟨c, hc⟩ ⟨56 + off, by omega⟩) ⟨s, hs⟩).1 = 0
       · rw [hn0]; split <;> rfl
@@ -6834,16 +6834,16 @@ private theorem buildM2V2Trace_logup_balanced (sk noteRand : Fin 8 → Nat)
         intro c loc s hc heq
         unfold tableSlotTuple at heq
         by_cases h6c : c.val = 22 ∨ c.val = 23
-        · rw [if_pos h6c] at heq
+        · rw [ite_eq_left h6c] at heq
           exact hv ⟨((c.val - 22) * 64 + loc.val) / 2, s.val + 32 * (((c.val - 22) * 64 + loc.val) % 2),
                     by omega, by omega, heq.symm⟩
-        · rw [if_neg h6c] at heq
+        · rw [ite_eq_right h6c] at heq
           have htg := congrArg (fun t : LogUpTuple => t.1) heq
           dsimp only [enc4T] at htg; rw [h6] at htg; exact absurd htg (by decide)
       have hact0 : activeSlotMultSum actRow tup = 0 := by
         unfold activeSlotMultSum
-        refine sumRange_zero_all fun r hr => ?_; rw [dif_pos hr]
-        refine sumRange_zero_all fun s hs => ?_; rw [dif_pos hs]
+        refine sumRange_zero_all fun r hr => ?_; rw [dite_eq_left hr]
+        refine sumRange_zero_all fun s hs => ?_; rw [dite_eq_left hs]
         have hrow : (⟨r, by omega⟩ : Fin 2048) = mkRow ⟨r / 64, by omega⟩ ⟨r % 64, Nat.mod_lt _ (by decide)⟩ := by ext; dsimp [mkRow]; omega
         rw [hrow]; dsimp only
         by_cases hn0 : (m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨r / 64, by omega⟩ ⟨r % 64, Nat.mod_lt _ (by decide)⟩)))
@@ -6867,16 +6867,16 @@ private theorem buildM2V2Trace_logup_balanced (sk noteRand : Fin 8 → Nat)
           intro c loc s hc heq
           unfold tableSlotTuple at heq
           by_cases h6c : c.val = 22 ∨ c.val = 23
-          · rw [if_pos h6c] at heq
+          · rw [ite_eq_left h6c] at heq
             have htg := congrArg (fun t : LogUpTuple => t.1) heq
             dsimp only [enc4T] at htg; rw [h7] at htg; exact absurd htg (by decide)
-          · rw [if_neg h6c] at heq
+          · rw [ite_eq_right h6c] at heq
             exact hv ⟨((c.val - 24) * 64 + loc.val) / 4, s.val + 32 * (((c.val - 24) * 64 + loc.val) % 4),
                       by omega, by omega, heq.symm⟩
         have hact0 : activeSlotMultSum actRow tup = 0 := by
           unfold activeSlotMultSum
-          refine sumRange_zero_all fun r hr => ?_; rw [dif_pos hr]
-          refine sumRange_zero_all fun s hs => ?_; rw [dif_pos hs]
+          refine sumRange_zero_all fun r hr => ?_; rw [dite_eq_left hr]
+          refine sumRange_zero_all fun s hs => ?_; rw [dite_eq_left hs]
           have hrow : (⟨r, by omega⟩ : Fin 2048) = mkRow ⟨r / 64, by omega⟩ ⟨r % 64, Nat.mod_lt _ (by decide)⟩ := by ext; dsimp [mkRow]; omega
           rw [hrow]; dsimp only
           by_cases hn0 : (m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨r / 64, by omega⟩ ⟨r % 64, Nat.mod_lt _ (by decide)⟩)))
@@ -6897,8 +6897,8 @@ private theorem buildM2V2Trace_logup_balanced (sk noteRand : Fin 8 → Nat)
         have htg := congrArg (fun t : LogUpTuple => t.1) heq
         unfold tableSlotTuple at htg
         by_cases h6c : c.val = 22 ∨ c.val = 23
-        · rw [if_pos h6c] at htg; exact h6 htg.symm
-        · rw [if_neg h6c] at htg; exact h7 htg.symm
+        · rw [ite_eq_left h6c] at htg; exact h6 htg.symm
+        · rw [ite_eq_right h6c] at htg; exact h7 htg.symm
       rw [tableSlotMultSum_of_miss actRow hmiss, add_zero]
       by_cases hS : tup.1 = TAG_STATE
       · -- `TAG_STATE`: split `1408 = 22 * 64` and apply `activeSlot_state_comp_zero`!
@@ -6922,7 +6922,7 @@ private theorem buildM2V2Trace_logup_balanced (sk noteRand : Fin 8 → Nat)
                 sumRange 32 (fun s => if hs : s < 32 then let p := m2V2ActiveSlot rc col ⟨s, hs⟩; if p.2 = tup then p.1 else 0 else 0)
               else 0) :=
           sumRange_congr fun loc hloc => by
-            rw [dif_pos (by omega : c * 64 + loc < 1408), dif_pos hloc]
+            rw [dite_eq_left (by omega : c * 64 + loc < 1408), dite_eq_left hloc]
             have hdiv : (c * 64 + loc) / 64 = c := by omega
             have hmod : (c * 64 + loc) % 64 = loc := by omega
             have hrow : (⟨c * 64 + loc, by omega⟩ : Fin 2048) = mkRow ⟨c, by omega⟩ ⟨loc, hloc⟩ := by ext; dsimp [mkRow]; omega
@@ -6933,8 +6933,8 @@ private theorem buildM2V2Trace_logup_balanced (sk noteRand : Fin 8 → Nat)
         · exact activeSlot_msg_zero tup hM
         · -- Any other tag (including `TAG_BLIND = 5`): NO active slot emits it with nonzero multiplicity!
           unfold activeSlotMultSum
-          refine sumRange_zero_all fun r hr => ?_; rw [dif_pos hr]
-          refine sumRange_zero_all fun s hs => ?_; rw [dif_pos hs]
+          refine sumRange_zero_all fun r hr => ?_; rw [dite_eq_left hr]
+          refine sumRange_zero_all fun s hs => ?_; rw [dite_eq_left hs]
           have hrow : (⟨r, by omega⟩ : Fin 2048) = mkRow ⟨r / 64, by omega⟩ ⟨r % 64, Nat.mod_lt _ (by decide)⟩ := by ext; dsimp [mkRow]; omega
           rw [hrow]; dsimp only
           by_cases hn0 : (m2V2ActiveSlot (evalRowCoordsV2 (rowBits (mkRow ⟨r / 64, by omega⟩ ⟨r % 64, Nat.mod_lt _ (by decide)⟩)))

@@ -87,7 +87,7 @@ private theorem b4_optOp_eq_of_enc {a b : Option Opcode}
       dsimp only [b4OptOpEnc] at h1 h2
       split at h1
       · rename_i hva
-        rw [if_pos hva] at h2
+        rw [ite_eq_left hva] at h2
         split at h2
         · rename_i hvb; exact congrArg some (b4_op_eq_of_encode hva hvb (Option.some.inj h2))
         · simp at h2
@@ -558,7 +558,7 @@ private theorem b4_pack24_bytes_eq (s0 s1 s2 : ByteArray)
     have hB1 : B136 = Int.ofNat (256 ^ 17) := by unfold B136; decide
     have hB2 : B272 = Int.ofNat (256 ^ 34) := by unfold B272; decide
     rw [hB1, hB2]
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, Int.mul_comm]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, Int.mul_comm]
   have hlt : decodeNatLE (s0 ++ b4Zero9 ++ s1 ++ b4Zero9 ++ s2).data.toList < 256 ^ 42 := by
     have h := b4_decodeNatLE_lt (s0 ++ b4Zero9 ++ s1 ++ b4Zero9 ++ s2).data.toList
     have hlen : (s0 ++ b4Zero9 ++ s1 ++ b4Zero9 ++ s2).data.toList.length = 42 := by
@@ -613,16 +613,16 @@ private theorem b4Fn0_pack24_limbs (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg 
   have hsz5 : (s0 ++ (b4Zero9 ++ (s1 ++ (b4Zero9 ++ (s2 ++ b4Zero1))))).data.size = 43 := hszFull
   apply rt_cast_cost (by decide : 1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+0)))))))))) = 11)
   apply rt_push (.direct 1) b4Zero1 hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (hop 4 (by decide)) (by decide) (by decide)
-  apply rt_cat hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 5 (by decide)) (by rw [hsz1]; decide)
-  apply rt_push (.direct 9) b4Zero9 hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 6 (by decide)) (by decide) (by decide)
-  apply rt_swap hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 7 (by decide))
-  apply rt_cat hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 8 (by decide)) (by rw [hsz2]; decide)
-  apply rt_cat hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 9 (by decide)) (by rw [hsz3]; decide)
-  apply rt_push (.direct 9) b4Zero9 hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 10 (by decide)) (by decide) (by decide)
-  apply rt_swap hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 11 (by decide))
-  apply rt_cat hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 12 (by decide)) (by rw [hsz4]; decide)
-  apply rt_cat hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 13 (by decide)) (by rw [hsz5]; decide)
-  apply rt_bin2num hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 14 (by decide)) (by rw [hsz5]; decide) hfitFull
+  apply rt_cat hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 5 (by decide)) (by rw [hsz1]; decide)
+  apply rt_push (.direct 9) b4Zero9 hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 6 (by decide)) (by decide) (by decide)
+  apply rt_swap hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 7 (by decide))
+  apply rt_cat hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 8 (by decide)) (by rw [hsz2]; decide)
+  apply rt_cat hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 9 (by decide)) (by rw [hsz3]; decide)
+  apply rt_push (.direct 9) b4Zero9 hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 10 (by decide)) (by decide) (by decide)
+  apply rt_swap hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 11 (by decide))
+  apply rt_cat hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 12 (by decide)) (by rw [hsz4]; decide)
+  apply rt_cat hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 13 (by decide)) (by rw [hsz5]; decide)
+  apply rt_bin2num hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 14 (by decide)) (by rw [hsz5]; decide) hfitFull
   rw [hvalFull, show ip + 4 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 = ip + 15 by omega]
   exact runsTo_refl _
 
@@ -657,10 +657,10 @@ private theorem b4Fn0_pack24 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
         stack := bs.extract 16 24 :: bs.extract 8 16 :: bs.extract 0 8 :: rest,
         altStack := alt, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
     apply rt_cast_cost (by decide : 1+(1+(1+(1+0))) = 4)
-    apply rt_smallInt 8 hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa using hop 0 (by decide))
-    apply rt_split hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 1 (by decide)) (fitsNum_small 8 (by decide)) h8le24
-    apply rt_smallInt 8 hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 2 (by decide))
-    apply rt_split hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 3 (by decide)) (fitsNum_small 8 (by decide)) h8le16
+    apply rt_smallInt 8 hact (by rw [m2v2B4FnOps_0_size]; omega) (by exact hop 0 (by decide))
+    apply rt_split hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by exact hop 1 (by decide)) (fitsNum_small 8 (by decide)) h8le24
+    apply rt_smallInt 8 hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 2 (by decide))
+    apply rt_split hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 3 (by decide)) (fitsNum_small 8 (by decide)) h8le16
     rw [hseg1, hseg2, show ip + 1 + 1 + 1 + 1 = ip + 4 by omega]
     exact runsTo_refl _
   have hTail := b4Fn0_pack24_limbs tx idx cfg hcfg fn cs ctrl hact ip hip hOps
@@ -762,16 +762,16 @@ private theorem b4Fn0_pack96 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
         altStack := bs.extract 24 48 :: bs.extract 48 72 :: bs.extract 72 96 :: alt,
         controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
     apply rt_cast_cost (by decide : 1+(1+(1+(1+(1+(1+(1+(1+(1+0)))))))) = 9)
-    apply rt_push (.direct 1) _ hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa using hop 0 (by decide)) (by decide) (by decide); rw [m2v2_enc_24]
-    apply rt_split hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 1 (by decide)) (fitsNum_small 24 (by decide)) (by omega)
-    apply rt_push (.direct 1) _ hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 2 (by decide)) (by decide) (by decide); rw [m2v2_enc_24]
-    apply rt_split hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 3 (by decide)) (fitsNum_small 24 (by decide)) (by omega)
-    apply rt_push (.direct 1) _ hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 4 (by decide)) (by decide) (by decide); rw [m2v2_enc_24]
-    apply rt_split hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 5 (by decide)) (fitsNum_small 24 (by decide)) (by omega)
+    apply rt_push (.direct 1) _ hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by exact hop 0 (by decide)) (by decide) (by decide); rw [m2v2_enc_24]
+    apply rt_split hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by exact hop 1 (by decide)) (fitsNum_small 24 (by decide)) (by omega)
+    apply rt_push (.direct 1) _ hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 2 (by decide)) (by decide) (by decide); rw [m2v2_enc_24]
+    apply rt_split hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 3 (by decide)) (fitsNum_small 24 (by decide)) (by omega)
+    apply rt_push (.direct 1) _ hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 4 (by decide)) (by decide) (by decide); rw [m2v2_enc_24]
+    apply rt_split hcfg hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 5 (by decide)) (fitsNum_small 24 (by decide)) (by omega)
     rw [hs1, hs2, hs3]
-    apply rt_toAlt hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 6 (by decide))
-    apply rt_toAlt hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 7 (by decide))
-    apply rt_toAlt hact (by rw [m2v2B4FnOps_0_size]; omega) (by simpa only [Nat.add_assoc] using hop 8 (by decide))
+    apply rt_toAlt hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 6 (by decide))
+    apply rt_toAlt hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 7 (by decide))
+    apply rt_toAlt hact (by rw [m2v2B4FnOps_0_size]; omega) (by simp only [Nat.add_assoc]; exact hop 8 (by decide))
     rw [show ip + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 = ip + 9 by omega]
     exact runsTo_refl _
   have hP0 := b4Fn0_pack24 tx idx cfg hcfg fn cs ctrl hact (ip + 9) (by omega) (hsub 9 (Or.inl rfl))
@@ -1050,7 +1050,7 @@ private theorem b4Fn0_iter (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg 
         stack := encodeBool ((n - 1) == 0) :: (b4PackedSlice blk 0 16 ++ rest),
         altStack := encodeScriptNum (Int.ofNat (n - 1)) :: altRest,
         controlStack := .loop 12 false :: ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
-    have hsub1 : Int.ofNat n - 1 = Int.ofNat (n - 1) := by simp only [Int.ofNat_eq_coe]; omega
+    have hsub1 : Int.ofNat n - 1 = Int.ofNat (n - 1) := by simp only [Int.ofNat_eq_natCast]; omega
     apply rt_cast_cost (by decide : 1+(1+(1+(1+(1+0)))) = 5)
     apply rt_fromAlt hactL (by rw [m2v2B4FnOps_0_size]; omega) (b4Fn0_op_of_get (by decide) rfl)
     apply rt_1sub hcfg hactL (by rw [m2v2B4FnOps_0_size]; omega) (b4Fn0_op_of_get (by decide) rfl)
@@ -1352,18 +1352,18 @@ private theorem b4Fn2_pow_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : Ok
         b4_tmod_eq_emod _ (Int.mul_nonneg (b4Pow_canon u (m + 1)).1 hu.1)
       simp only [b4PowStack, List.cons_append]
       apply rt_cast_cost (by decide : 1+(1+(1+(1+(1+(1+0))))) = 6)
-      apply rt_over hact (by rw [m2v2B4FnOps_2_size]; omega) (by simpa using hop 0 (by decide))
-      apply rt_over hact (by rw [m2v2B4FnOps_2_size]; omega) (by simpa only [Nat.add_assoc] using hop 1 (by decide))
-      apply rt_mul hcfg hact (by rw [m2v2B4FnOps_2_size]; omega) (by simpa only [Nat.add_assoc] using hop 2 (by decide))
+      apply rt_over hact (by rw [m2v2B4FnOps_2_size]; omega) (by exact hop 0 (by decide))
+      apply rt_over hact (by rw [m2v2B4FnOps_2_size]; omega) (by simp only [Nat.add_assoc]; exact hop 1 (by decide))
+      apply rt_mul hcfg hact (by rw [m2v2B4FnOps_2_size]; omega) (by simp only [Nat.add_assoc]; exact hop 2 (by decide))
         (b4Pow_fits u (m + 1)) (by rw [← b4Pow_one u hu]; exact b4Pow_fits u 1)
         (b4_mul_fp_fits _ _ (b4Pow_canon u (m + 1)) hu)
       apply rt_push (.direct 9) _ hcfg hact (by rw [m2v2B4FnOps_2_size]; omega)
-        (by simpa only [Nat.add_assoc] using hop 3 (by decide)) (by decide) (by decide); rw [m2v2_enc_P]
-      apply rt_mod hcfg hact (by rw [m2v2B4FnOps_2_size]; omega) (by simpa only [Nat.add_assoc] using hop 4 (by decide))
+        (by simp only [Nat.add_assoc]; exact hop 3 (by decide)) (by decide) (by decide); rw [m2v2_enc_P]
+      apply rt_mod hcfg hact (by rw [m2v2B4FnOps_2_size]; omega) (by simp only [Nat.add_assoc]; exact hop 4 (by decide))
         (b4_mul_fp_fits _ _ (b4Pow_canon u (m + 1)) hu) m2v2_fitsNum_P (by decide)
         (by rw [htm]; exact b4Pow_fits u (m + 2))
       rw [htm]
-      apply rt_swap hact (by rw [m2v2B4FnOps_2_size]; omega) (by simpa only [Nat.add_assoc] using hop 5 (by decide))
+      apply rt_swap hact (by rw [m2v2B4FnOps_2_size]; omega) (by simp only [Nat.add_assoc]; exact hop 5 (by decide))
       rw [show 1 + 6 * m + 1 + 1 + 1 + 1 + 1 + 1 = 1 + 6 * (m + 1) by omega]
       exact runsTo_refl _
     exact rt_cast_cost (by omega) (runsTo_trans hprev hstep)
@@ -1497,7 +1497,7 @@ private theorem b4_packedBound_mul_fp {M : Nat} {x u : Int}
     rw [Nat.succ_mul] at h2
     omega
   refine ⟨a0 * u.toNat, a1 * u.toNat, a2 * u.toNat, hmul a0 ha0, hmul a1 ha1, hmul a2 ha2, ?_⟩
-  rw [huEq]; simpa only [Int.ofNat_eq_coe, Int.natCast_mul] using congrArg Int.ofNat (hnat (256 ^ 17))
+  rw [huEq]; simpa only [Int.ofNat_eq_natCast, Int.natCast_mul, Int.toNat_natCast] using congrArg Int.ofNat (hnat (256 ^ 17))
 
 private theorem b4_unpack17_mul_fp {M : Nat} {x u : Int}
     (hx : PackedBound M x) (hu : FpCanon u) (hM : M * PNat < 256 ^ 17) :
@@ -1520,13 +1520,13 @@ private theorem b4_unpack17_mul_fp {M : Nat} {x u : Int}
     rw [Nat.add_mul, Nat.mul_assoc, Nat.add_mul, Nat.mul_assoc]
   have hmulEq : Int.ofNat (a0 + 256 ^ 17 * (a1 + 256 ^ 17 * a2)) * u =
       Int.ofNat (a0 * u.toNat + 256 ^ 17 * (a1 * u.toNat + 256 ^ 17 * (a2 * u.toNat))) := by
-    rw [huEq]; simpa only [Int.ofNat_eq_coe, Int.natCast_mul] using congrArg Int.ofNat (hnat (256 ^ 17))
+    rw [huEq]; simpa only [Int.ofNat_eq_natCast, Int.natCast_mul, Int.toNat_natCast] using congrArg Int.ofNat (hnat (256 ^ 17))
   have hb0 : a0 * u.toNat < 256 ^ 17 := Nat.lt_of_le_of_lt (Nat.mul_le_mul (Nat.le_of_lt ha0) (Nat.le_of_lt huLt)) hM
   have hb1 : a1 * u.toNat < 256 ^ 17 := Nat.lt_of_le_of_lt (Nat.mul_le_mul (Nat.le_of_lt ha1) (Nat.le_of_lt huLt)) hM
   have hb2 : a2 * u.toNat < 256 ^ 17 := Nat.lt_of_le_of_lt (Nat.mul_le_mul (Nat.le_of_lt ha2) (Nat.le_of_lt huLt)) hM
   rw [hmulEq, unpack17_of_packed hb0 hb1 hb2, unpack17_of_packed ha0' ha1' ha2']
   unfold EF3.scale fMul; rw [huEq]
-  simp only [EF3.mk.injEq, Int.ofNat_eq_coe, Int.natCast_mul]
+  simp only [EF3.mk.injEq, Int.ofNat_eq_natCast, Int.natCast_mul]
   refine ⟨?_, ?_, ?_⟩ <;> simp only [Int.mul_emod, Int.emod_emod, Int.toNat_natCast]
 
 private theorem b4_packedBound_add {M1 M2 : Nat} {x y : Int}
@@ -1538,7 +1538,7 @@ private theorem b4_packedBound_add {M1 M2 : Nat} {x y : Int}
   have hnat : ∀ B : Nat, (a0 + B * (a1 + B * a2)) + (b0 + B * (b1 + B * b2)) =
       (a0 + b0) + B * ((a1 + b1) + B * (a2 + b2)) := fun B => by
     simp only [Nat.mul_add, Nat.add_mul]; omega
-  simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
+  simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
 
 private theorem b4_unpack17_add {M1 M2 : Nat} {x y : Int}
     (hx : PackedBound M1 x) (hy : PackedBound M2 y) (hM : M1 + M2 < 256 ^ 17) :
@@ -1551,11 +1551,11 @@ private theorem b4_unpack17_add {M1 M2 : Nat} {x y : Int}
   have hsum : Int.ofNat (a0 + 256 ^ 17 * (a1 + 256 ^ 17 * a2)) +
       Int.ofNat (b0 + 256 ^ 17 * (b1 + 256 ^ 17 * b2)) =
       Int.ofNat ((a0 + b0) + 256 ^ 17 * ((a1 + b1) + 256 ^ 17 * (a2 + b2))) := by
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
   rw [hsum, unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega)]
-  unfold EF3.add fAdd; simp only [EF3.mk.injEq, Int.ofNat_eq_coe, Int.natCast_add]
+  unfold EF3.add fAdd; simp only [EF3.mk.injEq, Int.ofNat_eq_natCast, Int.natCast_add]
   refine ⟨?_, ?_, ?_⟩ <;> simp only [Int.add_emod, Int.emod_emod]
 
 private theorem b4_unpack17_pack17 {e : EF3} (he : e.canonical) : unpack17 (pack17 e) = e := by
@@ -1580,7 +1580,7 @@ private theorem b4_unpack17_pack17 {e : EF3} (he : e.canonical) : unpack17 (pack
           e.c0.toNat + 256 ^ 17 * (e.c1.toNat + 256 ^ 17 * e.c2.toNat) := by
         have hsq : 256 ^ 34 = 256 ^ 17 * 256 ^ 17 := by decide
         rw [hsq]; simp only [Nat.mul_add, Nat.mul_comm, Nat.mul_assoc]; omega
-      simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hnat
+      simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, Int.toNat_natCast] using congrArg Int.ofNat hnat
     have heqNat : a0 + 256 ^ 17 * (a1 + 256 ^ 17 * a2) =
         e.c0.toNat + 256 ^ 17 * (e.c1.toNat + 256 ^ 17 * e.c2.toNat) :=
       Int.ofNat.inj (hEq.symm.trans hpk)
@@ -2013,7 +2013,7 @@ private theorem b4Fn2_group_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
   have hEqH : b4HornerBlocks coeffs u (g + 1) = ⟨Int.ofNat x0 % P, Int.ofNat x1 % P, Int.ofNat x2 % P⟩ := by
     rw [← hunpX, hunpF]
     conv => lhs; unfold b4HornerBlocks
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   have hCanon : RunsTo 25
       { ops := m2v2B4FnOps_2, ip := b4GroupMacStart g + 186, codeSep := cs,
         stack := encodeScriptNum (b4GroupAcc coeffs u g 31 acc0) :: (b4PowStack u 32 ++ b4CoeffStack coeffs ++ rest),
@@ -2116,7 +2116,7 @@ private theorem b4Fn2_group7 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
   have hEqH : b4HornerBlocks coeffs u 8 = ⟨Int.ofNat x0 % P, Int.ofNat x1 % P, Int.ofNat x2 % P⟩ := by
     rw [← hunpX, hunpF]
     conv => lhs; unfold b4HornerBlocks
-    rw [if_neg (by decide)]
+    rw [ite_eq_right (by decide)]
   have hUnpk : RunsTo 21
       { ops := m2v2B4FnOps_2, ip := 1727, codeSep := cs,
         stack := encodeScriptNum (b4GroupAcc coeffs u 7 31 acc0) :: (b4PowStack u 32 ++ b4CoeffStack coeffs ++ rest),
@@ -2364,7 +2364,7 @@ private theorem b4HornerBlocks_eq_prefix (coeffs : List EF3) (u : Int)
       have hprev : b4HornerBlocks coeffs u g = b4EvalPrefix coeffs u (32 * g) := ih (by omega) (by omega)
       have hsc := b4EvalPrefix_shift coeffs u (32 * g) 32
       change (if g = 0 then _ else _) = b4EvalPrefix coeffs u (32 * (g + 1))
-      rw [if_neg (by omega), hprev]
+      rw [ite_eq_right (by omega), hprev]
       have hblock := b4BlockVal_eq_sum coeffs u g hCan (by omega)
         (EF3.scale (b4EvalPrefix coeffs u (32 * g)) (b4Pow u 32))
       rw [hblock, hsc]

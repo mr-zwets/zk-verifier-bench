@@ -284,9 +284,9 @@ theorem cert_m2v2_fn15_SPLIT_MIN_ZEROPAD :
   have hminEq : (if Int.ofNat total < Int.ofNat cap then Int.ofNat total else Int.ofNat cap) = Int.ofNat (min total cap) := by
     by_cases h : total < cap
     · have h1 : Int.ofNat total < Int.ofNat cap := Int.ofNat_lt.mpr h
-      rw [if_pos h1, Nat.min_eq_left (Nat.le_of_lt h)]
+      rw [ite_eq_left h1, Nat.min_eq_left (Nat.le_of_lt h)]
     · have h1 : ¬ (Int.ofNat total < Int.ofNat cap) := fun hc => h (Int.ofNat_lt.mp hc)
-      rw [if_neg h1, Nat.min_eq_right (by omega)]
+      rw [ite_eq_right h1, Nat.min_eq_right (by omega)]
   have hsubEq : Int.ofNat total - Int.ofNat (min total cap) = Int.ofNat (total - min total cap) :=
     (Int.ofNat_sub (Nat.min_le_left total cap)).symm
   apply rt_cast_cost (c1 := 1+(1+(1+(1+(1+(1+(1 + 26 + 0))))))) (by decide)

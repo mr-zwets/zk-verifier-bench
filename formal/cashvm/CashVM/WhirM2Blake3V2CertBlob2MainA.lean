@@ -265,7 +265,7 @@ theorem b2_ef3_nat_canon (k : Nat) (hk : k < PNat) : (⟨Int.ofNat k, 0, 0⟩ : 
   have hP : Int.ofNat PNat = P := by unfold PNat P; rfl
   have hlt : Int.ofNat k < P := by rw [← hP]; exact Int.ofNat_lt.mpr hk
   have hP0 : 0 < P := by unfold P; decide
-  exact ⟨⟨Int.ofNat_nonneg k, hlt⟩, ⟨by decide, hP0⟩, ⟨by decide, hP0⟩⟩
+  exact ⟨⟨Int.natCast_nonneg k, hlt⟩, ⟨by decide, hP0⟩, ⟨by decide, hP0⟩⟩
 
 theorem b2_ef3Neg_canon (a : EF3) : (ef3Neg a).canonical := by
   unfold ef3Neg EF3.canonical FpCanon
@@ -302,7 +302,7 @@ theorem b2_unpack_nat (k : Nat) (hk : k < PNat) : unpack17 (Int.ofNat k) = ⟨In
 
 theorem b2_p_packed_unpack : unpack17 P_PACKED = EF3.zero := by
   have h := (b2_packedBound_kP 1 (by unfold PNat; decide)).2
-  simpa only [Int.mul_one] using h
+  simpa only [show Int.ofNat 1 = 1 from rfl, Int.mul_one] using h
 
 theorem b2_packedBound_add_nat (k : Nat) (hk : k < PNat) {M : Nat} {w : Int} (hw : PackedBound M w) :
     PackedBound (M + (k + 1)) (w + Int.ofNat k) ∧
@@ -406,7 +406,7 @@ private theorem b2a_ofNat_pack3_add (a0 a1 a2 b0 b1 b2 : Nat) :
     Int.ofNat ((a0 + b0) + 256 ^ 17 * ((a1 + b1) + 256 ^ 17 * (a2 + b2))) := by
   have hNat : ∀ B : Nat, (a0 + B * (a1 + B * a2)) + (b0 + B * (b1 + B * b2)) =
       (a0 + b0) + B * ((a1 + b1) + B * (a2 + b2)) := fun B => by simp only [Nat.mul_add, Nat.add_mul]; omega
-  simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat (hNat (256 ^ 17))
+  simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat (hNat (256 ^ 17))
 
 theorem b2_sub_3p_b8_2z {a b z : EF3} (ha : a.canonical) (hb : b.canonical) (hz : z.canonical) :
     FitsNum ((pack17 a + P_PACKED * Int.ofNat 3) - pack17 b) ∧
@@ -444,20 +444,20 @@ theorem b2_sub_3p_b8_2z {a b z : EF3} (ha : a.canonical) (hb : b.canonical) (hz 
       Int.ofNat (x + 3 * PNat - y - w * 2) % P =
       ((Int.ofNat x % P - Int.ofNat y % P + P) % P - Int.ofNat w % P * 2 % P + P) % P := fun x y w hx hy hw => by
     have hP : Int.ofNat PNat = P := by unfold PNat P; rfl
-    have hxP : Int.ofNat x % P = Int.ofNat x := Int.emod_eq_of_lt (Int.ofNat_nonneg x) (by rw [← hP]; exact Int.ofNat_lt.mpr hx)
-    have hyP : Int.ofNat y % P = Int.ofNat y := Int.emod_eq_of_lt (Int.ofNat_nonneg y) (by rw [← hP]; exact Int.ofNat_lt.mpr hy)
-    have hwP : Int.ofNat w % P = Int.ofNat w := Int.emod_eq_of_lt (Int.ofNat_nonneg w) (by rw [← hP]; exact Int.ofNat_lt.mpr hw)
+    have hxP : Int.ofNat x % P = Int.ofNat x := Int.emod_eq_of_lt (Int.natCast_nonneg x) (by rw [← hP]; exact Int.ofNat_lt.mpr hx)
+    have hyP : Int.ofNat y % P = Int.ofNat y := Int.emod_eq_of_lt (Int.natCast_nonneg y) (by rw [← hP]; exact Int.ofNat_lt.mpr hy)
+    have hwP : Int.ofNat w % P = Int.ofNat w := Int.emod_eq_of_lt (Int.natCast_nonneg w) (by rw [← hP]; exact Int.ofNat_lt.mpr hw)
     rw [hxP, hyP, hwP]
     have hL : Int.ofNat (x + 3 * PNat - y - w * 2) = Int.ofNat x - Int.ofNat y - Int.ofNat w * 2 + 3 * P := by
       have hNat : (x + 3 * PNat - y - w * 2) + y + w * 2 = x + 3 * PNat := by omega
       have hI : Int.ofNat (x + 3 * PNat - y - w * 2) + Int.ofNat y + Int.ofNat w * 2 = Int.ofNat x + 3 * Int.ofNat PNat := by
-        simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hNat
+        simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, show ((2 : Nat) : Int) = 2 from rfl, show ((3 : Nat) : Int) = 3 from rfl] using congrArg Int.ofNat hNat
       rw [hP] at hI; omega
     have h1 : (Int.ofNat x - Int.ofNat y + P) % P - Int.ofNat w * 2 % P + P =
         (Int.ofNat x - Int.ofNat y - Int.ofNat w * 2 + 3 * P) +
         (Int.ofNat w * 2 / P - (Int.ofNat x - Int.ofNat y + P) / P - 1) * P := by
-      have d1 := Int.ediv_add_emod (Int.ofNat x - Int.ofNat y + P) P
-      have d2 := Int.ediv_add_emod (Int.ofNat w * 2) P
+      have d1 := Int.mul_ediv_add_emod (Int.ofNat x - Int.ofNat y + P) P
+      have d2 := Int.mul_ediv_add_emod (Int.ofNat w * 2) P
       have hm : ∀ u v : Int, (u - v - 1) * P = P * u - P * v - P := fun u v => by
         rw [Int.sub_mul, Int.sub_mul, Int.one_mul, Int.mul_comm u P, Int.mul_comm v P]
       rw [hm]; omega

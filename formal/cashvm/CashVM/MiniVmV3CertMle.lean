@@ -85,7 +85,7 @@ private theorem mv3_mle_mulCol17Pk_packedBound (a b : EF3) (ha : a.canonical) (h
     have hB2 : B272 = Int.ofNat (256 ^ 17 * 256 ^ 17) := by decide
     rw [hB1, hB2]
     have hcast := congrArg Int.ofNat (mv3_mle_hnat_colsk (256 ^ 17) a0 a1 a2 u1 u2 b0 b1 b2)
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast
     dsimp only [a0, a1, a2, u1, u2, b0, b1, b2] at hcast
     conv at hcast => lhs; rw [
       Int.toNat_of_nonneg hw1.1, Int.toNat_of_nonneg hw2.1,
@@ -104,7 +104,7 @@ private theorem mv3_mle_packedBound_add {M1 M2 : Nat} {u v : Int}
       (x0 + y0) + B * ((x1 + y1) + B * (x2 + y2)) := by
     intro B; simp only [Nat.mul_add, Nat.add_mul]; omega
   have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-  simpa only [Int.ofNat_eq_coe, Int.natCast_add] using hcast
+  simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using hcast
 
 private theorem mv3_mle_unpack17_canonical (v : Int) : (unpack17 v).canonical := by
   unfold unpack17 EF3.canonical FpCanon
@@ -126,7 +126,7 @@ private theorem mv3_mle_unpack17_add {M1 M2 : Nat} {u v : Int}
         (x0 + B * (x1 + B * x2)) + (y0 + B * (y1 + B * y2)) =
         (x0 + y0) + B * ((x1 + y1) + B * (x2 + y2)) := fun B => by simp only [Nat.mul_add, Nat.add_mul]; omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add] using hcast
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using hcast
   rw [hadd,
       unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega),
@@ -469,7 +469,7 @@ private theorem mv3Fn86_r0_pair_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnO
                    encodeScriptNum R2 :: encodeScriptNum R1 :: encodeScriptNum R0 :: rest,
           altStack := altStk, controlStack := ctrl, fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
       have hsub : Int.ofNat chunk.size - Int.ofNat 48 = Int.ofNat (chunk.size - 48) := by
-        simp only [Int.ofNat_eq_coe]; omega
+        simp only [Int.ofNat_eq_natCast]; omega
       apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 24 + 0)))))))) (by decide)
       apply rt_size hact (by decide) rfl
       apply rt_push (.direct 1) (ByteArray.mk #[0x30]) hcfg hact (by decide) rfl (by decide) (by decide)
@@ -604,7 +604,7 @@ private theorem mv3Fn86_r0_inner (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut :
       refine rt_cast_cost (c1 := 84 + 1) (by decide) (runsTo_trans hStep ?_)
       exact runsTo_until_exit _ 16 (.loop 11 false :: ctrl) (encodeBool true) _ rfl hact1 (by dsimp; decide) rfl rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (chRem.size == 0) = false := by rw [hchRemSz]; simp [BEq.beq]; omega
+      have hbeq : (chRem.size == 0) = false := by rw [hchRemSz]; simp [BEq.beq]
       dsimp only at hStep; rw [hbeq] at hStep
       have hcanRem : ∀ i < 2 * (m' + 1), (decodeEF3_24 (chRem.extract (24 * i) (24 * (i + 1)))).canonical := by
         intro i hi
@@ -650,7 +650,7 @@ private theorem mv3Fn86_r0_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut :
           altStack := altStk, controlStack := .loop 16 false :: .loop 11 false :: ctrl,
           fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
       have hsub : Int.ofNat buf.size - Int.ofNat 192 = Int.ofNat (buf.size - 192) := by
-        simp only [Int.ofNat_eq_coe]; omega
+        simp only [Int.ofNat_eq_natCast]; omega
       apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + 1)))) (by decide)
       apply rt_size hact1 (by decide) rfl
       apply rt_push (.direct 2) (ByteArray.mk #[0xc0, 0x00]) hcfg hact1 (by decide) rfl (by decide) (by decide)
@@ -705,7 +705,7 @@ private theorem mv3Fn86_r0_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut :
       refine rt_cast_cost (c1 := 5 + 85 * 4 + 3 + 1) (by decide) (runsTo_trans hstep ?_)
       exact runsTo_until_exit _ 11 ctrl (encodeBool true) _ rfl hact (by dsimp; decide) rfl rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (bRem.size == 0) = false := by rw [hbRemSz]; simp [BEq.beq]; omega
+      have hbeq : (bRem.size == 0) = false := by rw [hbRemSz]; simp [BEq.beq]
       rw [hbeq] at hTail
       have hbRemCan : ∀ i < 8 * (m' + 1), (decodeEF3_24 (bRem.extract (24 * i) (24 * (i + 1)))).canonical := by
         intro i hi
@@ -910,7 +910,7 @@ private theorem mv3Fn86_r2_inner (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut :
       exact runsTo_refl _
     cases tl with
     | nil =>
-      have hlt : decide (nextTop < 0) = true := by dsimp [nextTop]; decide
+      have hlt : decide (nextTop < 0) = true := by simp [nextTop]
       rw [hlt] at hStep
       simp only [mv3MleFoldPairsRev, List.length_cons, List.length_nil, List.map_cons, List.map_nil, List.cons_append, List.nil_append] at hStep ⊢
       refine rt_cast_cost (c1 := 45 + 1) (by decide) (runsTo_trans hStep ?_)
@@ -1037,7 +1037,7 @@ private theorem mv3Fn86_r2_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut :
       refine rt_cast_cost (c1 := 82 + 46 * 2 ^ 0 + (11 + 5 * (2 ^ 0 + 1)) + 1) (by decide) (runsTo_trans htot ?_)
       exact runsTo_until_exit _ 63 ctrl (encodeBool true) _ rfl hact (by dsimp; decide) rfl rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (rRem.size == 0) = false := by rw [hrRemSz]; simp [BEq.beq]; omega
+      have hbeq : (rRem.size == 0) = false := by rw [hrRemSz]; simp [BEq.beq]
       rw [hbeq] at hO3
       have hrRemC : ∀ i < m' + 1, (decodeEF3_24 (rRem.extract (24 * i) (24 * (i + 1)))).canonical := by
         intro i hi

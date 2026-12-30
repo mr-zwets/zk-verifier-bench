@@ -30,7 +30,8 @@ private theorem p3_fn7_lt (ip : Nat) (h : ip < 113) : ip < p3FnOps_7.size := by
   rw [p3FnOps_7_size]; exact h
 
 private theorem p3c_ba_size_append (a b : ByteArray) : (a ++ b).size = a.size + b.size := by
-  simp [ByteArray.size, ByteArray.append, ByteArray.copySlice]
+  change (a ++ b).data.size = a.data.size + b.data.size
+  rw [ba_data_append, Array.size_append]
 
 private theorem p3c_ba_eq_of_size_zero {a b : ByteArray} (ha : a.size = 0) (hb : b.size = 0) : a = b := by
   cases a with
@@ -39,7 +40,7 @@ private theorem p3c_ba_eq_of_size_zero {a b : ByteArray} (ha : a.size = 0) (hb :
     | mk db =>
       congr 1
       apply Array.ext
-      · change da.size = db.size; simpa [ByteArray.size] using ha.trans hb.symm
+      · change da.size = db.size; exact ha.trans hb.symm
       · intro j hj _; change da.size = 0 at ha; omega
 
 private theorem p3c_pow2_le_256_k (k : Nat) {s : Nat} (hs : s ≤ 8 * k) : 2 ^ s ≤ 256 ^ k := by
@@ -299,7 +300,7 @@ private theorem p3_fn11_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
           fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
         14 (.cond true :: ctrl) _ _ rfl hactC (p3_fn11_lt 26 (by decide)) (p3Fn11_op_c0 26 (by decide)) rfl rfl toBool_one_true
     | succ k =>
-      have hszRemK : (bs.extract 8 bs.size).size = 8 * (k + 1) := by simpa [ByteArray.size] using hszRem
+      have hszRemK : (bs.extract 8 bs.size).size = 8 * (k + 1) := hszRem
       apply rt_cast_cost (by omega : 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 12 * (k + 1)))))))))))) = 12 * (k + 1 + 1))
       apply rt_smallInt 8 hact1 (p3_fn11_lt _ (by decide)) (p3Fn11_op_c0 15 (by decide))
       apply rt_split hcfg hact1 (p3_fn11_lt _ (by decide)) (p3Fn11_op_c0 16 (by decide)) (fitsNum_small 8 (by decide)) h8le
@@ -351,7 +352,7 @@ private theorem p3_fn11_branch_m (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
         stack := encodeScriptNum (p3KronBaseVal chunk m) :: rest,
         altStack := alt, controlStack := ctrl,
         fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
-  have hcsz : chunk.data.size = 8 * m := by simpa [ByteArray.size] using hsz
+  have hcsz : chunk.data.size = 8 * m := hsz
   rw [hcsz]
   cases m with
   | zero =>
@@ -942,6 +943,17 @@ private theorem p3_fn9_stepG_enc :
 private theorem p3_fn9_stepG_canon : FpCanon p3Fn9StepG :=
   ⟨by unfold p3Fn9StepG; decide, by unfold p3Fn9StepG P pGoldilocks; decide⟩
 
+private theorem p3_fn9_cost_eq (x y : Nat) :
+    1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 63) +
+    (1 + (1 + (1 + ((1 + 22) +
+    (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 21) +
+    (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 33) +
+    (1 + (1 + (1 + (1 + ((1 + 3) +
+    (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + x) +
+    (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + y) +
+    (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) =
+    239 + x + y := by simp only [Nat.add_zero, Nat.add_assoc]; omega
+
 /-- **Certified `fn[9]` (`id=0x49`, 97 ops):** Computes `t = g * (a * b)`, `a + t`, `a - t`,
     advances `g := g * p3Fn9StepG`, folds `(a - t)` and `(a + t)` via two `fn[11]` calls, and decrements `cnt`. -/
 theorem cert_p3_fn9 :
@@ -995,16 +1007,7 @@ theorem cert_p3_fn9 :
   have he2c : (P3EF3.scale e1 g).canonical := p3c_ef3_scale_canon
   have he3c : (P3EF3.add a (P3EF3.scale e1 g)).canonical := p3c_ef3_add_canon
   have he4c : (P3EF3.sub a (P3EF3.scale e1 g)).canonical := p3c_ef3_sub_canon
-  have hcostEq :
-      1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 63) +
-      (1 + (1 + (1 + ((1 + 22) +
-      (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 21) +
-      (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 33) +
-      (1 + (1 + (1 + (1 + ((1 + 3) +
-      (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + p3Fn11Cost m1) +
-      (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + p3Fn11Cost m2) +
-      (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) =
-      239 + p3Fn11Cost m1 + p3Fn11Cost m2 := by omega
+  have hcostEq := p3_fn9_cost_eq (p3Fn11Cost m1) (p3Fn11Cost m2)
   apply rt_cast_cost hcostEq
   -- ip 0..13: pick a, b, invoke fn[12] (mul)
   apply rt_smallInt 13 hact (p3_fn9_lt _ (by decide)) (p3Fn9_op_c0 0 (by decide))
@@ -1195,7 +1198,7 @@ private theorem p3_fn6_limb_bounds (b : ByteArray) (hsz : 8 ≤ b.size) :
   have hlt := p3c_decodeNatLE_lt (b.extract 0 8).data.toList
   rw [h8] at hlt
   rw [heq]
-  refine ⟨Int.ofNat_nonneg _, ?_⟩
+  refine ⟨Int.natCast_nonneg _, ?_⟩
   rw [show (256 : Int) ^ 8 = Int.ofNat (256 ^ 8) from (p3c_ofNat_pow 256 8).symm]
   exact Int.ofNat_lt.mpr hlt
 
@@ -1297,7 +1300,7 @@ private theorem p3_fn6_branch (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
         altStack := alt, controlStack := ctrl,
         fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
   rcases htail with h0 | h72
-  · have hdsz : tail.data.size = 0 := by simpa [ByteArray.size] using h0
+  · have hdsz : tail.data.size = 0 := h0
     simp only [h0, BEq.rfl, ↓reduceIte, hdsz]
     have hif := runsTo_if_enter
       { ops := p3FnOps_6, ip := 8, codeSep := cs,
@@ -1324,7 +1327,7 @@ private theorem p3_fn6_branch (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkC
     simp only [hneq, Bool.false_eq_true, ↓reduceIte]
     have hactT : executionIsActive (.cond true :: ctrl) = true := by simp [executionIsActive, hact]
     have htb : toBool (encodeScriptNum (Int.ofNat tail.data.size)) = true :=
-      (toBool_encode_iff _).mpr (by simpa [ByteArray.size] using (by omega : tail.size ≠ 0))
+      (toBool_encode_iff _).mpr (by intro h; have : tail.size = 0 := Int.ofNat.inj h; omega)
     have hif := runsTo_if_enter
       { ops := p3FnOps_6, ip := 8, codeSep := cs,
         stack := encodeScriptNum (Int.ofNat tail.data.size) :: tail :: rest,
@@ -1721,18 +1724,18 @@ private theorem p3_fn7_loop1 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
     have hpreLen : (adds ++ xs.reverse).length = k - 1 := by simp at hsum ⊢; omega
     have ⟨hrm0, hrm1, hrm2⟩ := p3_roll_ef3_tail x (adds ++ xs.reverse) r
     have hdVal : Int.ofNat k * Int.ofNat 3 + Int.ofNat 6 = Int.ofNat (3 * k + 6) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     have hd1 : Int.ofNat (3 * k + 6) + 1 = Int.ofNat (3 * k + 7) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     have hfitK : FitsNum (Int.ofNat k) := p3c_fits_nat k (by omega)
     have hfit3K : FitsNum (Int.ofNat k * Int.ofNat 3) := by
-      rw [show Int.ofNat k * Int.ofNat 3 = Int.ofNat (k * 3) from by simp only [Int.ofNat_eq_coe]; omega]
+      rw [show Int.ofNat k * Int.ofNat 3 = Int.ofNat (k * 3) from by simp only [Int.ofNat_eq_natCast]; omega]
       exact p3c_fits_nat (k * 3) (by omega)
     have hfitD : FitsNum (Int.ofNat (3 * k + 6)) := p3c_fits_nat (3 * k + 6) (by omega)
     have hfitD1 : FitsNum (Int.ofNat (3 * k + 7)) := p3c_fits_nat (3 * k + 7) (by omega)
     have hfitCnt : FitsNum (Int.ofNat (xs.length + 1)) := p3c_fits_nat (xs.length + 1) (by simp at hsum; omega)
     have hfitCnt1 : FitsNum (Int.ofNat (xs.length + 1) - 1) := by
-      rw [show (Int.ofNat (xs.length + 1) - 1 : Int) = Int.ofNat xs.length from by simp only [Int.ofNat_eq_coe]; omega]
+      rw [show (Int.ofNat (xs.length + 1) - 1 : Int) = Int.ofNat xs.length from by simp only [Int.ofNat_eq_natCast]; omega]
       exact p3c_fits_nat xs.length (by simp at hsum; omega)
     have hrmRoll0 :
         removeAt (3 * k + 7) (encodeScriptNum (Int.ofNat (3 * k + 6)) :: encodeScriptNum (Int.ofNat (xs.length + 1)) ::
@@ -1894,7 +1897,7 @@ private theorem p3_fn7_loop1 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       apply rt_smallInt 9 hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c1 23 (by decide))
       apply rt_roll hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c1 24 (by decide)) (fitsNum_small 9 (by decide)) rfl
       apply rt_1sub hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c1 25 (by decide)) hfitCnt hfitCnt1
-      rw [show (Int.ofNat (xs.length + 1) - 1 : Int) = Int.ofNat xs.length from by simp only [Int.ofNat_eq_coe]; omega]
+      rw [show (Int.ofNat (xs.length + 1) - 1 : Int) = Int.ofNat xs.length from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c1 26 (by decide))
       apply rt_not hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c1 27 (by decide)) (p3c_fits_nat xs.length (by simp at hsum; omega))
       exact runsTo_refl _
@@ -1960,7 +1963,7 @@ private theorem p3_fn7_loop2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
   | cons a xs ih =>
     have hfitC : FitsNum (Int.ofNat (xs.length + 1)) := p3c_fits_nat (xs.length + 1) (by simp at htodoMax; omega)
     have hfitC1 : FitsNum (Int.ofNat (xs.length + 1) - 1) := by
-      rw [show (Int.ofNat (xs.length + 1) - 1 : Int) = Int.ofNat xs.length from by simp only [Int.ofNat_eq_coe]; omega]
+      rw [show (Int.ofNat (xs.length + 1) - 1 : Int) = Int.ofNat xs.length from by simp only [Int.ofNat_eq_natCast]; omega]
       exact p3c_fits_nat xs.length (by simp at htodoMax; omega)
     cases xs with
     | nil =>
@@ -1975,7 +1978,7 @@ private theorem p3_fn7_loop2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       apply rt_1sub hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 4 (by decide)) (fitsNum_small 1 (by decide)) (fitsNum_small 0 (by decide))
       apply rt_dup hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 5 (by decide))
       apply rt_not hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 6 (by decide)) (fitsNum_small 0 (by decide))
-      simpa [pushP3EF3List, pushP3EF3] using
+      simpa [pushP3EF3List, pushP3EF3, pushP3EF3Alt] using
         runsTo_until_exit
           { ops := p3FnOps_7, ip := 87, codeSep := cs,
             stack := encodeScriptNum (if (Int.ofNat 0 == 0) = true then 1 else 0) ::
@@ -1994,7 +1997,7 @@ private theorem p3_fn7_loop2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       apply rt_smallInt 4 hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 2 (by decide))
       apply rt_roll hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 3 (by decide)) (fitsNum_small 4 (by decide)) rfl
       apply rt_1sub hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 4 (by decide)) hfitC hfitC1
-      rw [show (Int.ofNat ((b :: bs).length + 1) - 1 : Int) = Int.ofNat (bs.length + 1) from by simp only [List.length_cons, Int.ofNat_eq_coe]; omega]
+      rw [show (Int.ofNat ((b :: bs).length + 1) - 1 : Int) = Int.ofNat (bs.length + 1) from by simp only [List.length_cons, Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 5 (by decide))
       apply rt_not hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 6 (by decide)) (p3c_fits_nat (bs.length + 1) (by simp at htodoMax; omega))
       have hcont := runsTo_until_continue
@@ -2034,12 +2037,12 @@ private theorem p3_fn7_loop3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
     have hfitJ : FitsNum (Int.ofNat done.length) := p3c_fits_nat done.length (by simp at hsum; omega)
     have hfitK : FitsNum (Int.ofNat k) := p3c_fits_nat k (by omega)
     have hfit3J : FitsNum (Int.ofNat done.length * Int.ofNat 3) := by
-      rw [show Int.ofNat done.length * Int.ofNat 3 = Int.ofNat (done.length * 3) from by simp only [Int.ofNat_eq_coe]; omega]
+      rw [show Int.ofNat done.length * Int.ofNat 3 = Int.ofNat (done.length * 3) from by simp only [Int.ofNat_eq_natCast]; omega]
       exact p3c_fits_nat (done.length * 3) (by simp at hsum; omega)
     have hdVal : Int.ofNat done.length * Int.ofNat 3 + Int.ofNat 4 = Int.ofNat (3 * done.length + 4) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     have hd1 : Int.ofNat (3 * done.length + 4) + 1 = Int.ofNat (3 * done.length + 5) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     have hfitD : FitsNum (Int.ofNat (3 * done.length + 4)) := p3c_fits_nat (3 * done.length + 4) (by simp at hsum; omega)
     have hfitD1 : FitsNum (Int.ofNat (3 * done.length + 5)) := p3c_fits_nat (3 * done.length + 5) (by simp at hsum; omega)
     have ⟨hrm0, hrm1, hrm2⟩ := p3_roll_ef3_tail a done (pushP3EF3List xs r)
@@ -2110,8 +2113,8 @@ private theorem p3_fn7_loop3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       apply rt_roll hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 25 (by decide)) (fitsNum_small 4 (by decide)) rfl
       apply rt_smallInt 4 hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 26 (by decide))
       apply rt_roll hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 27 (by decide)) (fitsNum_small 4 (by decide)) rfl
-      apply rt_1add hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 28 (by decide)) hfitJ (by rw [show (Int.ofNat done.length + 1 : Int) = Int.ofNat (done.length + 1) from by simp only [Int.ofNat_eq_coe]; omega]; exact p3c_fits_nat (done.length + 1) (by simp at hsum; omega))
-      rw [show (Int.ofNat done.length + 1 : Int) = Int.ofNat (done.length + 1) from by simp only [Int.ofNat_eq_coe]; omega]
+      apply rt_1add hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 28 (by decide)) hfitJ (by rw [show (Int.ofNat done.length + 1 : Int) = Int.ofNat (done.length + 1) from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3c_fits_nat (done.length + 1) (by simp at hsum; omega))
+      rw [show (Int.ofNat done.length + 1 : Int) = Int.ofNat (done.length + 1) from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_2dup hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 29 (by decide))
       apply rt_numEq hcfg hact1 (p3_fn7_lt _ (by decide)) (p3Fn7_op_c2 30 (by decide)) hfitK (p3c_fits_nat (done.length + 1) (by simp at hsum; omega))
       have hEqL : pushP3EF3List ((a :: done) ++ xs) r = pushP3EF3 a (pushP3EF3List done (pushP3EF3List xs r)) := by
@@ -2136,7 +2139,7 @@ private theorem p3_fn7_loop3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
     | cons b bs =>
       have hneq : decide (Int.ofNat k = Int.ofNat (done.length + 1)) = false := by
         simp at hsum
-        exact decide_eq_false (by simp only [Int.ofNat_eq_coe]; omega)
+        exact decide_eq_false (by simp only [Int.ofNat_eq_natCast]; omega)
       apply rt_cast_cost (by omega : 20 + (1 + 21 * (bs.length + 1)) = 21 * (bs.length + 1 + 1))
       apply runsTo_trans hstep1
       rw [hneq]

@@ -408,8 +408,8 @@ private theorem eqq_eqFactor_packed (a b : EF3) (ha : a.canonical) (hb : b.canon
       rw [hs]
       exact eqq_pack3_eq (by dsimp [r0]; omega) (by dsimp [r1]; omega) (by dsimp [r2]; omega)
     have hi := congrArg Int.ofNat hnat
-    simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi
-    simp only [Int.ofNat_eq_coe]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi
+    simp only [Int.ofNat_eq_natCast]
     omega
   have hPB : PackedBound (4 * PNat)
       ((pack17 (EF3.mul a b) + pack17 (EF3.mul a b)) - pack17 b - pack17 a + (P_PACKED + P_PACKED) + 1) :=
@@ -495,17 +495,17 @@ private theorem eqq_eqFactor_packed (a b : EF3) (ha : a.canonical) (hb : b.canon
     rw [he0, he1, he2] at h1; cases hmul : EF3.mul a b; rw [hmul] at h1; simp only [EF3.mk.injEq] at h1; exact ⟨h1.1, h1.2.1, h1.2.2⟩
   have hr0Eq : Int.ofNat r0 = 2 * (EF3.mul a b).c0 + 2 * P + 1 - b.c0 - a.c0 := by
     have hp : P = Int.ofNat PNat := rfl
-    dsimp only [r0]; rw [← hA'.1, ← hB'.1, ← hAB'.1, hp]; simp only [Int.ofNat_eq_coe]
+    dsimp only [r0]; rw [← hA'.1, ← hB'.1, ← hAB'.1, hp]; simp only [Int.ofNat_eq_natCast]
     have : 2 * ab0 + 2 * PNat + 1 ≥ b0 + a0 := by omega
     omega
   have hr1Eq : Int.ofNat r1 = 2 * (EF3.mul a b).c1 + 2 * P - b.c1 - a.c1 := by
     have hp : P = Int.ofNat PNat := rfl
-    dsimp only [r1]; rw [← hA'.2.1, ← hB'.2.1, ← hAB'.2.1, hp]; simp only [Int.ofNat_eq_coe]
+    dsimp only [r1]; rw [← hA'.2.1, ← hB'.2.1, ← hAB'.2.1, hp]; simp only [Int.ofNat_eq_natCast]
     have : 2 * ab1 + 2 * PNat ≥ b1 + a1 := by omega
     omega
   have hr2Eq : Int.ofNat r2 = 2 * (EF3.mul a b).c2 + 2 * P - b.c2 - a.c2 := by
     have hp : P = Int.ofNat PNat := rfl
-    dsimp only [r2]; rw [← hA'.2.2, ← hB'.2.2, ← hAB'.2.2, hp]; simp only [Int.ofNat_eq_coe]
+    dsimp only [r2]; rw [← hA'.2.2, ← hB'.2.2, ← hAB'.2.2, hp]; simp only [Int.ofNat_eq_natCast]
     have : 2 * ab2 + 2 * PNat ≥ b2 + a2 := by omega
     omega
   rw [hr0Eq, hr1Eq, hr2Eq]
@@ -927,13 +927,13 @@ private theorem fn77_c0_pack (z0 z1 : EF3) (hz0 : z0.canonical) (hz1 : z1.canoni
       have hs : (p0 + 256 ^ 17 * (p1 + 256 ^ 17 * p2)) + 1 = (p0 + 1) + 256 ^ 17 * (p1 + 256 ^ 17 * p2) := by omega
       rw [hs, eqq_pack3_add, eqq_pack3_add, eqq_pack3_add]
       exact eqq_pack3_eq (by dsimp [w0]; omega) (by dsimp [w1]; omega) (by dsimp [w2]; omega)
-    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi; simp only [Int.ofNat_eq_coe]; omega
+    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi; simp only [Int.ofNat_eq_natCast]; omega
   have hPB : ∀ (x0 x1 x2 : Nat), x0 < 8 * PNat → x1 < 8 * PNat → x2 < 8 * PNat →
       FitsNum (Int.ofNat (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2))) := fun x0 x1 x2 h0 h1 h2 =>
     packedBound_fitsNum (M := 8 * PNat) (by omega) ⟨x0, x1, x2, h0, h1, h2, rfl⟩
   have hf1 : FitsNum (pack17 (EF3.mul z0 z1) + 1) := by
     have : pack17 (EF3.mul z0 z1) + 1 = Int.ofNat ((p0 + 1) + 256 ^ 17 * (p1 + 256 ^ 17 * p2)) := by
-      rw [hP]; simp only [Int.ofNat_eq_coe, Int.natCast_add]; omega
+      rw [hP]; simp only [Int.ofNat_eq_natCast, Int.natCast_add]; omega
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hf2 : FitsNum ((pack17 (EF3.mul z0 z1) + 1) + (P_PACKED + P_PACKED)) := by
     have : (pack17 (EF3.mul z0 z1) + 1) + (P_PACKED + P_PACKED) =
@@ -944,7 +944,7 @@ private theorem fn77_c0_pack (z0 z1 : EF3) (hz0 : z0.canonical) (hz1 : z1.canoni
           (p0 + 1 + 2 * PNat) + 256 ^ 17 * ((p1 + 2 * PNat) + 256 ^ 17 * (p2 + 2 * PNat)) := by
         have hs : (p0 + 256 ^ 17 * (p1 + 256 ^ 17 * p2)) + 1 = (p0 + 1) + 256 ^ 17 * (p1 + 256 ^ 17 * p2) := by omega
         rw [hs, eqq_pack3_add]
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi; exact hi
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi; exact hi
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hf3 : FitsNum ((pack17 (EF3.mul z0 z1) + 1) + (P_PACKED + P_PACKED) - pack17 z0) := by
     have : (pack17 (EF3.mul z0 z1) + 1) + (P_PACKED + P_PACKED) - pack17 z0 =
@@ -957,14 +957,14 @@ private theorem fn77_c0_pack (z0 z1 : EF3) (hz0 : z0.canonical) (hz1 : z1.canoni
         have hs : (p0 + 256 ^ 17 * (p1 + 256 ^ 17 * p2)) + 1 = (p0 + 1) + 256 ^ 17 * (p1 + 256 ^ 17 * p2) := by omega
         rw [hs, eqq_pack3_add, eqq_pack3_add]
         exact eqq_pack3_eq (by omega) (by omega) (by omega)
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi; simp only [Int.ofNat_eq_coe]; omega
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi; simp only [Int.ofNat_eq_natCast]; omega
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hf4 : FitsNum ((pack17 (EF3.mul z0 z1) + 1) + (P_PACKED + P_PACKED) - pack17 z0 - pack17 z1) := by
     rw [hW]; exact hPB _ _ _ (by dsimp [w0]; omega) (by dsimp [w1]; omega) (by dsimp [w2]; omega)
   refine ⟨hf1, hf2, hf3, hf4, w0, w1, w2, hw0, hw1, hw2, hW, ?_, ?_, ?_⟩
-  · dsimp only [quadEqCoeffs, w0]; rw [← hP'.1, ← hA'.1, ← hB'.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_coe]; omega
-  · dsimp only [quadEqCoeffs, w1]; rw [← hP'.2.1, ← hA'.2.1, ← hB'.2.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_coe]; omega
-  · dsimp only [quadEqCoeffs, w2]; rw [← hP'.2.2, ← hA'.2.2, ← hB'.2.2, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_coe]; omega
+  · dsimp only [quadEqCoeffs, w0]; rw [← hP'.1, ← hA'.1, ← hB'.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_natCast]; omega
+  · dsimp only [quadEqCoeffs, w1]; rw [← hP'.2.1, ← hA'.2.1, ← hB'.2.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_natCast]; omega
+  · dsimp only [quadEqCoeffs, w2]; rw [← hP'.2.2, ← hA'.2.2, ← hB'.2.2, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem fn77_c12_pack (a b p : EF3) (ha : a.canonical) (hb : b.canonical) (hp : p.canonical) :
     let w := (pack17 a + pack17 a + pack17 b + 3 * P_PACKED) - 1 - (pack17 p + pack17 p)
@@ -1015,14 +1015,14 @@ private theorem fn77_c12_pack (a b p : EF3) (ha : a.canonical) (hb : b.canonical
       have hs : (w0 + 256 ^ 17 * (w1 + 256 ^ 17 * w2)) + 1 = (w0 + 1) + 256 ^ 17 * (w1 + 256 ^ 17 * w2) := by omega
       rw [hs, eqq_pack3_add, eqq_pack3_add, eqq_pack3_add, eqq_pack3_add, eqq_pack3_add]
       exact eqq_pack3_eq (by dsimp [w0]; omega) (by dsimp [w1]; omega) (by dsimp [w2]; omega)
-    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi; simp only [Int.ofNat_eq_coe]; omega
+    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi; simp only [Int.ofNat_eq_natCast]; omega
   have hf2a : FitsNum (pack17 a + pack17 a) := by
     have : pack17 a + pack17 a = Int.ofNat ((2 * a0) + 256 ^ 17 * ((2 * a1) + 256 ^ 17 * (2 * a2))) := by
       rw [hA]
       have hnat : (a0 + 256 ^ 17 * (a1 + 256 ^ 17 * a2)) + (a0 + 256 ^ 17 * (a1 + 256 ^ 17 * a2)) =
           2 * a0 + 256 ^ 17 * (2 * a1 + 256 ^ 17 * (2 * a2)) := by
         rw [eqq_pack3_add]; exact eqq_pack3_eq (by omega) (by omega) (by omega)
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi; exact hi
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi; exact hi
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hf2ab : FitsNum (pack17 a + pack17 a + pack17 b) := by
     have : pack17 a + pack17 a + pack17 b = Int.ofNat ((2 * a0 + b0) + 256 ^ 17 * ((2 * a1 + b1) + 256 ^ 17 * (2 * a2 + b2))) := by
@@ -1031,7 +1031,7 @@ private theorem fn77_c12_pack (a b p : EF3) (ha : a.canonical) (hb : b.canonical
           (b0 + 256 ^ 17 * (b1 + 256 ^ 17 * b2)) =
           (2 * a0 + b0) + 256 ^ 17 * ((2 * a1 + b1) + 256 ^ 17 * (2 * a2 + b2)) := by
         rw [eqq_pack3_add, eqq_pack3_add]; exact eqq_pack3_eq (by omega) (by omega) (by omega)
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi; exact hi
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi; exact hi
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hf3p : FitsNum (pack17 a + pack17 a + pack17 b + 3 * P_PACKED) := by
     have : pack17 a + pack17 a + pack17 b + 3 * P_PACKED =
@@ -1042,7 +1042,7 @@ private theorem fn77_c12_pack (a b p : EF3) (ha : a.canonical) (hb : b.canonical
           (3 * PNat + 256 ^ 17 * (3 * PNat + 256 ^ 17 * (3 * PNat))) =
           (2 * a0 + b0 + 3 * PNat) + 256 ^ 17 * ((2 * a1 + b1 + 3 * PNat) + 256 ^ 17 * (2 * a2 + b2 + 3 * PNat)) := by
         rw [eqq_pack3_add, eqq_pack3_add, eqq_pack3_add]; exact eqq_pack3_eq (by omega) (by omega) (by omega)
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi; exact hi
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi; exact hi
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hf3p1 : FitsNum (pack17 a + pack17 a + pack17 b + 3 * P_PACKED - 1) := by
     have : pack17 a + pack17 a + pack17 b + 3 * P_PACKED - 1 =
@@ -1056,7 +1056,7 @@ private theorem fn77_c12_pack (a b p : EF3) (ha : a.canonical) (hb : b.canonical
             ((2 * a0 + b0 + 3 * PNat - 1) + 1) + 256 ^ 17 * ((2 * a1 + b1 + 3 * PNat) + 256 ^ 17 * (2 * a2 + b2 + 3 * PNat)) := by omega
         rw [hs, eqq_pack3_add, eqq_pack3_add, eqq_pack3_add]
         exact eqq_pack3_eq (by omega) (by omega) (by omega)
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi; simp only [Int.ofNat_eq_coe]; omega
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi; simp only [Int.ofNat_eq_natCast]; omega
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hf2p : FitsNum (pack17 p + pack17 p) := by
     have : pack17 p + pack17 p = Int.ofNat ((2 * p0) + 256 ^ 17 * ((2 * p1) + 256 ^ 17 * (2 * p2))) := by
@@ -1064,14 +1064,14 @@ private theorem fn77_c12_pack (a b p : EF3) (ha : a.canonical) (hb : b.canonical
       have hnat : (p0 + 256 ^ 17 * (p1 + 256 ^ 17 * p2)) + (p0 + 256 ^ 17 * (p1 + 256 ^ 17 * p2)) =
           2 * p0 + 256 ^ 17 * (2 * p1 + 256 ^ 17 * (2 * p2)) := by
         rw [eqq_pack3_add]; exact eqq_pack3_eq (by omega) (by omega) (by omega)
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi; exact hi
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi; exact hi
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hfW : FitsNum ((pack17 a + pack17 a + pack17 b + 3 * P_PACKED) - 1 - (pack17 p + pack17 p)) := by
     rw [hW]; exact hPB _ _ _ (by dsimp [w0]; omega) (by dsimp [w1]; omega) (by dsimp [w2]; omega)
   refine ⟨hf2a, hf2ab, hf3p, hf3p1, hf2p, hfW, w0, w1, w2, by dsimp [w0]; omega, by dsimp [w1]; omega, by dsimp [w2]; omega, hW, ?_, ?_, ?_⟩
-  · dsimp only [w0]; rw [← hA'.1, ← hB'.1, ← hP'.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_coe]; omega
-  · dsimp only [w1]; rw [← hA'.2.1, ← hB'.2.1, ← hP'.2.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_coe]; omega
-  · dsimp only [w2]; rw [← hA'.2.2, ← hB'.2.2, ← hP'.2.2, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_coe]; omega
+  · dsimp only [w0]; rw [← hA'.1, ← hB'.1, ← hP'.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_natCast]; omega
+  · dsimp only [w1]; rw [← hA'.2.1, ← hB'.2.1, ← hP'.2.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_natCast]; omega
+  · dsimp only [w2]; rw [← hA'.2.2, ← hB'.2.2, ← hP'.2.2, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem fn77_c3_pack (z0 z1 : EF3) (hz0 : z0.canonical) (hz1 : z1.canonical) :
     let p := EF3.mul z0 z1
@@ -1123,13 +1123,13 @@ private theorem fn77_c3_pack (z0 z1 : EF3) (hz0 : z0.canonical) (hz1 : z1.canoni
           (p0 * 4 + 1) + 256 ^ 17 * (p1 * 4 + 256 ^ 17 * (p2 * 4)) := by omega
       rw [hs, eqq_pack3_add, eqq_pack3_add, eqq_pack3_add, eqq_pack3_add, eqq_pack3_add]
       exact eqq_pack3_eq (by dsimp [w0]; omega) (by dsimp [w1]; omega) (by dsimp [w2]; omega)
-    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hi; simp only [Int.ofNat_eq_coe]; omega
+    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hi; simp only [Int.ofNat_eq_natCast]; omega
   have hf4p : FitsNum (pack17 (EF3.mul z0 z1) * Int.ofNat (2 ^ 2)) := by
     have : pack17 (EF3.mul z0 z1) * Int.ofNat (2 ^ 2) = Int.ofNat ((4 * p0) + 256 ^ 17 * ((4 * p1) + 256 ^ 17 * (4 * p2))) := by
       rw [hP]
       have hnat : (p0 + 256 ^ 17 * (p1 + 256 ^ 17 * p2)) * 4 = 4 * p0 + 256 ^ 17 * (4 * p1 + 256 ^ 17 * (4 * p2)) := by
         rw [eqq_pack3_scale]; exact eqq_pack3_eq (by omega) (by omega) (by omega)
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_mul] at hi; exact hi
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_mul] at hi; exact hi
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hf4p1 : FitsNum (pack17 (EF3.mul z0 z1) * Int.ofNat (2 ^ 2) + 1) := by
     have : pack17 (EF3.mul z0 z1) * Int.ofNat (2 ^ 2) + 1 = Int.ofNat ((4 * p0 + 1) + 256 ^ 17 * ((4 * p1) + 256 ^ 17 * (4 * p2))) := by
@@ -1139,7 +1139,7 @@ private theorem fn77_c3_pack (z0 z1 : EF3) (hz0 : z0.canonical) (hz1 : z1.canoni
         have hs : (p0 * 4 + 256 ^ 17 * (p1 * 4 + 256 ^ 17 * (p2 * 4))) + 1 =
             (p0 * 4 + 1) + 256 ^ 17 * (p1 * 4 + 256 ^ 17 * (p2 * 4)) := by omega
         rw [hs]; exact eqq_pack3_eq (by omega) (by omega) (by omega)
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hi; exact hi
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hi; exact hi
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hf4p4P : FitsNum (pack17 (EF3.mul z0 z1) * Int.ofNat (2 ^ 2) + 1 + 4 * P_PACKED) := by
     have : pack17 (EF3.mul z0 z1) * Int.ofNat (2 ^ 2) + 1 + 4 * P_PACKED =
@@ -1152,7 +1152,7 @@ private theorem fn77_c3_pack (z0 z1 : EF3) (hz0 : z0.canonical) (hz1 : z1.canoni
         have hs : (p0 * 4 + 256 ^ 17 * (p1 * 4 + 256 ^ 17 * (p2 * 4))) + 1 =
             (p0 * 4 + 1) + 256 ^ 17 * (p1 * 4 + 256 ^ 17 * (p2 * 4)) := by omega
         rw [hs, eqq_pack3_add]; exact eqq_pack3_eq (by omega) (by omega) (by omega)
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hi; exact hi
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hi; exact hi
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hfSubB : FitsNum (pack17 (EF3.mul z0 z1) * Int.ofNat (2 ^ 2) + 1 + 4 * P_PACKED - (pack17 z1 + pack17 z1)) := by
     have : pack17 (EF3.mul z0 z1) * Int.ofNat (2 ^ 2) + 1 + 4 * P_PACKED - (pack17 z1 + pack17 z1) =
@@ -1167,14 +1167,14 @@ private theorem fn77_c3_pack (z0 z1 : EF3) (hz0 : z0.canonical) (hz1 : z1.canoni
             (p0 * 4 + 1) + 256 ^ 17 * (p1 * 4 + 256 ^ 17 * (p2 * 4)) := by omega
         rw [hs, eqq_pack3_add, eqq_pack3_add, eqq_pack3_add]
         exact eqq_pack3_eq (by omega) (by omega) (by omega)
-      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hi; simp only [Int.ofNat_eq_coe]; omega
+      have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hi; simp only [Int.ofNat_eq_natCast]; omega
     rw [this]; exact hPB _ _ _ (by omega) (by omega) (by omega)
   have hfW : FitsNum ((pack17 (EF3.mul z0 z1) * Int.ofNat (2 ^ 2) + 1) + 4 * P_PACKED - (pack17 z1 + pack17 z1) - (pack17 z0 + pack17 z0)) := by
     rw [hW]; exact hPB _ _ _ (by dsimp [w0]; omega) (by dsimp [w1]; omega) (by dsimp [w2]; omega)
   refine ⟨hf4p, hf4p1, hf4p4P, hfSubB, hfW, w0, w1, w2, by dsimp [w0]; omega, by dsimp [w1]; omega, by dsimp [w2]; omega, hW, ?_, ?_, ?_⟩
-  · dsimp only [quadEqCoeffs, w0]; rw [← hP'.1, ← hA'.1, ← hB'.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_coe]; omega
-  · dsimp only [quadEqCoeffs, w1]; rw [← hP'.2.1, ← hA'.2.1, ← hB'.2.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_coe]; omega
-  · dsimp only [quadEqCoeffs, w2]; rw [← hP'.2.2, ← hA'.2.2, ← hB'.2.2, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_coe]; omega
+  · dsimp only [quadEqCoeffs, w0]; rw [← hP'.1, ← hA'.1, ← hB'.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_natCast]; omega
+  · dsimp only [quadEqCoeffs, w1]; rw [← hP'.2.1, ← hA'.2.1, ← hB'.2.1, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_natCast]; omega
+  · dsimp only [quadEqCoeffs, w2]; rw [← hP'.2.2, ← hA'.2.2, ← hB'.2.2, hhp]; apply congrArg (· % Int.ofNat PNat); simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem fn77_iter (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
     (fn : List (ByteArray × ByteArray)) (htbl : HasWhirM2V2Table fn) (cs : Nat) (ctrl : List ControlEntry)
@@ -1629,28 +1629,28 @@ private theorem fn78_eval_pack (c0 c1 c2 c3 : EF3) (hc0 : c0.canonical) (hc1 : c
   have hPN : PNat < PNat ^ 2 := by unfold PNat; decide
   have hT3 : pack17 c3 * ((u * ((u * u) % P)) % P) =
       Int.ofNat (e0 * un3 + 256 ^ 17 * (e1 * un3 + 256 ^ 17 * (e2 * un3))) := by
-    rw [hE, ← hun3Eq]; simp only [Int.ofNat_eq_coe, ← Int.natCast_mul]
+    rw [hE, ← hun3Eq]; simp only [Int.ofNat_eq_natCast, ← Int.natCast_mul]
     congr 1; exact eqq_pack3_scale _ _ _ _ _
   have hT2 : pack17 c2 * ((u * u) % P) =
       Int.ofNat (d0 * un2 + 256 ^ 17 * (d1 * un2 + 256 ^ 17 * (d2 * un2))) := by
-    rw [hD, ← hun2Eq]; simp only [Int.ofNat_eq_coe, ← Int.natCast_mul]
+    rw [hD, ← hun2Eq]; simp only [Int.ofNat_eq_natCast, ← Int.natCast_mul]
     congr 1; exact eqq_pack3_scale _ _ _ _ _
   have hT1 : pack17 c1 * u =
       Int.ofNat (b0 * un1 + 256 ^ 17 * (b1 * un1 + 256 ^ 17 * (b2 * un1))) := by
-    rw [hB, ← hun1Eq]; simp only [Int.ofNat_eq_coe, ← Int.natCast_mul]
+    rw [hB, ← hun1Eq]; simp only [Int.ofNat_eq_natCast, ← Int.natCast_mul]
     congr 1; exact eqq_pack3_scale _ _ _ _ _
   have hS2 : pack17 c3 * ((u * ((u * u) % P)) % P) + pack17 c2 * ((u * u) % P) =
       Int.ofNat ((e0 * un3 + d0 * un2) + 256 ^ 17 * ((e1 * un3 + d1 * un2) + 256 ^ 17 * (e2 * un3 + d2 * un2))) := by
-    rw [hT3, hT2]; simp only [Int.ofNat_eq_coe, ← Int.natCast_add]; congr 1; exact eqq_pack3_add _ _ _ _ _ _ _
+    rw [hT3, hT2]; simp only [Int.ofNat_eq_natCast, ← Int.natCast_add]; congr 1; exact eqq_pack3_add _ _ _ _ _ _ _
   have hS1 : pack17 c3 * ((u * ((u * u) % P)) % P) + pack17 c2 * ((u * u) % P) + pack17 c1 * u =
       Int.ofNat ((e0 * un3 + d0 * un2 + b0 * un1) + 256 ^ 17 * ((e1 * un3 + d1 * un2 + b1 * un1) + 256 ^ 17 * (e2 * un3 + d2 * un2 + b2 * un1))) := by
-    rw [hS2, hT1]; simp only [Int.ofNat_eq_coe, ← Int.natCast_add]; congr 1; exact eqq_pack3_add _ _ _ _ _ _ _
+    rw [hS2, hT1]; simp only [Int.ofNat_eq_natCast, ← Int.natCast_add]; congr 1; exact eqq_pack3_add _ _ _ _ _ _ _
   let w0 := e0 * un3 + d0 * un2 + b0 * un1 + a0
   let w1 := e1 * un3 + d1 * un2 + b1 * un1 + a1
   let w2 := e2 * un3 + d2 * un2 + b2 * un1 + a2
   have hS0 : pack17 c3 * ((u * ((u * u) % P)) % P) + pack17 c2 * ((u * u) % P) + pack17 c1 * u + pack17 c0 =
       Int.ofNat (w0 + 256 ^ 17 * (w1 + 256 ^ 17 * w2)) := by
-    rw [hS1, hA]; simp only [Int.ofNat_eq_coe, ← Int.natCast_add]; congr 1; exact eqq_pack3_add _ _ _ _ _ _ _
+    rw [hS1, hA]; simp only [Int.ofNat_eq_natCast, ← Int.natCast_add]; congr 1; exact eqq_pack3_add _ _ _ _ _ _ _
   have he03 := hMulLimb e0 un3 he0 hun3; have he13 := hMulLimb e1 un3 he1 hun3; have he23 := hMulLimb e2 un3 he2 hun3
   have hd02 := hMulLimb d0 un2 hd0 hun2; have hd12 := hMulLimb d1 un2 hd1 hun2; have hd22 := hMulLimb d2 un2 hd2 hun2
   have hb01 := hMulLimb b0 un1 hb0 hun1; have hb11 := hMulLimb b1 un1 hb1 hun1; have hb21 := hMulLimb b2 un1 hb2 hun1
@@ -1661,21 +1661,21 @@ private theorem fn78_eval_pack (c0 c1 c2 c3 : EF3) (hc0 : c0.canonical) (hc1 : c
           by rw [hS1]; exact hPB _ _ _ (by omega) (by omega) (by omega),
           by rw [hS0]; exact hPB _ _ _ (by dsimp [w0]; omega) (by dsimp [w1]; omega) (by dsimp [w2]; omega),
           w0, w1, w2, by dsimp [w0]; omega, by dsimp [w1]; omega, by dsimp [w2]; omega, hS0, ?_, ?_, ?_⟩
-  · dsimp only [quadEqEval, w0]; simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+  · dsimp only [quadEqEval, w0]; simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     have hE1 : (e0 : Int) = c3.c0 := hE'.1; have hD1 : (d0 : Int) = c2.c0 := hD'.1
     have hB1 : (b0 : Int) = c1.c0 := hB'.1; have hA1 : (a0 : Int) = c0.c0 := hA'.1
     have hu3' : (un3 : Int) = (u * ((u * u) % P)) % P := hun3Eq
     have hu2' : (un2 : Int) = (u * u) % P := hun2Eq
     have hu1' : (un1 : Int) = u := hun1Eq
     rw [hE1, hD1, hB1, hA1, hu3', hu2', hu1']
-  · dsimp only [quadEqEval, w1]; simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+  · dsimp only [quadEqEval, w1]; simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     have hE1 : (e1 : Int) = c3.c1 := hE'.2.1; have hD1 : (d1 : Int) = c2.c1 := hD'.2.1
     have hB1 : (b1 : Int) = c1.c1 := hB'.2.1; have hA1 : (a1 : Int) = c0.c1 := hA'.2.1
     have hu3' : (un3 : Int) = (u * ((u * u) % P)) % P := hun3Eq
     have hu2' : (un2 : Int) = (u * u) % P := hun2Eq
     have hu1' : (un1 : Int) = u := hun1Eq
     rw [hE1, hD1, hB1, hA1, hu3', hu2', hu1']
-  · dsimp only [quadEqEval, w2]; simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+  · dsimp only [quadEqEval, w2]; simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     have hE1 : (e2 : Int) = c3.c2 := hE'.2.2; have hD1 : (d2 : Int) = c2.c2 := hD'.2.2
     have hB1 : (b2 : Int) = c1.c2 := hB'.2.2; have hA1 : (a2 : Int) = c0.c2 := hA'.2.2
     have hu3' : (un3 : Int) = (u * ((u * u) % P)) % P := hun3Eq
@@ -1741,33 +1741,33 @@ theorem cert_m2v2_fn78_EQ2_QUAD_EVAL :
   have hfc1 : FitsNum (pack17 e.2.1) := packedBound_fitsNum (M := PNat) (by unfold PNat; decide) (pack17_packedBound _ heC.2.1)
   have hfc2 : FitsNum (pack17 e.2.2.1) := packedBound_fitsNum (M := PNat) (by unfold PNat; decide) (pack17_packedBound _ heC.2.2.1)
   have hfc3 : FitsNum (pack17 e.2.2.2) := packedBound_fitsNum (M := PNat) (by unfold PNat; decide) (pack17_packedBound _ heC.2.2.2)
-  have h4k : Int.ofNat k * Int.ofNat (2 ^ 2) = Int.ofNat (4 * k) := by simp only [Int.ofNat_eq_coe, Int.natCast_mul]; omega
+  have h4k : Int.ofNat k * Int.ofNat (2 ^ 2) = Int.ofNat (4 * k) := by simp only [Int.ofNat_eq_natCast, Int.natCast_mul]; omega
   have h4k2 : Int.ofNat k * Int.ofNat (2 ^ 2) + Int.ofNat 2 = Int.ofNat (4 * k + 2) := by
-    rw [h4k]; simp only [Int.ofNat_eq_coe, Int.natCast_add]
-  have h4k3 : Int.ofNat (4 * k + 2) + 1 = Int.ofNat (4 * k + 3) := by simp only [Int.ofNat_eq_coe, Int.natCast_add]; omega
+    rw [h4k]; simp only [Int.ofNat_eq_natCast, Int.natCast_add]
+  have h4k3 : Int.ofNat (4 * k + 2) + 1 = Int.ofNat (4 * k + 3) := by simp only [Int.ofNat_eq_natCast, Int.natCast_add]; omega
   have hP_c3 : (encodeScriptNum (Int.ofNat (4 * k + 2)) ::
       encodeScriptNum ((u * ((u * u) % P)) % P) :: encodeScriptNum ((u * u) % P) :: encodeScriptNum u ::
       encodeScriptNum (Int.ofNat k) :: accItem :: (quadTableStack entries ++ rest))[4 * k + 2]? =
       some (encodeScriptNum (pack17 e.2.2.2)) := by
     have hidx : 4 * k + 2 = (4 * (k - 1)) + 6 := by omega
-    rw [hidx]; simpa [List.getElem?_cons_succ] using hPick.1
+    rw [hidx]; simpa [List.getElem?_cons_succ, e] using hPick.1
   have hP_c2 : (encodeScriptNum (pack17 e.2.2.2 * ((u * ((u * u) % P)) % P)) ::
       encodeScriptNum (Int.ofNat (4 * k + 2)) :: encodeScriptNum ((u * u) % P) :: encodeScriptNum u ::
       encodeScriptNum (Int.ofNat k) :: accItem :: (quadTableStack entries ++ rest))[4 * k + 3]? =
       some (encodeScriptNum (pack17 e.2.2.1)) := by
     have hidx : 4 * k + 3 = (4 * (k - 1) + 1) + 6 := by omega
-    rw [hidx]; simpa [List.getElem?_cons_succ] using hPick.2.1
+    rw [hidx]; simpa [List.getElem?_cons_succ, e] using hPick.2.1
   have hP_c1 : (encodeScriptNum (pack17 e.2.2.2 * ((u * ((u * u) % P)) % P) + pack17 e.2.2.1 * ((u * u) % P)) ::
       encodeScriptNum (Int.ofNat (4 * k + 2)) :: encodeScriptNum u ::
       encodeScriptNum (Int.ofNat k) :: accItem :: (quadTableStack entries ++ rest))[4 * k + 3]? =
       some (encodeScriptNum (pack17 e.2.1)) := by
     have hidx : 4 * k + 3 = (4 * (k - 1) + 2) + 5 := by omega
-    rw [hidx]; simpa [List.getElem?_cons_succ] using hPick.2.2.1
+    rw [hidx]; simpa [List.getElem?_cons_succ, e] using hPick.2.2.1
   have hP_c0 : (encodeScriptNum (pack17 e.2.2.2 * ((u * ((u * u) % P)) % P) + pack17 e.2.2.1 * ((u * u) % P) + pack17 e.2.1 * u) ::
       encodeScriptNum (Int.ofNat k) :: accItem :: (quadTableStack entries ++ rest))[4 * k + 2]? =
       some (encodeScriptNum (pack17 e.1)) := by
     have hidx : 4 * k + 2 = (4 * (k - 1) + 3) + 3 := by omega
-    rw [hidx]; simpa [List.getElem?_cons_succ] using hPick.2.2.2
+    rw [hidx]; simpa [List.getElem?_cons_succ, e] using hPick.2.2.2
   have hS1 : RunsTo 15
       { ops := m2v2FnOps_78, ip := 0, codeSep := cs,
         stack := encodeScriptNum u :: encodeScriptNum (Int.ofNat k) :: accItem :: (quadTableStack entries ++ rest),
@@ -1896,7 +1896,7 @@ private theorem fn79_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg c
     let u2 := (u * u) % P
     let u4 := (u2 * u2) % P
     have hu4C : FpCanon u4 := ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
-    have hsub1 : Int.ofNat (k' + 1) - 1 = Int.ofNat k' := by simp only [Int.ofNat_eq_coe, Int.natCast_add]; omega
+    have hsub1 : Int.ofNat (k' + 1) - 1 = Int.ofNat k' := by simp only [Int.ofNat_eq_natCast, Int.natCast_add]; omega
     have hStep : RunsTo 113
         { ops := m2v2FnOps_79, ip := 11, codeSep := cs,
           stack := encodeScriptNum u :: encodeScriptNum (Int.ofNat (k' + 1)) :: encodeScriptNum (pack17 acc) ::
@@ -1977,7 +1977,7 @@ theorem cert_m2v2_fn79_EQ_POW_QUAD_LOOP :
     let u4 := (u2 * u2) % P
     have hu4C : FpCanon u4 := ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
     have hev0C : ev0.canonical := quadEqEval_canonical e0 u
-    have hsub1 : Int.ofNat (k + 1) - 1 = Int.ofNat k := by simp only [Int.ofNat_eq_coe, Int.natCast_add]; omega
+    have hsub1 : Int.ofNat (k + 1) - 1 = Int.ofNat k := by simp only [Int.ofNat_eq_natCast, Int.natCast_add]; omega
     have hPre : RunsTo 78
         { ops := m2v2FnOps_79, ip := 0, codeSep := cs,
           stack := encodeScriptNum u :: encodeScriptNum (Int.ofNat (k + 1)) :: (quadTableStack entries ++ rest),

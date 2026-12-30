@@ -56,7 +56,7 @@ private theorem sqz_fitsNum_canon {x : Int} (hx : FpCanon x) : FitsNum x :=
   fitsNum_of_nonneg_lt hx.1 (Int.lt_trans hx.2 (by unfold P pGoldilocks; decide : P < (256 ^ 8 : Int))) (by decide)
 
 private theorem sqz_fitsNum_u64 (n : Nat) (hn : n < 256 ^ 8) : FitsNum (Int.ofNat n) :=
-  fitsNum_of_nonneg_lt (Int.ofNat_nonneg n) (Int.ofNat_lt.mpr hn) (by decide)
+  fitsNum_of_nonneg_lt (Int.natCast_nonneg n) (Int.ofNat_lt.mpr hn) (by decide)
 
 private theorem sqz_fitsNum_mul {a b : Int} (ha : FpCanon a) (hb : FpCanon b) : FitsNum (a * b) := by
   have h1 : 0 ≤ a * b := Int.mul_nonneg ha.1 hb.1
@@ -179,7 +179,7 @@ private theorem sqz_decodeEF3_nonneg (bs : ByteArray) :
   dsimp only
   change 0 ≤ decodeScriptNum (_ ++ zeroByte) ∧ 0 ≤ decodeScriptNum (_ ++ zeroByte) ∧ 0 ≤ decodeScriptNum (_ ++ zeroByte)
   rw [decodeScriptNum_append_zero, decodeScriptNum_append_zero, decodeScriptNum_append_zero]
-  exact ⟨Int.ofNat_nonneg _, Int.ofNat_nonneg _, Int.ofNat_nonneg _⟩
+  exact ⟨Int.natCast_nonneg _, Int.natCast_nonneg _, Int.natCast_nonneg _⟩
 
 /-! ## Section 1: `m2v2FnBody_64` (`SQZ_EF_PK17`, `48 ops`, `id = 0x32`) -/
 
@@ -191,7 +191,7 @@ private theorem fn64_op (i : Nat) (hi : i < 48) :
     else m2v2Fn_64__c1[i - 40]'(by rw [m2v2Fn_64__sz_c1]; omega) := by
   unfold m2v2FnOps_64
   split
-  · next h0 => rw [Array.getElem_append_left (by rw [m2v2Fn_64__sz_c0]; omega)]
+  · next h0 => rw [Array.getElem_append_left (by rw [m2v2Fn_64__sz_c0]; omega)]; rfl
   · next h0 => rw [Array.getElem_append_right (by rw [m2v2Fn_64__sz_c0]; omega)]; simp only [m2v2Fn_64__sz_c0]
 
 private theorem fn64_step_after_hash (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
@@ -624,7 +624,7 @@ private theorem fn66_inner_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
       apply rt_mod hcfg hactL (by decide) rfl hfMul sqz_fitsNum_P pGoldilocks_ne_zero (by rw [htmod]; exact sqz_fitsNum_canon hNextC)
       rw [htmod]
       apply rt_fromAlt hactL (by decide) rfl
-      have hsubM : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_coe]; omega
+      have hsubM : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_natCast]; omega
       apply rt_1sub hcfg hactL (by decide) rfl hfK (by rw [hsubM]; exact hfM)
       rw [hsubM]
       apply rt_dup hactL (by decide) rfl
@@ -741,7 +741,7 @@ private theorem fn66_outer_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
         apply rt_rot hactL (by decide) rfl
         apply rt_drop hactL (by decide) rfl
         apply rt_fromAlt hactL (by decide) rfl
-        have hsubM : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_coe]; omega
+        have hsubM : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_natCast]; omega
         apply rt_1sub hcfg hactL (by decide) rfl hfK (by rw [hsubM]; exact hfM)
         rw [hsubM]
         apply rt_dup hactL (by decide) rfl
@@ -827,7 +827,7 @@ private theorem fn67_op (i : Nat) (hi : i < 119) :
   split
   · next h0 =>
     rw [Array.getElem_append_left (by simp only [Array.size_append, m2v2Fn_67__sz_c0, m2v2Fn_67__sz_c1]; omega)]
-    rw [Array.getElem_append_left (by rw [m2v2Fn_67__sz_c0]; omega)]
+    rw [Array.getElem_append_left (by rw [m2v2Fn_67__sz_c0]; omega)]; rfl
   · next h0 =>
     split
     · next h1 =>
@@ -865,9 +865,9 @@ private theorem fn67_lookup_slice (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg :
         stack := encodeScriptNum (f nib) :: rk,
         altStack := alt, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
   have hmul8 : Int.ofNat nib * Int.ofNat (2 ^ 3) = Int.ofNat (8 * nib) := by
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have hadd9 : Int.ofNat nib + Int.ofNat (8 * nib) = Int.ofNat (9 * nib) := by
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have hszT : tbl.size = 144 := htbl.1
   have ⟨hfc, hdec⟩ := htbl.2 nib hnib
   have hsliceEq : (tbl.extract (9 * nib) tbl.size).extract 0 9 = tbl.extract (9 * nib) (9 * nib + 9) := by
@@ -978,7 +978,7 @@ theorem cert_m2v2_fn67_POW_LOOKUP_24 :
     apply rt_dup hact (by rw [fn67_size]; omega) (by rw [fn67_op 0 (by decide)]; rfl)
     apply rt_push (.direct 1) (ByteArray.mk #[0x14]) hcfg hact (by rw [fn67_size]; omega) (by rw [fn67_op 1 (by decide)]; rfl) (by decide) (by decide)
     rw [sqz_enc_20]
-    apply rt_rshift hcfg hact (by rw [fn67_size]; omega) (by rw [fn67_op 2 (by decide)]; rfl) hfe (fitsNum_small 20 (by decide)) (Int.ofNat_nonneg _)
+    apply rt_rshift hcfg hact (by rw [fn67_size]; omega) (by rw [fn67_op 2 (by decide)]; rfl) hfe (fitsNum_small 20 (by decide)) (Int.natCast_nonneg _)
       (by rw [hfdiv 20]; exact fitsNum_small n5 (by omega))
     rw [hfdiv 20]; exact runsTo_refl _
   have hS5_b := fn67_lookup_slice tx idx cfg hcfg fnOut cs ctrl hact 3 2 n5 t5 f5 (encodeScriptNum (Int.ofNat e) :: tbls) altOut
@@ -1033,7 +1033,7 @@ theorem cert_m2v2_fn67_POW_LOOKUP_24 :
       apply rt_cast_cost (c1 := 1+(1+(1+(1+(1+0))))) (by decide)
       apply rt_over hact (by rw [fn67_size]; omega) o0
       apply rt_smallInt sh hact (by rw [fn67_size]; omega) o1
-      apply rt_rshift hcfg hact (by rw [fn67_size]; omega) o2 hfe (fitsNum_small sh (by omega)) (Int.ofNat_nonneg _)
+      apply rt_rshift hcfg hact (by rw [fn67_size]; omega) o2 hfe (fitsNum_small sh (by omega)) (Int.natCast_nonneg _)
         (by rw [hfdiv sh]; exact fitsNum_small (e / 2 ^ sh) (by omega))
       rw [hfdiv sh]
       apply rt_smallInt 16 hact (by rw [fn67_size]; omega) o3

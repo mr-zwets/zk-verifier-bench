@@ -88,26 +88,63 @@ theorem mule_fold85_algebra (a b : EF3) (ha : a.canonical) (hb : b.canonical) :
   have hs3 : s3 < 2 * (Pnat * Pnat) := by
     have := hmulLt a1 b2 ha1 hb2; have := hmulLt a2 b1 ha2 hb1; omega
   have hs4 : s4 < Pnat * Pnat := hmulLt a2 b2 ha2 hb2
-  have h15pp : 15 * (Pnat * Pnat) < 128 * 256 ^ 16 := by decide
-  have hr0 : r0 < 128 * 256 ^ 16 := by omega
-  have hr1 : r1 < 128 * 256 ^ 16 := by omega
-  have hr2 : r2 < 128 * 256 ^ 16 := by omega
+  have h15pp : 15 * (Pnat * Pnat) < 128 * 256 ^ 16 := by
+    have hP64 : Pnat < 2 ^ 64 := by decide
+    have hpp : Pnat * Pnat < 2 ^ 64 * 2 ^ 64 := Nat.mul_lt_mul_of_lt_of_lt hP64 hP64
+    have hpow : 15 * (2 ^ 64 * 2 ^ 64) ≤ 128 * 256 ^ 16 := by
+      have h1 : 2 ^ 64 * 2 ^ 64 = 2 ^ 128 := by rw [← Nat.pow_add]
+      have h2 : 128 * 256 ^ 16 = 128 * (2 ^ 8) ^ 16 := rfl
+      rw [h1, h2, ← Nat.pow_mul]
+      exact Nat.mul_le_mul_right (2 ^ 128) (by decide : 15 ≤ 128)
+    exact Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_left hpp (by decide)) hpow
+  have hr0 : r0 < 128 * 256 ^ 16 := by
+    have hlt : r0 < 15 * (Pnat * Pnat) := by
+      dsimp [r0]
+      have h7 : 7 * s3 < 7 * (2 * (Pnat * Pnat)) := Nat.mul_lt_mul_of_pos_left hs3 (by decide)
+      have hsum : s0 + 7 * s3 < Pnat * Pnat + 7 * (2 * (Pnat * Pnat)) := Nat.add_lt_add hs0 h7
+      have heq : Pnat * Pnat + 7 * (2 * (Pnat * Pnat)) = 15 * (Pnat * Pnat) := by
+        let x := Pnat * Pnat; change x + 7 * (2 * x) = 15 * x; omega
+      exact heq ▸ hsum
+    exact Nat.lt_trans hlt h15pp
+  have hr1 : r1 < 128 * 256 ^ 16 := by
+    have hlt : r1 < 15 * (Pnat * Pnat) := by
+      dsimp [r1]
+      have h7 : 7 * s4 < 7 * (Pnat * Pnat) := Nat.mul_lt_mul_of_pos_left hs4 (by decide)
+      have hsum : s1 + 7 * s4 < 2 * (Pnat * Pnat) + 7 * (Pnat * Pnat) := Nat.add_lt_add hs1 h7
+      have hle : 2 * (Pnat * Pnat) + 7 * (Pnat * Pnat) ≤ 15 * (Pnat * Pnat) := by
+        let x := Pnat * Pnat; change 2 * x + 7 * x ≤ 15 * x; omega
+      exact Nat.lt_of_lt_of_le hsum hle
+    exact Nat.lt_trans hlt h15pp
+  have hr2 : r2 < 128 * 256 ^ 16 := by
+    have hlt : r2 < 15 * (Pnat * Pnat) := by
+      dsimp [r2]
+      have hle : 3 * (Pnat * Pnat) ≤ 15 * (Pnat * Pnat) := by
+        let x := Pnat * Pnat; change 3 * x ≤ 15 * x; omega
+      exact Nat.lt_of_lt_of_le hs2 hle
+    exact Nat.lt_trans hlt h15pp
+  have h256 : 128 * 256 ^ 16 < 256 ^ 17 := by
+    rw [show (256 ^ 17 : Nat) = 256 * 256 ^ 16 by rw [Nat.pow_succ, Nat.mul_comm]]
+    exact Nat.mul_lt_mul_of_pos_right (by decide : 128 < 256) (Nat.pow_pos (by decide : 0 < 256))
   have hlo : lo < 128 * 256 ^ 50 := by
-    have h256 : 128 * 256 ^ 16 < 256 ^ 17 := by decide
     have hstep1 : s1 + 256 ^ 17 * s2 + 1 ≤ 256 ^ 17 * (128 * 256 ^ 16) := by
       have : s2 + 1 ≤ 128 * 256 ^ 16 := by omega
       have hm := Nat.mul_le_mul_left (256 ^ 17) this
       rw [Nat.mul_add, Nat.mul_one] at hm; omega
     have hm2 := Nat.mul_le_mul_left (256 ^ 17) hstep1
     rw [Nat.mul_add, Nat.mul_one] at hm2
-    have h50 : 256 ^ 17 * (256 ^ 17 * (128 * 256 ^ 16)) = 128 * 256 ^ 50 := by decide
+    have h50 : 256 ^ 17 * (256 ^ 17 * (128 * 256 ^ 16)) = 128 * 256 ^ 50 := by
+      calc 256 ^ 17 * (256 ^ 17 * (128 * 256 ^ 16))
+          = 128 * (256 ^ 17 * (256 ^ 17 * 256 ^ 16)) := by ac_rfl
+        _ = 128 * 256 ^ 50 := by rw [← Nat.pow_add, ← Nat.pow_add]
     omega
   have hhi : hi < 128 * 256 ^ 33 := by
-    have h256 : 128 * 256 ^ 16 < 256 ^ 17 := by decide
     have : s4 + 1 ≤ 128 * 256 ^ 16 := by omega
     have hm := Nat.mul_le_mul_left (256 ^ 17) this
     rw [Nat.mul_add, Nat.mul_one] at hm
-    have h33 : 256 ^ 17 * (128 * 256 ^ 16) = 128 * 256 ^ 33 := by decide
+    have h33 : 256 ^ 17 * (128 * 256 ^ 16) = 128 * 256 ^ 33 := by
+      calc 256 ^ 17 * (128 * 256 ^ 16)
+          = 128 * (256 ^ 17 * 256 ^ 16) := by ac_rfl
+        _ = 128 * 256 ^ 33 := by rw [← Nat.pow_add]
     omega
   have hca0 : Int.ofNat a0 = a.c0 := Int.toNat_of_nonneg ha.1.1
   have hca1 : Int.ofNat a1 = a.c1 := Int.toNat_of_nonneg ha.2.1.1
@@ -222,14 +259,14 @@ theorem run_mule_fold85 (ops : Array Opcode) (base : Nat) (hszOps : base + 11 �
       rw [Nat.mul_add, Nat.mul_one] at hm
       have h85 : 256 ^ 51 * (128 * 256 ^ 33) < 256 ^ 85 := by decide
       omega
-    exact fitsNum_of_nonneg_lt (bound := Int.ofNat (256 ^ 85)) (Int.ofNat_nonneg _) (Int.ofNat_lt.mpr hlt) (by decide)
+    exact fitsNum_of_nonneg_lt (bound := Int.ofNat (256 ^ 85)) (Int.natCast_nonneg _) (Int.ofNat_lt.mpr hlt) (by decide)
   have hloFits : FitsNum (Int.ofNat lo) :=
-    fitsNum_of_nonneg_lt (bound := Int.ofNat (128 * 256 ^ 50)) (Int.ofNat_nonneg _) (Int.ofNat_lt.mpr hlo) (by decide)
+    fitsNum_of_nonneg_lt (bound := Int.ofNat (128 * 256 ^ 50)) (Int.natCast_nonneg _) (Int.ofNat_lt.mpr hlo) (by decide)
   have hhiFits : FitsNum (Int.ofNat hi) :=
-    fitsNum_of_nonneg_lt (bound := Int.ofNat (128 * 256 ^ 33)) (Int.ofNat_nonneg _) (Int.ofNat_lt.mpr hhi) (by decide)
+    fitsNum_of_nonneg_lt (bound := Int.ofNat (128 * 256 ^ 33)) (Int.natCast_nonneg _) (Int.ofNat_lt.mpr hhi) (by decide)
   have hhi7Fits : FitsNum (Int.ofNat hi * 7) :=
     fitsNum_of_nonneg_lt (bound := Int.ofNat (128 * 256 ^ 33) * 7)
-      (Int.mul_nonneg (Int.ofNat_nonneg _) (by decide))
+      (Int.mul_nonneg (Int.natCast_nonneg _) (by decide))
       (Int.mul_lt_mul_of_pos_right (Int.ofNat_lt.mpr hhi) (by decide)) (by decide)
   have hresFits : FitsNum (Int.ofNat lo + Int.ofNat hi * 7) := by
     rw [hfold]
@@ -244,7 +281,7 @@ theorem run_mule_fold85 (ops : Array Opcode) (base : Nat) (hszOps : base + 11 �
       rw [Nat.mul_add, Nat.mul_one] at hm2
       have h50 : 256 ^ 17 * (256 ^ 17 * (128 * 256 ^ 16)) < 256 ^ 51 := by decide
       omega
-    exact fitsNum_of_nonneg_lt (bound := Int.ofNat (256 ^ 51)) (Int.ofNat_nonneg _) (Int.ofNat_lt.mpr hlt) (by decide)
+    exact fitsNum_of_nonneg_lt (bound := Int.ofNat (256 ^ 51)) (Int.natCast_nonneg _) (Int.ofNat_lt.mpr hlt) (by decide)
   have hloSz : (ByteArray.mk (encodeNatFixed 51 lo).toArray).data.size = 51 := by
     rw [List.size_toArray, encodeNatFixed_length]
   have hhiSz : (ByteArray.mk (encodeNatFixed 34 hi).toArray).data.size = 34 := by
@@ -297,7 +334,7 @@ theorem run_mule_fold85 (ops : Array Opcode) (base : Nat) (hszOps : base + 11 �
 def fnOps_28 : Array Opcode := muleFold85Ops ++ fnOps_8
 
 theorem decode_fnBody_28 : decodeBytecode fnBody_28 = some fnOps_28 :=
-  decode_of_list_eq fnBody_28 fnOps_28 (by decide) (by decide)
+  decode_of_list_eq fnBody_28 fnOps_28 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_28` (`MULE_PK`, 70 B):** packed Kronecker multiplication `pack17 (EF3.mul a b)`
     on the exact shipped bytecode of `whir-m1-d13`! -/
@@ -344,7 +381,7 @@ def fnOps_0 : Array Opcode :=
   pack17SixOps ++ #[.opToAltStack] ++ pack17SixOps ++ #[.opFromAltStack] ++ muleFold85Ops ++ #[.opSmallInt 4, .opInvoke]
 
 theorem decode_fnBody_0 : decodeBytecode fnBody_0 = some fnOps_0 :=
-  decode_of_list_eq fnBody_0 fnOps_0 (by decide) (by decide)
+  decode_of_list_eq fnBody_0 fnOps_0 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_0` (`MULE`, 37 B):** exact Goldilocks³ multiplication `EF3.mul a b`
     via Kronecker packing, 85-byte fold, and compositional call to `fnBody_4` (`UNPK_SK`). -/
@@ -412,7 +449,7 @@ def fnOps_22 : Array Opcode :=
   pack17SixOps ++ #[.opDup] ++ muleFold85Ops ++ #[.opSmallInt 4, .opInvoke]
 
 theorem decode_fnBody_22 : decodeBytecode fnBody_22 = some fnOps_22 :=
-  decode_of_list_eq fnBody_22 fnOps_22 (by decide) (by decide)
+  decode_of_list_eq fnBody_22 fnOps_22 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_22` (`SQE`, 26 B):** exact Goldilocks³ squaring `EF3.sq a`
     via Kronecker packing, 85-byte fold, and compositional call to `fnBody_4` (`UNPK_SK`). -/
@@ -472,7 +509,7 @@ def fnOps_82 : Array Opcode :=
     .push (.direct 1) (ByteArray.mk #[0x1c]), .opInvoke]
 
 theorem decode_fnBody_82 : decodeBytecode fnBody_82 = some fnOps_82 :=
-  decode_of_list_eq fnBody_82 fnOps_82 (by decide) (by decide)
+  decode_of_list_eq fnBody_82 fnOps_82 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_82` (`SBOX7_PK`, 16 B):** exact Poseidon2 degree-7 S-box
     `pack17 x ↦ pack17 (EF3.sbox7 x) = sbox7PkSpec x` via 4 compositional calls to `fnBody_28` (`MULE_PK`)! -/
@@ -559,7 +596,7 @@ def fnOps_18 : Array Opcode :=
     .opFromAltStack, .opFromAltStack, .opSwap, .opRot]
 
 theorem decode_fnBody_18 : decodeBytecode fnBody_18 = some fnOps_18 :=
-  decode_of_list_eq fnBody_18 fnOps_18 (by decide) (by decide)
+  decode_of_list_eq fnBody_18 fnOps_18 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_18` (`COLSK`, 53 B):** precomputes the 3 Kronecker rotation columns
     `colsk a = (R0, R1, R2)` (`R2 :: R1 :: R0`) via 2 compositional calls to `fnBody_24` (`MUL7_MOD_P`). -/
@@ -733,7 +770,7 @@ def fnOps_14 : Array Opcode :=
     .opSwap, .opBin2Num, .push (.direct 9) pGoldilocksBytes, .opMod, .opRot, .opMul, .opAdd]
 
 theorem decode_fnBody_14 : decodeBytecode fnBody_14 = some fnOps_14 :=
-  decode_of_list_eq fnBody_14 fnOps_14 (by decide) (by decide)
+  decode_of_list_eq fnBody_14 fnOps_14 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_14` (`MUL_COL17_PK`, 57 B):** exact packed linear combination
     `mulCol17Pk (colsk a) b` given precomputed `colsk a = (R0, R1, R2)` and any 3-slot `b` (`x_i < 2^135`). -/
@@ -793,9 +830,9 @@ theorem cert_fn14_MUL_COL17_PK :
   let s1b := ByteArray.mk (encodeNatFixed 17 x1).toArray
   let s2b := ByteArray.mk (encodeNatFixed 17 x2).toArray
   have hd0 := slot17_decode x0 hx0; have hd1 := slot17_decode x1 hx1; have hd2 := slot17_decode x2 hx2
-  have htm0 : Int.tmod (Int.ofNat x0) P = b.c0 := tmod_eq_emod_of_nonneg _ _ (Int.ofNat_nonneg _) (by decide)
-  have htm1 : Int.tmod (Int.ofNat x1) P = b.c1 := tmod_eq_emod_of_nonneg _ _ (Int.ofNat_nonneg _) (by decide)
-  have htm2 : Int.tmod (Int.ofNat x2) P = b.c2 := tmod_eq_emod_of_nonneg _ _ (Int.ofNat_nonneg _) (by decide)
+  have htm0 : Int.tmod (Int.ofNat x0) P = b.c0 := tmod_eq_emod_of_nonneg _ _ (Int.natCast_nonneg _) (by decide)
+  have htm1 : Int.tmod (Int.ofNat x1) P = b.c1 := tmod_eq_emod_of_nonneg _ _ (Int.natCast_nonneg _) (by decide)
+  have htm2 : Int.tmod (Int.ofNat x2) P = b.c2 := tmod_eq_emod_of_nonneg _ _ (Int.natCast_nonneg _) (by decide)
   let s0 : VmState := {
     ops := fnOps_14, ip := 0, codeSep := cs,
     stack := encodeScriptNum (Int.ofNat (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2))) ::
@@ -886,7 +923,7 @@ def fnOps_75 : Array Opcode :=
   fnOps_8
 
 theorem decode_fnBody_75 : decodeBytecode fnBody_75 = some fnOps_75 :=
-  decode_of_list_eq fnBody_75 fnOps_75 (by decide) (by decide)
+  decode_of_list_eq fnBody_75 fnOps_75 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_75` (`MUL_COL17_CANON`, 81 B):** canonical precomputed column multiply
     `pack17 (EF3.mul a b)` from `colsk a = (R0, R1, R2)` and canonical `pack17 b`! -/
@@ -1085,8 +1122,8 @@ theorem cert_fn75_MUL_COL17_CANON :
     have hltB : 128 * 256 ^ 16 < 256 ^ 17 := by decide
     have hB1 : B136 = Int.ofNat (256 ^ 17) := by decide
     have hlimbs := limbs3_extract (Int.ofNat t0) (Int.ofNat t1) (Int.ofNat t2)
-      ⟨Int.ofNat_nonneg _, by rw [hB1]; exact Int.ofNat_lt.mpr (by omega)⟩
-      ⟨Int.ofNat_nonneg _, by rw [hB1]; exact Int.ofNat_lt.mpr (by omega)⟩
+      ⟨Int.natCast_nonneg _, by rw [hB1]; exact Int.ofNat_lt.mpr (by omega)⟩
+      ⟨Int.natCast_nonneg _, by rw [hB1]; exact Int.ofNat_lt.mpr (by omega)⟩
     rw [h2] at h1
     unfold unpack17 at h1
     dsimp only at hlimbs h1
@@ -1106,7 +1143,7 @@ def fnOps_26 : Array Opcode :=
     .push .op0 ByteArray.empty, .opInvoke]
 
 theorem decode_fnBody_26 : decodeBytecode fnBody_26 = some fnOps_26 :=
-  decode_of_list_eq fnBody_26 fnOps_26 (by decide) (by decide)
+  decode_of_list_eq fnBody_26 fnOps_26 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_26` (`MULE_DUP3`, 8 B):** computes `EF3.mul b a = EF3.mul a b` while preserving `a` underneath! -/
 theorem cert_fn26_MULE_DUP3 :
@@ -1156,7 +1193,7 @@ def fnOps_19 : Array Opcode :=
   #[.opSmallInt 1, .opInvoke, .opSmallInt 16, .opInvoke, .push .op0 ByteArray.empty, .opInvoke]
 
 theorem decode_fnBody_19 : decodeBytecode fnBody_19 = some fnOps_19 :=
-  decode_of_list_eq fnBody_19 fnOps_19 (by decide) (by decide)
+  decode_of_list_eq fnBody_19 fnOps_19 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_19` (`GET_ONE_M_MULE`, 6 B):** compositional `GET_EF` (`1`) → `ONE_M` (`16`) → `MULE` (`0`). -/
 theorem cert_fn19_GET_ONE_M_MULE :
@@ -1224,7 +1261,7 @@ def fnOps_63 : Array Opcode :=
     .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit]
 
 theorem decode_fnBody_63 : decodeBytecode fnBody_63 = some fnOps_63 :=
-  decode_of_list_eq fnBody_63 fnOps_63 (by decide) (by decide)
+  decode_of_list_eq fnBody_63 fnOps_63 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private theorem ba_extract_append_right (a b : ByteArray) :
     (a ++ b).extract a.size (a ++ b).size = b := by
@@ -1233,7 +1270,7 @@ private theorem ba_extract_append_right (a b : ByteArray) :
   apply ba_ext
   rw [ba_data_extract _ a.size (a ++ b).size hle]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   have hlen : a.size = a.data.toList.length := rfl
   rw [hlen, List.drop_left]
   apply List.take_of_length_le
@@ -1274,11 +1311,11 @@ theorem cert_fn63_READ_IN1_AUX48 :
     change 1 + (pv.size + (pw.size + tail.size)) = _; omega
   have hexTag : r1.extract 0 1 = ByteArray.mk #[0x30] := by
     apply ba_ext; rw [ba_data_extract _ 0 1 (by decide)]; apply Array.toList_inj.mp
-    simp only [r1, Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero, ba_data_append, Array.toList_append]
+    simp only [r1, Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero, ba_data_append, Array.toList_append]
     rw [List.take_append_of_le_length (by decide)]; rfl
   have hexAfterTag : r1.extract 1 r1.size = pv ++ (pw ++ tail) := by
     apply ba_ext; rw [ba_data_extract _ 1 r1.size (by omega)]; apply Array.toList_inj.mp
-    simp only [r1, Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+    simp only [r1, Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
     rw [List.drop_append_of_le_length (by decide)]
     change List.take (r1.size - 1) (List.drop 1 ([0x30] : List UInt8) ++ (pv.data.toList ++ (pw.data.toList ++ tail.data.toList))) = _
     rw [show List.drop 1 ([0x30] : List UInt8) = [] from rfl, List.nil_append]
@@ -1290,17 +1327,17 @@ theorem cert_fn63_READ_IN1_AUX48 :
     change pv.size + (pw.size + tail.size) = _; omega
   have hexAux48 : r2.extract 0 48 = pv ++ pw := by
     apply ba_ext; rw [ba_data_extract _ 0 48 (by decide)]; apply Array.toList_inj.mp
-    simp only [r2, Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero, ba_data_append, Array.toList_append, ← List.append_assoc]
+    simp only [r2, Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero, ba_data_append, Array.toList_append, ← List.append_assoc]
     rw [List.take_append_of_le_length (by simp [hpvL, hpwL]), List.take_of_length_le (by simp [hpvL, hpwL])]
   have hauxSz : (pv ++ pw).size = 48 := by
     change (pv ++ pw).data.size = 48; rw [ba_data_append, Array.size_append]; change pv.size + pw.size = 48; omega
   have hexPv : (pv ++ pw).extract 0 24 = pv := by
     apply ba_ext; rw [ba_data_extract _ 0 24 (by decide)]; apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero, ba_data_append, Array.toList_append]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero, ba_data_append, Array.toList_append]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   have hexPw : (pv ++ pw).extract 24 48 = pw := by
     apply ba_ext; rw [ba_data_extract _ 24 48 (by decide)]; apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
     rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append, List.take_of_length_le (by omega)]
   let s0 : VmState := {
     ops := fnOps_63, ip := 0, codeSep := cs, stack := sin, altStack := altOut,
@@ -1352,7 +1389,7 @@ def fnOps_66 : Array Opcode :=
     .opOver, .opSize, .opNip, .opNumEqualVerify, .opDup]
 
 theorem decode_fnBody_66 : decodeBytecode fnBody_66 = some fnOps_66 :=
-  decode_of_list_eq fnBody_66 fnOps_66 (by decide) (by decide)
+  decode_of_list_eq fnBody_66 fnOps_66 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_66` (`READ_HEAD_SHARED`, 25 B):** cross-input extraction & exact `OP_PUSHDATA2`
     length check of the `SHARED` witness blob from Input 0 at offset `6676`! -/
@@ -1387,11 +1424,11 @@ theorem cert_fn66_READ_HEAD_SHARED :
     change 1 + (len2.size + shared.size) = _; omega
   have hexTag : r1.extract 0 1 = ByteArray.mk #[0x4d] := by
     apply ba_ext; rw [ba_data_extract _ 0 1 (by decide)]; apply Array.toList_inj.mp
-    simp only [r1, Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero, ba_data_append, Array.toList_append]
+    simp only [r1, Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero, ba_data_append, Array.toList_append]
     rw [List.take_append_of_le_length (by decide)]; rfl
   have hexAfterTag : r1.extract 1 r1.size = len2 ++ shared := by
     apply ba_ext; rw [ba_data_extract _ 1 r1.size (by omega)]; apply Array.toList_inj.mp
-    simp only [r1, Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+    simp only [r1, Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
     rw [List.drop_append_of_le_length (by decide)]
     change List.take (r1.size - 1) (List.drop 1 ([0x4d] : List UInt8) ++ (len2.data.toList ++ shared.data.toList)) = _
     rw [show List.drop 1 ([0x4d] : List UInt8) = [] from rfl, List.nil_append]
@@ -1402,11 +1439,11 @@ theorem cert_fn66_READ_HEAD_SHARED :
     change r2.data.size = _; simp only [r2, ba_data_append, Array.size_append]; change len2.size + shared.size = _; omega
   have hexLen2 : r2.extract 0 2 = len2 := by
     apply ba_ext; rw [ba_data_extract _ 0 2 (by decide)]; apply Array.toList_inj.mp
-    simp only [r2, Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero, ba_data_append, Array.toList_append]
+    simp only [r2, Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero, ba_data_append, Array.toList_append]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   have hexSh : r2.extract 2 r2.size = shared := by
     apply ba_ext; rw [ba_data_extract _ 2 r2.size (by omega)]; apply Array.toList_inj.mp
-    simp only [r2, Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+    simp only [r2, Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
     rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append]
     apply List.take_of_length_le; rw [Array.length_toList]; change shared.size ≤ r2.size - 2; omega
   have hshFits : FitsNum (Int.ofNat shared.size) :=

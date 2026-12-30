@@ -1053,24 +1053,24 @@ theorem cert_mv3_fn35_MULE_unred :
   have hB : Int.ofNat (2 ^ 136) = B136 := two_pow_136_eq_B136
   have hBnat : (256 ^ 17 : Nat) = 2 ^ 136 := by decide
   have h2P : ∀ x : Nat, x < 2 * PNat → FitsNum (Int.ofNat x) := fun x hx =>
-    fitsNum_of_nonneg_lt (bound := Int.ofNat (2 * PNat)) (Int.ofNat_nonneg _) (Int.ofNat_lt.mpr hx) (by decide)
+    fitsNum_of_nonneg_lt (bound := Int.ofNat (2 * PNat)) (Int.natCast_nonneg _) (Int.ofNat_lt.mpr hx) (by decide)
   have hsh1 : ∀ x : Nat, x < 2 * PNat → FitsNum (Int.ofNat x * B136) := fun x hx =>
     fitsNum_of_nonneg_lt (bound := Int.ofNat (2 * PNat) * B136)
-      (Int.mul_nonneg (Int.ofNat_nonneg _) (by decide))
+      (Int.mul_nonneg (Int.natCast_nonneg _) (by decide))
       (Int.mul_lt_mul_of_pos_right (Int.ofNat_lt.mpr hx) (by decide)) (by decide)
   have hadd1 : ∀ x y : Nat, x < 2 * PNat → y < 2 * PNat → FitsNum (Int.ofNat x + Int.ofNat y * B136) := fun x y hx hy =>
     fitsNum_of_nonneg_lt (bound := Int.ofNat (2 * PNat) + Int.ofNat (2 * PNat) * B136)
-      (Int.add_nonneg (Int.ofNat_nonneg _) (Int.mul_nonneg (Int.ofNat_nonneg _) (by decide)))
+      (Int.add_nonneg (Int.natCast_nonneg _) (Int.mul_nonneg (Int.natCast_nonneg _) (by decide)))
       (Int.add_lt_add (Int.ofNat_lt.mpr hx) (Int.mul_lt_mul_of_pos_right (Int.ofNat_lt.mpr hy) (by decide))) (by decide)
   have hsh2 : ∀ x y : Nat, x < 2 * PNat → y < 2 * PNat → FitsNum ((Int.ofNat x + Int.ofNat y * B136) * B136) := fun x y hx hy =>
     fitsNum_of_nonneg_lt (bound := (Int.ofNat (2 * PNat) + Int.ofNat (2 * PNat) * B136) * B136)
-      (Int.mul_nonneg (Int.add_nonneg (Int.ofNat_nonneg _) (Int.mul_nonneg (Int.ofNat_nonneg _) (by decide))) (by decide))
+      (Int.mul_nonneg (Int.add_nonneg (Int.natCast_nonneg _) (Int.mul_nonneg (Int.natCast_nonneg _) (by decide))) (by decide))
       (Int.mul_lt_mul_of_pos_right (Int.add_lt_add (Int.ofNat_lt.mpr hx) (Int.mul_lt_mul_of_pos_right (Int.ofNat_lt.mpr hy) (by decide))) (by decide)) (by decide)
   have hpkEq : ∀ x0 x1 x2 : Nat,
       Int.ofNat x0 + (Int.ofNat x1 + Int.ofNat x2 * B136) * B136 =
       Int.ofNat (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2)) := fun x0 x1 x2 => by
     rw [← hB, ← hBnat]
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     rw [Int.mul_comm (x2 : Int) (256 ^ 17 : Nat), Int.mul_comm ((x1 : Int) + (256 ^ 17 : Nat) * (x2 : Int)) (256 ^ 17 : Nat)]
   have hpkFits : ∀ x0 x1 x2 : Nat, x0 < 2 * PNat → x1 < 2 * PNat → x2 < 2 * PNat →
       FitsNum (Int.ofNat (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2))) := fun x0 x1 x2 hx0 hx1 hx2 =>
@@ -1309,7 +1309,7 @@ private theorem mv3_pack17_sub_add_P {M : Nat} {w : Int} {p : EF3}
     have g2 : b2 * (B * B) + (a2 + q - b2) * (B * B) = a2 * (B * B) + q * (B * B) := by rw [← Nat.add_mul, e2, Nat.add_mul]
     omega
   have hcast := congrArg Int.ofNat (hnat (256 ^ 17) x0 x1 x2 p.c0.toNat p.c1.toNat p.c2.toNat PNat (by omega) (by omega) (by omega))
-  simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast ⊢
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast ⊢
   omega
 
 private theorem mv3_one_sub_pack17_bound (r : EF3) (hr : r.canonical) :
@@ -1512,7 +1512,7 @@ private theorem mv3_fn57_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : L
     have hrCurSz : rCur.size = 24 := by rw [ba_size_extract remBuf (24 * m) (24 * (m + 1)) (by omega), hremSz]; omega
     have hrEFC : rEF.canonical := hremC m (by omega)
     have hsubEq : Int.ofNat remBuf.size - Int.ofNat 24 = Int.ofNat (24 * m) := by
-      rw [hremSz]; simp only [Int.ofNat_eq_coe]; omega
+      rw [hremSz]; simp only [Int.ofNat_eq_natCast]; omega
     have hO1 : RunsTo 86
         { ops := mv3FnOps_57, ip := 29, codeSep := cs,
           stack := ws.map encodeScriptNum ++ ByteArray.mk #[0x81] :: rest,
@@ -1606,7 +1606,7 @@ private theorem mv3_fn57_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : L
         28 ctrl (encodeBool true) _ rfl hact (by dsimp; decide) rfl rfl rfl (by decide)
       exact rt_cast_cost (by rw [hws'Len2]; omega) (runsTo_trans hBody hExit)
     | succ m' =>
-      have hcond : (rRem.size == 0) = false := by rw [hrRemSz]; simp [BEq.beq]; omega
+      have hcond : (rRem.size == 0) = false := by rw [hrRemSz]; simp [BEq.beq]
       rw [hcond] at hBody
       have hCont := runsTo_until_continue
         { ops := mv3FnOps_57, ip := 69, codeSep := cs,
@@ -1673,7 +1673,7 @@ theorem cert_mv3_fn57_EXPAND_EQ :
     rw [ht, Nat.mul_div_right k (by decide)]
   have hshl : Int.ofNat 1 * Int.ofNat (2 ^ k) = Int.ofNat (2 ^ k) := Int.one_mul _
   have hsubInit : Int.ofNat rBuf.size - Int.ofNat 24 = Int.ofNat (24 * (k - 1)) := by
-    rw [hrSz]; simp only [Int.ofNat_eq_coe]; omega
+    rw [hrSz]; simp only [Int.ofNat_eq_natCast]; omega
   have hPre : RunsTo 58
       { ops := mv3FnOps_57, ip := 0, codeSep := cs, stack := rBuf :: rest,
         altStack := altOut, controlStack := ctrl, fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none }
@@ -1846,7 +1846,7 @@ private theorem mv3_fn76_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Li
     let acc' := encodeEF3_24 (unpack17 w) ++ accBuf
     have hpkSz : (encodeEF3_24 (unpack17 w)).size = 24 := encodeEF3_24_size _
     have hacc'Sz : acc'.size = 24 + accBuf.size := by rw [mv2_ba_size_append, hpkSz]
-    have hsub1 : Int.ofNat (tail.length + 1) - 1 = Int.ofNat tail.length := by simp only [Int.ofNat_eq_coe]; omega
+    have hsub1 : Int.ofNat (tail.length + 1) - 1 = Int.ofNat tail.length := by simp only [Int.ofNat_eq_natCast]; omega
     have hBody : RunsTo 51
         { ops := mv3FnOps_76, ip := 13, codeSep := cs,
           stack := encodeScriptNum (Int.ofNat (tail.length + 1)) :: accBuf :: encodeScriptNum w :: (tail.map encodeScriptNum ++ rest),

@@ -228,7 +228,7 @@ private theorem shiftTLoop_bools :
           (ofBool ((acc && (r == y)) || (carry && !r && y)),
            ofBool (carry && r && !y)) := by
         cases acc <;> cases carry <;> cases r <;> cases y <;>
-          simp [ofBool, eqBit, sub_self, sub_zero, zero_mul, mul_zero, one_mul, mul_one,
+          simp [ofBool, eqBit, sub_self, sub_zero, mul_zero, mul_one,
                 zero_add, add_zero] at hdisj ⊢
       have hfst : ofBool acc * eqBit (ofBool r) (ofBool y) + ofBool carry * (1 - ofBool r) * ofBool y =
           ofBool ((acc && (r == y)) || (carry && !r && y)) := congrArg Prod.fst hstep
@@ -269,9 +269,9 @@ theorem evalMinivmShiftT_bools (rlo ylo : Nat) (hr : rlo < 64) (hy : ylo < 64) (
     rw [List.map_append, List.take_append_of_le_length (by simp [natToBools_length]),
         List.take_of_length_le (by simp [natToBools_length])]
   have hgetR6 : ((natToBools 6 rlo ++ [r6]).map ofBool).getD 6 0 = ofBool r6 := by
-    simp [List.map_append, List.getD_eq_getElem?_getD, List.getElem?_append, natToBools_length]
+    simp [List.map_append, List.getD_eq_getElem?_getD, natToBools_length]
   have hgetY6 : ((natToBools 6 ylo ++ [y6]).map ofBool).getD 6 0 = ofBool y6 := by
-    simp [List.map_append, List.getD_eq_getElem?_getD, List.getElem?_append, natToBools_length]
+    simp [List.map_append, List.getD_eq_getElem?_getD, natToBools_length]
   rw [htakeR, htakeY, hgetR6, hgetY6]
   have hloop := shiftTLoop_bools (natToBools 6 rlo) (natToBools 6 ylo) (by simp [natToBools_length]) false true (by simp)
   rw [boolsToNat_natToBools 6 rlo hr, boolsToNat_natToBools 6 ylo hy, natToBools_length] at hloop
@@ -285,18 +285,17 @@ theorem evalMinivmShiftT_bools (rlo ylo : Nat) (hr : rlo < 64) (hy : ylo < 64) (
     have hcase : (ylo = (rlo + 1) % 64) ↔ (ylo = rlo + 1 ∨ (rlo = 63 ∧ ylo = 0)) := by omega
     by_cases hstep : ylo = rlo + 1
     · have hmod : ylo = (rlo + 1) % 64 := hcase.mpr (Or.inl hstep)
-      have hne63 : rlo ≠ 63 := by omega
-      rw [if_pos hmod]
-      simp [hstep, hne63, ofBool, add_zero]
+      rw [ite_eq_left hmod]
+      simp [hstep, ofBool, add_zero]
     · by_cases hwrap : rlo = 63 ∧ ylo = 0
       · have hmod : ylo = (rlo + 1) % 64 := hcase.mpr (Or.inr hwrap)
-        rw [if_pos hmod]
-        simp [hstep, hwrap.1, hwrap.2, ofBool, zero_add]
+        rw [ite_eq_left hmod]
+        simp [hwrap.1, hwrap.2, ofBool, zero_add]
       · have hmod : ylo ≠ (rlo + 1) % 64 := fun hm => (hcase.mp hm).elim hstep hwrap
         have hb : ((rlo == 63) && (ylo == 0)) = false := by
           cases h1' : (rlo == 63) <;> cases h2' : (ylo == 0) <;> simp at h1' h2' ⊢
           exact hwrap ⟨h1', h2'⟩
-        rw [if_neg hmod]
+        rw [ite_eq_right hmod]
         simp only [show (ylo == rlo + 1) = false from beq_false_of_ne hstep, hb,
                    ofBool, Bool.false_eq_true, ite_false, add_zero]
   dsimp only at hsumLoop ⊢
@@ -304,12 +303,12 @@ theorem evalMinivmShiftT_bools (rlo ylo : Nat) (hr : rlo < 64) (hy : ylo < 64) (
   by_cases h6 : r6 = y6
   · subst h6
     have heq6 : eqBit (ofBool r6) (ofBool r6) = 1 := by
-      cases r6 <;> simp [eqBit, ofBool, sub_self, sub_zero, zero_mul, mul_zero, one_mul, zero_add, add_zero]
+      cases r6 <;> simp [eqBit, ofBool, sub_self, sub_zero, mul_zero, one_mul, zero_add, add_zero]
     rw [heq6, one_mul]
     by_cases hm : ylo = (rlo + 1) % 64 <;> simp [hm]
   · have heq6 : eqBit (ofBool r6) (ofBool y6) = 0 := by
-      cases r6 <;> cases y6 <;> simp [eqBit, ofBool, sub_self, sub_zero, zero_mul, mul_zero, one_mul, zero_add, add_zero] at h6 ⊢
-    rw [heq6, zero_mul, if_neg (fun ⟨h, _⟩ => h6 h)]
+      cases r6 <;> cases y6 <;> simp [eqBit, ofBool, sub_self, sub_zero, zero_mul, mul_zero, add_zero] at h6 ⊢
+    rw [heq6, zero_mul, ite_eq_right (fun ⟨h, _⟩ => h6 h)]
 
 /-- Group A (`17` constraints): boolean checks on `halted`, `col[11..25]`, `isZero`. -/
 def miniVmGrpA (col : Fin 32 → Fp) : List Fp :=
@@ -524,7 +523,7 @@ private theorem isFirst_eval (t : Fin 64) :
       have hpow : 2 ^ (n + 1) = 2 ^ n * 2 := Nat.pow_succ 2 n
       have hpos : 0 < 2 ^ n := Nat.one_le_pow n 2 (by decide)
       by_cases hlow : t.val % 2 ^ n = 0
-      · rw [if_pos hlow, one_mul]
+      · rw [ite_eq_left hlow, one_mul]
         have hdiv : t.val = 2 ^ n * (t.val / 2 ^ n) := by
           have := Nat.div_add_mod t.val (2 ^ n); omega
         by_cases hpar : (t.val / 2 ^ n) % 2 = 0
@@ -543,13 +542,13 @@ private theorem isFirst_eval (t : Fin 64) :
             have : t.val / 2 ^ n = 2 * q := Nat.eq_of_mul_eq_mul_left hpos hq
             omega
           simp [hpar1, hmod, ofBool, sub_self]
-      · rw [if_neg hlow, zero_mul]
+      · rw [ite_eq_right hlow, zero_mul]
         have hmod : t.val % 2 ^ (n + 1) ≠ 0 := by
           intro hm
           rw [hpow] at hm
           have hdvd : 2 ^ n ∣ t.val := Nat.dvd_trans (Nat.dvd_mul_right (2 ^ n) 2) (Nat.dvd_of_mod_eq_zero hm)
           exact hlow (Nat.mod_eq_zero_of_dvd hdvd)
-        rw [if_neg hmod]
+        rw [ite_eq_right hmod]
   simpa [Nat.mod_eq_of_lt ht] using hstep 6 (Nat.le_refl 6)
 
 private theorem isLast_eval (t : Fin 64) :
@@ -587,7 +586,7 @@ private theorem isLast_eval (t : Fin 64) :
             _ = (2 ^ n * 2) * ((t.val / 2 ^ n) / 2) + 2 ^ n * ((t.val / 2 ^ n) % 2) := by rw [← Nat.mul_assoc]
         omega
       by_cases hlow : t.val % 2 ^ n = 2 ^ n - 1
-      · rw [if_pos hlow, one_mul]
+      · rw [ite_eq_left hlow, one_mul]
         by_cases hpar : (t.val / 2 ^ n) % 2 = 1
         · have hmod : t.val % 2 ^ (n + 1) = 2 ^ (n + 1) - 1 := by
             rw [hpow, hdivmod, hlow, hpar]; omega
@@ -596,7 +595,7 @@ private theorem isLast_eval (t : Fin 64) :
           have hmod : t.val % 2 ^ (n + 1) ≠ 2 ^ (n + 1) - 1 := by
             rw [hpow, hdivmod, hlow, hpar0]; omega
           simp [hpar0, hmod, ofBool]
-      · rw [if_neg hlow, zero_mul]
+      · rw [ite_eq_right hlow, zero_mul]
         have hlt1 : t.val % 2 ^ n < 2 ^ n := Nat.mod_lt t.val hpos
         have hlt2 : (t.val / 2 ^ n) % 2 < 2 := Nat.mod_lt _ (by decide)
         have hmod : t.val % 2 ^ (n + 1) ≠ 2 ^ (n + 1) - 1 := by
@@ -606,7 +605,7 @@ private theorem isLast_eval (t : Fin 64) :
           | succ m =>
             have hm0 : m = 0 := by omega
             subst hm0; omega
-        rw [if_neg hmod]
+        rw [ite_eq_right hmod]
   simpa [Nat.mod_eq_of_lt ht] using hstep 6 (Nat.le_refl 6)
 
 /-- Helper to read the `i`-th element of a list `cs` when `∀ c ∈ cs, c = 0`. -/
@@ -664,7 +663,7 @@ private theorem op_le_12_of_forbidden (b0 b1 b2 b3 : Bool)
     (h2 : (ofBool b3 * ofBool b2) * ofBool b1 = 0) :
     boolsToNat [b0, b1, b2, b3] ≤ 12 := by
   cases b0 <;> cases b1 <;> cases b2 <;> cases b3 <;>
-    simp [boolsToNat, ofBool, one_mul, mul_one, zero_mul, mul_zero] at h1 h2 ⊢ <;>
+    simp [boolsToNat, ofBool, mul_one, mul_zero] at h1 h2 ⊢ <;>
     first | exact absurd h1 one_ne_zero | exact absurd h2 one_ne_zero
 
 /-! ## 4. Unconditional Soundness of the 62 Constraints (`AIR ⇒ G1AirRun`) -/
@@ -1065,7 +1064,7 @@ private theorem single_row_sound
   · -- `t.val = 0 → rowToState col = g1InitState stateIn`
     intro ht0
     have hF1 : (List.range 6).foldl (fun acc i => acc * (1 - ((natToBools 6 t.val).map ofBool).getD i 0)) 1 = 1 := by
-      rw [hFirst_eval, if_pos ht0]
+      rw [hFirst_eval, ite_eq_left ht0]
     have hE_in : ∀ k : Fin 4, col ⟨k.val, by omega⟩ = stateIn k := by
       intro k
       have h := hE _ (by
@@ -1113,7 +1112,7 @@ private theorem single_row_sound
   · -- `t.val = 63 → ins.op = OP_HALT ∧ r0..r3 = stateOut`
     intro ht63
     have hL1 : (List.range 6).foldl (fun acc i => acc * ((natToBools 6 t.val).map ofBool).getD i 0) 1 = 1 := by
-      rw [hLast_eval, if_pos ht63]
+      rw [hLast_eval, ite_eq_left ht63]
     have hLastHalt : (1 : Fp) * (1 - (if 0 = d.opNat then 1 else 0)) = 0 := by
       have h := hE _ (by
         unfold miniVmGrpE
@@ -1123,7 +1122,7 @@ private theorem single_row_sound
     have hOp0 : d.opNat = 0 := by
       by_cases h0 : 0 = d.opNat
       · exact h0.symm
-      · rw [if_neg h0] at hLastHalt; exact absurd hLastHalt one_ne_zero
+      · rw [ite_eq_right h0] at hLastHalt; exact absurd hLastHalt one_ne_zero
     constructor
     · rw [hFinPc, hOpEq, hOp0]; rfl
     · intro k
@@ -1135,7 +1134,7 @@ private theorem single_row_sound
   · -- `t.val < 63 → G1StepRel exactShr2 ...`
     intro ht63 hclkLt
     have hNL1 : 1 - (List.range 6).foldl (fun acc i => acc * ((natToBools 6 t.val).map ofBool).getD i 0) 1 = 1 := by
-      rw [hLast_eval, if_neg (by omega), sub_zero]
+      rw [hLast_eval, ite_eq_right (by omega), sub_zero]
     -- Group D register, pc, clk, halted next-row equalities
     have hD_reg : ∀ k : Fin 8,
         next ⟨k.val, by omega⟩ = col ⟨k.val, by omega⟩ + (if k.val = d.dstNat then 1 else 0) * (col ⟨29, by decide⟩ - col ⟨k.val, by omega⟩) := by
@@ -1175,13 +1174,13 @@ private theorem single_row_sound
         · rw [h8]; simp [zero_add]
       rw [hzop1, one_mul] at hGrpC_z1 hGrpC_z2
       by_cases hvs : col ⟨28, by decide⟩ = 0
-      · rw [if_pos hvs]
+      · rw [ite_eq_left hvs]
         rw [hvs, zero_mul] at hGrpC_z2
         have h1 : (1 : Fp) - col ⟨31, by decide⟩ = 0 := by
           have := sub_eq_zero.mp hGrpC_z2
           exact this.symm
         exact (sub_eq_zero.mp h1).symm
-      · rw [if_neg hvs]
+      · rw [ite_eq_right hvs]
         rcases mul_eq_zero.mp hGrpC_z1 with h0 | hz0
         · exact absurd h0 hvs
         · exact hz0
@@ -1196,7 +1195,7 @@ private theorem single_row_sound
       rw [h1, one_mul, sub_eq_zero] at hGrpC_halted
       by_cases h0 : 0 = d.opNat
       · simp only [rowToState]; rw [hFinPc, hOpEq, ← h0]; rfl
-      · rw [if_neg h0] at hGrpC_halted; exact absurd hGrpC_halted one_ne_zero
+      · rw [ite_eq_right h0] at hGrpC_halted; exact absurd hGrpC_halted one_ne_zero
     · simp only [rowToState]; rw [hFinPc, hDstEq]; exact d.dstNat_lt
     · simp only [rowToState]; rw [hFinPc, hSrcEq]; exact d.srcNat_lt
     · refine ⟨col ⟨29, by decide⟩, ?_, ?_, ?_, ?_, ?_⟩
@@ -1222,14 +1221,13 @@ private theorem single_row_sound
         rcases h13 with h | h | h | h | h | h | h | h | h | h | h | h | h <;>
           simp only [h] at hGrpC_alu hGrpC_assertZ hGrpC_shr1 hGrpC_shr2 hGrpC_mix ⊢
         · -- 0: HALT
-          simp only [ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hGrpC_alu ⊢
+          simp only [ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, add_zero] at hGrpC_alu ⊢
           exact ⟨sub_eq_zero.mp hGrpC_alu, trivial⟩
         · -- 1: ADD
           simp only [ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hGrpC_alu ⊢
           have h1 := sub_eq_zero.mp hGrpC_alu
           have h2 : col ⟨29, by decide⟩ = col ⟨27, by decide⟩ + col ⟨28, by decide⟩ := by
             have := congrArg (· + col ⟨27, by decide⟩) h1
-            dsimp only at this
             rw [sub_add_cancel, add_comm] at this; exact this
           exact ⟨h2, trivial⟩
         · -- 2: SUB
@@ -1237,10 +1235,8 @@ private theorem single_row_sound
           have h1 : col ⟨29, by decide⟩ - col ⟨27, by decide⟩ + col ⟨28, by decide⟩ = 0 := hGrpC_alu
           have h2 : col ⟨29, by decide⟩ = col ⟨27, by decide⟩ - col ⟨28, by decide⟩ := by
             have h3 := congrArg (· - col ⟨28, by decide⟩) h1
-            dsimp only at h3
             rw [add_sub_cancel] at h3
             have h4 := congrArg (· + col ⟨27, by decide⟩) h3
-            dsimp only at h4
             rw [sub_add_cancel, sub_add_eq_add_sub, zero_add] at h4
             exact h4
           exact ⟨h2, trivial⟩
@@ -1251,7 +1247,6 @@ private theorem single_row_sound
           simp only [ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hGrpC_alu ⊢
           have h1 := sub_eq_zero.mp hGrpC_alu
           have h2 := congrArg (· + col ⟨27, by decide⟩) h1
-          dsimp only at h2
           rw [sub_add_cancel, add_comm] at h2
           exact ⟨h2, trivial⟩
         · -- 5: MOV
@@ -1272,7 +1267,7 @@ private theorem single_row_sound
           simp only [ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hGrpC_alu hGrpC_assertZ ⊢
           exact ⟨sub_eq_zero.mp hGrpC_alu, hGrpC_assertZ, trivial⟩
         · -- 11: SHR2
-          simp only [ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hGrpC_shr1 hGrpC_shr2 ⊢
+          simp only [ite_true, ite_false, Nat.reduceEqDiff, one_mul] at hGrpC_shr1 hGrpC_shr2 ⊢
           have haux := sub_eq_zero.mp hGrpC_shr1
           rw [haux] at hGrpC_shr2
           have hrem := (shr2_rem_constraint_iff (col ⟨28, by decide⟩ - col ⟨29, by decide⟩ * Fp.ofNat 4)).mp hGrpC_shr2
@@ -1291,7 +1286,6 @@ private theorem single_row_sound
                 (col ⟨27, by decide⟩ + col ⟨28, by decide⟩ + col ⟨26, by decide⟩) + col ⟨27, by decide⟩ := by
             have := congrArg (· + ((col ⟨30, by decide⟩ * col ⟨30, by decide⟩) *
                 (col ⟨27, by decide⟩ + col ⟨28, by decide⟩ + col ⟨26, by decide⟩))) h1
-            dsimp only at this
             rw [sub_add_cancel, add_comm] at this; exact this
           rw [h2, haux]
           exact ⟨rfl, trivial⟩
@@ -1300,28 +1294,28 @@ private theorem single_row_sound
         simp only [updateReg, rowToState, hFinPc, hDstEq]
         rw [hD_reg k]
         by_cases hk : k.val = d.dstNat
-        · rw [if_pos hk, if_pos hk, one_mul, add_comm, sub_add_cancel]
-        · rw [if_neg hk, if_neg hk, zero_mul, add_zero]
+        · rw [ite_eq_left hk, ite_eq_left hk, one_mul, add_comm, sub_add_cancel]
+        · rw [ite_eq_right hk, ite_eq_right hk, zero_mul, add_zero]
       · -- Next pc
         simp only [hFinPc, hOpEq, hSrcEq, rowToState, OP_HALT, OP_JNZ]
         rw [← hImmEq, ← hValSrcEq, hD_pc]
         by_cases hop0 : d.opNat = 0
         · have h0 : 0 = d.opNat := hop0.symm
           have h8 : 8 ≠ d.opNat := by omega
-          rw [if_pos h0, if_neg h8, if_pos hop0, zero_mul, zero_mul, add_zero, add_sub_cancel]
+          rw [ite_eq_left h0, ite_eq_right h8, ite_eq_left hop0, zero_mul, zero_mul, add_zero, add_sub_cancel]
         · have h0 : 0 ≠ d.opNat := fun h => hop0 h.symm
-          rw [if_neg h0, sub_zero, if_neg hop0]
+          rw [ite_eq_right h0, sub_zero, ite_eq_right hop0]
           by_cases hop8 : d.opNat = 8
           · have h8 : 8 = d.opNat := hop8.symm
-            rw [if_pos h8, one_mul, hIsZeroSpec (Or.inr hop8)]
+            rw [ite_eq_left h8, one_mul, hIsZeroSpec (Or.inr hop8)]
             by_cases hvs : col ⟨28, by decide⟩ = 0
-            · rw [if_pos hvs, sub_self, zero_mul, add_zero, if_neg (fun ⟨_, h⟩ => h hvs)]
+            · rw [ite_eq_left hvs, sub_self, zero_mul, add_zero, ite_eq_right (fun ⟨_, h⟩ => h hvs)]
               have hlt33 : (col ⟨8, by decide⟩).val + 1 < P := by
                 have hP : P = 18446744069414584321 := rfl; omega
               simp only [add_val, one_val, Nat.mod_eq_of_lt hlt33]
-            · rw [if_neg hvs, sub_zero, one_mul, add_comm, sub_add_cancel, if_pos ⟨hop8, hvs⟩]
+            · rw [ite_eq_right hvs, sub_zero, one_mul, add_comm, sub_add_cancel, ite_eq_left ⟨hop8, hvs⟩]
           · have h8 : 8 ≠ d.opNat := fun h => hop8 h.symm
-            rw [if_neg h8, zero_mul, zero_mul, add_zero, if_neg (fun ⟨h, _⟩ => hop8 h)]
+            rw [ite_eq_right h8, zero_mul, zero_mul, add_zero, ite_eq_right (fun ⟨h, _⟩ => hop8 h)]
             have hlt33 : (col ⟨8, by decide⟩).val + 1 < P := by
               have hP : P = 18446744069414584321 := rfl; omega
             simp only [add_val, one_val, Nat.mod_eq_of_lt hlt33]
@@ -1335,8 +1329,8 @@ private theorem single_row_sound
         rw [hFinPc]
         simp only [hOpEq, OP_HALT, hD_halted]
         by_cases h0 : d.opNat = 0
-        · rw [if_pos h0.symm, h0]; decide
-        · rw [if_neg (fun h => h0 h.symm), show (d.opNat == 0) = false from beq_false_of_ne h0]; decide
+        · rw [ite_eq_left h0.symm, h0]; decide
+        · rw [ite_eq_right (fun h => h0 h.symm), show (d.opNat == 0) = false from beq_false_of_ne h0]; decide
 
 /-- **Unconditional Layer 3 Soundness Theorem for `minivm-v2` (`AIR ⇒ G1AirRun`):**
     Any 64×32 Goldilocks trace satisfying all 62 `minivm-v2` `EVAL_AIR` constraints for a canonical
@@ -1510,15 +1504,12 @@ theorem shr2_four_solutions (valSrc : Fp) :
   have hneq : ∀ a b : Fp, a ≠ b → (valSrc - a) * inv4 ≠ (valSrc - b) * inv4 := by
     intro a b hab heq
     have hm := congrArg (· * Fp.ofNat 4) heq
-    dsimp only at hm
     rw [mul_assoc, mul_assoc, mul_comm inv4 (Fp.ofNat 4), four_mul_inv4, mul_one, mul_one] at hm
     have hs := congrArg (valSrc - ·) hm
-    dsimp only at hs
     have hsub : ∀ x : Fp, valSrc - (valSrc - x) = x := fun x => by
       have h : (valSrc - (valSrc - x)) + (valSrc - x) = x + (valSrc - x) := by
         rw [sub_add_cancel, add_comm, sub_add_cancel]
       have h2 := congrArg (· - (valSrc - x)) h
-      dsimp only at h2
       rw [add_sub_cancel, add_sub_cancel] at h2
       exact h2
     rw [hsub, hsub] at hs
@@ -1541,7 +1532,6 @@ theorem shr2_four_solutions (valSrc : Fp) :
         have h : (valSrc - (valSrc - k)) + (valSrc - k) = k + (valSrc - k) := by
           rw [sub_add_cancel, add_comm, sub_add_cancel]
         have h2 := congrArg (· - (valSrc - k)) h
-        dsimp only at h2
         rw [add_sub_cancel, add_sub_cancel] at h2
         exact h2
       rw [hd]
@@ -1733,7 +1723,7 @@ theorem shr2_wraparound_counterexample :
         rw [hCeq] at hcC; exact hC2 c hcC
       · -- Group D
         unfold miniVmGrpD at hcD; dsimp only at hcD
-        rw [hL, if_neg (by omega), sub_zero] at hcD
+        rw [hL, ite_eq_right (by omega), sub_zero] at hcD
         simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hcD
         rcases hcD with hcReg | hcPc | hcClk | hcHalt
         · rcases List.mem_map.mp hcReg with ⟨k, hk, rfl⟩
@@ -1754,7 +1744,7 @@ theorem shr2_wraparound_counterexample :
           apply List.mem_append_right; exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..))
       · -- Group E: both `isFirst = 0` and `isLast = 0`, so every element is `0 * _ = 0`!
         unfold miniVmGrpE at hcE; dsimp only at hcE
-        rw [hF, hL, if_neg (by omega), if_neg (by omega)] at hcE
+        rw [hF, hL, ite_eq_right (by omega), ite_eq_right (by omega)] at hcE
         simp only [List.mem_append, List.mem_map, List.mem_cons, List.not_mem_nil, or_false] at hcE
         rcases hcE with ((((⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) | (rfl | rfl | rfl)) | ⟨_, _, rfl⟩) | rfl) <;>
           exact zero_mul _
@@ -1771,10 +1761,13 @@ theorem shr2_wraparound_counterexample :
     have h0 := hsteps ⟨0, by decide⟩
     rw [hinit] at h0
     rcases h0 with ⟨_, _, _, _, _, res0, halu0, hregs1, hpc1, _, hhalt1⟩
-    simp only [g1InitState, cexProg, cexStateIn, ite_true, ite_false, OP_SHR2, OP_HALT, OP_JNZ] at halu0 hregs1 hpc1 hhalt1
-    have hres0 : res0 = 0 := by simpa [show Fp.ofNat ((0 : Fp).val / 4) = 0 by decide] using halu0.1
+    simp only [g1InitState, cexProg, cexStateIn, ite_true, OP_SHR2, OP_HALT, OP_JNZ] at halu0 hregs1 hpc1 hhalt1
+    have hres0 : res0 = 0 := by
+      have h := halu0.1
+      simp only [show (1 : Nat) < 4 by decide, dite_true] at h
+      exact h.trans (show Fp.ofNat ((0 : Fp).val / 4) = 0 by decide)
     have hr0_1 : (s ⟨1, by decide⟩).regs ⟨0, by decide⟩ = 0 := by
-      rw [hregs1, updateReg, if_pos rfl, hres0]
+      rw [hregs1, updateReg, ite_eq_left rfl, hres0]
     have hpc_1 : (s ⟨1, by decide⟩).pc = 1 := hpc1
     -- For all `k ∈ [1, 63]`: `pc = 1` executes `HALT`, keeping `pc = 1` and `r0 = 0`!
     have hinv : ∀ k (hk : k < 64), 1 ≤ k →
@@ -1793,7 +1786,7 @@ theorem shr2_wraparound_counterexample :
             simp [cexProg, hpck]
           simp only [hprog1, OP_HALT] at haluk hregsk hpck'
           refine ⟨hpck'.trans hpck, ?_⟩
-          rw [hregsk, updateReg, if_pos rfl, haluk.1, hr0k]
+          rw [hregsk, updateReg, ite_eq_left rfl, haluk.1, hr0k]
     have hr0_63 := (hinv 63 (by decide) (by decide)).2
     have hout0 := hout ⟨0, by decide⟩
     rw [hr0_63] at hout0
@@ -2158,7 +2151,7 @@ theorem g1_exec_satisfies_air_exact
       dsimp only [resAt]
       simp only [Nat.lt_irrefl, dite_false]
       have hop0 : ins.op = 0 := hop63
-      rw [hop0]; dsimp only
+      rw [hop0]
       congr 1; exact Fin.ext (Nat.mod_eq_of_lt hdstLt)
   refine ⟨?_, ?_⟩
   rotate_left
@@ -2167,7 +2160,7 @@ theorem g1_exec_satisfies_air_exact
     have h11 : ins.op = 11 := by
       by_cases h : 11 = ins.op
       · exact h.symm
-      · rw [if_neg h] at hsel; exact absurd hsel.symm one_ne_zero
+      · rw [ite_eq_right h] at hsel; exact absurd hsel.symm one_ne_zero
     rw [hValSrc_cell]
     simp only [h11] at hAluSpec; exact hAluSpec
   intro c hc
@@ -2248,7 +2241,7 @@ theorem g1_exec_satisfies_air_exact
       · change ofBool (s t).halted * _ = 0
         rw [hh]; exact zero_mul _
       · have h0 : 0 = ins.op := (hhalted63 hh).symm
-        rw [if_pos h0, sub_self, mul_zero]
+        rw [ite_eq_left h0, sub_self, mul_zero]
     · -- C1: aluRes = 0
       rw [hValDst_cell, hValSrc_cell]
       have himm : tr t ⟨26, by decide⟩ = ins.imm := rfl
@@ -2258,7 +2251,7 @@ theorem g1_exec_satisfies_air_exact
                  ins.op = 5 ∨ ins.op = 6 ∨ ins.op = 7 ∨ ins.op = 8 ∨ ins.op = 9 ∨
                  ins.op = 10 ∨ ins.op = 11 ∨ ins.op = 12 := by omega
       rcases h13 with h | h | h | h | h | h | h | h | h | h | h | h | h
-      · simp only [h, ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hAluSpec ⊢
+      · simp only [h, ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, add_zero] at hAluSpec ⊢
         rw [hAluSpec, sub_self]
       · simp only [h, ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hAluSpec ⊢
         rw [hAluSpec, add_comm, add_sub_cancel, sub_self]
@@ -2278,10 +2271,10 @@ theorem g1_exec_satisfies_air_exact
         by_cases hvs : (s t).regs ⟨ins.src, hsrcLt⟩ = 0 <;> simp [hvs, sub_self]
       · simp only [h, ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hAluSpec ⊢
         rw [hAluSpec, sub_self]
-      · simp only [h, ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero]
+      · simp only [h, ite_false, Nat.reduceEqDiff, zero_mul, add_zero]
       · simp only [h, ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hAluSpec ⊢
         rw [hAluSpec.1, sub_self]
-      · simp only [h, ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero]
+      · simp only [h, ite_false, Nat.reduceEqDiff, zero_mul, add_zero]
       · simp only [h, ite_true, ite_false, Nat.reduceEqDiff, zero_mul, one_mul, zero_add, add_zero] at hAluSpec ⊢
         rw [hAux_cell, hAluSpec]
         simp only [h, OP_EQZ, OP_JNZ, OP_SHR2, OP_MIX, show ((12 == 7) || (12 == 8)) = false by decide,
@@ -2295,26 +2288,26 @@ theorem g1_exec_satisfies_air_exact
         · simp [hvs, mul_zero]
       · have h7 : 7 ≠ ins.op := fun h => hz (Or.inl h.symm)
         have h8 : 8 ≠ ins.op := fun h => hz (Or.inr h.symm)
-        rw [if_neg h7, if_neg h8, add_zero, zero_mul, zero_mul]
+        rw [ite_eq_right h7, ite_eq_right h8, add_zero, zero_mul, zero_mul]
     · -- C3: isZop * (valSrc * aux - (1 - isZero)) = 0
       rw [hValSrc_cell, hAux_cell, hIsZero_cell]
       by_cases hz : ins.op = 7 ∨ ins.op = 8
       · have hizop : (ins.op == OP_EQZ || ins.op == OP_JNZ) = true := by
           rcases hz with h | h <;> simp [h, OP_EQZ, OP_JNZ]
         by_cases hvs : (s t).regs ⟨ins.src, hsrcLt⟩ = 0
-        · simp only [hizop, hvs, beq_self_eq_true, Bool.true_and, ite_true, zero_mul, sub_self, mul_zero]
+        · simp only [hizop, hvs, beq_self_eq_true, Bool.true_and, ite_true, sub_self, mul_zero]
         · simp only [hizop, show ((s t).regs ⟨ins.src, hsrcLt⟩ == 0) = false from beq_false_of_ne hvs,
                      Bool.and_false, Bool.false_eq_true, ite_true, ite_false, sub_zero,
                      mul_inv_cancel hvs, sub_self, mul_zero]
       · have h7 : 7 ≠ ins.op := fun h => hz (Or.inl h.symm)
         have h8 : 8 ≠ ins.op := fun h => hz (Or.inr h.symm)
-        rw [if_neg h7, if_neg h8, add_zero, zero_mul]
+        rw [ite_eq_right h7, ite_eq_right h8, add_zero, zero_mul]
     · -- C4: isOp[10] * valSrc = 0
       by_cases h10 : 10 = ins.op
-      · rw [if_pos h10, one_mul, hValSrc_cell]
+      · rw [ite_eq_left h10, one_mul, hValSrc_cell]
         have h10' : ins.op = 10 := h10.symm
         simp only [h10'] at hAluSpec; exact hAluSpec.2
-      · rw [if_neg h10, zero_mul]
+      · rw [ite_eq_right h10, zero_mul]
     · -- C5: isOp[11] * (aux - dShr * (dShr - 1)) = 0
       by_cases h11 : 11 = ins.op
       · have h11' : ins.op = 11 := h11.symm
@@ -2323,11 +2316,11 @@ theorem g1_exec_satisfies_air_exact
         rw [hres]
         simp only [h11', OP_EQZ, OP_JNZ, OP_SHR2, show ((11 == 7) || (11 == 8)) = false by decide,
                    beq_self_eq_true, Bool.false_eq_true, ite_false, ite_true, sub_self, mul_zero]
-      · rw [if_neg h11, zero_mul]
+      · rw [ite_eq_right h11, zero_mul]
     · -- C6: ((isOp[11] * aux) * (dShr - 2)) * (dShr - 3) = 0
       by_cases h11 : 11 = ins.op
       · have h11' : ins.op = 11 := h11.symm
-        rw [if_pos h11, one_mul, hAux_cell, hValSrc_cell]
+        rw [ite_eq_left h11, one_mul, hAux_cell, hValSrc_cell]
         have hres : tr t ⟨29, by decide⟩ = resAt t := rfl
         rw [hres]
         simp only [h11', OP_EQZ, OP_JNZ, OP_SHR2, show ((11 == 7) || (11 == 8)) = false by decide,
@@ -2340,7 +2333,6 @@ theorem g1_exec_satisfies_air_exact
           have hadd : Fp.ofNat (v.val / 4) * Fp.ofNat 4 + Fp.ofNat (v.val % 4) = v := by
             rw [← ofNat_mul, ← ofNat_add, Nat.mul_comm, Nat.div_add_mod, ofNat_val_eq]
           have := congrArg (· - Fp.ofNat (v.val / 4) * Fp.ofNat 4) hadd
-          dsimp only at this
           rw [add_comm, add_sub_cancel] at this
           exact this.symm
         rw [hd_eq]
@@ -2351,7 +2343,7 @@ theorem g1_exec_satisfies_air_exact
         · exact Or.inr (Or.inl rfl)
         · exact Or.inr (Or.inr (Or.inl rfl))
         · exact Or.inr (Or.inr (Or.inr rfl))
-      · rw [if_neg h11, zero_mul, zero_mul, zero_mul]
+      · rw [ite_eq_right h11, zero_mul, zero_mul, zero_mul]
     · -- C7: isOp[12] * (aux - t3) = 0
       by_cases h12 : 12 = ins.op
       · have h12' : ins.op = 12 := h12.symm
@@ -2361,7 +2353,7 @@ theorem g1_exec_satisfies_air_exact
         simp only [h12', OP_EQZ, OP_JNZ, OP_SHR2, OP_MIX, show ((12 == 7) || (12 == 8)) = false by decide,
                    show (12 == 11) = false by decide, beq_self_eq_true, Bool.false_eq_true,
                    ite_false, ite_true, sub_self, mul_zero]
-      · rw [if_neg h12, zero_mul]
+      · rw [ite_eq_right h12, zero_mul]
     · -- C8: (1 - usesAux) * aux = 0
       by_cases hu : ins.op = 7 ∨ ins.op = 8 ∨ ins.op = 11 ∨ ins.op = 12
       · have hsum : ((if 7 = ins.op then (1 : Fp) else 0) + (if 8 = ins.op then 1 else 0)) +
@@ -2396,10 +2388,10 @@ theorem g1_exec_satisfies_air_exact
     unfold miniVmGrpD at hcD; dsimp only at hcD
     rw [isLast_eval t] at hcD
     by_cases ht63 : t.val = 63
-    · rw [if_pos ht63, sub_self] at hcD
+    · rw [ite_eq_left ht63, sub_self] at hcD
       simp only [List.mem_append, List.mem_map, List.mem_cons, List.not_mem_nil, or_false] at hcD
       rcases hcD with ⟨_, _, rfl⟩ | rfl | rfl | rfl <;> exact zero_mul _
-    · rw [if_neg ht63, sub_zero] at hcD
+    · rw [ite_eq_right ht63, sub_zero] at hcD
       have htLt : t.val < 63 := by have := t.isLt; omega
       have hmod : (t.val + 1) % 64 = t.val + 1 := Nat.mod_eq_of_lt (by omega)
       have hsp := Classical.choose_spec (hsteps ⟨t.val, htLt⟩).2.2.2.2.2
@@ -2419,8 +2411,8 @@ theorem g1_exec_satisfies_air_exact
           | mk tv htv => rw [hres_eq]; exact hregs'
         rw [hnxtk, hcolk, hres, hregs'', updateReg]
         by_cases hk : k.val = ins.dst
-        · rw [if_pos hk, if_pos hk, one_mul, add_comm, sub_add_cancel, sub_self]
-        · rw [if_neg hk, if_neg hk, zero_mul, add_zero, sub_self]
+        · rw [ite_eq_left hk, ite_eq_left hk, one_mul, add_comm, sub_add_cancel, sub_self]
+        · rw [ite_eq_right hk, ite_eq_right hk, zero_mul, add_zero, sub_self]
       · -- PC transition
         rw [one_mul, hIsOp_getD 0 (by decide), hIsOp_getD 8 (by decide), hIsZero_cell]
         have hnxtPc : nextRow tr t ⟨8, by decide⟩ = Fp.ofNat (s ⟨t.val + 1, by omega⟩).pc := by
@@ -2437,23 +2429,23 @@ theorem g1_exec_satisfies_air_exact
         by_cases hop0 : ins.op = OP_HALT
         · have h0 : 0 = ins.op := hop0.symm
           have h8 : 8 ≠ ins.op := by rw [hop0]; decide
-          rw [if_pos hop0, if_pos h0, if_neg h8, add_sub_cancel, zero_mul, zero_mul, add_zero, sub_self]
+          rw [ite_eq_left hop0, ite_eq_left h0, ite_eq_right h8, add_sub_cancel, zero_mul, zero_mul, add_zero, sub_self]
         · have h0 : 0 ≠ ins.op := fun h => hop0 h.symm
-          rw [if_neg hop0, if_neg h0, sub_zero]
+          rw [ite_eq_right hop0, ite_eq_right h0, sub_zero]
           by_cases hop8 : ins.op = OP_JNZ
           · have h8 : 8 = ins.op := hop8.symm
-            rw [if_pos h8, one_mul]
+            rw [ite_eq_left h8, one_mul]
             have hizop : (ins.op == OP_EQZ || ins.op == OP_JNZ) = true := by simp [hop8, OP_JNZ]
             by_cases hvs : (s t).regs ⟨ins.src, hsrcLt⟩ = 0
-            · rw [if_neg (fun ⟨_, h⟩ => h hvs)]
+            · rw [ite_eq_right (fun ⟨_, h⟩ => h hvs)]
               simp only [hizop, hvs, beq_self_eq_true, Bool.true_and, ite_true, sub_self, zero_mul, add_zero,
                          ofNat_add, show Fp.ofNat 1 = 1 from rfl, sub_self]
-            · rw [if_pos ⟨hop8, hvs⟩]
+            · rw [ite_eq_left ⟨hop8, hvs⟩]
               simp only [hizop, show ((s t).regs ⟨ins.src, hsrcLt⟩ == 0) = false from beq_false_of_ne hvs,
                          Bool.and_false, Bool.false_eq_true, ite_false, sub_zero, one_mul, ofNat_val_eq]
               rw [add_comm (Fp.ofNat (s t).pc + 1), sub_add_cancel, sub_self]
           · have h8 : 8 ≠ ins.op := fun h => hop8 h.symm
-            rw [if_neg h8, zero_mul, zero_mul, add_zero, if_neg (fun ⟨h, _⟩ => hop8 h),
+            rw [ite_eq_right h8, zero_mul, zero_mul, add_zero, ite_eq_right (fun ⟨h, _⟩ => hop8 h),
                 ofNat_add, show Fp.ofNat 1 = 1 from rfl, sub_self]
       · -- CLK transition
         rw [one_mul]
@@ -2469,9 +2461,9 @@ theorem g1_exec_satisfies_air_exact
         rw [hnxtH, hhalt'']
         by_cases h0 : ins.op = OP_HALT
         · have h0' : 0 = ins.op := h0.symm
-          rw [if_pos h0', h0]; simp only [OP_HALT, beq_self_eq_true, ofBool, ite_true, sub_self]
+          rw [ite_eq_left h0', h0]; simp only [OP_HALT, beq_self_eq_true, ofBool, ite_true, sub_self]
         · have h0' : 0 ≠ ins.op := fun h => h0 h.symm
-          rw [if_neg h0', show (ins.op == OP_HALT) = false from beq_false_of_ne h0]
+          rw [ite_eq_right h0', show (ins.op == OP_HALT) = false from beq_false_of_ne h0]
           simp only [ofBool, Bool.false_eq_true, ite_false, sub_self]
   · -- Group E (16 boundary constraints)
     unfold miniVmGrpE at hcE; dsimp only at hcE
@@ -2482,56 +2474,56 @@ theorem g1_exec_satisfies_air_exact
       by_cases ht0 : t.val = 0
       · have hteq : t = ⟨0, by decide⟩ := Fin.ext ht0
         subst hteq
-        rw [if_pos rfl, one_mul]
+        rw [ite_eq_left rfl, one_mul]
         dsimp only [tr]
         rw [buildRow_reg _ _ _ ⟨k.val, by omega⟩, hinit]
         simp [g1InitState, k.isLt, sub_self]
-      · rw [if_neg ht0, zero_mul]
+      · rw [ite_eq_right ht0, zero_mul]
     · -- isFirst * r_{4+k}
       by_cases ht0 : t.val = 0
       · have hteq : t = ⟨0, by decide⟩ := Fin.ext ht0
         subst hteq
-        rw [if_pos rfl, one_mul]
+        rw [ite_eq_left rfl, one_mul]
         dsimp only [tr]
         rw [buildRow_reg _ _ _ ⟨4 + k.val, by omega⟩, hinit]
         simp [g1InitState, show ¬ (4 + k.val < 4) by omega]
-      · rw [if_neg ht0, zero_mul]
+      · rw [ite_eq_right ht0, zero_mul]
     · -- isFirst * pc
       by_cases ht0 : t.val = 0
       · have hteq : t = ⟨0, by decide⟩ := Fin.ext ht0
         subst hteq
         change (if (0 : Nat) = 0 then (1 : Fp) else 0) * Fp.ofNat (s ⟨0, by decide⟩).pc = 0
         rw [hinit]; simp only [g1InitState]; decide
-      · rw [if_neg ht0, zero_mul]
+      · rw [ite_eq_right ht0, zero_mul]
     · -- isFirst * clk
       by_cases ht0 : t.val = 0
       · have hteq : t = ⟨0, by decide⟩ := Fin.ext ht0
         subst hteq
         change (if (0 : Nat) = 0 then (1 : Fp) else 0) * Fp.ofNat (s ⟨0, by decide⟩).clk = 0
         rw [hinit]; simp only [g1InitState]; decide
-      · rw [if_neg ht0, zero_mul]
+      · rw [ite_eq_right ht0, zero_mul]
     · -- isFirst * halted
       by_cases ht0 : t.val = 0
       · have hteq : t = ⟨0, by decide⟩ := Fin.ext ht0
         subst hteq
         change (if (0 : Nat) = 0 then (1 : Fp) else 0) * ofBool (s ⟨0, by decide⟩).halted = 0
         rw [hinit]; simp [g1InitState, ofBool, mul_zero]
-      · rw [if_neg ht0, zero_mul]
+      · rw [ite_eq_right ht0, zero_mul]
     · -- isLast * (r_k - stateOut_k)
       by_cases ht63 : t.val = 63
       · have hteq : t = ⟨63, by decide⟩ := Fin.ext ht63
         subst hteq
-        rw [if_pos rfl, one_mul]
+        rw [ite_eq_left rfl, one_mul]
         dsimp only [tr]
         rw [buildRow_reg _ _ _ ⟨k.val, by omega⟩, hout k, sub_self]
-      · rw [if_neg ht63, zero_mul]
+      · rw [ite_eq_right ht63, zero_mul]
     · -- isLast * (1 - isOp[0])
       by_cases ht63 : t.val = 63
       · have hteq : t = ⟨63, by decide⟩ := Fin.ext ht63
         subst hteq
         have hop0 : 0 = ins.op := hop63.symm
-        rw [if_pos rfl, one_mul, hIsOp_getD 0 (by decide), if_pos hop0, sub_self]
-      · rw [if_neg ht63, zero_mul]
+        rw [ite_eq_left rfl, one_mul, hIsOp_getD 0 (by decide), ite_eq_left hop0, sub_self]
+      · rw [ite_eq_right ht63, zero_mul]
 
 /-- **Completeness Theorem for `minivm-v2` (`G1 ⇒ AIR`):**
     For ANY canonical `G1` program `prog`, `stateIn`, `stateOut`, and witness stream `wits` with

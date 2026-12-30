@@ -26,6 +26,8 @@ from `16 / 83` to **`56 / 83` `OP_DEFINE` functions** with **ZERO `sorry`**,
   `fn77` (`ACCUM_COL17_LOOP`).
 -/
 
+set_option maxRecDepth 2000
+
 namespace CashVM.MiniVmV2Cert
 
 open CashVM CashVM.Hoare CashVM.HoareStep CashVM.WhirLayer2
@@ -168,42 +170,42 @@ abbrev cert_mv2_fn76_SQZ_Q_VERIFY := @cert_v2_fn105_SQZ_Q_VERIFY
 def mv2FnOps_0 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x17]), .opInvoke, .opSmallInt 4, .opInvoke]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_0 : decodeBytecode mv2FnBody_0 = some mv2FnOps_0 :=
-  decode_of_list_eq mv2FnBody_0 mv2FnOps_0 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_0 mv2FnOps_0 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 def mv2FnOps_1 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .opToAltStack, .push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .opFromAltStack, .opMul, .push (.direct 1) (ByteArray.mk #[0x55]), .opNum2Bin, .push (.direct 1) (ByteArray.mk #[0x33]), .opSplit, .opBin2Num, .opSmallInt 7, .opMul, .opSwap, .opBin2Num, .opAdd, .opSmallInt 9, .opInvoke]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_1 : decodeBytecode mv2FnBody_1 = some mv2FnOps_1 :=
-  decode_of_list_eq mv2FnBody_1 mv2FnOps_1 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_1 mv2FnOps_1 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 def mv2FnOps_4 : Array Opcode := #[.opSmallInt 8, .opSplit, .opSmallInt 8, .opSplit, .opSmallInt 14, .opInvoke, .opRot, .opSmallInt 14, .opInvoke, .opRot, .opSmallInt 14, .opInvoke, .opRot]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_4 : decodeBytecode mv2FnBody_4 = some mv2FnOps_4 :=
-  decode_of_list_eq mv2FnBody_4 mv2FnOps_4 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_4 mv2FnOps_4 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 def mv2FnOps_6 : Array Opcode := #[.opSmallInt 15, .opInvoke, .opSwap, .opSub, .opSmallInt 15, .opInvoke, .opMod, .opToAltStack, .opSmallInt 15, .opInvoke, .opSwap, .opSub, .opSmallInt 15, .opInvoke, .opMod, .opToAltStack, .push (.direct 9) (ByteArray.mk #[0x02, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opSwap, .opSub, .opSmallInt 15, .opInvoke, .opMod, .opFromAltStack, .opFromAltStack]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_6 : decodeBytecode mv2FnBody_6 = some mv2FnOps_6 :=
-  decode_of_list_eq mv2FnBody_6 mv2FnOps_6 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_6 mv2FnOps_6 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 def mv2FnOps_13 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .opDup, .opMul, .push (.direct 1) (ByteArray.mk #[0x55]), .opNum2Bin, .push (.direct 1) (ByteArray.mk #[0x33]), .opSplit, .opBin2Num, .opSmallInt 7, .opMul, .opSwap, .opBin2Num, .opAdd, .opSmallInt 9, .opInvoke]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_13 : decodeBytecode mv2FnBody_13 = some mv2FnOps_13 :=
-  decode_of_list_eq mv2FnBody_13 mv2FnOps_13 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_13 mv2FnOps_13 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 def mv2FnOps_20 : Array Opcode := #[.opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 1, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opSmallInt 5, .opInvoke, .opSmallInt 1, .opInvoke, .opRot, .opSmallInt 1, .opAdd, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opRot, .opRot, .opSmallInt 8, .opRoll, .opSmallInt 8, .opRoll, .opSmallInt 8, .opRoll, .opSmallInt 1, .opInvoke, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_20 : decodeBytecode mv2FnBody_20 = some mv2FnOps_20 :=
-  decode_of_list_eq mv2FnBody_20 mv2FnOps_20 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_20 mv2FnOps_20 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 def mv2FnOps_26 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x15]), .opInvoke, .opAdd, .push (.direct 1) (ByteArray.mk #[0x15]), .opInvoke]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_26 : decodeBytecode mv2FnBody_26 = some mv2FnOps_26 :=
-  decode_of_list_eq mv2FnBody_26 mv2FnOps_26 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_26 mv2FnOps_26 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 def mv2FnOps_33 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x19]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opInvoke]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_33 : decodeBytecode mv2FnBody_33 = some mv2FnOps_33 :=
-  decode_of_list_eq mv2FnBody_33 mv2FnOps_33 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_33 mv2FnOps_33 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private def mv2FnOps_36_c0 : Array Opcode := #[.opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 1, .opInvoke, .opDup, .opAdd, .opSmallInt 3, .opRoll, .opSub, .opSmallInt 5, .opRoll, .opSub, .push (.direct 9) (ByteArray.mk #[0x02, 0x00, 0x00, 0x00, 0xfe, 0xff, 0xff, 0xff, 0x01]), .opAdd, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opToAltStack, .opDup, .opAdd, .opSmallInt 2, .opRoll, .opSub, .opSmallInt 3, .opRoll, .opSub]
 private def mv2FnBytes_36_c0 : List UInt8 := [0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x51, 0x8a, 0x76, 0x93, 0x53, 0x7a, 0x94, 0x55, 0x7a, 0x94, 0x09, 0x02, 0x00, 0x00, 0x00, 0xfe, 0xff, 0xff, 0xff, 0x01, 0x93, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x6b, 0x76, 0x93, 0x52, 0x7a, 0x94, 0x53, 0x7a, 0x94]
@@ -219,22 +221,22 @@ theorem decode_mv2FnBody_36 : decodeBytecode mv2FnBody_36 = some mv2FnOps_36 := 
     have hc : i = 0 ∨ i = 1 := by dsimp at h1; omega
     rcases hc with rfl | rfl <;> (simp only [List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl <;> decide
+    rcases ho with rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 def mv2FnOps_39 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x30]), .opInvoke, .opFromAltStack, .opFromAltStack, .opBegin, .push (.direct 1) (ByteArray.mk #[0x30]), .opInvoke, .opSmallInt 1, .opInvoke, .opFromAltStack, .opFromAltStack, .opSize, .opNot, .opUntil, .op2Drop]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_39 : decodeBytecode mv2FnBody_39 = some mv2FnOps_39 :=
-  decode_of_list_eq mv2FnBody_39 mv2FnOps_39 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_39 mv2FnOps_39 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 def mv2FnOps_45 : Array Opcode := #[.opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .push (.direct 1) (ByteArray.mk #[0x41]), .opInvoke, .opSmallInt 5, .opRoll]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_45 : decodeBytecode mv2FnBody_45 = some mv2FnOps_45 :=
-  decode_of_list_eq mv2FnBody_45 mv2FnOps_45 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_45 mv2FnOps_45 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 def mv2FnOps_48 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opToAltStack, .opSwap, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opToAltStack, .opSmallInt 4, .opInvoke, .opSmallInt 3, .opRoll, .opSmallInt 4, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x24]), .opInvoke]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_48 : decodeBytecode mv2FnBody_48 = some mv2FnOps_48 :=
-  decode_of_list_eq mv2FnBody_48 mv2FnOps_48 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_48 mv2FnOps_48 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private def mv2FnOps_65_c0 : Array Opcode := #[.push .op0 ByteArray.empty, .opToAltStack, .opBegin, .opSmallInt 4, .opRoll, .push (.direct 1) (ByteArray.mk #[0x30]), .opSplit, .opSmallInt 5, .opRoll, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opSmallInt 2, .opPick, .opCat, .opSha256, .opSmallInt 7, .opPick, .opIf, .opSwap, .opSmallInt 8, .opSplit, .opRot, .opRot, .opSmallInt 8, .opPick, .push (.direct 1) (ByteArray.mk #[0x3a]), .opInvoke, .opEndIf, .push (.direct 1) (ByteArray.mk #[0x13]), .opInvoke, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2]
 private def mv2FnBytes_65_c0 : List UInt8 := [0x00, 0x6b, 0x65, 0x54, 0x7a, 0x01, 0x30, 0x7f, 0x55, 0x7a, 0x01, 0x00, 0x7e, 0x52, 0x79, 0x7e, 0xa8, 0x57, 0x79, 0x63, 0x7c, 0x58, 0x7f, 0x7b, 0x7b, 0x58, 0x79, 0x01, 0x3a, 0x8a, 0x68, 0x01, 0x13, 0x8a, 0x52, 0x79, 0x52, 0x79, 0x52]
@@ -254,12 +256,12 @@ theorem decode_mv2FnBody_65 : decodeBytecode mv2FnBody_65 = some mv2FnOps_65 := 
     have hc : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by dsimp at h1; omega
     rcases hc with rfl | rfl | rfl | rfl <;> (simp only [List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl | rfl | rfl <;> decide
+    rcases ho with rfl | rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 def mv2FnOps_68 : Array Opcode := #[.opToAltStack, .opBegin, .opSmallInt 1, .opSmallInt 9, .opNum2Bin, .opOver, .opSmallInt 3, .opToAltStack, .opBegin, .push (.direct 1) (ByteArray.mk #[0x18]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x18]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x18]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x18]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x18]), .opInvoke, .opFromAltStack, .op1Sub, .opDup, .opToAltStack, .opNot, .opUntil, .opFromAltStack, .opDrop, .opRot, .opDrop, .opFromAltStack, .op1Sub, .opDup, .opToAltStack, .opNot, .opUntil, .opDrop, .opFromAltStack, .opDrop]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_68 : decodeBytecode mv2FnBody_68 = some mv2FnOps_68 :=
-  decode_of_list_eq mv2FnBody_68 mv2FnOps_68 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_68 mv2FnOps_68 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private def mv2FnOps_72_c0 : Array Opcode := #[.opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x1c]), .opPick, .push (.direct 1) (ByteArray.mk #[0x1c]), .opPick, .push (.direct 1) (ByteArray.mk #[0x1c]), .opPick, .opSmallInt 3, .opPick, .push (.direct 1) (ByteArray.mk #[0x3c]), .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick, .opSmallInt 12, .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 5, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick]
 private def mv2FnBytes_72_c0 : List UInt8 := [0x6c, 0x01, 0x1c, 0x79, 0x01, 0x1c, 0x79, 0x01, 0x1c, 0x79, 0x53, 0x79, 0x01, 0x3c, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x56, 0x7a, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x53, 0x79, 0x5c, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x55, 0x7a, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x53, 0x79]
@@ -285,7 +287,7 @@ theorem decode_mv2FnBody_72 : decodeBytecode mv2FnBody_72 = some mv2FnOps_72 := 
     have hc : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 := by dsimp at h1; omega
     rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (simp only [List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 private def mv2FnOps_73_c0 : Array Opcode := #[.opDup, .opDup, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opDup, .opDup, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opDup, .opDup, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opDup, .opDup, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opDup, .opDup, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opDup, .opDup, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opToAltStack, .opToAltStack, .opToAltStack, .opToAltStack, .opToAltStack]
 private def mv2FnBytes_73_c0 : List UInt8 := [0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x6b, 0x6b, 0x6b, 0x6b, 0x6b]
@@ -311,7 +313,7 @@ theorem decode_mv2FnBody_73 : decodeBytecode mv2FnBody_73 = some mv2FnOps_73 := 
     have hc : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 := by dsimp at h1; omega
     rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (simp only [List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 private def mv2FnOps_74_c0 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0x00, 0x03]), .opSplit, .push (.direct 2) (ByteArray.mk #[0x00, 0x03]), .opSplit, .push (.direct 2) (ByteArray.mk #[0x00, 0x03]), .opSplit, .opToAltStack, .opToAltStack, .opToAltStack, .opToAltStack, .opSmallInt 4, .opToAltStack, .opBegin, .opFromAltStack, .opFromAltStack, .opSwap, .opToAltStack, .opBegin, .push (.direct 1) (ByteArray.mk #[0x60]), .opSplit, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .push (.direct 1) (ByteArray.mk #[0x1d]), .opInvoke, .opSwap, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .push (.direct 1) (ByteArray.mk #[0x1d]), .opInvoke, .opSwap, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .push (.direct 1) (ByteArray.mk #[0x1d]), .opInvoke]
 private def mv2FnBytes_74_c0 : List UInt8 := [0x02, 0x00, 0x03, 0x7f, 0x02, 0x00, 0x03, 0x7f, 0x02, 0x00, 0x03, 0x7f, 0x6b, 0x6b, 0x6b, 0x6b, 0x54, 0x6b, 0x65, 0x6c, 0x6c, 0x7c, 0x6b, 0x65, 0x01, 0x60, 0x7f, 0x6b, 0x01, 0x18, 0x7f, 0x01, 0x1d, 0x8a, 0x7c, 0x01, 0x18, 0x7f, 0x01, 0x1d, 0x8a, 0x7c, 0x01, 0x18, 0x7f, 0x01, 0x1d, 0x8a]
@@ -327,7 +329,7 @@ theorem decode_mv2FnBody_74 : decodeBytecode mv2FnBody_74 = some mv2FnOps_74 := 
     have hc : i = 0 ∨ i = 1 := by dsimp at h1; omega
     rcases hc with rfl | rfl <;> (simp only [List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl <;> decide
+    rcases ho with rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 private def mv2FnOps_75_c0 : Array Opcode := #[.opDup, .push (.direct 1) (ByteArray.mk #[0x21]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x21]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x21]), .opInvoke, .opDrop]
 private def mv2FnBytes_75_c0 : List UInt8 := [0x76, 0x01, 0x21, 0x8a, 0x01, 0x21, 0x8a, 0x01, 0x21, 0x8a, 0x75]
@@ -359,12 +361,12 @@ theorem decode_mv2FnBody_75 : decodeBytecode mv2FnBody_75 = some mv2FnOps_75 := 
     have hc : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 := by dsimp at h1; omega
     rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (simp only [List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 def mv2FnOps_77 : Array Opcode := #[.opSmallInt 3, .opRoll, .op1Sub, .opSmallInt 4, .opRoll, .opBegin, .opSmallInt 4, .opPick, .opSmallInt 4, .opPick, .opSmallInt 4, .opPick, .opSmallInt 3, .opRoll, .opSmallInt 11, .opInvoke, .opSmallInt 5, .opRoll, .opAdd, .opSwap, .op1Sub, .opDup, .opNot, .opRot, .opSwap, .opUntil, .opNip, .opToAltStack, .op2Drop, .opDrop, .opFromAltStack, .opSmallInt 9, .opInvoke]
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_77 : decodeBytecode mv2FnBody_77 = some mv2FnOps_77 :=
-  decode_of_list_eq mv2FnBody_77 mv2FnOps_77 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_77 mv2FnOps_77 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-! ## Section 3: Closed 50-Function `OP_INVOKE` Remapping Bisimulation Table -/
 
@@ -504,7 +506,7 @@ private theorem v2FnOps_104_eq_chk : v2FnOps_104 = v2Fn104_chk := by
       have hc : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 := by dsimp at h1; omega
       rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (simp only [List.getElem_cons_zero, List.getElem_cons_succ]; decide)
     · intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-      rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+      rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
   exact Option.some.inj (decode_v2FnBody_104.symm.trans hdec)
 
 set_option maxRecDepth 80000 in
@@ -526,34 +528,34 @@ set_option maxHeartbeats 800000 in
 private theorem mv2BisimRel_remap : ∀ o1 o2, Mv2BisimRel o1 o2 → OpsRemapInv mv2BisimIdMap o1 o2 := by
   intro o1 o2 h
   cases h with
-  | p_14 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_7 (by decide)
-  | p_15 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_17 (by decide)
-  | p_21 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_28 (by decide)
-  | p_23 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_23 (by decide)
-  | p_34 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_44 (by decide)
-  | p_44 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_74 (by decide)
-  | p_59 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_15 (by decide)
-  | p_2 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_2 (by decide)
-  | p_3 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_2 (by decide)
-  | p_5 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_5 (by decide)
-  | p_7 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_5 (by decide)
-  | p_9 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_4 (by decide)
-  | p_10 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_9 (by decide)
-  | p_11 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_14 (by decide)
-  | p_12 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_10 (by decide)
-  | p_17 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_8 (by decide)
-  | p_18 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_29 (by decide)
-  | p_19 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_30 (by decide)
-  | p_24 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_27 (by decide)
-  | p_25 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_39 (by decide)
-  | p_29 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_49 (by decide)
-  | p_55 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_89 (by decide)
-  | p_63 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_32 (by decide)
-  | p_66 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_28 (by decide)
-  | p_69 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_73 (by decide)
-  | p_70 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_99 (by decide)
-  | p_71 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_75 (by decide)
-  | p_76 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_105 (by decide)
+  | p_14 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_7 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_15 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_17 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_21 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_28 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_23 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_23 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_34 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_44 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_44 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_74 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_59 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_15 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_2 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_2 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_3 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_2 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_5 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_5 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_7 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_5 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_9 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_4 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_10 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_9 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_11 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_14 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_12 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_10 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_17 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_8 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_18 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_29 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_19 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_30 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_24 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_27 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_25 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_39 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_29 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_49 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_55 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_89 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_63 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_32 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_66 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_28 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_69 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_73 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_70 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_99 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_71 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap fnOps_75 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
+  | p_76 => exact opsRemapInv_of_safe_noInvoke mv2BisimIdMap v2FnOps_105 (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
   | p_30 => exact checkOpsRemapList_sound (by decide)
   | p_58 => exact checkOpsRemapList_sound (by decide)
   | p_67 => exact checkOpsRemapList_sound (by decide)

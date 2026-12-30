@@ -22,6 +22,8 @@ Direct zero-`sorry` Lean 4 bytecode certification of shipped `v2FnBody_113`
 
 /-! ## Part 1: Mathematical Specification (`evalAirV2Spec`) & Algebraic Bridges -/
 
+set_option maxRecDepth 2000
+
 namespace CashVM.WhirD13V2Spec
 
 open CashVM
@@ -694,7 +696,7 @@ theorem v2RcPhaseBlob_size : v2RcPhaseBlob.data.size = 768 := by
 theorem v2RcPhaseBlob_entry_eq (c : Nat) (hc : c < 32) :
     (v2RcPhaseBlob.extract (24 * c) (24 * c + 24)).data.toList = rcPhaseEntry24 c := by
   rw [ba_data_extract v2RcPhaseBlob (24 * c) (24 * c + 24) (by omega)]
-  simp only [Array.toList_extract, List.extract_eq_drop_take, show 24 * c + 24 - 24 * c = 24 by omega]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, show 24 * c + 24 - 24 * c = 24 by omega]
   rw [v2RcPhaseBlob_toList_eq]
   have hsplit : List.range 32 = List.range c ++ (c :: (List.range (31 - c)).map (c + 1 + ·)) := by
     have h1 : 32 = c + (1 + (31 - c)) := by omega
@@ -742,19 +744,19 @@ theorem v2RcPhaseBlob_decode_lanes (c : Nat) (hc : c < 32) :
   have hex0 : ((v2RcPhaseBlob.extract (24 * c) (24 * c + 24)).extract 0 8).data.toList =
       encodeNatFixed 8 (rcPhaseV2 0 c).toNat := by
     rw [ba_data_extract _ 0 8 (by decide)]
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero, hchunk, rcPhaseEntry24, List.append_assoc]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero, hchunk, rcPhaseEntry24, List.append_assoc]
     rw [List.take_append_of_le_length (by rw [hlen]; exact Nat.le_refl _), List.take_of_length_le (by rw [hlen]; exact Nat.le_refl _)]
   have hex1 : ((v2RcPhaseBlob.extract (24 * c) (24 * c + 24)).extract 8 16).data.toList =
       encodeNatFixed 8 (rcPhaseV2 1 c).toNat := by
     rw [ba_data_extract _ 8 16 (by decide)]
-    simp only [Array.toList_extract, List.extract_eq_drop_take, hchunk, rcPhaseEntry24, List.append_assoc]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, hchunk, rcPhaseEntry24, List.append_assoc]
     rw [List.drop_append_of_le_length (by rw [hlen]; exact Nat.le_refl _),
         List.drop_eq_nil_of_le (by rw [hlen]; exact Nat.le_refl _), List.nil_append]
     rw [List.take_append_of_le_length (by rw [hlen]; decide), List.take_of_length_le (by rw [hlen]; decide)]
   have hex2 : ((v2RcPhaseBlob.extract (24 * c) (24 * c + 24)).extract 16 24).data.toList =
       encodeNatFixed 8 (rcPhaseV2 2 c).toNat := by
     rw [ba_data_extract _ 16 24 (by decide)]
-    simp only [Array.toList_extract, List.extract_eq_drop_take, hchunk, rcPhaseEntry24]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, hchunk, rcPhaseEntry24]
     have h16 : (encodeNatFixed 8 (rcPhaseV2 0 c).toNat ++ encodeNatFixed 8 (rcPhaseV2 1 c).toNat).length = 16 := by
       rw [List.length_append, hlen, hlen]
     rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append]
@@ -928,8 +930,8 @@ private theorem eq8_sound {xs ys xs' ys' : List UInt8} (h : eq8 xs ys = some (xs
       injection h with hp; injection hp with hx hy
       rw [eq_of_beq h0, eq_of_beq h1, eq_of_beq h2, eq_of_beq h3,
           eq_of_beq h4, eq_of_beq h5, eq_of_beq h6, eq_of_beq h7, hx, hy, ht]
-    · exact Option.noConfusion h
-  · exact Option.noConfusion h
+    · cases h
+  · cases h
 
 private def beqU8Fast (fuel : Nat) (xs ys : List UInt8) : Bool :=
   match fuel with
@@ -1022,36 +1024,36 @@ theorem decode_v2FnBody_113 : decodeBytecode v2FnBody_113 = some v2FnOps_113 := 
     simp only [v2Fn113_oChunks, List.mem_cons, List.not_mem_nil, or_false] at ho
     rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
                    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · decide
-    · decide
-    · decide
-    · decide
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
     · rw [Array.all_eq_true]
       intro j hj
       have hj0 : j = 0 := by simp only [v2FnOps_113_c4, List.size_toArray, List.length_cons, List.length_nil] at hj; omega
       subst hj0
       change validOpEncoding (.push .pushData2 v2RcPhaseBlob) = true
-      unfold validOpEncoding; dsimp only
+      unfold validOpEncoding
       rw [v2RcPhaseBlob_size]; decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 theorem v2FnLookup_113 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x71]) = some v2FnBody_113 := rfl
 
@@ -1292,7 +1294,7 @@ private theorem packedBound_add_unpack {M1 M2 : Nat} {u v : Int}
       unpack17EF3_of_slots a0 a1 a2 (by omega) (by omega) (by omega),
       unpack17EF3_of_slots b0 b1 b2 (by omega) (by omega) (by omega)]
   unfold EF3.add fAdd
-  congr 1 <;> (simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.add_emod, Int.emod_emod])
+  congr 1 <;> (simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.add_emod, Int.emod_emod])
 
 private theorem packedBound_mul_nat {M C : Nat} {v : Int} {c : Nat}
     (hC : 1 ≤ C) (hc : c ≤ C) (hv : PackedBound M v) :
@@ -1323,7 +1325,7 @@ private theorem packedBound_mul_nat_unpack {M : Nat} {v : Int} {c : Nat}
   rw [heq, unpack17EF3_of_slots (x0 * c) (x1 * c) (x2 * c) (hlt x0 h0) (hlt x1 h1) (hlt x2 h2),
       unpack17EF3_of_slots x0 x1 x2 (by omega) (by omega) (by omega)]
   unfold EF3.scale fMul
-  congr 1 <;> (simp only [Int.ofNat_eq_coe, Int.natCast_mul, Int.mul_emod, Int.emod_emod])
+  congr 1 <;> (simp only [Int.ofNat_eq_natCast, Int.natCast_mul, Int.mul_emod, Int.emod_emod])
 
 private theorem pPacked_eq_nat :
     P_PACKED = Int.ofNat (PNat + 256 ^ 17 * (PNat + 256 ^ 17 * PNat)) := by decide
@@ -1351,7 +1353,7 @@ private theorem packedBound_sub_bias_P {M1 M2 : Nat} {u v : Int} (k : Nat)
       rw [← Nat.mul_add, ← Nat.mul_add, e2, Nat.mul_add, Nat.mul_add]
     omega
   have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-  simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast ⊢
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast ⊢
   omega
 
 private theorem packedBound_sub_bias_P_unpack {M1 M2 : Nat} {u v : Int} (k : Nat)
@@ -1382,7 +1384,7 @@ private theorem packedBound_sub_bias_P_unpack {M1 M2 : Nat} {u v : Int} (k : Nat
         rw [← Nat.mul_add, ← Nat.mul_add, e2, Nat.mul_add, Nat.mul_add]
       omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast ⊢
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast ⊢
     omega
   rw [heq, unpack17EF3_of_slots _ _ _ (by omega) (by omega) (by omega),
       unpack17EF3_of_slots a0 a1 a2 (by omega) (by omega) (by omega),
@@ -1447,7 +1449,7 @@ private theorem packedBound_mulCol17Pk (a b : EF3) (ha : a.canonical) (hb : b.ca
         rw [← Nat.mul_assoc, Nat.mul_comm _ (B * B), Nat.mul_assoc]
       simp only [Nat.mul_add]; rw [h1 y0 a1, h2 y0 a2, h1 y1 a0, h2 y1 a1, h1 y2 u2, h2 y2 a0]; omega
     have hc := congrArg Int.ofNat (hnat a.c0.toNat a.c1.toNat a.c2.toNat w1 w2 b.c0.toNat b.c1.toNat b.c2.toNat)
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hc ⊢
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hc ⊢
     exact hc
 
 private theorem unpack17EF3_mulCol17Pk (a b : EF3) (ha : a.canonical) (hb : b.canonical) :
@@ -1838,7 +1840,8 @@ private theorem p2IntMat_bounds_and_spec
       | 0, _ => rfl | 1, _ => rfl | 2, _ => rfl | 3, _ => rfl
       | 4, _ => rfl | 5, _ => rfl | 6, _ => rfl | 7, _ => rfl
     rw [get8 0 (by decide), get8 1 (by decide), get8 2 (by decide), get8 3 (by decide),
-        get8 4 (by decide), get8 5 (by decide), get8 6 (by decide), get8 7 (by decide), hz]
+        get8 4 (by decide), get8 5 (by decide), get8 6 (by decide), get8 7 (by decide)]
+    simp only; rw [hz]
   let s := x0 + x1 + x2 + x3 + x4 + x5 + x6 + x7
   have hinv2Eq : inv2 = Int.ofNat 9223372034707292161 := rfl
   have hnegInv2Eq : negInv2 = Int.ofNat 9223372034707292160 := rfl
@@ -2097,7 +2100,7 @@ private theorem air_ba_extract_extract (bs : ByteArray) (a b c d : Nat)
   have hsz1 : (bs.extract a b).size = b - a := by rw [ba_size_extract bs a b hab, Nat.min_eq_left hb]
   rw [ba_data_extract _ c d hcd, ba_data_extract bs a b hab, ba_data_extract bs (a + c) (a + d) (by omega)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_take, List.drop_drop,
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_take, List.drop_drop,
              List.take_take]
   rw [show min (d - c) (b - a - c) = d - c by omega,
       show a + d - (a + c) = d - c by omega,
@@ -2122,10 +2125,10 @@ private theorem air_ba_extract_append_left (a b : ByteArray) :
   apply ba_ext
   rw [ba_data_extract _ 0 a.size (Nat.zero_le _), ba_data_append]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero,
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero,
              Array.toList_append]
-  rw [List.take_append_of_le_length (by change a.size ≤ a.data.toList.length; simp [ByteArray.size]),
-      List.take_of_length_le (by change a.data.toList.length ≤ a.size; simp [ByteArray.size])]
+  have ha : a.size = a.data.toList.length := rfl
+  rw [ha, List.take_left]
 
 private theorem air_ba_extract_append_right (a b : ByteArray) :
     (a ++ b).extract a.size (a ++ b).size = b := by
@@ -2133,25 +2136,20 @@ private theorem air_ba_extract_append_right (a b : ByteArray) :
   have hsz : (a ++ b).size = a.size + b.size := air_ba_size_append a b
   rw [ba_data_extract _ a.size (a ++ b).size (by omega), ba_data_append]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, Array.toList_append, hsz]
-  rw [show a.size + b.size - a.size = b.size by omega,
-      List.drop_append_of_le_length (by change a.size ≤ a.data.toList.length; simp [ByteArray.size]),
-      List.drop_of_length_le (by change a.data.toList.length ≤ a.size; simp [ByteArray.size]),
-      List.nil_append,
-      List.take_of_length_le (by change b.data.toList.length ≤ b.size; simp [ByteArray.size])]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, Array.toList_append, hsz]
+  have ha : a.size = a.data.toList.length := rfl
+  have hb : b.size = b.data.toList.length := rfl
+  rw [show a.size + b.size - a.size = b.size by omega, ha, List.drop_left, hb, List.take_length]
 
 private theorem air_ba_extract_append_mid (a b c : ByteArray) :
     (a ++ (b ++ c)).extract a.size (a.size + b.size) = b := by
   apply ba_ext
   rw [ba_data_extract _ a.size (a.size + b.size) (by omega), ba_data_append, ba_data_append]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, Array.toList_append]
-  rw [show a.size + b.size - a.size = b.size by omega,
-      List.drop_append_of_le_length (by change a.size ≤ a.data.toList.length; simp [ByteArray.size]),
-      List.drop_of_length_le (by change a.data.toList.length ≤ a.size; simp [ByteArray.size]),
-      List.nil_append,
-      List.take_append_of_le_length (by change b.size ≤ b.data.toList.length; simp [ByteArray.size]),
-      List.take_of_length_le (by change b.data.toList.length ≤ b.size; simp [ByteArray.size])]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, Array.toList_append]
+  have ha : a.size = a.data.toList.length := rfl
+  have hb : b.size = b.data.toList.length := rfl
+  rw [show a.size + b.size - a.size = b.size by omega, ha, List.drop_left, hb, List.take_left]
 
 private theorem air_list_range_succ_eq (n : Nat) :
     List.range (n + 1) = 0 :: (List.range n).map (· + 1) := by
@@ -2182,7 +2180,7 @@ private theorem air_concatBytes_chunks24 (bs : ByteArray) (off k : Nat) (hsz : o
         ba_data_extract bs off (off + 24) (by omega),
         ba_data_extract bs (off + 24) (off + 24 + 24 * k) (by omega)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_append, Array.toList_extract, List.extract_eq_drop_take]
+    simp only [Array.toList_append, Array.toList_extract, List.extract_eq_take_drop]
     rw [show off + 24 - off = 24 by omega,
         show off + 24 + 24 * k - (off + 24) = 24 * k by omega,
         show off + 24 * (k + 1) - off = 24 + 24 * k by omega]
@@ -2199,7 +2197,7 @@ private theorem air_extract8_encodeNatFixed17 (n : Nat) (hn : n < 256 ^ 8) :
   apply ba_ext
   rw [ba_data_extract _ 0 8 (by decide)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray,
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray,
              List.drop_zero, Nat.sub_zero, h17]
   rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
 
@@ -2224,7 +2222,7 @@ private theorem air_pk17To24 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (
     have hB2 : B272 = Int.ofNat (256 ^ 17 * 256 ^ 17) := by decide
     unfold pack17
     rw [hB, hB2, ← ofNat_toNat_eq ha.1.1, ← ofNat_toNat_eq ha.2.1.1, ← ofNat_toNat_eq ha.2.2.1]
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     have hnat : ∀ B : Nat, a.c0.toNat + a.c1.toNat * B + a.c2.toNat * (B * B) =
         a.c0.toNat + B * (a.c1.toNat + B * a.c2.toNat) := fun B => by
       simp only [Nat.mul_add, Nat.mul_assoc]
@@ -3061,7 +3059,7 @@ private theorem air_phase_sbox (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List
   have hbaFull : ∀ (bs : ByteArray) (n : Nat), bs.size = n → bs.extract 0 n = bs := fun bs n hsz => by
     apply ba_ext; rw [ba_data_extract bs 0 n (Nat.zero_le n)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
     exact List.take_of_length_le (by rw [Array.length_toList]; exact Nat.le_of_eq hsz)
   have hrcFull : v2RcPhaseBlob.extract 0 768 = v2RcPhaseBlob := hbaFull v2RcPhaseBlob 768 hrcBlobSz
   have hcolFull : col.extract 0 768 = col := hbaFull col 768 hcolSz
@@ -3376,7 +3374,7 @@ private theorem air_ba_extract_24_full (a : EF3) :
     (encodeEF3_24 a).extract 0 24 = encodeEF3_24 a := by
   apply ba_ext; rw [ba_data_extract _ 0 24 (by decide)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
   exact List.take_of_length_le (by rw [Array.length_toList]; exact Nat.le_of_eq (encodeEF3_24_size a))
 
 private theorem air_decode_encodeEF3_24_extract0 (a : EF3) (ha : a.canonical) :
@@ -3623,7 +3621,7 @@ private theorem air_split192_chunks8 (bs : ByteArray) (hsz : 192 ≤ bs.size) :
   apply ba_ext
   rw [ba_data_append, ba_data_extract bs 0 192 (by decide), ba_data_extract bs 192 bs.size (by omega)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_append, Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+  simp only [Array.toList_append, Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
   have hdrop : List.take (bs.size - 192) (List.drop 192 bs.data.toList) = List.drop 192 bs.data.toList :=
     List.take_of_length_le (by rw [List.length_drop, Array.length_toList]; simp only [ByteArray.size]; omega)
   rw [hdrop, List.take_append_drop]
@@ -4859,7 +4857,7 @@ private theorem air_canon8_body (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : Lis
   have hunp : (⟨Int.ofNat x0 % P, Int.ofNat x1 % P, Int.ofNat x2 % P⟩ : EF3) = unpack17EF3 x := by
     rw [hxEq, unpack17EF3_of_slots x0 x1 x2 (by omega) (by omega) (by omega)]
   have hsubEq : Int.ofNat cnt - 1 = Int.ofNat (cnt - 1) := by
-    cases cnt with | zero => omega | succ k => simp [Int.ofNat_eq_coe]
+    cases cnt with | zero => omega | succ k => simp [Int.ofNat_eq_natCast]
   apply rt_cost
   · apply rt_smallInt 6 hact (ip113 529 (by decide)) (op113_c17 12 (by decide))
     apply rt_invoke cert_v2_fn6_CANON17 hact (ip113 530 (by decide)) (op113_c17 13 (by decide)) hlk6 decode_v2FnBody_6

@@ -99,7 +99,7 @@ theorem m2v2_shA_bounds {r0 : EF3} (hr0 : r0.canonical) {ws : List Int} (hlen : 
         PackedBound M0 s0 → (∀ w ∈ ls, PackedBound (8 * PNat) w) →
         PackedBound (M0 + ls.length * (8 * PNat)) (m2v2ShiftHornerAcc r0 ls h0 s0).2 := by
       intro ls; induction ls with
-      | nil => intro _ _ _ h0 _; simpa using h0
+      | nil => intro _ _ _ h0 _; simpa [m2v2ShiftHornerAcc] using h0
       | cons x xt ihx =>
         intro h0 s0 M0 hs0 hls
         simp only [m2v2ShiftHornerAcc, List.length_cons]
@@ -136,7 +136,7 @@ theorem m2v2_shiftLoop5_bounds {rs : List EF3} (hrc : ∀ r ∈ rs, r.canonical)
             PackedBound M0 s0 → (∀ w ∈ ls, PackedBound (8 * PNat) w) →
             PackedBound (M0 + ls.length * (8 * PNat)) (m2v2ShiftHornerAcc r ls h0 s0).2 := by
           intro ls; induction ls with
-          | nil => intro _ _ _ h0 _; simpa using h0
+          | nil => intro _ _ _ h0 _; simpa [m2v2ShiftHornerAcc] using h0
           | cons x xt ihx =>
             intro h0 s0 M0 hs0 hls
             simp only [m2v2ShiftHornerAcc, List.length_cons]
@@ -164,11 +164,11 @@ theorem m2v2Pack51Asc_decode51Slice_1_9 {ws : List Int} (hlen : 10 ≤ ws.length
   have hsub : ((m2v2Pack51Asc ws).extract 51 510).size = 459 := by
     rw [ba_size_extract _ 51 510 (by decide)]; omega
   have hEqLen : (m2v2Decode51Slice ((m2v2Pack51Asc ws).extract 51 510) 9).length = ((ws.drop 1).take 9).length := by
-    unfold m2v2Decode51Slice; simp [List.length_take, List.length_drop]; omega
+    unfold m2v2Decode51Slice; simp [List.length_take]; omega
   apply List.ext_getElem hEqLen
   intro i hi1 hi2
   have hi9 : i < 9 := by unfold m2v2Decode51Slice at hi1; simp at hi1; exact hi1
-  unfold m2v2Decode51Slice
+  unfold m2v2Decode51Slice at hi1 ⊢
   simp only [List.getElem_map, List.getElem_range]
   have hex := ba_extract_extract (m2v2Pack51Asc ws) 51 510 (51 * i) 51 (by omega) (by omega)
   rw [show 51 * i + 51 = 51 * (i + 1) by omega, show 51 + 51 * i = 51 * (i + 1) by omega,
@@ -179,7 +179,7 @@ theorem m2v2Pack51Asc_decode51Slice_1_9 {ws : List Int} (hlen : 10 ≤ ws.length
     rw [hgi]; exact hws _ (List.getElem_mem _)
   rw [m2v2Pack51_decode hwB]
   simp only [List.getElem_take, List.getElem_drop]
-  unfold List.getD; rw [List.getElem?_eq_getElem (by omega)]; simp [Nat.add_comm]
+  unfold List.getD; rw [List.getElem?_eq_getElem (by omega)]; simp only [Option.getD_some]; congr 1; omega
 
 theorem m2v2Pack51Asc_chunk_decode {ws : List Int} {i : Nat} (hi : i < ws.length)
     (hws : ∀ w ∈ ws, PackedBound (8 * PNat) w) :
@@ -288,7 +288,7 @@ theorem fn88_phase3_L0
     m2v2Pack51Asc_extract_tail (ws := w015) (k := 10) (by omega)
   have hsl048Tail : (sl 0 48).extract 408 (sl 0 48).size = sl 8 48 := by
     have h := m2v2Pack51Asc_extract_tail (ws := w048) (k := 8) (by omega)
-    have hd : w048.drop 8 = (eq7Asc.drop 8).take 40 := by dsimp [w048]; rw [List.drop_take]
+    have hd : w048.drop 8 = (eq7Asc.drop 8).take 40 := by dsimp [w048]; rw [List.drop_take, List.drop_zero]
     rw [hd] at h; exact h
   -- Part A: ip = 363..375 (12 ops, cost 607)
   have hA : RunsTo 607
@@ -805,9 +805,9 @@ theorem fn88_phase3_L123_core {ip0 : Nat}
                    encodeScriptNum (pack17 ep) :: encodeScriptNum (pack17 blk1) :: afterRoll,
           altStack := alt, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
       by_cases hle : k16 ≤ 16
-      · rw [if_pos hle] at h21
+      · rw [ite_eq_left hle] at h21
         exact rt_cast_cost (rfl : 1 + 0 = 1) (rt_smallInt k16 hact (by omega) h21 (runsTo_refl _))
-      · rw [if_neg hle] at h21
+      · rw [ite_eq_right hle] at h21
         have ⟨heq, hmin, hsz⟩ := hk16Enc (by omega)
         rw [← heq]
         exact rt_cast_cost (rfl : 1 + 0 = 1) (rt_push (.direct 1) k16Enc hcfg hact (by omega) h21 hmin hsz (runsTo_refl _))

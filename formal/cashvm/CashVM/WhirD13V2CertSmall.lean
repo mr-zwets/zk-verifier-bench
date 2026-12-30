@@ -21,6 +21,8 @@ orchestrator `OP_DEFINE` functions** extracted directly from the exact shipped
 
 namespace CashVM.WhirD13V2Cert
 
+set_option maxRecDepth 2000
+
 open CashVM
 open CashVM.Hoare
 open CashVM.HoareStep
@@ -73,7 +75,7 @@ private theorem ef3_mul_comm_v2 (a b : EF3) : EF3.mul a b = EF3.mul b a := by
 private theorem ba_extract_append_left' (a b : ByteArray) : (a ++ b).extract 0 a.size = a := by
   apply ba_ext; rw [ba_data_extract _ 0 a.size (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append,
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append,
              List.drop_zero, Nat.sub_zero]
   have hlen : a.size = a.data.toList.length := rfl; rw [hlen, List.take_left]
 
@@ -82,7 +84,7 @@ private theorem ba_extract_append_right' (a b : ByteArray) : (a ++ b).extract a.
     change a.data.size ≤ (a ++ b).data.size; rw [ba_data_append, Array.size_append]; omega
   apply ba_ext; rw [ba_data_extract _ a.size (a ++ b).size hle]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   have hlen : a.size = a.data.toList.length := rfl; rw [hlen, List.drop_left]
   apply List.take_of_length_le
   change b.data.size ≤ (a ++ b).data.size - a.data.size
@@ -95,7 +97,7 @@ private theorem fpCanon_mul_mod (a b : Int) : FpCanon ((a * b) % P) :=
   ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
 
 private theorem ofNat_succ_sub_one (m : Nat) : Int.ofNat (m + 1) - 1 = Int.ofNat m := by
-  simp only [Int.ofNat_eq_coe]; omega
+  simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem mkPowIter_add (m n : Nat) (val step : Int) (tbl : ByteArray) :
     mkPowIter (m + n) val step tbl =
@@ -137,7 +139,7 @@ def v2FnOps_97 : Array Opcode :=
   ]
 
 theorem decode_v2FnBody_97 : decodeBytecode v2FnBody_97 = some v2FnOps_97 :=
-  decode_of_list_eq v2FnBody_97 v2FnOps_97 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_97 v2FnOps_97 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 theorem v2FnLookup_97 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x61]) = some v2FnBody_97 := rfl
 
 /-- **Certified `v2FnBody_97` (`MK_POW`, 43 B, 38 ops):** builds `n ≥ 1` radix-16 window
@@ -380,7 +382,7 @@ def v2FnOps_103 : Array Opcode :=
   ]
 
 theorem decode_v2FnBody_103 : decodeBytecode v2FnBody_103 = some v2FnOps_103 :=
-  decode_of_list_eq v2FnBody_103 v2FnOps_103 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_103 v2FnOps_103 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 theorem v2FnLookup_103 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x67]) = some v2FnBody_103 := rfl
 
 private theorem packFpSlice_add (bs : ByteArray) (off a b : Nat) :
@@ -555,7 +557,7 @@ theorem cert_v2_fn103_PACK_FP :
         refine rt_cast_cost (c1 := 86 + 1) (by omega) (runsTo_trans hstep ?_)
         exact runsTo_until_exit _ 17 (.loop 12 false :: ctrl) (encodeBool true) _ rfl hact1 (by dsimp; decide) rfl rfl rfl (by decide)
       | succ m' =>
-        have hbeq : (tail.size == 0) = false := by rw [htailSz]; simp [BEq.beq]; omega
+        have hbeq : (tail.size == 0) = false := by rw [htailSz]; simp [BEq.beq]
         rw [hbeq] at hstep
         let rStack' := (packFpSlice chunk 0 4).map encodeScriptNum ++ rStack
         have hcons : encodeScriptNum (pack17 (decodeEF3_24 e3)) ::
@@ -748,7 +750,7 @@ def v2FnOps_95 : Array Opcode :=
 
 set_option maxRecDepth 20000 in
 theorem decode_v2FnBody_95 : decodeBytecode v2FnBody_95 = some v2FnOps_95 :=
-  decode_of_list_eq v2FnBody_95 v2FnOps_95 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_95 v2FnOps_95 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 theorem v2FnLookup_95 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x5f]) = some v2FnBody_95 := rfl
 
 set_option maxRecDepth 4000 in
@@ -976,7 +978,7 @@ theorem cert_v2_fn95_SC_DEG2 :
       have hstreamEq : scDeg2Stream thresh (w :: rem) ++ tailMsg = w.msg48 ++ msgAfter48 := by
         dsimp [scDeg2Stream, msgAfter48]
         split
-        · apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]
+        · apply ba_ext; simp [ba_data_append, show ByteArray.empty.data = #[] from rfl, Array.append_assoc]
         · apply ba_ext; simp [ba_data_append, Array.append_assoc]
       have hP1 : RunsTo 14
           { ops := v2FnOps_95, ip := 3, codeSep := cs,
@@ -1028,7 +1030,7 @@ theorem cert_v2_fn95_SC_DEG2 :
           have hstPowEq : stPow = stObs := by simp [stPow, hth0]
           have hmsgEq : msgAfter48 = scDeg2Stream thresh rem ++ tailMsg := by
             dsimp [msgAfter48]; simp only [hth0, ↓reduceIte]
-            apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]
+            apply ba_ext; simp [ba_data_append, show ByteArray.empty.data = #[] from rfl]
           rw [hstPowEq, hmsgEq]
           have htb : toBool (encodeScriptNum 0) = false := by decide
           have hnc : ∀ j (hj : j < 9), isNonControlOp (v2FnOps_95[18 + j]'(by change 18 + j < 138; omega)) = true := by
@@ -1163,7 +1165,7 @@ theorem cert_v2_fn95_SC_DEG2 :
       cases rem with
       | nil =>
         have hemptyTail : scDeg2Stream thresh [] ++ tailMsg = tailMsg := by
-          apply ba_ext; simp [scDeg2Stream, ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]
+          apply ba_ext; simp [scDeg2Stream, ba_data_append, show ByteArray.empty.data = #[] from rfl]
         rw [hemptyTail] at hRound
         dsimp only [scDeg2Run, scDeg2Step] at *
         have hcEq : 14 + (if thresh = 0 then 11 else 29) + (38 + 39 * (w.sqzK + 1)) + 304 + 17 + 1 =
@@ -1232,7 +1234,7 @@ def v2FnOps_76 : Array Opcode :=
   ]
 
 theorem decode_v2FnBody_76 : decodeBytecode v2FnBody_76 = some v2FnOps_76 :=
-  decode_of_list_eq v2FnBody_76 v2FnOps_76 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_76 v2FnOps_76 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 theorem v2FnLookup_76 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x4c]) = some v2FnBody_76 := rfl
 
 /-- **Certified `v2FnBody_76` (`SC_DEG2_WRAP`, 15 B, 14 ops):** rotates `(rounds, thresh)` below

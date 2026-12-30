@@ -67,7 +67,6 @@ theorem dvd_of_gcd_one_mul_left {a b c : Nat} (hg : Nat.gcd a b = 1) (hdvd : a �
   let y := (egcd a b).2
   have hc : (c : Int) = (a : Int) * (x * c + y * q) := by
     have hmul := congrArg (· * (c : Int)) hbez
-    dsimp only at hmul
     rw [Int.ofNat_one, Int.one_mul, Int.add_mul] at hmul
     have hbc : (b : Int) * y * c = (a : Int) * (y * q) := by
       have hqI : (b : Int) * c = (a : Int) * q := by
@@ -410,7 +409,7 @@ theorem P_prime_divisors : ∀ d : Nat, d ∣ P → d = 1 ∨ d = P := by
         intro c r hc hdvd hndvd _
         cases k with
         | zero =>
-          simp only [Nat.pow_one, Nat.sub_self, Nat.pow_zero, Nat.one_mul] at hdvd hndvd ⊢
+          simp only [Nat.sub_self, Nat.pow_zero, Nat.one_mul] at hdvd hndvd ⊢
           rcases hdvd with ⟨q, hq⟩
           by_cases h2r : r % 2 = 0
           · exact Nat.dvd_of_mod_eq_zero h2r
@@ -436,7 +435,10 @@ theorem P_prime_divisors : ∀ d : Nat, d ∣ P → d = 1 ∨ d = P := by
                   _ = r * (2 * q') := by rw [hq']
                   _ = 2 * (r * q') := by rw [← Nat.mul_assoc, Nat.mul_comm r 2, Nat.mul_assoc]
               have hdiv : 2 ^ (k' + 1) * c = r * q' := Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) hq2
-              exact hndvd (by simpa [Nat.add_sub_cancel] using (⟨q', hdiv⟩ : r ∣ 2 ^ (k' + 1) * c))
+              have hdvd_prev : r ∣ 2 ^ (k' + 1 + 1 - 1) * c := by
+                rw [Nat.add_sub_cancel]
+                exact ⟨q', hdiv⟩
+              exact hndvd hdvd_prev
           rcases h2r with ⟨r', hr'⟩
           have hdvd' : r' ∣ 2 ^ (k' + 1) * c := by
             rcases hdvd with ⟨q, hq⟩
@@ -979,28 +981,28 @@ private theorem expandEqBits_foldl_getD :
       · simp only [hpar, Nat.mul_zero, Nat.add_zero, hmodL_lt, ite_true]
         by_cases heq : k / L / 2 = boolsToNat bs
         · have hkL : k / L = 2 * boolsToNat bs := by omega
-          rw [if_pos heq, if_pos hkL]
+          rw [ite_eq_left heq, ite_eq_left hkL]
         · have hkL : k / L ≠ 2 * boolsToNat bs := by omega
-          rw [if_neg heq, if_neg hkL]
+          rw [ite_eq_right heq, ite_eq_right hkL]
       · have hpar1 : (k / L) % 2 = 1 := by omega
         have hnlt : ¬ (k % L + L * 1 < L) := by omega
         have hkL : k / L ≠ 2 * boolsToNat bs := by omega
-        rw [hpar1, if_neg hnlt, if_neg hkL]
+        rw [hpar1, ite_eq_right hnlt, ite_eq_right hkL]
         split <;> rfl
     | true =>
       simp only [ofBool, ite_true, sub_self, mul_one, mul_zero]
       by_cases hpar : (k / L) % 2 = 1
       · have hnlt : ¬ (k % L + L * 1 < L) := by omega
         have hsub : k % L + L * 1 - L = k % L := by omega
-        rw [hpar, if_neg hnlt, hsub]
+        rw [hpar, ite_eq_right hnlt, hsub]
         by_cases heq : k / L / 2 = boolsToNat bs
         · have hkL : k / L = 1 + 2 * boolsToNat bs := by omega
-          rw [if_pos heq, if_pos hkL]
+          rw [ite_eq_left heq, ite_eq_left hkL]
         · have hkL : k / L ≠ 1 + 2 * boolsToNat bs := by omega
-          rw [if_neg heq, if_neg hkL]
+          rw [ite_eq_right heq, ite_eq_right hkL]
       · have hpar0 : (k / L) % 2 = 0 := by omega
         have hkL : k / L ≠ 1 + 2 * boolsToNat bs := by omega
-        rw [hpar0, Nat.mul_zero, Nat.add_zero, if_pos hmodL_lt, if_neg hkL]
+        rw [hpar0, Nat.mul_zero, Nat.add_zero, ite_eq_left hmodL_lt, ite_eq_right hkL]
         split <;> rfl
 
 /-- Exact one-hot evaluation of `expandEqBits` on Boolean vectors:
@@ -1053,10 +1055,10 @@ theorem sumRange_indicator (n j : Nat) (hj : j < n) (g : Nat → Fp) :
         sumRange_zero_all fun k hk => by
           have : k ≠ j := by omega
           simp [this, zero_mul]
-      rw [hzero, zero_add, if_pos rfl, one_mul]
+      rw [hzero, zero_add, ite_eq_left rfl, one_mul]
     · have hj' : j < n := by omega
       have hne : n ≠ j := fun h => hjn h.symm
-      rw [ih hj', if_neg hne, zero_mul, add_zero]
+      rw [ih hj', ite_eq_right hne, zero_mul, add_zero]
 
 theorem sumRange_congr {n : Nat} {f g : Nat → Fp} (h : ∀ k < n, f k = g k) :
     sumRange n f = sumRange n g := by

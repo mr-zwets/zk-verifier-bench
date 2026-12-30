@@ -212,17 +212,8 @@ def validOpEncoding : Opcode → Bool
   | .opUnknown _ => false
   | _ => true
 
-private theorem ba_data_append' (a b : ByteArray) : (a ++ b).data = a.data ++ b.data := by
-  change (b.copySlice 0 a a.size b.size false).data = a.data ++ b.data
-  unfold ByteArray.copySlice ByteArray.size
-  simp only [Nat.zero_add]
-  have h1 : a.data.extract 0 a.data.size = a.data :=
-    Array.extract_eq_self_iff.mpr (Or.inr ⟨rfl, Nat.le_refl _⟩)
-  have h2 : b.data.extract 0 b.data.size = b.data :=
-    Array.extract_eq_self_iff.mpr (Or.inr ⟨rfl, Nat.le_refl _⟩)
-  have h3 : a.data.extract (a.data.size + min b.data.size (b.data.size - 0)) a.data.size = #[] := by
-    apply Array.extract_eq_empty_iff.mpr; omega
-  rw [h1, h2, h3, Array.append_empty]
+private theorem ba_data_append' (a b : ByteArray) : (a ++ b).data = a.data ++ b.data :=
+  ByteArray.data_append
 
 private theorem byteAt_singleton (b : UInt8) : byteAt (ByteArray.mk #[b]) 0 = b := rfl
 
@@ -231,7 +222,7 @@ private theorem byteAt_head_append (hdr : Array UInt8) (d : ByteArray) (k : Nat)
   unfold byteAt
   rw [ba_data_append']
   have hlt : k < (hdr ++ d.data).size := by rw [Array.size_append]; omega
-  simp only [Array.getD, dif_pos hlt]
+  simp only [Array.getD, dite_eq_left hlt]
   exact Array.getElem_append_left hk
 
 private theorem byteAt_append_mid (pre mid post : ByteArray) (k : Nat) (hk : k < mid.data.size) :
@@ -243,7 +234,7 @@ private theorem byteAt_append_mid (pre mid post : ByteArray) (k : Nat) (hk : k <
   have hlt2 : pre.data.size + k < (pre.data ++ mid.data ++ post.data).size := by
     rw [Array.size_append]; omega
   have gd : ∀ (a : Array UInt8) (i : Nat) (h : i < a.size), a.getD i 0 = a[i]'h := fun a i h => by
-    unfold Array.getD; rw [dif_pos h]; rfl
+    unfold Array.getD; rw [dite_eq_left h]; rfl
   rw [gd _ _ hlt2, gd _ _ hk,
       Array.getElem_append_left hlt1, Array.getElem_append_right (Nat.le_add_right _ _)]
   congr 1; omega
@@ -304,8 +295,8 @@ private theorem decodeOne_single (pre post : ByteArray) (op : Opcode) (b : UInt8
   have hne77 : ¬ ((b.toNat == 77) = true) := by simp; omega
   have hne78 : ¬ ((b.toNat == 78) = true) := by simp; omega
   unfold decodeOne at hdec ⊢
-  rw [if_neg hnotge, hb0, if_neg hne0, if_neg hnot75, if_neg hne76, if_neg hne77, if_neg hne78]
-  rw [if_neg h0lt, hb0', if_neg hne0, if_neg hnot75, if_neg hne76, if_neg hne77, if_neg hne78] at hdec
+  rw [ite_eq_right hnotge, hb0, ite_eq_right hne0, ite_eq_right hnot75, ite_eq_right hne76, ite_eq_right hne77, ite_eq_right hne78]
+  rw [ite_eq_right h0lt, hb0', ite_eq_right hne0, ite_eq_right hnot75, ite_eq_right hne76, ite_eq_right hne77, ite_eq_right hne78] at hdec
   dsimp only at hdec ⊢
   injection hdec with hpair
   injection hpair with hop _
@@ -337,7 +328,7 @@ private theorem decodeOne_encodeOpcode (pre post : ByteArray) (op : Opcode)
         simpa [byteAt_singleton] using hb0
       unfold decodeOne
       have h0eq : ((0x00 : UInt8).toNat == 0) = true := rfl
-      rw [if_neg hnotge, hb0', if_pos h0eq]
+      rw [ite_eq_right hnotge, hb0', ite_eq_left h0eq]
       rfl
     | direct n =>
       simp only [validOpEncoding, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hv
@@ -349,18 +340,18 @@ private theorem decodeOne_encodeOpcode (pre post : ByteArray) (op : Opcode)
       have hne0 : ¬ ((n.toNat == 0) = true) := by simp; omega
       have hfit : pre.data.size + 1 + n.toNat ≤ (pre ++ encodeOpcode (.push (.direct n) data) ++ post).data.size := by
         rw [ba_data_append', ba_data_append', Array.size_append, Array.size_append]
-        simp [encodeOpcode, ba_data_append', Array.size_append]; omega
+        simp [encodeOpcode, Array.size_append, hsz]; omega
       have hsl : byteSlice (pre ++ encodeOpcode (.push (.direct n) data) ++ post) (pre.data.size + 1) n.toNat = data := by
         rw [byteSlice_append_mid pre (encodeOpcode (.push (.direct n) data)) post 1 n.toNat
-          (by simp [encodeOpcode, ba_data_append', Array.size_append]; omega)]
+          (by simp [encodeOpcode, Array.size_append, hsz])]
         rw [← hsz]; exact byteSlice_after_hdr #[UInt8.ofNat data.size] data
       have hnEq : UInt8.ofNat data.data.size = n :=
         UInt8.eq_of_toBitVec_eq (BitVec.eq_of_toNat_eq htonat)
       have hszEnc : (encodeOpcode (.push (.direct n) data)).data.size = 1 + n.toNat := by
         simp [encodeOpcode, ba_data_append', Array.size_append]; exact hsz
       unfold decodeOne
-      rw [if_neg hnotge]; dsimp only
-      rw [hb0, hhdr, htonat, if_neg hne0, if_pos h75, if_pos hfit, hsl, hnEq, hszEnc, Nat.add_assoc]
+      rw [ite_eq_right hnotge]; dsimp only
+      rw [hb0, hhdr, htonat, ite_eq_right hne0, ite_eq_left h75, ite_eq_left hfit, hsl, hnEq, hszEnc, Nat.add_assoc]
     | pushData1 =>
       have hle : data.data.size ≤ 255 := by simpa [validOpEncoding] using hv
       have hhdr : byteAt (encodeOpcode (.push .pushData1 data)) 0 = 0x4c := by
@@ -388,8 +379,8 @@ private theorem decodeOne_encodeOpcode (pre post : ByteArray) (op : Opcode)
       have h75 : ¬ ((0x4c : UInt8).toNat ≤ 75) := by decide
       have h76 : ((0x4c : UInt8).toNat == 76) = true := rfl
       unfold decodeOne
-      rw [if_neg hnotge]; dsimp only
-      rw [hb0, hhdr, if_neg h0, if_neg h75, if_pos h76, if_pos hfit1, hb1, htonat, if_pos hfit2, hsl, hszEnc, Nat.add_assoc]
+      rw [ite_eq_right hnotge]; dsimp only
+      rw [hb0, hhdr, ite_eq_right h0, ite_eq_right h75, ite_eq_left h76, ite_eq_left hfit1, hb1, htonat, ite_eq_left hfit2, hsl, hszEnc, Nat.add_assoc]
     | pushData2 =>
       have hle : data.data.size ≤ 65535 := by simpa [validOpEncoding] using hv
       have hhdr : byteAt (encodeOpcode (.push .pushData2 data)) 0 = 0x4d := by
@@ -424,8 +415,8 @@ private theorem decodeOne_encodeOpcode (pre post : ByteArray) (op : Opcode)
       have h76 : ¬ (((0x4d : UInt8).toNat == 76) = true) := by decide
       have h77 : ((0x4d : UInt8).toNat == 77) = true := rfl
       unfold decodeOne
-      rw [if_neg hnotge]; dsimp only
-      rw [hb0, hhdr, if_neg h0, if_neg h75, if_neg h76, if_pos h77, if_pos hfit1, hb1, hb2, hlenEq, if_pos hfit2, hsl, hszEnc, Nat.add_assoc]
+      rw [ite_eq_right hnotge]; dsimp only
+      rw [hb0, hhdr, ite_eq_right h0, ite_eq_right h75, ite_eq_right h76, ite_eq_left h77, ite_eq_left hfit1, hb1, hb2, hlenEq, ite_eq_left hfit2, hsl, hszEnc, Nat.add_assoc]
     | pushData4 =>
       have hle : data.data.size ≤ 4294967295 := by simpa [validOpEncoding] using hv
       have hhdr : byteAt (encodeOpcode (.push .pushData4 data)) 0 = 0x4e := by
@@ -477,8 +468,8 @@ private theorem decodeOne_encodeOpcode (pre post : ByteArray) (op : Opcode)
       have h77 : ¬ (((0x4e : UInt8).toNat == 77) = true) := by decide
       have h78 : ((0x4e : UInt8).toNat == 78) = true := rfl
       unfold decodeOne
-      rw [if_neg hnotge]; dsimp only
-      rw [hb0, hhdr, if_neg h0, if_neg h75, if_neg h76, if_neg h77, if_pos h78, if_pos hfit1, hb1, hb2, hb3, hb4, hlenEq, if_pos hfit2, hsl, hszEnc, Nat.add_assoc]
+      rw [ite_eq_right hnotge]; dsimp only
+      rw [hb0, hhdr, ite_eq_right h0, ite_eq_right h75, ite_eq_right h76, ite_eq_right h77, ite_eq_left h78, ite_eq_left hfit1, hb1, hb2, hb3, hb4, hlenEq, ite_eq_left hfit2, hsl, hszEnc, Nat.add_assoc]
   | opSmallInt n =>
     simp only [validOpEncoding, Bool.and_eq_true, decide_eq_true_eq] at hv
     obtain ⟨h1, h16⟩ := hv
@@ -539,7 +530,7 @@ theorem decodeBytecode_encodeBytecode (ops : Array Opcode)
       | zero => simp [decodeBytecode.go]
       | succ f =>
         dsimp only [decodeBytecode.go]
-        rw [if_pos (beq_self_eq_true _)]
+        rw [ite_eq_left (beq_self_eq_true _)]
     | cons op rest ih =>
       intro pre acc fuel hvr hfuel
       cases fuel with
@@ -554,12 +545,12 @@ theorem decodeBytecode_encodeBytecode (ops : Array Opcode)
         have hszOp := encodeOpcode_size_pos op
         have hne : ¬ ((pre.data.size == (pre ++ encodeOpcode op ++ tailBytes).data.size) = true) := by
           rw [ba_data_append', ba_data_append', Array.size_append, Array.size_append]
-          simp; omega
+          simp only [beq_iff_eq]; omega
         dsimp only [decodeBytecode.go]
-        rw [if_neg hne, decodeOne_encodeOpcode pre tailBytes op (hvr op (by simp))]
+        rw [ite_eq_right hne, decodeOne_encodeOpcode pre tailBytes op (hvr op (by simp))]
         dsimp only
         have hnotle : ¬ (pre.data.size + (encodeOpcode op).data.size ≤ pre.data.size) := by omega
-        rw [if_neg hnotle]
+        rw [ite_eq_right hnotle]
         have hpreSz : pre.data.size + (encodeOpcode op).data.size = (pre ++ encodeOpcode op).data.size := by
           rw [ba_data_append', Array.size_append]
         rw [hpreSz]
@@ -671,7 +662,9 @@ private theorem encodeBytecode_toList_eq_flatMap (ops : Array Opcode) :
       intro init
       simp only [List.foldl_cons, List.map_cons, List.flatten_cons]
       rw [ih (init ++ encodeOpcode op), ba_data_append', Array.toList_append, List.append_assoc]
-  simpa [ByteArray.empty, ByteArray.emptyWithCapacity] using hgen ops.toList ByteArray.empty
+  have h := hgen ops.toList ByteArray.empty
+  rw [show ByteArray.empty.data.toList = [] from rfl, List.nil_append] at h
+  exact h
 
 /-! ## Section 2: Shipped `whir-m1-d13/code/R.hex` (70 B) & SHA-256 Code Hash -/
 
@@ -735,7 +728,7 @@ theorem whirD13_encode_R : encodeBytecode whirD13_R_ops = whirD13_R := by
 
 theorem whirD13_decode_R : decodeBytecode whirD13_R = some whirD13_R_ops := by
   rw [← whirD13_encode_R]
-  exact decodeBytecode_encodeBytecode whirD13_R_ops (by decide)
+  exact decodeBytecode_encodeBytecode whirD13_R_ops (by unfold whirD13_R_ops; rw [List.all_toArray]; decide)
 
 /-! ## Section 3: Shipped `whir-m1-d13/code/blob1.hex` (9,877 B) & 90 `OP_DEFINE` Bodies -/
 

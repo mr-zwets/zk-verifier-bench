@@ -659,30 +659,30 @@ private theorem fn82_get_eq (i : Nat) (hi : i < 223) :
       rcases h3 with hlt40 | hge40
       · rw [show m2v2Fn_82__t0_0 = m2v2Fn_82__c0 ++ m2v2Fn_82__c1 from rfl,
             Array.getElem?_append_left (by rw [m2v2Fn_82__sz_c0]; exact hlt40)]
-        unfold fn82Get?; rw [show i / 40 = 0 by omega, show i % 40 = i by omega]
+        unfold fn82Get?; rw [show i / 40 = 0 by omega, show i % 40 = i by omega]; rfl
       · rw [show m2v2Fn_82__t0_0 = m2v2Fn_82__c0 ++ m2v2Fn_82__c1 from rfl,
             Array.getElem?_append_right (by rw [m2v2Fn_82__sz_c0]; exact hge40), m2v2Fn_82__sz_c0]
-        unfold fn82Get?; rw [show i / 40 = 1 by omega, show i % 40 = i - 40 by omega]
+        unfold fn82Get?; rw [show i / 40 = 1 by omega, show i % 40 = i - 40 by omega]; rfl
     · rw [show m2v2Fn_82__t1_0 = m2v2Fn_82__t0_0 ++ m2v2Fn_82__t0_1 from rfl,
           Array.getElem?_append_right (by rw [m2v2Fn_82__sz_t0_0]; exact hge80), m2v2Fn_82__sz_t0_0]
       have h3 : i - 80 < 40 ∨ 40 ≤ i - 80 := Nat.lt_or_ge (i - 80) 40
       rcases h3 with hlt | hge
       · rw [show m2v2Fn_82__t0_1 = m2v2Fn_82__c2 ++ m2v2Fn_82__c3 from rfl,
             Array.getElem?_append_left (by rw [m2v2Fn_82__sz_c2]; exact hlt)]
-        unfold fn82Get?; rw [show i / 40 = 2 by omega, show i % 40 = i - 80 by omega]
+        unfold fn82Get?; rw [show i / 40 = 2 by omega, show i % 40 = i - 80 by omega]; rfl
       · rw [show m2v2Fn_82__t0_1 = m2v2Fn_82__c2 ++ m2v2Fn_82__c3 from rfl,
             Array.getElem?_append_right (by rw [m2v2Fn_82__sz_c2]; exact hge), m2v2Fn_82__sz_c2]
-        unfold fn82Get?; rw [show i / 40 = 3 by omega, show i % 40 = i - 80 - 40 by omega]
+        unfold fn82Get?; rw [show i / 40 = 3 by omega, show i % 40 = i - 80 - 40 by omega]; rfl
   · rw [show m2v2FnOps_82 = m2v2Fn_82__t1_0 ++ m2v2Fn_82__t0_2 from rfl,
         Array.getElem?_append_right (by rw [m2v2Fn_82__sz_t1_0]; exact hge160), m2v2Fn_82__sz_t1_0]
     have h3 : i - 160 < 40 ∨ 40 ≤ i - 160 := Nat.lt_or_ge (i - 160) 40
     rcases h3 with hlt | hge
     · rw [show m2v2Fn_82__t0_2 = m2v2Fn_82__c4 ++ m2v2Fn_82__c5 from rfl,
           Array.getElem?_append_left (by rw [m2v2Fn_82__sz_c4]; exact hlt)]
-      unfold fn82Get?; rw [show i / 40 = 4 by omega, show i % 40 = i - 160 by omega]
+      unfold fn82Get?; rw [show i / 40 = 4 by omega, show i % 40 = i - 160 by omega]; rfl
     · rw [show m2v2Fn_82__t0_2 = m2v2Fn_82__c4 ++ m2v2Fn_82__c5 from rfl,
           Array.getElem?_append_right (by rw [m2v2Fn_82__sz_c4]; exact hge), m2v2Fn_82__sz_c4]
-      unfold fn82Get?; rw [show i / 40 = 5 by omega, show i % 40 = i - 160 - 40 by omega]
+      unfold fn82Get?; rw [show i / 40 = 5 by omega, show i % 40 = i - 160 - 40 by omega]; rfl
 
 private theorem fn82_op_of_get {i : Nat} {op : Opcode} (hi : i < 223) (hg : fn82Get? i = some op) :
     m2v2FnOps_82[i]'(by rw [m2v2FnOps_82_size]; exact hi) = op := by
@@ -724,7 +724,7 @@ private theorem fn82_scale_pack17_eq (a : EF3) (s : Int) (ha : a.canonical) (hs 
         rw [Nat.mul_comm (a.c2.toNat) (256 ^ 17 * 256 ^ 17), ← Nat.mul_assoc,
             Nat.mul_comm s.toNat (256 ^ 17 * 256 ^ 17), Nat.mul_assoc, Nat.mul_assoc]
       rw [hm1, hm2, Nat.add_assoc]
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hnat
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, Int.toNat_natCast] using congrArg Int.ofNat hnat
   · unfold EF3.scale fMul; rw [hsEq, hc0, hc1, hc2]
     simp only [EF3.mk.injEq]
     exact ⟨congrArg (· % P) (by rw [Int.mul_comm]; rfl),
@@ -1069,16 +1069,16 @@ private theorem rt_fn82_pushNat {ops ip cs n r alt ctrl fn tx idx cfg c stEnd}
                      tx, inputIndex := idx, cfg, error := none } stEnd := by
   unfold fn82PushNatOp at hop
   by_cases h16 : n ≤ 16
-  · rw [if_pos h16] at hop; exact rt_smallInt n hact hip hop hnext
-  · rw [if_neg h16] at hop
+  · rw [ite_eq_left h16] at hop; exact rt_smallInt n hact hip hop hnext
+  · rw [ite_eq_right h16] at hop
     by_cases h127 : n ≤ 127
-    · rw [if_pos h127] at hop
+    · rw [ite_eq_left h127] at hop
       have hmin : isMinimalPush (.direct 1) (ByteArray.mk #[UInt8.ofNat n]) = true := by
         have h : ∀ k : Fin 128, 17 ≤ k.1 → isMinimalPush (.direct 1) (ByteArray.mk #[UInt8.ofNat k.1]) = true := by decide
         exact h ⟨n, by omega⟩ (show 17 ≤ n by omega)
       refine rt_push (.direct 1) _ hcfg hact hip hop hmin (by simp) ?_
       rw [fold_enc_u8 n (by omega) h127]; exact hnext
-    · rw [if_neg h127] at hop
+    · rw [ite_eq_right h127] at hop
       have hmin : isMinimalPush (.direct 2) (ByteArray.mk #[UInt8.ofNat n, 0x00]) = true := rfl
       refine rt_push (.direct 2) _ hcfg hact hip hop hmin (by simp) ?_
       rw [fold_enc_u8_hi n (by omega) hn2]; exact hnext

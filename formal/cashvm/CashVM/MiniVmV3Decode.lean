@@ -41,9 +41,9 @@ private theorem mv3_enc_append {a b : List Opcode} {ba bb : List UInt8}
 
 private theorem decode_direct_small (body : ByteArray) (ops : Array Opcode)
     (h1 : body.data.toList = (ops.toList.map (fun o => (encodeOpcode o).data.toList)).flatten)
-    (h2 : ops.all validOpEncoding = true) :
+    (h2 : ops.toList.all validOpEncoding = true) :
     decodeBytecode body = some ops :=
-  decode_of_list_eq body ops h1 h2
+  decode_of_list_eq body ops h1 (array_all_of_list_all h2)
 
 def mv3FnOps_0 : Array Opcode := #[.push .op0 ByteArray.empty, .opInputBytecode, .push (.direct 2) (ByteArray.mk #[0x38, 0x10]), .opSplit, .opNip, .push (.direct 2) (ByteArray.mk #[0x00, 0x0c]), .opSplit, .opDrop]
 set_option maxRecDepth 40000 in
@@ -274,21 +274,21 @@ def mv3Fn_45__c0 : Array Opcode := #[.opDup, .opSmallInt 16, .opRShiftNum, .opDu
 private def mv3Fn_45__b0 : List UInt8 := [0x76, 0x60, 0x8e, 0x76, 0x53, 0x8d, 0x93, 0x52, 0x79, 0x7c, 0x7f, 0x77, 0x59, 0x7f, 0x75, 0x81, 0x78, 0x5c, 0x8e, 0x60, 0x97, 0x76, 0x53, 0x8d, 0x93, 0x54, 0x79, 0x7c, 0x7f, 0x77, 0x59, 0x7f, 0x75, 0x81, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x78, 0x58, 0x8e]
 theorem mv3Fn_45__sz_c0 : mv3Fn_45__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_45__val_c0 : mv3Fn_45__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_45__val_c0 : mv3Fn_45__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_45__enc_c0 : (mv3Fn_45__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_45__b0 := by decide
 def mv3Fn_45__c1 : Array Opcode := #[.opSmallInt 16, .opMod, .opDup, .opSmallInt 3, .opLShiftNum, .opAdd, .opSmallInt 5, .opPick, .opSwap, .opSplit, .opNip, .opSmallInt 9, .opSplit, .opDrop, .opBin2Num, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opOver, .opSmallInt 4, .opRShiftNum, .opSmallInt 16, .opMod, .opDup, .opSmallInt 3, .opLShiftNum, .opAdd, .opSmallInt 6, .opPick, .opSwap, .opSplit, .opNip, .opSmallInt 9, .opSplit, .opDrop, .opBin2Num, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSwap]
 private def mv3Fn_45__b1 : List UInt8 := [0x60, 0x97, 0x76, 0x53, 0x8d, 0x93, 0x55, 0x79, 0x7c, 0x7f, 0x77, 0x59, 0x7f, 0x75, 0x81, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x78, 0x54, 0x8e, 0x60, 0x97, 0x76, 0x53, 0x8d, 0x93, 0x56, 0x79, 0x7c, 0x7f, 0x77, 0x59, 0x7f, 0x75, 0x81, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x7c]
 theorem mv3Fn_45__sz_c1 : mv3Fn_45__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_45__val_c1 : mv3Fn_45__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_45__val_c1 : mv3Fn_45__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_45__enc_c1 : (mv3Fn_45__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_45__b1 := by decide
 def mv3Fn_45__c2 : Array Opcode := #[.opSmallInt 16, .opMod, .opDup, .opSmallInt 3, .opLShiftNum, .opAdd, .opSmallInt 6, .opPick, .opSwap, .opSplit, .opNip, .opSmallInt 9, .opSplit, .opDrop, .opBin2Num, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod]
 private def mv3Fn_45__b2 : List UInt8 := [0x60, 0x97, 0x76, 0x53, 0x8d, 0x93, 0x56, 0x79, 0x7c, 0x7f, 0x77, 0x59, 0x7f, 0x75, 0x81, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97]
 theorem mv3Fn_45__sz_c2 : mv3Fn_45__c2.size = 18 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_45__val_c2 : mv3Fn_45__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_45__val_c2 : mv3Fn_45__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_45__enc_c2 : (mv3Fn_45__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_45__b2 := by decide
 def mv3Fn_45__t0_0 : Array Opcode := mv3Fn_45__c0 ++ mv3Fn_45__c1
@@ -338,56 +338,56 @@ def mv3Fn_49__c0 : Array Opcode := #[.op1Negate, .opToAltStack, .push .op0 ByteA
 private def mv3Fn_49__b0 : List UInt8 := [0x4f, 0x6b, 0x00, 0x7c, 0x65, 0x82, 0x02, 0x80, 0x01, 0xa0, 0x63, 0x82, 0x56, 0x8e, 0x55, 0x8d, 0x7f, 0x67, 0x82, 0x63, 0x6b, 0x67, 0x75, 0x68, 0x68, 0x82, 0x91, 0x66, 0x75, 0x78, 0x8b, 0x7b, 0x7b, 0x00, 0x65, 0x7c, 0x01, 0x24, 0x7f, 0x82, 0x63, 0x76, 0x54]
 theorem mv3Fn_49__sz_c0 : mv3Fn_49__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_49__val_c0 : mv3Fn_49__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_49__val_c0 : mv3Fn_49__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_49__enc_c0 : (mv3Fn_49__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_49__b0 := by decide
 def mv3Fn_49__c1 : Array Opcode := #[.opSplit, .opDrop, .opRot, .opSmallInt 4, .opSplit, .opSwap, .opDup, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opBin2Num, .opSwap, .opSmallInt 3, .opRoll, .opXor, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opBin2Num, .opDup, .push .op0 ByteArray.empty, .opGreaterThan, .opVerify, .push .op0 ByteArray.empty, .opSwap, .opDup, .opSmallInt 16, .opRShiftNum, .opIf, .opSmallInt 16, .opRShiftNum, .opSwap, .opSmallInt 16, .opAdd, .opSwap, .opEndIf, .opDup, .opSmallInt 8, .opRShiftNum, .opIf, .opSmallInt 8, .opRShiftNum]
 private def mv3Fn_49__b1 : List UInt8 := [0x7f, 0x75, 0x7b, 0x54, 0x7f, 0x7c, 0x76, 0x01, 0x00, 0x7e, 0x81, 0x7c, 0x53, 0x7a, 0x86, 0x01, 0x00, 0x7e, 0x81, 0x76, 0x00, 0xa0, 0x69, 0x00, 0x7c, 0x76, 0x60, 0x8e, 0x63, 0x60, 0x8e, 0x7c, 0x60, 0x93, 0x7c, 0x68, 0x76, 0x58, 0x8e, 0x63, 0x58, 0x8e]
 theorem mv3Fn_49__sz_c1 : mv3Fn_49__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_49__val_c1 : mv3Fn_49__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_49__val_c1 : mv3Fn_49__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_49__enc_c1 : (mv3Fn_49__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_49__b1 := by decide
 def mv3Fn_49__c2 : Array Opcode := #[.opSwap, .opSmallInt 8, .opAdd, .opSwap, .opEndIf, .opDup, .opSmallInt 4, .opRShiftNum, .opIf, .opSmallInt 4, .opRShiftNum, .opSwap, .opSmallInt 4, .opAdd, .opSwap, .opEndIf, .opDup, .opSmallInt 2, .opRShiftNum, .opIf, .opSmallInt 2, .opRShiftNum, .opSwap, .opSmallInt 2, .opAdd, .opSwap, .opEndIf, .opDup, .opSmallInt 1, .opRShiftNum, .opIf, .opSwap, .op1Add, .opSwap, .opEndIf, .opDrop, .opElse, .opSwap, .opSmallInt 4, .opSplit]
 private def mv3Fn_49__b2 : List UInt8 := [0x7c, 0x58, 0x93, 0x7c, 0x68, 0x76, 0x54, 0x8e, 0x63, 0x54, 0x8e, 0x7c, 0x54, 0x93, 0x7c, 0x68, 0x76, 0x52, 0x8e, 0x63, 0x52, 0x8e, 0x7c, 0x52, 0x93, 0x7c, 0x68, 0x76, 0x51, 0x8e, 0x63, 0x7c, 0x8b, 0x7c, 0x68, 0x75, 0x67, 0x7c, 0x54, 0x7f]
 theorem mv3Fn_49__sz_c2 : mv3Fn_49__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_49__val_c2 : mv3Fn_49__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_49__val_c2 : mv3Fn_49__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_49__enc_c2 : (mv3Fn_49__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_49__b2 := by decide
 def mv3Fn_49__c3 : Array Opcode := #[.opSwap, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opBin2Num, .opSmallInt 4, .opPick, .opEndIf, .push .op0 ByteArray.empty, .opRot, .opSmallInt 5, .opRoll, .opBegin, .opSize, .opSmallInt 4, .opPick, .opSmallInt 5, .opLShiftNum, .opLessThan, .opIf, .opFromAltStack, .opSize, .opSmallInt 1, .opGreaterThan, .opIf, .opCat, .push .op0 ByteArray.empty, .opElse, .opToAltStack, .opSmallInt 1, .opEndIf, .opElse, .opSmallInt 1, .opEndIf, .opUntil, .opSmallInt 4, .opRoll, .opSmallInt 4, .opPick, .opSmallInt 4, .opPick]
 private def mv3Fn_49__b3 : List UInt8 := [0x7c, 0x01, 0x00, 0x7e, 0x81, 0x54, 0x79, 0x68, 0x00, 0x7b, 0x55, 0x7a, 0x65, 0x82, 0x54, 0x79, 0x55, 0x8d, 0x9f, 0x63, 0x6c, 0x82, 0x51, 0xa0, 0x63, 0x7e, 0x00, 0x67, 0x6b, 0x51, 0x68, 0x67, 0x51, 0x68, 0x66, 0x54, 0x7a, 0x54, 0x79, 0x54, 0x79]
 theorem mv3Fn_49__sz_c3 : mv3Fn_49__c3.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_49__val_c3 : mv3Fn_49__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_49__val_c3 : mv3Fn_49__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_49__enc_c3 : (mv3Fn_49__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_49__b3 := by decide
 def mv3Fn_49__c4 : Array Opcode := #[.opGreaterThan, .opIf, .opBegin, .opSmallInt 4, .opPick, .opSmallInt 8, .opPick, .opMin, .opSmallInt 4, .opPick, .opSub, .opDup, .opIf, .opDup, .opSmallInt 5, .opRoll, .opAdd, .opSwap, .opDup, .opSmallInt 5, .opPick, .opSwap, .opRShiftNum, .opSwap, .opSmallInt 1, .opSwap, .opLShiftNum, .opDup, .opSmallInt 6, .opRoll, .opSwap, .opMod, .opAdd, .opSmallInt 3, .opRoll, .opSwap, .opSmallInt 4, .opRoll, .opBegin, .push (.direct 1) (ByteArray.mk #[0x20])]
 private def mv3Fn_49__b4 : List UInt8 := [0xa0, 0x63, 0x65, 0x54, 0x79, 0x58, 0x79, 0xa3, 0x54, 0x79, 0x94, 0x76, 0x63, 0x76, 0x55, 0x7a, 0x93, 0x7c, 0x76, 0x55, 0x79, 0x7c, 0x8e, 0x7c, 0x51, 0x7c, 0x8d, 0x76, 0x56, 0x7a, 0x7c, 0x97, 0x93, 0x53, 0x7a, 0x7c, 0x54, 0x7a, 0x65, 0x01, 0x20]
 theorem mv3Fn_49__sz_c4 : mv3Fn_49__c4.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_49__val_c4 : mv3Fn_49__c4.all validOpEncoding = true := by decide
+private theorem mv3Fn_49__val_c4 : mv3Fn_49__c4.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_49__enc_c4 : (mv3Fn_49__c4.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_49__b4 := by decide
 def mv3Fn_49__c5 : Array Opcode := #[.opSplit, .opSmallInt 3, .opRoll, .opRot, .opSmallInt 3, .opPick, .opSmallInt 2, .opMod, .opIf, .opSwap, .opEndIf, .opCat, .opSha256, .opRot, .opSmallInt 1, .opRShiftNum, .opRot, .opOver, .op1Sub, .opNot, .opUntil, .opSwap, .opDrop, .opSwap, .opElse, .opDrop, .opEndIf, .opSmallInt 3, .opPick, .opSmallInt 8, .opPick, .opNumEqual, .opIf, .opSmallInt 7, .opRoll, .opDrop, .opSmallInt 7, .opRoll, .opSwap, .opCat]
 private def mv3Fn_49__b5 : List UInt8 := [0x7f, 0x53, 0x7a, 0x7b, 0x53, 0x79, 0x52, 0x97, 0x63, 0x7c, 0x68, 0x7e, 0xa8, 0x7b, 0x51, 0x8e, 0x7b, 0x78, 0x8c, 0x91, 0x66, 0x7c, 0x75, 0x7c, 0x67, 0x75, 0x68, 0x53, 0x79, 0x58, 0x79, 0x9c, 0x63, 0x57, 0x7a, 0x75, 0x57, 0x7a, 0x7c, 0x7e]
 theorem mv3Fn_49__sz_c5 : mv3Fn_49__c5.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_49__val_c5 : mv3Fn_49__c5.all validOpEncoding = true := by decide
+private theorem mv3Fn_49__val_c5 : mv3Fn_49__c5.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_49__enc_c5 : (mv3Fn_49__c5.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_49__b5 := by decide
 def mv3Fn_49__c6 : Array Opcode := #[.opSha256, .opRot, .opSmallInt 1, .opRShiftNum, .opSmallInt 3, .opRoll, .op1Add, .opSwap, .opSmallInt 3, .opRoll, .opSmallInt 3, .opRoll, .opEndIf, .opSmallInt 4, .opPick, .opSmallInt 4, .opPick, .opNumEqual, .opUntil, .opEndIf, .opSmallInt 3, .opRoll, .opDrop, .opSmallInt 2, .opRoll, .opDrop, .opSmallInt 3, .opPick, .opSize, .opNip, .opIf, .opRot, .opSmallInt 4, .opRoll, .opSmallInt 4, .opRoll, .opSmallInt 4, .opRoll, .push .op0 ByteArray.empty, .opElse]
 private def mv3Fn_49__b6 : List UInt8 := [0xa8, 0x7b, 0x51, 0x8e, 0x53, 0x7a, 0x8b, 0x7c, 0x53, 0x7a, 0x53, 0x7a, 0x68, 0x54, 0x79, 0x54, 0x79, 0x9c, 0x66, 0x68, 0x53, 0x7a, 0x75, 0x52, 0x7a, 0x75, 0x53, 0x79, 0x82, 0x77, 0x63, 0x7b, 0x54, 0x7a, 0x54, 0x7a, 0x54, 0x7a, 0x00, 0x67]
 theorem mv3Fn_49__sz_c6 : mv3Fn_49__c6.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_49__val_c6 : mv3Fn_49__c6.all validOpEncoding = true := by decide
+private theorem mv3Fn_49__val_c6 : mv3Fn_49__c6.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_49__enc_c6 : (mv3Fn_49__c6.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_49__b6 := by decide
 def mv3Fn_49__c7 : Array Opcode := #[.opSmallInt 3, .opRoll, .opDrop, .opSmallInt 2, .opRoll, .opDrop, .opSmallInt 2, .opRoll, .op1Add, .opSmallInt 3, .opRoll, .opNumEqualVerify, .opSmallInt 1, .opEndIf, .opUntil, .opSwap, .opSize, .opNip, .opNot, .opVerify, .opFromAltStack, .op1Negate, .opNumEqualVerify, .opEqualVerify]
 private def mv3Fn_49__b7 : List UInt8 := [0x53, 0x7a, 0x75, 0x52, 0x7a, 0x75, 0x52, 0x7a, 0x8b, 0x53, 0x7a, 0x9d, 0x51, 0x68, 0x66, 0x7c, 0x82, 0x77, 0x91, 0x69, 0x6c, 0x4f, 0x9d, 0x88]
 theorem mv3Fn_49__sz_c7 : mv3Fn_49__c7.size = 24 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_49__val_c7 : mv3Fn_49__c7.all validOpEncoding = true := by decide
+private theorem mv3Fn_49__val_c7 : mv3Fn_49__c7.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_49__enc_c7 : (mv3Fn_49__c7.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_49__b7 := by decide
 def mv3Fn_49__t0_0 : Array Opcode := mv3Fn_49__c0 ++ mv3Fn_49__c1
@@ -442,21 +442,21 @@ def mv3Fn_52__c0 : Array Opcode := #[.opSmallInt 16, .opSplit, .opSwap, .opSmall
 private def mv3Fn_52__b0 : List UInt8 := [0x60, 0x7f, 0x7c, 0x58, 0x7f, 0x01, 0x00, 0x7e, 0x81, 0x7c, 0x01, 0x00, 0x7e, 0x81, 0x6e, 0xa4, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x9f, 0x69, 0x6e, 0x93, 0x7b, 0x7b, 0x94, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x93, 0x53, 0x7a, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x6b, 0x7c, 0x58, 0x7f, 0x01, 0x00, 0x7e, 0x81, 0x7c, 0x01, 0x00, 0x7e, 0x81]
 theorem mv3Fn_52__sz_c0 : mv3Fn_52__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_52__val_c0 : mv3Fn_52__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_52__val_c0 : mv3Fn_52__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_52__enc_c0 : (mv3Fn_52__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_52__b0 := by decide
 def mv3Fn_52__c1 : Array Opcode := #[.op2Dup, .opMax, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opLessThan, .opVerify, .op2Dup, .opAdd, .opRot, .opRot, .opSub, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opAdd, .opSmallInt 3, .opRoll, .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opFromAltStack, .op2Dup, .opAdd, .opRot, .opRot, .opSub, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opAdd, .opSmallInt 4, .opPick, .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 5, .opPick, .opMul, .opSwap, .opSmallInt 7, .opPick, .opMul, .opAdd, .opToAltStack, .op2Dup]
 private def mv3Fn_52__b1 : List UInt8 := [0x6e, 0xa4, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x9f, 0x69, 0x6e, 0x93, 0x7b, 0x7b, 0x94, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x93, 0x53, 0x7a, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x6c, 0x6e, 0x93, 0x7b, 0x7b, 0x94, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x93, 0x54, 0x79, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x55, 0x79, 0x95, 0x7c, 0x57, 0x79, 0x95, 0x93, 0x6b, 0x6e]
 theorem mv3Fn_52__sz_c1 : mv3Fn_52__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_52__val_c1 : mv3Fn_52__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_52__val_c1 : mv3Fn_52__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_52__enc_c1 : (mv3Fn_52__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_52__b1 := by decide
 def mv3Fn_52__c2 : Array Opcode := #[.opAdd, .opRot, .opRot, .opSwap, .opSub, .push (.direct 9) (ByteArray.mk #[0x02, 0x00, 0x00, 0x00, 0xfe, 0xff, 0xff, 0xff, 0x01]), .opAdd, .opRot, .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 3, .opPick, .opMul, .opAdd, .opFromAltStack, .opAdd]
 private def mv3Fn_52__b2 : List UInt8 := [0x93, 0x7b, 0x7b, 0x7c, 0x94, 0x09, 0x02, 0x00, 0x00, 0x00, 0xfe, 0xff, 0xff, 0xff, 0x01, 0x93, 0x7b, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x53, 0x79, 0x95, 0x93, 0x6c, 0x93]
 theorem mv3Fn_52__sz_c2 : mv3Fn_52__c2.size = 17 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_52__val_c2 : mv3Fn_52__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_52__val_c2 : mv3Fn_52__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_52__enc_c2 : (mv3Fn_52__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_52__b2 := by decide
 def mv3Fn_52__t0_0 : Array Opcode := mv3Fn_52__c0 ++ mv3Fn_52__c1
@@ -511,14 +511,14 @@ def mv3Fn_57__c0 : Array Opcode := #[.opSmallInt 1, .opOver, .opSize, .opNip, .p
 private def mv3Fn_57__b0 : List UInt8 := [0x51, 0x78, 0x82, 0x77, 0x01, 0x18, 0x96, 0x8d, 0x6b, 0x82, 0x01, 0x18, 0x94, 0x7f, 0x7c, 0x6b, 0x4f, 0x7c, 0x01, 0x3b, 0x8a, 0x01, 0x18, 0x8a, 0x93, 0x76, 0x5e, 0x8a, 0x8b, 0x7c, 0x94, 0x7c, 0x65, 0x6c, 0x82, 0x01, 0x18, 0x94, 0x7f, 0x7c, 0x6b, 0x4f, 0x6b, 0x01, 0x3b, 0x8a]
 theorem mv3Fn_57__sz_c0 : mv3Fn_57__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_57__val_c0 : mv3Fn_57__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_57__val_c0 : mv3Fn_57__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_57__enc_c0 : (mv3Fn_57__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_57__b0 := by decide
 def mv3Fn_57__c1 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x12]), .opInvoke, .opBegin, .opSmallInt 3, .opRoll, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .push (.direct 1) (ByteArray.mk #[0x4e]), .opInvoke, .opDup, .opToAltStack, .opSub, .opSmallInt 14, .opInvoke, .opAdd, .opToAltStack, .opSmallInt 3, .opPick, .push .op0 ByteArray.empty, .opLessThan, .opUntil, .push (.direct 1) (ByteArray.mk #[0x38]), .opInvoke, .opUntil, .opFromAltStack, .opDrop, .opFromAltStack, .opRoll, .opDrop]
 private def mv3Fn_57__b1 : List UInt8 := [0x01, 0x12, 0x8a, 0x65, 0x53, 0x7a, 0x53, 0x79, 0x53, 0x79, 0x53, 0x79, 0x53, 0x79, 0x01, 0x4e, 0x8a, 0x76, 0x6b, 0x94, 0x5e, 0x8a, 0x93, 0x6b, 0x53, 0x79, 0x00, 0x9f, 0x66, 0x01, 0x38, 0x8a, 0x66, 0x6c, 0x75, 0x6c, 0x7a, 0x75]
 theorem mv3Fn_57__sz_c1 : mv3Fn_57__c1.size = 35 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_57__val_c1 : mv3Fn_57__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_57__val_c1 : mv3Fn_57__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_57__enc_c1 : (mv3Fn_57__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_57__b1 := by decide
 def mv3FnOps_57 : Array Opcode := mv3Fn_57__c0 ++ mv3Fn_57__c1
@@ -556,42 +556,42 @@ def mv3Fn_59__c0 : Array Opcode := #[.opFromAltStack, .push (.direct 1) (ByteArr
 private def mv3Fn_59__b0 : List UInt8 := [0x6c, 0x01, 0x1c, 0x79, 0x01, 0x1c, 0x79, 0x01, 0x1c, 0x79, 0x53, 0x79, 0x01, 0x3c, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x56, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x53, 0x79, 0x5c, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x55, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x53, 0x79, 0x01, 0x54, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x55]
 theorem mv3Fn_59__sz_c0 : mv3Fn_59__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_59__val_c0 : mv3Fn_59__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_59__val_c0 : mv3Fn_59__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_59__enc_c0 : (mv3Fn_59__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_59__b0 := by decide
 def mv3Fn_59__c1 : Array Opcode := #[.opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick, .push (.direct 1) (ByteArray.mk #[0x24]), .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick, .push (.direct 1) (ByteArray.mk #[0x48]), .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 6, .opRoll]
 private def mv3Fn_59__b1 : List UInt8 := [0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x53, 0x79, 0x01, 0x24, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x56, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x53, 0x79, 0x01, 0x18, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x56, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x53, 0x79, 0x01, 0x48, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x56, 0x7a]
 theorem mv3Fn_59__sz_c1 : mv3Fn_59__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_59__val_c1 : mv3Fn_59__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_59__val_c1 : mv3Fn_59__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_59__enc_c1 : (mv3Fn_59__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_59__b1 := by decide
 def mv3Fn_59__c2 : Array Opcode := #[.opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick, .push (.direct 1) (ByteArray.mk #[0x30]), .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 5, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .op2Drop, .op2Drop, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x11]), .opPick]
 private def mv3Fn_59__b2 : List UInt8 := [0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x53, 0x79, 0x01, 0x30, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x55, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x53, 0x79, 0x56, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x6d, 0x6d, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x01, 0x11, 0x79]
 theorem mv3Fn_59__sz_c2 : mv3Fn_59__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_59__val_c2 : mv3Fn_59__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_59__val_c2 : mv3Fn_59__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_59__enc_c2 : (mv3Fn_59__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_59__b2 := by decide
 def mv3Fn_59__c3 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x11]), .opPick, .push (.direct 1) (ByteArray.mk #[0x11]), .opPick, .opSmallInt 3, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick, .push (.direct 1) (ByteArray.mk #[0x48]), .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick, .push (.direct 1) (ByteArray.mk #[0x30]), .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 5, .opRoll, .opSmallInt 6, .opRoll]
 private def mv3Fn_59__b3 : List UInt8 := [0x01, 0x11, 0x79, 0x01, 0x11, 0x79, 0x53, 0x79, 0x01, 0x18, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x56, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x53, 0x79, 0x01, 0x48, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x56, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x53, 0x79, 0x01, 0x30, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x55, 0x7a, 0x56, 0x7a]
 theorem mv3Fn_59__sz_c3 : mv3Fn_59__c3.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_59__val_c3 : mv3Fn_59__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_59__val_c3 : mv3Fn_59__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_59__enc_c3 : (mv3Fn_59__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_59__b3 := by decide
 def mv3Fn_59__c4 : Array Opcode := #[.opSmallInt 13, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .op2Drop, .op2Drop, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opSmallInt 10, .opPick, .opSmallInt 10, .opPick, .opSmallInt 10, .opPick, .opSmallInt 3, .opPick, .push (.direct 1) (ByteArray.mk #[0x30]), .opLShiftNum, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSmallInt 5, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .opSmallInt 3, .opPick]
 private def mv3Fn_59__b4 : List UInt8 := [0x5d, 0x8a, 0x6b, 0x53, 0x79, 0x56, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x6d, 0x6d, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x5a, 0x79, 0x5a, 0x79, 0x5a, 0x79, 0x53, 0x79, 0x01, 0x30, 0x8d, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x55, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x53, 0x79]
 theorem mv3Fn_59__sz_c4 : mv3Fn_59__c4.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_59__val_c4 : mv3Fn_59__c4.all validOpEncoding = true := by decide
+private theorem mv3Fn_59__val_c4 : mv3Fn_59__c4.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_59__enc_c4 : (mv3Fn_59__c4.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_59__b4 := by decide
 def mv3Fn_59__c5 : Array Opcode := #[.opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .op2Drop, .op2Drop, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 3, .opPick, .opSmallInt 6, .opRoll, .opSmallInt 6, .opRoll, .opSmallInt 13, .opInvoke, .opToAltStack, .op2Drop, .op2Drop, .opFromAltStack]
 private def mv3Fn_59__b5 : List UInt8 := [0x56, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x6d, 0x6d, 0x6c, 0x6c, 0x6c, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x53, 0x79, 0x56, 0x7a, 0x56, 0x7a, 0x5d, 0x8a, 0x6b, 0x6d, 0x6d, 0x6c]
 theorem mv3Fn_59__sz_c5 : mv3Fn_59__c5.size = 30 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_59__val_c5 : mv3Fn_59__c5.all validOpEncoding = true := by decide
+private theorem mv3Fn_59__val_c5 : mv3Fn_59__c5.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_59__enc_c5 : (mv3Fn_59__c5.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_59__b5 := by decide
 def mv3Fn_59__t0_0 : Array Opcode := mv3Fn_59__c0 ++ mv3Fn_59__c1
@@ -632,49 +632,49 @@ def mv3Fn_60__c0 : Array Opcode := #[.opDup, .opDup, .opMul, .push (.direct 9) (
 private def mv3Fn_60__b0 : List UInt8 := [0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x76, 0x76, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x6b, 0x6b, 0x6b, 0x6b, 0x6b, 0x5f, 0x79, 0x95, 0x01, 0x19, 0x8a]
 theorem mv3Fn_60__sz_c0 : mv3Fn_60__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_60__val_c0 : mv3Fn_60__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_60__val_c0 : mv3Fn_60__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_60__enc_c0 : (mv3Fn_60__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_60__b0 := by decide
 def mv3Fn_60__c1 : Array Opcode := #[.opSwap, .opSmallInt 16, .opPick, .opMul, .push (.direct 1) (ByteArray.mk #[0x19]), .opInvoke, .opSwap, .op2Dup, .opSmallInt 3, .opInvoke, .opToAltStack, .opToAltStack, .opToAltStack, .push (.direct 2) (ByteArray.mk #[0x80, 0x00]), .opSplit, .push (.direct 2) (ByteArray.mk #[0x80, 0x00]), .opSplit, .push (.direct 2) (ByteArray.mk #[0x80, 0x00]), .opSplit, .opSmallInt 3, .opRoll, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .opSmallInt 6, .opRoll, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .opSmallInt 9, .opRoll, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .push (.direct 1) (ByteArray.mk #[0x20])]
 private def mv3Fn_60__b1 : List UInt8 := [0x7c, 0x60, 0x79, 0x95, 0x01, 0x19, 0x8a, 0x7c, 0x6e, 0x53, 0x8a, 0x6b, 0x6b, 0x6b, 0x02, 0x80, 0x00, 0x7f, 0x02, 0x80, 0x00, 0x7f, 0x02, 0x80, 0x00, 0x7f, 0x53, 0x7a, 0x01, 0x20, 0x7f, 0x01, 0x20, 0x7f, 0x01, 0x20, 0x7f, 0x56, 0x7a, 0x01, 0x20, 0x7f, 0x01, 0x20, 0x7f, 0x01, 0x20, 0x7f, 0x59, 0x7a, 0x01, 0x20, 0x7f, 0x01, 0x20]
 theorem mv3Fn_60__sz_c1 : mv3Fn_60__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_60__val_c1 : mv3Fn_60__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_60__val_c1 : mv3Fn_60__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_60__enc_c1 : (mv3Fn_60__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_60__b1 := by decide
 def mv3Fn_60__c2 : Array Opcode := #[.opSplit, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .opSmallInt 12, .opRoll, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .opFromAltStack, .opFromAltStack, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x4e]), .push (.direct 1) (ByteArray.mk #[0x27]), .push (.direct 1) (ByteArray.mk #[0x57]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x7e]), .push (.direct 2) (ByteArray.mk #[0x9f, 0x00]), .opSmallInt 15, .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .opSmallInt 6, .opSmallInt 3, .push (.direct 1) (ByteArray.mk #[0x33]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x36]), .push (.direct 1) (ByteArray.mk #[0x7b])]
 private def mv3Fn_60__b2 : List UInt8 := [0x7f, 0x01, 0x20, 0x7f, 0x5c, 0x7a, 0x01, 0x20, 0x7f, 0x01, 0x20, 0x7f, 0x01, 0x20, 0x7f, 0x6c, 0x6c, 0x6c, 0x01, 0x4e, 0x01, 0x27, 0x01, 0x57, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x01, 0x7e, 0x02, 0x9f, 0x00, 0x5f, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x56, 0x53, 0x01, 0x33, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x01, 0x36, 0x01, 0x7b]
 theorem mv3Fn_60__sz_c2 : mv3Fn_60__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_60__val_c2 : mv3Fn_60__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_60__val_c2 : mv3Fn_60__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_60__enc_c2 : (mv3Fn_60__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_60__b2 := by decide
 def mv3Fn_60__c3 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0xab, 0x00]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x2a]), .push (.direct 1) (ByteArray.mk #[0x75]), .push (.direct 2) (ByteArray.mk #[0xa5, 0x00]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x5a]), .push (.direct 1) (ByteArray.mk #[0x2d]), .push (.direct 1) (ByteArray.mk #[0x5d]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 2) (ByteArray.mk #[0xa2, 0x00]), .push (.direct 1) (ByteArray.mk #[0x51]), .push (.direct 2) (ByteArray.mk #[0x81, 0x00]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x12]), .opSmallInt 9, .push (.direct 1) (ByteArray.mk #[0x39]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 2) (ByteArray.mk #[0x9c, 0x00]), .push (.direct 1) (ByteArray.mk #[0x4e])]
 private def mv3Fn_60__b3 : List UInt8 := [0x02, 0xab, 0x00, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x01, 0x2a, 0x01, 0x75, 0x02, 0xa5, 0x00, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x01, 0x5a, 0x01, 0x2d, 0x01, 0x5d, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x02, 0xa2, 0x00, 0x01, 0x51, 0x02, 0x81, 0x00, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x01, 0x12, 0x59, 0x01, 0x39, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x02, 0x9c, 0x00, 0x01, 0x4e]
 theorem mv3Fn_60__sz_c3 : mv3Fn_60__c3.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_60__val_c3 : mv3Fn_60__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_60__val_c3 : mv3Fn_60__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_60__enc_c3 : (mv3Fn_60__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_60__b3 := by decide
 def mv3Fn_60__c4 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x7e]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .opSmallInt 12, .opSmallInt 6, .push (.direct 1) (ByteArray.mk #[0x36]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x54]), .push (.direct 1) (ByteArray.mk #[0x2a]), .push (.direct 1) (ByteArray.mk #[0x5a]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 2) (ByteArray.mk #[0x84, 0x00]), .push (.direct 2) (ByteArray.mk #[0xa2, 0x00]), .push (.direct 1) (ByteArray.mk #[0x12]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x78]), .push (.direct 2) (ByteArray.mk #[0x9c, 0x00]), .opSmallInt 12, .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 2) (ByteArray.mk #[0xa8, 0x00]), .push (.direct 1) (ByteArray.mk #[0x54])]
 private def mv3Fn_60__b4 : List UInt8 := [0x01, 0x7e, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x5c, 0x56, 0x01, 0x36, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x01, 0x54, 0x01, 0x2a, 0x01, 0x5a, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x02, 0x84, 0x00, 0x02, 0xa2, 0x00, 0x01, 0x12, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x01, 0x78, 0x02, 0x9c, 0x00, 0x5c, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x02, 0xa8, 0x00, 0x01, 0x54]
 theorem mv3Fn_60__sz_c4 : mv3Fn_60__c4.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_60__val_c4 : mv3Fn_60__c4.all validOpEncoding = true := by decide
+private theorem mv3Fn_60__val_c4 : mv3Fn_60__c4.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_60__enc_c4 : (mv3Fn_60__c4.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_60__b4 := by decide
 def mv3Fn_60__c5 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0x84, 0x00]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x30]), .push (.direct 1) (ByteArray.mk #[0x78]), .push (.direct 2) (ByteArray.mk #[0xa8, 0x00]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x60]), .push (.direct 1) (ByteArray.mk #[0x30]), .push (.direct 1) (ByteArray.mk #[0x60]), .opSmallInt 6, .opRoll, .opSmallInt 12, .opInvoke, .opToAltStack, .op2Drop, .opDrop, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack]
 private def mv3Fn_60__b5 : List UInt8 := [0x02, 0x84, 0x00, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x01, 0x30, 0x01, 0x78, 0x02, 0xa8, 0x00, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x01, 0x60, 0x01, 0x30, 0x01, 0x60, 0x56, 0x7a, 0x5c, 0x8a, 0x6b, 0x6d, 0x75, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c, 0x6c]
 theorem mv3Fn_60__sz_c5 : mv3Fn_60__c5.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_60__val_c5 : mv3Fn_60__c5.all validOpEncoding = true := by decide
+private theorem mv3Fn_60__val_c5 : mv3Fn_60__c5.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_60__enc_c5 : (mv3Fn_60__c5.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_60__b5 := by decide
 def mv3Fn_60__c6 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x4f]), .opInvoke, .opFromAltStack]
 private def mv3Fn_60__b6 : List UInt8 := [0x01, 0x4f, 0x8a, 0x6c]
 theorem mv3Fn_60__sz_c6 : mv3Fn_60__c6.size = 3 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_60__val_c6 : mv3Fn_60__c6.all validOpEncoding = true := by decide
+private theorem mv3Fn_60__val_c6 : mv3Fn_60__c6.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_60__enc_c6 : (mv3Fn_60__c6.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_60__b6 := by decide
 def mv3Fn_60__t0_0 : Array Opcode := mv3Fn_60__c0 ++ mv3Fn_60__c1
@@ -722,140 +722,140 @@ def mv3Fn_62__c0 : Array Opcode := #[.opDup, .push (.direct 1) (ByteArray.mk #[0
 private def mv3Fn_62__b0 : List UInt8 := [0x76, 0x01, 0x21, 0x8a, 0x01, 0x21, 0x8a, 0x01, 0x21, 0x8a, 0x01, 0x21, 0x8a, 0x01, 0x21, 0x8a, 0x75, 0x02, 0x80, 0x00, 0x79, 0x02, 0x82, 0x00, 0x79, 0x01, 0x11, 0x79, 0x95, 0x93, 0x02, 0x83, 0x00, 0x79, 0x60, 0x79, 0x95, 0x93, 0x02, 0x84, 0x00, 0x79, 0x5f, 0x79, 0x95, 0x93, 0x02, 0x85, 0x00, 0x79, 0x5e, 0x79, 0x95, 0x93, 0x02, 0x86, 0x00, 0x79]
 theorem mv3Fn_62__sz_c0 : mv3Fn_62__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c0 : mv3Fn_62__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c0 : mv3Fn_62__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c0 : (mv3Fn_62__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b0 := by decide
 def mv3Fn_62__c1 : Array Opcode := #[.opSmallInt 13, .opPick, .opMul, .opAdd, .push (.direct 2) (ByteArray.mk #[0x87, 0x00]), .opPick, .opSmallInt 12, .opPick, .opMul, .opAdd, .push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opPick, .opSmallInt 11, .opPick, .opMul, .opAdd, .push (.direct 2) (ByteArray.mk #[0x89, 0x00]), .opPick, .opSmallInt 10, .opPick, .opMul, .opAdd, .push (.direct 2) (ByteArray.mk #[0x8a, 0x00]), .opPick, .opSmallInt 9, .opPick, .opMul, .opAdd, .push (.direct 2) (ByteArray.mk #[0x8b, 0x00]), .opPick, .opSmallInt 8, .opPick, .opMul, .opAdd, .push (.direct 2) (ByteArray.mk #[0x8c, 0x00]), .opPick, .opSmallInt 7, .opPick, .opMul, .opAdd]
 private def mv3Fn_62__b1 : List UInt8 := [0x5d, 0x79, 0x95, 0x93, 0x02, 0x87, 0x00, 0x79, 0x5c, 0x79, 0x95, 0x93, 0x02, 0x88, 0x00, 0x79, 0x5b, 0x79, 0x95, 0x93, 0x02, 0x89, 0x00, 0x79, 0x5a, 0x79, 0x95, 0x93, 0x02, 0x8a, 0x00, 0x79, 0x59, 0x79, 0x95, 0x93, 0x02, 0x8b, 0x00, 0x79, 0x58, 0x79, 0x95, 0x93, 0x02, 0x8c, 0x00, 0x79, 0x57, 0x79, 0x95, 0x93]
 theorem mv3Fn_62__sz_c1 : mv3Fn_62__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c1 : mv3Fn_62__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c1 : mv3Fn_62__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c1 : (mv3Fn_62__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b1 := by decide
 def mv3Fn_62__c2 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0x8d, 0x00]), .opPick, .opSmallInt 6, .opPick, .opMul, .opAdd, .push (.direct 2) (ByteArray.mk #[0x8e, 0x00]), .opPick, .opSmallInt 5, .opPick, .opMul, .opAdd, .push (.direct 2) (ByteArray.mk #[0x8f, 0x00]), .opPick, .opSmallInt 4, .opPick, .opMul, .opAdd, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .push (.direct 1) (ByteArray.mk #[0x17]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x71]), .opPick, .opAdd, .push (.direct 1) (ByteArray.mk #[0x72]), .opPick, .push (.direct 1) (ByteArray.mk #[0x11]), .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x73]), .opPick, .opSmallInt 16, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x74]), .opPick, .opSmallInt 15, .opPick]
 private def mv3Fn_62__b2 : List UInt8 := [0x02, 0x8d, 0x00, 0x79, 0x56, 0x79, 0x95, 0x93, 0x02, 0x8e, 0x00, 0x79, 0x55, 0x79, 0x95, 0x93, 0x02, 0x8f, 0x00, 0x79, 0x54, 0x79, 0x95, 0x93, 0x02, 0x90, 0x00, 0x01, 0x17, 0x8a, 0x01, 0x71, 0x79, 0x93, 0x01, 0x72, 0x79, 0x01, 0x11, 0x79, 0x95, 0x93, 0x01, 0x73, 0x79, 0x60, 0x79, 0x95, 0x93, 0x01, 0x74, 0x79, 0x5f, 0x79]
 theorem mv3Fn_62__sz_c2 : mv3Fn_62__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c2 : mv3Fn_62__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c2 : mv3Fn_62__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c2 : (mv3Fn_62__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b2 := by decide
 def mv3Fn_62__c3 : Array Opcode := #[.opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x75]), .opPick, .opSmallInt 14, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x76]), .opPick, .opSmallInt 13, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x77]), .opPick, .opSmallInt 12, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x78]), .opPick, .opSmallInt 11, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x79]), .opPick, .opSmallInt 10, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x7a]), .opPick, .opSmallInt 9, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x7b]), .opPick]
 private def mv3Fn_62__b3 : List UInt8 := [0x95, 0x93, 0x01, 0x75, 0x79, 0x5e, 0x79, 0x95, 0x93, 0x01, 0x76, 0x79, 0x5d, 0x79, 0x95, 0x93, 0x01, 0x77, 0x79, 0x5c, 0x79, 0x95, 0x93, 0x01, 0x78, 0x79, 0x5b, 0x79, 0x95, 0x93, 0x01, 0x79, 0x79, 0x5a, 0x79, 0x95, 0x93, 0x01, 0x7a, 0x79, 0x59, 0x79, 0x95, 0x93, 0x01, 0x7b, 0x79]
 theorem mv3Fn_62__sz_c3 : mv3Fn_62__c3.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c3 : mv3Fn_62__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c3 : mv3Fn_62__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c3 : (mv3Fn_62__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b3 := by decide
 def mv3Fn_62__c4 : Array Opcode := #[.opSmallInt 8, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x7c]), .opPick, .opSmallInt 7, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x7d]), .opPick, .opSmallInt 6, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x7e]), .opPick, .opSmallInt 5, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x7f]), .opPick, .opSmallInt 4, .opPick, .opMul, .opAdd, .push (.direct 2) (ByteArray.mk #[0x80, 0x00]), .push (.direct 1) (ByteArray.mk #[0x17]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x61]), .opPick, .opAdd, .push (.direct 1) (ByteArray.mk #[0x62]), .opPick, .push (.direct 1) (ByteArray.mk #[0x11]), .opPick, .opMul, .opAdd]
 private def mv3Fn_62__b4 : List UInt8 := [0x58, 0x79, 0x95, 0x93, 0x01, 0x7c, 0x79, 0x57, 0x79, 0x95, 0x93, 0x01, 0x7d, 0x79, 0x56, 0x79, 0x95, 0x93, 0x01, 0x7e, 0x79, 0x55, 0x79, 0x95, 0x93, 0x01, 0x7f, 0x79, 0x54, 0x79, 0x95, 0x93, 0x02, 0x80, 0x00, 0x01, 0x17, 0x8a, 0x01, 0x61, 0x79, 0x93, 0x01, 0x62, 0x79, 0x01, 0x11, 0x79, 0x95, 0x93]
 theorem mv3Fn_62__sz_c4 : mv3Fn_62__c4.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c4 : mv3Fn_62__c4.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c4 : mv3Fn_62__c4.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c4 : (mv3Fn_62__c4.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b4 := by decide
 def mv3Fn_62__c5 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x63]), .opPick, .opSmallInt 16, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x64]), .opPick, .opSmallInt 15, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x65]), .opPick, .opSmallInt 14, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x66]), .opPick, .opSmallInt 13, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x67]), .opPick, .opSmallInt 12, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x68]), .opPick, .opSmallInt 11, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x69]), .opPick, .opSmallInt 10, .opPick]
 private def mv3Fn_62__b5 : List UInt8 := [0x01, 0x63, 0x79, 0x60, 0x79, 0x95, 0x93, 0x01, 0x64, 0x79, 0x5f, 0x79, 0x95, 0x93, 0x01, 0x65, 0x79, 0x5e, 0x79, 0x95, 0x93, 0x01, 0x66, 0x79, 0x5d, 0x79, 0x95, 0x93, 0x01, 0x67, 0x79, 0x5c, 0x79, 0x95, 0x93, 0x01, 0x68, 0x79, 0x5b, 0x79, 0x95, 0x93, 0x01, 0x69, 0x79, 0x5a, 0x79]
 theorem mv3Fn_62__sz_c5 : mv3Fn_62__c5.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c5 : mv3Fn_62__c5.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c5 : mv3Fn_62__c5.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c5 : (mv3Fn_62__c5.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b5 := by decide
 def mv3Fn_62__c6 : Array Opcode := #[.opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x6a]), .opPick, .opSmallInt 9, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x6b]), .opPick, .opSmallInt 8, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x6c]), .opPick, .opSmallInt 7, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x6d]), .opPick, .opSmallInt 6, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x6e]), .opPick, .opSmallInt 5, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x6f]), .opPick, .opSmallInt 4, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x70]), .push (.direct 1) (ByteArray.mk #[0x17])]
 private def mv3Fn_62__b6 : List UInt8 := [0x95, 0x93, 0x01, 0x6a, 0x79, 0x59, 0x79, 0x95, 0x93, 0x01, 0x6b, 0x79, 0x58, 0x79, 0x95, 0x93, 0x01, 0x6c, 0x79, 0x57, 0x79, 0x95, 0x93, 0x01, 0x6d, 0x79, 0x56, 0x79, 0x95, 0x93, 0x01, 0x6e, 0x79, 0x55, 0x79, 0x95, 0x93, 0x01, 0x6f, 0x79, 0x54, 0x79, 0x95, 0x93, 0x01, 0x70, 0x01, 0x17]
 theorem mv3Fn_62__sz_c6 : mv3Fn_62__c6.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c6 : mv3Fn_62__c6.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c6 : mv3Fn_62__c6.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c6 : (mv3Fn_62__c6.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b6 := by decide
 def mv3Fn_62__c7 : Array Opcode := #[.opInvoke, .push (.direct 1) (ByteArray.mk #[0x51]), .opPick, .opAdd, .push (.direct 1) (ByteArray.mk #[0x52]), .opPick, .push (.direct 1) (ByteArray.mk #[0x11]), .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x53]), .opPick, .opSmallInt 16, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x54]), .opPick, .opSmallInt 15, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x55]), .opPick, .opSmallInt 14, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x56]), .opPick, .opSmallInt 13, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x57]), .opPick, .opSmallInt 12, .opPick, .opMul, .opAdd]
 private def mv3Fn_62__b7 : List UInt8 := [0x8a, 0x01, 0x51, 0x79, 0x93, 0x01, 0x52, 0x79, 0x01, 0x11, 0x79, 0x95, 0x93, 0x01, 0x53, 0x79, 0x60, 0x79, 0x95, 0x93, 0x01, 0x54, 0x79, 0x5f, 0x79, 0x95, 0x93, 0x01, 0x55, 0x79, 0x5e, 0x79, 0x95, 0x93, 0x01, 0x56, 0x79, 0x5d, 0x79, 0x95, 0x93, 0x01, 0x57, 0x79, 0x5c, 0x79, 0x95, 0x93]
 theorem mv3Fn_62__sz_c7 : mv3Fn_62__c7.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c7 : mv3Fn_62__c7.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c7 : mv3Fn_62__c7.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c7 : (mv3Fn_62__c7.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b7 := by decide
 def mv3Fn_62__c8 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x58]), .opPick, .opSmallInt 11, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x59]), .opPick, .opSmallInt 10, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x5a]), .opPick, .opSmallInt 9, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x5b]), .opPick, .opSmallInt 8, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x5c]), .opPick, .opSmallInt 7, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x5d]), .opPick, .opSmallInt 6, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x5e]), .opPick, .opSmallInt 5, .opPick]
 private def mv3Fn_62__b8 : List UInt8 := [0x01, 0x58, 0x79, 0x5b, 0x79, 0x95, 0x93, 0x01, 0x59, 0x79, 0x5a, 0x79, 0x95, 0x93, 0x01, 0x5a, 0x79, 0x59, 0x79, 0x95, 0x93, 0x01, 0x5b, 0x79, 0x58, 0x79, 0x95, 0x93, 0x01, 0x5c, 0x79, 0x57, 0x79, 0x95, 0x93, 0x01, 0x5d, 0x79, 0x56, 0x79, 0x95, 0x93, 0x01, 0x5e, 0x79, 0x55, 0x79]
 theorem mv3Fn_62__sz_c8 : mv3Fn_62__c8.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c8 : mv3Fn_62__c8.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c8 : mv3Fn_62__c8.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c8 : (mv3Fn_62__c8.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b8 := by decide
 def mv3Fn_62__c9 : Array Opcode := #[.opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x5f]), .opPick, .opSmallInt 4, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x60]), .push (.direct 1) (ByteArray.mk #[0x17]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x41]), .opPick, .opAdd, .push (.direct 1) (ByteArray.mk #[0x42]), .opPick, .push (.direct 1) (ByteArray.mk #[0x11]), .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x43]), .opPick, .opSmallInt 16, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x44]), .opPick, .opSmallInt 15, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x45]), .opPick, .opSmallInt 14, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x46]), .opPick]
 private def mv3Fn_62__b9 : List UInt8 := [0x95, 0x93, 0x01, 0x5f, 0x79, 0x54, 0x79, 0x95, 0x93, 0x01, 0x60, 0x01, 0x17, 0x8a, 0x01, 0x41, 0x79, 0x93, 0x01, 0x42, 0x79, 0x01, 0x11, 0x79, 0x95, 0x93, 0x01, 0x43, 0x79, 0x60, 0x79, 0x95, 0x93, 0x01, 0x44, 0x79, 0x5f, 0x79, 0x95, 0x93, 0x01, 0x45, 0x79, 0x5e, 0x79, 0x95, 0x93, 0x01, 0x46, 0x79]
 theorem mv3Fn_62__sz_c9 : mv3Fn_62__c9.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c9 : mv3Fn_62__c9.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c9 : mv3Fn_62__c9.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c9 : (mv3Fn_62__c9.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b9 := by decide
 def mv3Fn_62__c10 : Array Opcode := #[.opSmallInt 13, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x47]), .opPick, .opSmallInt 12, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x48]), .opPick, .opSmallInt 11, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x49]), .opPick, .opSmallInt 10, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x4a]), .opPick, .opSmallInt 9, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x4b]), .opPick, .opSmallInt 8, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x4c]), .opPick, .opSmallInt 7, .opPick, .opMul, .opAdd]
 private def mv3Fn_62__b10 : List UInt8 := [0x5d, 0x79, 0x95, 0x93, 0x01, 0x47, 0x79, 0x5c, 0x79, 0x95, 0x93, 0x01, 0x48, 0x79, 0x5b, 0x79, 0x95, 0x93, 0x01, 0x49, 0x79, 0x5a, 0x79, 0x95, 0x93, 0x01, 0x4a, 0x79, 0x59, 0x79, 0x95, 0x93, 0x01, 0x4b, 0x79, 0x58, 0x79, 0x95, 0x93, 0x01, 0x4c, 0x79, 0x57, 0x79, 0x95, 0x93]
 theorem mv3Fn_62__sz_c10 : mv3Fn_62__c10.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c10 : mv3Fn_62__c10.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c10 : mv3Fn_62__c10.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c10 : (mv3Fn_62__c10.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b10 := by decide
 def mv3Fn_62__c11 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x4d]), .opPick, .opSmallInt 6, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x4e]), .opPick, .opSmallInt 5, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x4f]), .opPick, .opSmallInt 4, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x50]), .push (.direct 1) (ByteArray.mk #[0x17]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x31]), .opPick, .opAdd, .push (.direct 1) (ByteArray.mk #[0x32]), .opPick, .push (.direct 1) (ByteArray.mk #[0x11]), .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x33]), .opPick, .opSmallInt 16, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x34]), .opPick, .opSmallInt 15, .opPick]
 private def mv3Fn_62__b11 : List UInt8 := [0x01, 0x4d, 0x79, 0x56, 0x79, 0x95, 0x93, 0x01, 0x4e, 0x79, 0x55, 0x79, 0x95, 0x93, 0x01, 0x4f, 0x79, 0x54, 0x79, 0x95, 0x93, 0x01, 0x50, 0x01, 0x17, 0x8a, 0x01, 0x31, 0x79, 0x93, 0x01, 0x32, 0x79, 0x01, 0x11, 0x79, 0x95, 0x93, 0x01, 0x33, 0x79, 0x60, 0x79, 0x95, 0x93, 0x01, 0x34, 0x79, 0x5f, 0x79]
 theorem mv3Fn_62__sz_c11 : mv3Fn_62__c11.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c11 : mv3Fn_62__c11.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c11 : mv3Fn_62__c11.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c11 : (mv3Fn_62__c11.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b11 := by decide
 def mv3Fn_62__c12 : Array Opcode := #[.opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x35]), .opPick, .opSmallInt 14, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x36]), .opPick, .opSmallInt 13, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x37]), .opPick, .opSmallInt 12, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x38]), .opPick, .opSmallInt 11, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x39]), .opPick, .opSmallInt 10, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x3a]), .opPick, .opSmallInt 9, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x3b]), .opPick]
 private def mv3Fn_62__b12 : List UInt8 := [0x95, 0x93, 0x01, 0x35, 0x79, 0x5e, 0x79, 0x95, 0x93, 0x01, 0x36, 0x79, 0x5d, 0x79, 0x95, 0x93, 0x01, 0x37, 0x79, 0x5c, 0x79, 0x95, 0x93, 0x01, 0x38, 0x79, 0x5b, 0x79, 0x95, 0x93, 0x01, 0x39, 0x79, 0x5a, 0x79, 0x95, 0x93, 0x01, 0x3a, 0x79, 0x59, 0x79, 0x95, 0x93, 0x01, 0x3b, 0x79]
 theorem mv3Fn_62__sz_c12 : mv3Fn_62__c12.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c12 : mv3Fn_62__c12.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c12 : mv3Fn_62__c12.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c12 : (mv3Fn_62__c12.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b12 := by decide
 def mv3Fn_62__c13 : Array Opcode := #[.opSmallInt 8, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x3c]), .opPick, .opSmallInt 7, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x3d]), .opPick, .opSmallInt 6, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x3e]), .opPick, .opSmallInt 5, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x3f]), .opPick, .opSmallInt 4, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x40]), .push (.direct 1) (ByteArray.mk #[0x17]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x21]), .opPick, .opAdd, .push (.direct 1) (ByteArray.mk #[0x22]), .opPick, .push (.direct 1) (ByteArray.mk #[0x11]), .opPick, .opMul, .opAdd]
 private def mv3Fn_62__b13 : List UInt8 := [0x58, 0x79, 0x95, 0x93, 0x01, 0x3c, 0x79, 0x57, 0x79, 0x95, 0x93, 0x01, 0x3d, 0x79, 0x56, 0x79, 0x95, 0x93, 0x01, 0x3e, 0x79, 0x55, 0x79, 0x95, 0x93, 0x01, 0x3f, 0x79, 0x54, 0x79, 0x95, 0x93, 0x01, 0x40, 0x01, 0x17, 0x8a, 0x01, 0x21, 0x79, 0x93, 0x01, 0x22, 0x79, 0x01, 0x11, 0x79, 0x95, 0x93]
 theorem mv3Fn_62__sz_c13 : mv3Fn_62__c13.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c13 : mv3Fn_62__c13.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c13 : mv3Fn_62__c13.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c13 : (mv3Fn_62__c13.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b13 := by decide
 def mv3Fn_62__c14 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x23]), .opPick, .opSmallInt 16, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x24]), .opPick, .opSmallInt 15, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x25]), .opPick, .opSmallInt 14, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x26]), .opPick, .opSmallInt 13, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x27]), .opPick, .opSmallInt 12, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x28]), .opPick, .opSmallInt 11, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x29]), .opPick, .opSmallInt 10, .opPick]
 private def mv3Fn_62__b14 : List UInt8 := [0x01, 0x23, 0x79, 0x60, 0x79, 0x95, 0x93, 0x01, 0x24, 0x79, 0x5f, 0x79, 0x95, 0x93, 0x01, 0x25, 0x79, 0x5e, 0x79, 0x95, 0x93, 0x01, 0x26, 0x79, 0x5d, 0x79, 0x95, 0x93, 0x01, 0x27, 0x79, 0x5c, 0x79, 0x95, 0x93, 0x01, 0x28, 0x79, 0x5b, 0x79, 0x95, 0x93, 0x01, 0x29, 0x79, 0x5a, 0x79]
 theorem mv3Fn_62__sz_c14 : mv3Fn_62__c14.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c14 : mv3Fn_62__c14.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c14 : mv3Fn_62__c14.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c14 : (mv3Fn_62__c14.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b14 := by decide
 def mv3Fn_62__c15 : Array Opcode := #[.opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x2a]), .opPick, .opSmallInt 9, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x2b]), .opPick, .opSmallInt 8, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x2c]), .opPick, .opSmallInt 7, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x2d]), .opPick, .opSmallInt 6, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x2e]), .opPick, .opSmallInt 5, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x2f]), .opPick, .opSmallInt 4, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x30]), .push (.direct 1) (ByteArray.mk #[0x17])]
 private def mv3Fn_62__b15 : List UInt8 := [0x95, 0x93, 0x01, 0x2a, 0x79, 0x59, 0x79, 0x95, 0x93, 0x01, 0x2b, 0x79, 0x58, 0x79, 0x95, 0x93, 0x01, 0x2c, 0x79, 0x57, 0x79, 0x95, 0x93, 0x01, 0x2d, 0x79, 0x56, 0x79, 0x95, 0x93, 0x01, 0x2e, 0x79, 0x55, 0x79, 0x95, 0x93, 0x01, 0x2f, 0x79, 0x54, 0x79, 0x95, 0x93, 0x01, 0x30, 0x01, 0x17]
 theorem mv3Fn_62__sz_c15 : mv3Fn_62__c15.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c15 : mv3Fn_62__c15.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c15 : mv3Fn_62__c15.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c15 : (mv3Fn_62__c15.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b15 := by decide
 def mv3Fn_62__c16 : Array Opcode := #[.opInvoke, .push (.direct 1) (ByteArray.mk #[0x11]), .opPick, .opAdd, .push (.direct 1) (ByteArray.mk #[0x12]), .opPick, .push (.direct 1) (ByteArray.mk #[0x11]), .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x13]), .opPick, .opSmallInt 16, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x14]), .opPick, .opSmallInt 15, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x15]), .opPick, .opSmallInt 14, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x16]), .opPick, .opSmallInt 13, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x17]), .opPick, .opSmallInt 12, .opPick, .opMul, .opAdd]
 private def mv3Fn_62__b16 : List UInt8 := [0x8a, 0x01, 0x11, 0x79, 0x93, 0x01, 0x12, 0x79, 0x01, 0x11, 0x79, 0x95, 0x93, 0x01, 0x13, 0x79, 0x60, 0x79, 0x95, 0x93, 0x01, 0x14, 0x79, 0x5f, 0x79, 0x95, 0x93, 0x01, 0x15, 0x79, 0x5e, 0x79, 0x95, 0x93, 0x01, 0x16, 0x79, 0x5d, 0x79, 0x95, 0x93, 0x01, 0x17, 0x79, 0x5c, 0x79, 0x95, 0x93]
 theorem mv3Fn_62__sz_c16 : mv3Fn_62__c16.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c16 : mv3Fn_62__c16.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c16 : mv3Fn_62__c16.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c16 : (mv3Fn_62__c16.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b16 := by decide
 def mv3Fn_62__c17 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x18]), .opPick, .opSmallInt 11, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x19]), .opPick, .opSmallInt 10, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x1a]), .opPick, .opSmallInt 9, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x1b]), .opPick, .opSmallInt 8, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x1c]), .opPick, .opSmallInt 7, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x1d]), .opPick, .opSmallInt 6, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x1e]), .opPick, .opSmallInt 5, .opPick]
 private def mv3Fn_62__b17 : List UInt8 := [0x01, 0x18, 0x79, 0x5b, 0x79, 0x95, 0x93, 0x01, 0x19, 0x79, 0x5a, 0x79, 0x95, 0x93, 0x01, 0x1a, 0x79, 0x59, 0x79, 0x95, 0x93, 0x01, 0x1b, 0x79, 0x58, 0x79, 0x95, 0x93, 0x01, 0x1c, 0x79, 0x57, 0x79, 0x95, 0x93, 0x01, 0x1d, 0x79, 0x56, 0x79, 0x95, 0x93, 0x01, 0x1e, 0x79, 0x55, 0x79]
 theorem mv3Fn_62__sz_c17 : mv3Fn_62__c17.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c17 : mv3Fn_62__c17.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c17 : mv3Fn_62__c17.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c17 : (mv3Fn_62__c17.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b17 := by decide
 def mv3Fn_62__c18 : Array Opcode := #[.opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x1f]), .opPick, .opSmallInt 4, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x20]), .opPick, .opSmallInt 3, .opPick, .opMul, .opAdd, .opSmallInt 7, .opInvoke, .opToAltStack, .opToAltStack, .opToAltStack, .opDup, .opDup, .push (.direct 1) (ByteArray.mk #[0x11]), .opInvoke, .opDup, .opDup, .push (.direct 1) (ByteArray.mk #[0x11]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x11]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x11]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x11]), .opInvoke, .opToAltStack, .op2Drop, .op2Drop, .op2Drop, .op2Drop, .op2Drop, .op2Drop]
 private def mv3Fn_62__b18 : List UInt8 := [0x95, 0x93, 0x01, 0x1f, 0x79, 0x54, 0x79, 0x95, 0x93, 0x01, 0x20, 0x79, 0x53, 0x79, 0x95, 0x93, 0x57, 0x8a, 0x6b, 0x6b, 0x6b, 0x76, 0x76, 0x01, 0x11, 0x8a, 0x76, 0x76, 0x01, 0x11, 0x8a, 0x01, 0x11, 0x8a, 0x01, 0x11, 0x8a, 0x01, 0x11, 0x8a, 0x6b, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d]
 theorem mv3Fn_62__sz_c18 : mv3Fn_62__c18.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c18 : mv3Fn_62__c18.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c18 : mv3Fn_62__c18.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c18 : (mv3Fn_62__c18.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b18 := by decide
 def mv3Fn_62__c19 : Array Opcode := #[.op2Drop, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack]
 private def mv3Fn_62__b19 : List UInt8 := [0x6d, 0x6c, 0x6c, 0x6c, 0x6c]
 theorem mv3Fn_62__sz_c19 : mv3Fn_62__c19.size = 5 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_62__val_c19 : mv3Fn_62__c19.all validOpEncoding = true := by decide
+private theorem mv3Fn_62__val_c19 : mv3Fn_62__c19.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_62__enc_c19 : (mv3Fn_62__c19.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_62__b19 := by decide
 def mv3Fn_62__t0_0 : Array Opcode := mv3Fn_62__c0 ++ mv3Fn_62__c1
@@ -932,28 +932,28 @@ def mv3Fn_63__c0 : Array Opcode := #[.opSize, .opSmallInt 4, .opPick, .opNumEqua
 private def mv3Fn_63__b0 : List UInt8 := [0x82, 0x54, 0x79, 0x9d, 0x6b, 0x82, 0x76, 0x54, 0x97, 0x91, 0x69, 0x52, 0x8e, 0x76, 0x00, 0xa0, 0x69, 0x76, 0x54, 0x79, 0xa1, 0x69, 0x4f, 0x52, 0x79, 0x65, 0x54, 0x7f, 0x7c, 0x01, 0x00, 0x7e, 0x81, 0x76, 0x53, 0x7a, 0xa0, 0x69, 0x7c, 0x82, 0x91]
 theorem mv3Fn_63__sz_c0 : mv3Fn_63__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_63__val_c0 : mv3Fn_63__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_63__val_c0 : mv3Fn_63__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_63__enc_c0 : (mv3Fn_63__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_63__b0 := by decide
 def mv3Fn_63__c1 : Array Opcode := #[.opUntil, .opDrop, .opSmallInt 3, .opPick, .opLessThan, .opVerify, .opSmallInt 3, .opRoll, .opDrop, .push (.direct 4) (ByteArray.mk #[0x00, 0x00, 0x00, 0x00]), .push .op0 ByteArray.empty, .opBegin, .opSmallInt 5, .opPick, .opSmallInt 2, .opCat, .opOver, .opSmallInt 1, .opNum2Bin, .opCat, .opSha256, .opBegin, .opFromAltStack, .opSize, .opIf, .opSmallInt 1, .opSplit, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opBin2Num, .opDup, .opSmallInt 5, .opPick, .opLessThan, .opVerify, .opSwap, .opSmallInt 4, .opSplit, .opSwap]
 private def mv3Fn_63__b1 : List UInt8 := [0x66, 0x75, 0x53, 0x79, 0x9f, 0x69, 0x53, 0x7a, 0x75, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x65, 0x55, 0x79, 0x52, 0x7e, 0x78, 0x51, 0x80, 0x7e, 0xa8, 0x65, 0x6c, 0x82, 0x63, 0x51, 0x7f, 0x6b, 0x01, 0x00, 0x7e, 0x81, 0x76, 0x55, 0x79, 0x9f, 0x69, 0x7c, 0x54, 0x7f, 0x7c]
 theorem mv3Fn_63__sz_c1 : mv3Fn_63__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_63__val_c1 : mv3Fn_63__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_63__val_c1 : mv3Fn_63__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_63__enc_c1 : (mv3Fn_63__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_63__b1 := by decide
 def mv3Fn_63__c2 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opBin2Num, .opSmallInt 7, .opPick, .opMod, .opSmallInt 6, .opPick, .opSmallInt 3, .opPick, .opSmallInt 2, .opLShiftNum, .opSplit, .opNip, .opSmallInt 4, .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opBin2Num, .opNumEqualVerify, .opSwap, .opSmallInt 1, .opSwap, .opLShiftNum, .opSmallInt 4, .opNum2Bin, .opSmallInt 3, .opRoll, .opOr, .opRot, .opRot, .opElse, .opToAltStack, .opDrop, .push .op0 ByteArray.empty, .opEndIf, .opSize, .opNot, .opUntil]
 private def mv3Fn_63__b2 : List UInt8 := [0x01, 0x00, 0x7e, 0x81, 0x57, 0x79, 0x97, 0x56, 0x79, 0x53, 0x79, 0x52, 0x8d, 0x7f, 0x77, 0x54, 0x7f, 0x75, 0x01, 0x00, 0x7e, 0x81, 0x9d, 0x7c, 0x51, 0x7c, 0x8d, 0x54, 0x80, 0x53, 0x7a, 0x85, 0x7b, 0x7b, 0x67, 0x6b, 0x75, 0x00, 0x68, 0x82, 0x91, 0x66]
 theorem mv3Fn_63__sz_c2 : mv3Fn_63__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_63__val_c2 : mv3Fn_63__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_63__val_c2 : mv3Fn_63__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_63__enc_c2 : (mv3Fn_63__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_63__b2 := by decide
 def mv3Fn_63__c3 : Array Opcode := #[.opDrop, .op1Add, .opFromAltStack, .opSize, .opNot, .opSwap, .opToAltStack, .opUntil, .opFromAltStack, .opDrop, .opDrop, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opBin2Num, .opSmallInt 1, .opRot, .opLShiftNum, .op1Sub, .opNumEqualVerify, .op2Drop, .opDrop]
 private def mv3Fn_63__b3 : List UInt8 := [0x75, 0x8b, 0x6c, 0x82, 0x91, 0x7c, 0x6b, 0x66, 0x6c, 0x75, 0x75, 0x01, 0x00, 0x7e, 0x81, 0x51, 0x7b, 0x8d, 0x8c, 0x9d, 0x6d, 0x75]
 theorem mv3Fn_63__sz_c3 : mv3Fn_63__c3.size = 21 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_63__val_c3 : mv3Fn_63__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_63__val_c3 : mv3Fn_63__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_63__enc_c3 : (mv3Fn_63__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_63__b3 := by decide
 def mv3Fn_63__t0_0 : Array Opcode := mv3Fn_63__c0 ++ mv3Fn_63__c1
@@ -1065,28 +1065,28 @@ def mv3Fn_79__c0 : Array Opcode := #[.push .op0 ByteArray.empty, .opToAltStack, 
 private def mv3Fn_79__b0 : List UInt8 := [0x00, 0x6b, 0x65, 0x54, 0x7a, 0x01, 0x30, 0x7f, 0x55, 0x7a, 0x01, 0x00, 0x7e, 0x52, 0x79, 0x7e, 0xa8, 0x57, 0x79, 0x63, 0x7c, 0x58, 0x7f, 0x7b, 0x7b, 0x58, 0x79, 0x01, 0x44, 0x8a, 0x68, 0x01, 0x16, 0x8a, 0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x54, 0x8a, 0x6c, 0x7c]
 theorem mv3Fn_79__sz_c0 : mv3Fn_79__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_79__val_c0 : mv3Fn_79__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_79__val_c0 : mv3Fn_79__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_79__enc_c0 : (mv3Fn_79__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_79__b0 := by decide
 def mv3Fn_79__c1 : Array Opcode := #[.opCat, .opToAltStack, .opToAltStack, .opToAltStack, .opToAltStack, .opRot, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opSmallInt 9, .opInvoke, .opSmallInt 3, .opRoll, .opSmallInt 9, .opInvoke, .opSmallInt 10, .opRoll, .opSmallInt 10, .opRoll, .opSmallInt 10, .opRoll, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 8, .opPick, .opSmallInt 8, .opPick]
 private def mv3Fn_79__b1 : List UInt8 := [0x7e, 0x6b, 0x6b, 0x6b, 0x6b, 0x7b, 0x01, 0x18, 0x7f, 0x59, 0x8a, 0x53, 0x7a, 0x59, 0x8a, 0x5a, 0x7a, 0x5a, 0x7a, 0x5a, 0x7a, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x52, 0x8a, 0x56, 0x8a, 0x58, 0x79, 0x58, 0x79]
 theorem mv3Fn_79__sz_c1 : mv3Fn_79__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_79__val_c1 : mv3Fn_79__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_79__val_c1 : mv3Fn_79__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_79__enc_c1 : (mv3Fn_79__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_79__b1 := by decide
 def mv3Fn_79__c2 : Array Opcode := #[.opSmallInt 8, .opPick, .opSmallInt 6, .opInvoke, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opToAltStack, .opToAltStack, .opToAltStack, .opSmallInt 11, .opRoll, .opSmallInt 11, .opRoll, .opSmallInt 11, .opRoll, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 5, .opRoll, .op1Sub, .opDup, .opNot, .opToAltStack, .opSmallInt 5]
 private def mv3Fn_79__b2 : List UInt8 := [0x58, 0x79, 0x56, 0x8a, 0x6c, 0x6c, 0x6c, 0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x6b, 0x6b, 0x6b, 0x5b, 0x7a, 0x5b, 0x7a, 0x5b, 0x7a, 0x51, 0x8a, 0x52, 0x8a, 0x6c, 0x6c, 0x6c, 0x51, 0x8a, 0x52, 0x8a, 0x55, 0x7a, 0x8c, 0x76, 0x91, 0x6b, 0x55]
 theorem mv3Fn_79__sz_c2 : mv3Fn_79__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_79__val_c2 : mv3Fn_79__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_79__val_c2 : mv3Fn_79__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_79__enc_c2 : (mv3Fn_79__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_79__b2 := by decide
 def mv3Fn_79__c3 : Array Opcode := #[.opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opFromAltStack, .opUntil, .opSmallInt 6, .opRoll, .opDrop, .opSmallInt 5, .opRoll, .opDrop, .opFromAltStack]
 private def mv3Fn_79__b3 : List UInt8 := [0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x6c, 0x66, 0x56, 0x7a, 0x75, 0x55, 0x7a, 0x75, 0x6c]
 theorem mv3Fn_79__sz_c3 : mv3Fn_79__c3.size = 18 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_79__val_c3 : mv3Fn_79__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_79__val_c3 : mv3Fn_79__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_79__enc_c3 : (mv3Fn_79__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_79__b3 := by decide
 def mv3Fn_79__t0_0 : Array Opcode := mv3Fn_79__c0 ++ mv3Fn_79__c1
@@ -1123,28 +1123,28 @@ def mv3Fn_80__c0 : Array Opcode := #[.push .op0 ByteArray.empty, .opToAltStack, 
 private def mv3Fn_80__b0 : List UInt8 := [0x00, 0x6b, 0x65, 0x54, 0x7a, 0x02, 0xc0, 0x00, 0x7f, 0x55, 0x7a, 0x01, 0x00, 0x7e, 0x52, 0x79, 0x7e, 0xa8, 0x01, 0x16, 0x8a, 0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x54, 0x8a, 0x6c, 0x7c, 0x7e, 0x6b, 0x01, 0x12, 0x8a, 0x55, 0x7a, 0x01, 0x18, 0x7f, 0x7c, 0x59, 0x8a, 0x02, 0x88, 0x00, 0x8d]
 theorem mv3Fn_80__sz_c0 : mv3Fn_80__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_80__val_c0 : mv3Fn_80__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_80__val_c0 : mv3Fn_80__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_80__enc_c0 : (mv3Fn_80__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_80__b0 := by decide
 def mv3Fn_80__c1 : Array Opcode := #[.opAdd, .push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .opToAltStack, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opRot, .opBegin, .opSize, .push (.direct 1) (ByteArray.mk #[0x18]), .opSub, .opSplit, .opSwap, .opToAltStack, .opSmallInt 9, .opInvoke, .push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .opDup, .opSmallInt 3, .opRoll, .opAdd, .opRot, .opRot, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 4, .opRoll, .opSmallInt 10, .opInvoke, .opAdd]
 private def mv3Fn_80__b1 : List UInt8 := [0x93, 0x02, 0x88, 0x00, 0x8d, 0x93, 0x6b, 0x00, 0x00, 0x7b, 0x65, 0x82, 0x01, 0x18, 0x94, 0x7f, 0x7c, 0x6b, 0x59, 0x8a, 0x02, 0x88, 0x00, 0x8d, 0x93, 0x02, 0x88, 0x00, 0x8d, 0x93, 0x76, 0x53, 0x7a, 0x93, 0x7b, 0x7b, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x54, 0x7a, 0x5a, 0x8a, 0x93]
 theorem mv3Fn_80__sz_c1 : mv3Fn_80__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_80__val_c1 : mv3Fn_80__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_80__val_c1 : mv3Fn_80__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_80__enc_c1 : (mv3Fn_80__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_80__b1 := by decide
 def mv3Fn_80__c2 : Array Opcode := #[.opFromAltStack, .opSize, .opNot, .opUntil, .opDrop, .opSwap, .opFromAltStack, .opDup, .opToAltStack, .opDup, .opAdd, .opAdd, .opSmallInt 7, .opInvoke, .opSmallInt 11, .opRoll, .opSmallInt 11, .opRoll, .opSmallInt 11, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 6, .opInvoke, .push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum, .opAdd, .opSmallInt 4, .opPick, .opSmallInt 4, .opPick, .opSmallInt 4, .opPick]
 private def mv3Fn_80__b2 : List UInt8 := [0x6c, 0x82, 0x91, 0x66, 0x75, 0x7c, 0x6c, 0x76, 0x6b, 0x76, 0x93, 0x93, 0x57, 0x8a, 0x5b, 0x7a, 0x5b, 0x7a, 0x5b, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x56, 0x8a, 0x02, 0x88, 0x00, 0x8d, 0x93, 0x02, 0x88, 0x00, 0x8d, 0x93, 0x54, 0x79, 0x54, 0x79, 0x54, 0x79]
 theorem mv3Fn_80__sz_c2 : mv3Fn_80__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_80__val_c2 : mv3Fn_80__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_80__val_c2 : mv3Fn_80__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_80__enc_c2 : (mv3Fn_80__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_80__b2 := by decide
 def mv3Fn_80__c3 : Array Opcode := #[.opSmallInt 4, .opRoll, .opSmallInt 10, .opInvoke, .opAdd, .opSmallInt 10, .opInvoke, .opFromAltStack, .opAdd, .opSmallInt 7, .opInvoke, .opSmallInt 5, .opRoll, .op1Sub, .opDup, .opNot, .opToAltStack, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opFromAltStack, .opUntil, .opSmallInt 5, .opRoll, .opDrop, .opFromAltStack]
 private def mv3Fn_80__b3 : List UInt8 := [0x54, 0x7a, 0x5a, 0x8a, 0x93, 0x5a, 0x8a, 0x6c, 0x93, 0x57, 0x8a, 0x55, 0x7a, 0x8c, 0x76, 0x91, 0x6b, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x6c, 0x66, 0x55, 0x7a, 0x75, 0x6c]
 theorem mv3Fn_80__sz_c3 : mv3Fn_80__c3.size = 33 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_80__val_c3 : mv3Fn_80__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_80__val_c3 : mv3Fn_80__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_80__enc_c3 : (mv3Fn_80__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_80__b3 := by decide
 def mv3Fn_80__t0_0 : Array Opcode := mv3Fn_80__c0 ++ mv3Fn_80__c1
@@ -1186,14 +1186,14 @@ def mv3Fn_82__c0 : Array Opcode := #[.push .op0 ByteArray.empty, .opSmallInt 1, 
 private def mv3Fn_82__b0 : List UInt8 := [0x00, 0x51, 0x65, 0x52, 0x7a, 0x01, 0x18, 0x7f, 0x6b, 0x01, 0x13, 0x8a, 0x53, 0x7a, 0x01, 0x18, 0x7f, 0x6b, 0x01, 0x13, 0x8a, 0x6e, 0x53, 0x8a, 0x7d, 0x94, 0x5e, 0x8a, 0x93, 0x7b, 0x7b, 0x94, 0x5e, 0x8a, 0x93, 0x6e, 0x93, 0x5e, 0x8a, 0x52, 0x8d, 0x8b, 0x7c, 0x94]
 theorem mv3Fn_82__sz_c0 : mv3Fn_82__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_82__val_c0 : mv3Fn_82__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_82__val_c0 : mv3Fn_82__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_82__enc_c0 : (mv3Fn_82__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_82__b0 := by decide
 def mv3Fn_82__c1 : Array Opcode := #[.opSmallInt 4, .opRoll, .opMul, .opSwap, .opSmallInt 3, .opPick, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x22]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opInvoke, .opRot, .opRot, .opSmallInt 3, .opInvoke, .opFromAltStack, .opFromAltStack, .opSize, .push (.direct 1) (ByteArray.mk #[0x18]), .opNumEqual, .opToAltStack, .op2Swap, .opFromAltStack, .opUntil, .opAdd, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x13]), .opInvoke, .opSwap, .push (.direct 1) (ByteArray.mk #[0x13]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1a]), .opInvoke, .opFromAltStack, .opMul, .push (.direct 1) (ByteArray.mk #[0x22]), .opInvoke, .opSmallInt 7, .opInvoke]
 private def mv3Fn_82__b1 : List UInt8 := [0x54, 0x7a, 0x95, 0x7c, 0x53, 0x79, 0x95, 0x93, 0x01, 0x22, 0x8a, 0x01, 0x19, 0x8a, 0x7b, 0x7b, 0x53, 0x8a, 0x6c, 0x6c, 0x82, 0x01, 0x18, 0x9c, 0x6b, 0x72, 0x6c, 0x66, 0x93, 0x6b, 0x01, 0x13, 0x8a, 0x7c, 0x01, 0x13, 0x8a, 0x01, 0x1a, 0x8a, 0x6c, 0x95, 0x01, 0x22, 0x8a, 0x57, 0x8a]
 theorem mv3Fn_82__sz_c1 : mv3Fn_82__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_82__val_c1 : mv3Fn_82__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_82__val_c1 : mv3Fn_82__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_82__enc_c1 : (mv3Fn_82__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_82__b1 := by decide
 def mv3FnOps_82 : Array Opcode := mv3Fn_82__c0 ++ mv3Fn_82__c1
@@ -1226,175 +1226,175 @@ def mv3Fn_83__c0 : Array Opcode := #[.opSmallInt 4, .opInvoke, .opSmallInt 7, .o
 private def mv3Fn_83__b0 : List UInt8 := [0x54, 0x8a, 0x57, 0x79, 0x02, 0x90, 0x00, 0x7f, 0x75, 0x6b, 0x51, 0x00, 0x00, 0x65, 0x6c, 0x01, 0x18, 0x7f, 0x6b, 0x58, 0x8a, 0x5f, 0x8a, 0x51, 0x8a, 0x6c, 0x82, 0x91, 0x7c, 0x6b, 0x66, 0x6c, 0x75, 0x54, 0x8a, 0x58, 0x79, 0x02, 0x90, 0x00, 0x7f, 0x75, 0x6b, 0x51, 0x00]
 theorem mv3Fn_83__sz_c0 : mv3Fn_83__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c0 : mv3Fn_83__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c0 : mv3Fn_83__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c0 : (mv3Fn_83__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b0 := by decide
 def mv3Fn_83__c1 : Array Opcode := #[.push .op0 ByteArray.empty, .opBegin, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opToAltStack, .opSmallInt 8, .opInvoke, .opSmallInt 1, .opInvoke, .opFromAltStack, .opSize, .opNot, .opSwap, .opToAltStack, .opUntil, .opFromAltStack, .opDrop, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 4, .opInvoke, .opToAltStack, .opSmallInt 15, .opInvoke, .opSmallInt 4, .opInvoke, .opFromAltStack, .opSwap, .opSmallInt 8, .opPick, .push (.direct 2) (ByteArray.mk #[0x08, 0x01]), .opSplit, .opNip, .push (.direct 1) (ByteArray.mk #[0x78]), .opSplit]
 private def mv3Fn_83__b1 : List UInt8 := [0x00, 0x65, 0x6c, 0x01, 0x18, 0x7f, 0x6b, 0x58, 0x8a, 0x51, 0x8a, 0x6c, 0x82, 0x91, 0x7c, 0x6b, 0x66, 0x6c, 0x75, 0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x54, 0x8a, 0x6b, 0x5f, 0x8a, 0x54, 0x8a, 0x6c, 0x7c, 0x58, 0x79, 0x02, 0x08, 0x01, 0x7f, 0x77, 0x01, 0x78, 0x7f]
 theorem mv3Fn_83__sz_c1 : mv3Fn_83__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c1 : mv3Fn_83__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c1 : mv3Fn_83__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c1 : (mv3Fn_83__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b1 := by decide
 def mv3Fn_83__c2 : Array Opcode := #[.opDrop, .push (.direct 1) (ByteArray.mk #[0x31]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x26]), .opPick, .push (.direct 1) (ByteArray.mk #[0x40]), .opSplit, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opBegin, .opSmallInt 3, .opRoll, .opSize, .opSmallInt 2, .opSub, .opSplit, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opBin2Num, .opToAltStack, .opSmallInt 3, .opRoll, .opSize, .opSmallInt 8, .opSub, .opSplit, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opBin2Num, .opToAltStack, .opSmallInt 4, .opRoll, .opDup, .opFromAltStack, .opMul, .opSmallInt 4, .opRoll, .opAdd, .opSwap, .opFromAltStack]
 private def mv3Fn_83__b2 : List UInt8 := [0x75, 0x01, 0x31, 0x8a, 0x01, 0x26, 0x79, 0x01, 0x40, 0x7f, 0x00, 0x00, 0x65, 0x53, 0x7a, 0x82, 0x52, 0x94, 0x7f, 0x01, 0x00, 0x7e, 0x81, 0x6b, 0x53, 0x7a, 0x82, 0x58, 0x94, 0x7f, 0x01, 0x00, 0x7e, 0x81, 0x6b, 0x54, 0x7a, 0x76, 0x6c, 0x95, 0x54, 0x7a, 0x93, 0x7c, 0x6c]
 theorem mv3Fn_83__sz_c2 : mv3Fn_83__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c2 : mv3Fn_83__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c2 : mv3Fn_83__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c2 : (mv3Fn_83__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b2 := by decide
 def mv3Fn_83__c3 : Array Opcode := #[.opMul, .opSmallInt 4, .opRoll, .opAdd, .opSwap, .opSmallInt 2, .opPick, .opSize, .opNip, .opNot, .opUntil, .opSmallInt 7, .opInvoke, .opSmallInt 4, .opInvoke, .opToAltStack, .opSmallInt 7, .opInvoke, .opSmallInt 4, .opInvoke, .opNip, .opNip, .opFromAltStack, .opSmallInt 9, .opPick, .push (.direct 1) (ByteArray.mk #[0x45]), .opInvoke, .push .op0 ByteArray.empty, .push (.direct 1) (ByteArray.mk #[0x16]), .opBegin, .opSwap, .opSmallInt 7, .opMul, .opRot, .opAdd, .opSwap, .op1Sub, .opDup, .opNot, .opUntil]
 private def mv3Fn_83__b3 : List UInt8 := [0x95, 0x54, 0x7a, 0x93, 0x7c, 0x52, 0x79, 0x82, 0x77, 0x91, 0x66, 0x57, 0x8a, 0x54, 0x8a, 0x6b, 0x57, 0x8a, 0x54, 0x8a, 0x77, 0x77, 0x6c, 0x59, 0x79, 0x01, 0x45, 0x8a, 0x00, 0x01, 0x16, 0x65, 0x7c, 0x57, 0x95, 0x7b, 0x93, 0x7c, 0x8c, 0x76, 0x91, 0x66]
 theorem mv3Fn_83__sz_c3 : mv3Fn_83__c3.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c3 : mv3Fn_83__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c3 : mv3Fn_83__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c3 : (mv3Fn_83__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b3 := by decide
 def mv3Fn_83__c4 : Array Opcode := #[.opDrop, .push (.direct 8) (ByteArray.mk #[0x88, 0x30, 0x11, 0xa8, 0xc3, 0x3c, 0x21, 0x1b]), .opAdd, .opSmallInt 7, .opInvoke, .opSmallInt 13, .opPick, .push (.direct 2) (ByteArray.mk #[0xe8, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 16, .opPick, .push (.direct 2) (ByteArray.mk #[0xd0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opRot, .push (.direct 8) (ByteArray.mk #[0xef, 0x9e, 0xdd, 0x6f, 0x78, 0x86, 0xbd, 0x09]), .opAdd, .opRot, .opRot, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 11, .opPick, .push (.direct 2) (ByteArray.mk #[0x80, 0x01]), .opSplit, .opNip, .push (.direct 1) (ByteArray.mk #[0x60]), .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x32]), .opInvoke, .opSmallInt 12, .opPick, .push (.direct 2) (ByteArray.mk #[0xe0, 0x01]), .opSplit]
 private def mv3Fn_83__b4 : List UInt8 := [0x75, 0x08, 0x88, 0x30, 0x11, 0xa8, 0xc3, 0x3c, 0x21, 0x1b, 0x93, 0x57, 0x8a, 0x5d, 0x79, 0x02, 0xe8, 0x02, 0x00, 0x8a, 0x60, 0x79, 0x02, 0xd0, 0x02, 0x00, 0x8a, 0x7b, 0x08, 0xef, 0x9e, 0xdd, 0x6f, 0x78, 0x86, 0xbd, 0x09, 0x93, 0x7b, 0x7b, 0x51, 0x8a, 0x52, 0x8a, 0x54, 0x8a, 0x5b, 0x79, 0x02, 0x80, 0x01, 0x7f, 0x77, 0x01, 0x60, 0x7f, 0x75, 0x01, 0x32, 0x8a, 0x5c, 0x79, 0x02, 0xe0, 0x01, 0x7f]
 theorem mv3Fn_83__sz_c4 : mv3Fn_83__c4.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c4 : mv3Fn_83__c4.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c4 : mv3Fn_83__c4.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c4 : (mv3Fn_83__c4.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b4 := by decide
 def mv3Fn_83__c5 : Array Opcode := #[.opNip, .push (.direct 1) (ByteArray.mk #[0x48]), .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x32]), .opInvoke, .push .op0 ByteArray.empty, .opPick, .opSmallInt 14, .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x47]), .opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 14, .opPick, .push (.direct 2) (ByteArray.mk #[0x28, 0x02]), .opSplit, .opNip, .push (.direct 1) (ByteArray.mk #[0x48]), .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x32]), .opInvoke, .opSmallInt 15, .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x47]), .opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 10, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty]
 private def mv3Fn_83__b5 : List UInt8 := [0x77, 0x01, 0x48, 0x7f, 0x75, 0x01, 0x32, 0x8a, 0x00, 0x79, 0x5e, 0x79, 0x02, 0xc0, 0x00, 0x7f, 0x75, 0x01, 0x47, 0x8a, 0x54, 0x8a, 0x5e, 0x79, 0x02, 0x28, 0x02, 0x7f, 0x77, 0x01, 0x48, 0x7f, 0x75, 0x01, 0x32, 0x8a, 0x5f, 0x79, 0x02, 0xc0, 0x00, 0x7f, 0x75, 0x01, 0x47, 0x8a, 0x54, 0x8a, 0x5a, 0x79, 0x00, 0x00]
 theorem mv3Fn_83__sz_c5 : mv3Fn_83__c5.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c5 : mv3Fn_83__c5.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c5 : mv3Fn_83__c5.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c5 : (mv3Fn_83__c5.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b5 := by decide
 def mv3Fn_83__c6 : Array Opcode := #[.opInvoke, .push (.direct 1) (ByteArray.mk #[0x12]), .opInvoke, .push .op0 ByteArray.empty, .push (.direct 1) (ByteArray.mk #[0x13]), .opPick, .push (.direct 2) (ByteArray.mk #[0xf0, 0x00]), .opSplit, .opNip, .push (.direct 2) (ByteArray.mk #[0x80, 0x01]), .opSplit, .opDrop, .opToAltStack, .opBegin, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opToAltStack, .opSmallInt 8, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x46]), .opInvoke, .opSmallInt 11, .opInvoke, .opFromAltStack, .opSize, .opNot, .opSwap, .opToAltStack, .opUntil, .opFromAltStack, .opDrop, .push (.direct 1) (ByteArray.mk #[0x13]), .opPick, .push (.direct 2) (ByteArray.mk #[0xe8, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x46]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x40])]
 private def mv3Fn_83__b6 : List UInt8 := [0x8a, 0x01, 0x12, 0x8a, 0x00, 0x01, 0x13, 0x79, 0x02, 0xf0, 0x00, 0x7f, 0x77, 0x02, 0x80, 0x01, 0x7f, 0x75, 0x6b, 0x65, 0x6c, 0x01, 0x18, 0x7f, 0x6b, 0x58, 0x8a, 0x01, 0x46, 0x8a, 0x5b, 0x8a, 0x6c, 0x82, 0x91, 0x7c, 0x6b, 0x66, 0x6c, 0x75, 0x01, 0x13, 0x79, 0x02, 0xe8, 0x02, 0x00, 0x8a, 0x01, 0x46, 0x8a, 0x01, 0x40]
 theorem mv3Fn_83__sz_c6 : mv3Fn_83__c6.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c6 : mv3Fn_83__c6.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c6 : mv3Fn_83__c6.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c6 : (mv3Fn_83__c6.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b6 := by decide
 def mv3Fn_83__c7 : Array Opcode := #[.opInvoke, .push (.direct 2) (ByteArray.mk #[0x80, 0x01]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x40]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0x98, 0x01]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 11, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x13]), .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x16]), .opPick, .push (.direct 2) (ByteArray.mk #[0x08, 0x01]), .opSplit, .opNip, .push (.direct 1) (ByteArray.mk #[0x78]), .push (.direct 1) (ByteArray.mk #[0x42]), .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 11, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x13]), .opPick, .push (.direct 2) (ByteArray.mk #[0x80, 0x01]), .opSplit, .opNip, .push (.direct 2) (ByteArray.mk #[0xf0, 0x00]), .push (.direct 1) (ByteArray.mk #[0x42]), .opInvoke]
 private def mv3Fn_83__b7 : List UInt8 := [0x8a, 0x02, 0x80, 0x01, 0x00, 0x8a, 0x51, 0x8a, 0x01, 0x40, 0x8a, 0x02, 0x98, 0x01, 0x00, 0x8a, 0x51, 0x8a, 0x5b, 0x8a, 0x01, 0x13, 0x79, 0x02, 0xc0, 0x00, 0x00, 0x8a, 0x01, 0x16, 0x79, 0x02, 0x08, 0x01, 0x7f, 0x77, 0x01, 0x78, 0x01, 0x42, 0x8a, 0x56, 0x8a, 0x5b, 0x8a, 0x01, 0x13, 0x79, 0x02, 0x80, 0x01, 0x7f, 0x77, 0x02, 0xf0, 0x00, 0x01, 0x42, 0x8a]
 theorem mv3Fn_83__sz_c7 : mv3Fn_83__c7.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c7 : mv3Fn_83__c7.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c7 : mv3Fn_83__c7.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c7 : (mv3Fn_83__c7.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b7 := by decide
 def mv3Fn_83__c8 : Array Opcode := #[.opSmallInt 13, .push (.direct 1) (ByteArray.mk #[0x25]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0x70, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 12, .push (.direct 1) (ByteArray.mk #[0x25]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0x88, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 8, .push (.direct 1) (ByteArray.mk #[0x25]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0xa0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 7, .push (.direct 1) (ByteArray.mk #[0x25]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0xf0, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 10, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 15, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 11, .opInvoke, .opSmallInt 7, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke]
 private def mv3Fn_83__b8 : List UInt8 := [0x5d, 0x01, 0x25, 0x8a, 0x02, 0x70, 0x02, 0x00, 0x8a, 0x5c, 0x01, 0x25, 0x8a, 0x02, 0x88, 0x02, 0x00, 0x8a, 0x58, 0x01, 0x25, 0x8a, 0x02, 0xa0, 0x02, 0x00, 0x8a, 0x57, 0x01, 0x25, 0x8a, 0x02, 0xf0, 0x00, 0x00, 0x8a, 0x5a, 0x79, 0x00, 0x00, 0x8a, 0x5f, 0x8a, 0x51, 0x8a, 0x5b, 0x8a, 0x57, 0x79, 0x00, 0x00, 0x8a]
 theorem mv3Fn_83__sz_c8 : mv3Fn_83__c8.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c8 : mv3Fn_83__c8.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c8 : mv3Fn_83__c8.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c8 : (mv3Fn_83__c8.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b8 := by decide
 def mv3Fn_83__c9 : Array Opcode := #[.opSmallInt 10, .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 10, .opPick, .push (.direct 2) (ByteArray.mk #[0xf0, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x16]), .opPick, .push (.direct 2) (ByteArray.mk #[0xb8, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opPick, .push (.direct 2) (ByteArray.mk #[0x88, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 10, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .push (.direct 1) (ByteArray.mk #[0x2c]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0xa0, 0x02]), .push (.direct 1) (ByteArray.mk #[0x1f]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x30]), .push (.direct 1) (ByteArray.mk #[0x2c]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0xa0, 0x02])]
 private def mv3Fn_83__b9 : List UInt8 := [0x5a, 0x79, 0x02, 0xc0, 0x00, 0x00, 0x8a, 0x52, 0x8a, 0x5a, 0x79, 0x02, 0xf0, 0x00, 0x00, 0x8a, 0x52, 0x8a, 0x01, 0x16, 0x79, 0x02, 0xb8, 0x02, 0x00, 0x8a, 0x01, 0x19, 0x79, 0x02, 0x88, 0x02, 0x00, 0x8a, 0x56, 0x8a, 0x51, 0x8a, 0x5a, 0x79, 0x01, 0x18, 0x01, 0x2c, 0x8a, 0x02, 0xa0, 0x02, 0x01, 0x1f, 0x8a, 0x01, 0x30, 0x01, 0x2c, 0x8a, 0x02, 0xa0, 0x02]
 theorem mv3Fn_83__sz_c9 : mv3Fn_83__c9.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c9 : mv3Fn_83__c9.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c9 : mv3Fn_83__c9.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c9 : (mv3Fn_83__c9.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b9 := by decide
 def mv3Fn_83__c10 : Array Opcode := #[.push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 10, .opPick, .push (.direct 1) (ByteArray.mk #[0x48]), .push (.direct 1) (ByteArray.mk #[0x1c]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0x88, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1f]), .opPick, .push (.direct 2) (ByteArray.mk #[0xa0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 10, .opPick, .push (.direct 1) (ByteArray.mk #[0x60]), .push (.direct 1) (ByteArray.mk #[0x2c]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0x70, 0x02]), .push (.direct 1) (ByteArray.mk #[0x1f]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x78]), .push (.direct 1) (ByteArray.mk #[0x1c]), .opInvoke]
 private def mv3Fn_83__b10 : List UInt8 := [0x00, 0x8a, 0x52, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x5a, 0x79, 0x01, 0x48, 0x01, 0x1c, 0x8a, 0x02, 0x88, 0x02, 0x00, 0x8a, 0x01, 0x1f, 0x79, 0x02, 0xa0, 0x02, 0x00, 0x8a, 0x51, 0x8a, 0x56, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x5a, 0x79, 0x01, 0x60, 0x01, 0x2c, 0x8a, 0x02, 0x70, 0x02, 0x01, 0x1f, 0x8a, 0x01, 0x78, 0x01, 0x1c, 0x8a]
 theorem mv3Fn_83__sz_c10 : mv3Fn_83__c10.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c10 : mv3Fn_83__c10.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c10 : mv3Fn_83__c10.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c10 : (mv3Fn_83__c10.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b10 := by decide
 def mv3Fn_83__c11 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0xa0, 0x02]), .push (.direct 1) (ByteArray.mk #[0x1f]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .push (.direct 1) (ByteArray.mk #[0x1c]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0x70, 0x02]), .push (.direct 1) (ByteArray.mk #[0x1f]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0xa8, 0x00]), .push (.direct 1) (ByteArray.mk #[0x1c]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0xe8, 0x02]), .push (.direct 1) (ByteArray.mk #[0x1f]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0x20, 0x01]), .push (.direct 1) (ByteArray.mk #[0x1c]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0xd0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x2f]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1f]), .opPick, .push (.direct 2) (ByteArray.mk #[0x88, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x22]), .opPick, .push (.direct 2) (ByteArray.mk #[0xa0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x22]), .opPick, .push (.direct 2) (ByteArray.mk #[0x70, 0x02]), .push .op0 ByteArray.empty, .opInvoke]
 private def mv3Fn_83__b11 : List UInt8 := [0x02, 0xa0, 0x02, 0x01, 0x1f, 0x8a, 0x02, 0x90, 0x00, 0x01, 0x1c, 0x8a, 0x02, 0x70, 0x02, 0x01, 0x1f, 0x8a, 0x02, 0xa8, 0x00, 0x01, 0x1c, 0x8a, 0x02, 0xe8, 0x02, 0x01, 0x1f, 0x8a, 0x02, 0x20, 0x01, 0x01, 0x1c, 0x8a, 0x02, 0xd0, 0x02, 0x00, 0x8a, 0x01, 0x2f, 0x8a, 0x01, 0x1f, 0x79, 0x02, 0x88, 0x02, 0x00, 0x8a, 0x01, 0x22, 0x79, 0x02, 0xa0, 0x02, 0x00, 0x8a, 0x52, 0x8a, 0x01, 0x22, 0x79, 0x02, 0x70, 0x02, 0x00, 0x8a]
 theorem mv3Fn_83__sz_c11 : mv3Fn_83__c11.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c11 : mv3Fn_83__c11.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c11 : mv3Fn_83__c11.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c11 : (mv3Fn_83__c11.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b11 := by decide
 def mv3Fn_83__c12 : Array Opcode := #[.opSmallInt 2, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 6, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1c]), .opPick, .push (.direct 2) (ByteArray.mk #[0x88, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x2e]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x24]), .opInvoke, .opSmallInt 1, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x16]), .opPick, .push (.direct 2) (ByteArray.mk #[0xe8, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x2e]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x24]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opPick, .push (.direct 2) (ByteArray.mk #[0xd0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1]
 private def mv3Fn_83__b12 : List UInt8 := [0x52, 0x8a, 0x51, 0x8a, 0x56, 0x8a, 0x01, 0x1c, 0x79, 0x02, 0x88, 0x02, 0x00, 0x8a, 0x56, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x01, 0x2e, 0x8a, 0x01, 0x24, 0x8a, 0x51, 0x8a, 0x01, 0x16, 0x79, 0x02, 0xe8, 0x02, 0x00, 0x8a, 0x51, 0x8a, 0x01, 0x2e, 0x8a, 0x01, 0x24, 0x8a, 0x01, 0x19, 0x79, 0x02, 0xd0, 0x02, 0x00, 0x8a, 0x51]
 theorem mv3Fn_83__sz_c12 : mv3Fn_83__c12.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c12 : mv3Fn_83__c12.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c12 : mv3Fn_83__c12.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c12 : (mv3Fn_83__c12.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b12 := by decide
 def mv3Fn_83__c13 : Array Opcode := #[.opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opPick, .push (.direct 2) (ByteArray.mk #[0xe8, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 15, .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 11, .opInvoke, .opSmallInt 7, .opPick, .push (.direct 2) (ByteArray.mk #[0xf0, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x24]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x2d]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0xd0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 6, .push (.direct 1) (ByteArray.mk #[0x15]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opPick, .push (.direct 2) (ByteArray.mk #[0xa0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1c]), .push (.direct 1) (ByteArray.mk #[0x36]), .opInvoke, .opRot, .push (.direct 9) (ByteArray.mk #[0xff, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0x00]), .push (.direct 1) (ByteArray.mk #[0x26])]
 private def mv3Fn_83__b13 : List UInt8 := [0x8a, 0x01, 0x19, 0x79, 0x02, 0xe8, 0x02, 0x00, 0x8a, 0x5f, 0x8a, 0x56, 0x8a, 0x51, 0x8a, 0x5b, 0x8a, 0x57, 0x79, 0x02, 0xf0, 0x00, 0x00, 0x8a, 0x01, 0x24, 0x8a, 0x01, 0x2d, 0x8a, 0x02, 0xd0, 0x02, 0x00, 0x8a, 0x56, 0x01, 0x15, 0x8a, 0x01, 0x19, 0x79, 0x02, 0xa0, 0x02, 0x00, 0x8a, 0x01, 0x1c, 0x01, 0x36, 0x8a, 0x7b, 0x09, 0xff, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0x00, 0x01, 0x26]
 theorem mv3Fn_83__sz_c13 : mv3Fn_83__c13.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c13 : mv3Fn_83__c13.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c13 : mv3Fn_83__c13.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c13 : (mv3Fn_83__c13.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b13 := by decide
 def mv3Fn_83__c14 : Array Opcode := #[.opInvoke, .push (.direct 1) (ByteArray.mk #[0x1e]), .opInvoke, .opRot, .push (.direct 9) (ByteArray.mk #[0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opAdd, .opRot, .opRot, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x2d]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0xd0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x24]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .push (.direct 1) (ByteArray.mk #[0x36]), .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 11, .opInvoke, .opSmallInt 7, .opPick, .push (.direct 2) (ByteArray.mk #[0x20, 0x01]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x16]), .opPick, .push (.direct 2) (ByteArray.mk #[0xd0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opPick]
 private def mv3Fn_83__b14 : List UInt8 := [0x8a, 0x01, 0x1e, 0x8a, 0x7b, 0x09, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x93, 0x7b, 0x7b, 0x51, 0x8a, 0x52, 0x8a, 0x01, 0x2d, 0x8a, 0x02, 0xd0, 0x02, 0x00, 0x8a, 0x51, 0x8a, 0x01, 0x24, 0x8a, 0x01, 0x19, 0x01, 0x36, 0x8a, 0x51, 0x8a, 0x5b, 0x8a, 0x57, 0x79, 0x02, 0x20, 0x01, 0x00, 0x8a, 0x01, 0x16, 0x79, 0x02, 0xd0, 0x02, 0x00, 0x8a, 0x01, 0x19, 0x79]
 theorem mv3Fn_83__sz_c14 : mv3Fn_83__c14.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c14 : mv3Fn_83__c14.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c14 : mv3Fn_83__c14.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c14 : (mv3Fn_83__c14.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b14 := by decide
 def mv3Fn_83__c15 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0x88, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1c]), .opPick, .push (.direct 2) (ByteArray.mk #[0xa0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1c]), .opPick, .push (.direct 2) (ByteArray.mk #[0x70, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1e]), .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 6, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x37]), .opInvoke, .opSmallInt 10, .opPick, .push (.direct 2) (ByteArray.mk #[0x20, 0x01]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 15, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x16]), .opPick, .push (.direct 2) (ByteArray.mk #[0xd0, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x37])]
 private def mv3Fn_83__b15 : List UInt8 := [0x02, 0x88, 0x02, 0x00, 0x8a, 0x01, 0x1c, 0x79, 0x02, 0xa0, 0x02, 0x00, 0x8a, 0x52, 0x8a, 0x01, 0x1c, 0x79, 0x02, 0x70, 0x02, 0x00, 0x8a, 0x52, 0x8a, 0x01, 0x1e, 0x8a, 0x51, 0x8a, 0x56, 0x8a, 0x01, 0x37, 0x8a, 0x5a, 0x79, 0x02, 0x20, 0x01, 0x00, 0x8a, 0x52, 0x8a, 0x5f, 0x8a, 0x01, 0x16, 0x79, 0x02, 0xd0, 0x02, 0x00, 0x8a, 0x01, 0x37]
 theorem mv3Fn_83__sz_c15 : mv3Fn_83__c15.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c15 : mv3Fn_83__c15.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c15 : mv3Fn_83__c15.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c15 : (mv3Fn_83__c15.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b15 := by decide
 def mv3Fn_83__c16 : Array Opcode := #[.opInvoke, .opSmallInt 15, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x16]), .opPick, .push (.direct 2) (ByteArray.mk #[0xe8, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x2d]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0xb8, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 14, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 11, .opInvoke, .opToAltStack, .push .op0 ByteArray.empty, .opSmallInt 6, .opPick, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x13]), .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .opSplit, .opDrop, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x14]), .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .opSplit, .opDrop]
 private def mv3Fn_83__b16 : List UInt8 := [0x8a, 0x5f, 0x8a, 0x01, 0x16, 0x79, 0x02, 0xe8, 0x02, 0x00, 0x8a, 0x01, 0x2d, 0x8a, 0x02, 0xb8, 0x02, 0x00, 0x8a, 0x5e, 0x79, 0x00, 0x00, 0x8a, 0x56, 0x8a, 0x51, 0x8a, 0x5b, 0x8a, 0x6b, 0x00, 0x56, 0x79, 0x6b, 0x01, 0x13, 0x79, 0x02, 0xc0, 0x00, 0x7f, 0x75, 0x6b, 0x01, 0x14, 0x79, 0x02, 0xc0, 0x00, 0x7f, 0x75]
 theorem mv3Fn_83__sz_c16 : mv3Fn_83__c16.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c16 : mv3Fn_83__c16.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c16 : mv3Fn_83__c16.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c16 : (mv3Fn_83__c16.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b16 := by decide
 def mv3Fn_83__c17 : Array Opcode := #[.opToAltStack, .opBegin, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opToAltStack, .opSwap, .opToAltStack, .opSmallInt 2, .opRoll, .opToAltStack, .opRot, .opSmallInt 8, .opInvoke, .opSmallInt 4, .opPick, .opSmallInt 8, .opInvoke, .opSmallInt 6, .opRoll, .opSmallInt 8, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1d]), .opPick, .push (.direct 2) (ByteArray.mk #[0xb8, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 12, .opRoll, .opSmallInt 8, .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 1]
 private def mv3Fn_83__b17 : List UInt8 := [0x6b, 0x65, 0x6c, 0x01, 0x18, 0x7f, 0x6c, 0x01, 0x18, 0x7f, 0x6c, 0x01, 0x18, 0x7f, 0x6b, 0x7c, 0x6b, 0x52, 0x7a, 0x6b, 0x7b, 0x58, 0x8a, 0x54, 0x79, 0x58, 0x8a, 0x56, 0x7a, 0x58, 0x8a, 0x01, 0x1d, 0x79, 0x02, 0xb8, 0x02, 0x00, 0x8a, 0x5c, 0x7a, 0x58, 0x8a, 0x56, 0x8a, 0x51]
 theorem mv3Fn_83__sz_c17 : mv3Fn_83__c17.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c17 : mv3Fn_83__c17.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c17 : mv3Fn_83__c17.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c17 : (mv3Fn_83__c17.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b17 := by decide
 def mv3Fn_83__c18 : Array Opcode := #[.opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 11, .opInvoke, .opFromAltStack, .opSize, .opNot, .opSwap, .opToAltStack, .opUntil, .opFromAltStack, .opDrop, .opFromAltStack, .opDrop, .opFromAltStack, .opDrop, .push (.direct 1) (ByteArray.mk #[0x14]), .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x16]), .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .opRot, .opSmallInt 1, .push (.direct 1) (ByteArray.mk #[0x26]), .opInvoke, .opSmallInt 13, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 6, .opInvoke]
 private def mv3Fn_83__b18 : List UInt8 := [0x8a, 0x52, 0x8a, 0x56, 0x8a, 0x5b, 0x8a, 0x6c, 0x82, 0x91, 0x7c, 0x6b, 0x66, 0x6c, 0x75, 0x6c, 0x75, 0x6c, 0x75, 0x01, 0x14, 0x79, 0x02, 0xc0, 0x00, 0x00, 0x8a, 0x01, 0x16, 0x79, 0x02, 0xc0, 0x00, 0x00, 0x8a, 0x7b, 0x51, 0x01, 0x26, 0x8a, 0x5d, 0x79, 0x00, 0x00, 0x8a, 0x56, 0x8a]
 theorem mv3Fn_83__sz_c18 : mv3Fn_83__c18.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c18 : mv3Fn_83__c18.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c18 : mv3Fn_83__c18.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c18 : (mv3Fn_83__c18.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b18 := by decide
 def mv3Fn_83__c19 : Array Opcode := #[.opSmallInt 13, .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1c]), .opPick, .push (.direct 2) (ByteArray.mk #[0xe8, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 15, .opInvoke, .opSmallInt 1, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1c]), .opPick, .push (.direct 2) (ByteArray.mk #[0x70, 0x02]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1f]), .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .opRot, .opSmallInt 1, .push (.direct 1) (ByteArray.mk #[0x26]), .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 11, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x14]), .opPick]
 private def mv3Fn_83__b19 : List UInt8 := [0x5d, 0x79, 0x02, 0xc0, 0x00, 0x00, 0x8a, 0x01, 0x1c, 0x79, 0x02, 0xe8, 0x02, 0x00, 0x8a, 0x5f, 0x8a, 0x51, 0x8a, 0x01, 0x1c, 0x79, 0x02, 0x70, 0x02, 0x00, 0x8a, 0x01, 0x1f, 0x79, 0x02, 0xc0, 0x00, 0x00, 0x8a, 0x7b, 0x51, 0x01, 0x26, 0x8a, 0x56, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x56, 0x8a, 0x5b, 0x8a, 0x01, 0x14, 0x79]
 theorem mv3Fn_83__sz_c19 : mv3Fn_83__c19.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c19 : mv3Fn_83__c19.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c19 : mv3Fn_83__c19.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c19 : (mv3Fn_83__c19.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b19 := by decide
 def mv3Fn_83__c20 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0xd8, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x16]), .opPick, .push (.direct 2) (ByteArray.mk #[0xd8, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .opRot, .opSmallInt 1, .push (.direct 1) (ByteArray.mk #[0x26]), .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 11, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x14]), .opPick, .push (.direct 2) (ByteArray.mk #[0xf0, 0x00]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 10, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 6, .opInvoke, .opSmallInt 11, .opInvoke, .opToAltStack, .push .op0 ByteArray.empty, .opSmallInt 16, .push (.direct 1) (ByteArray.mk #[0x43]), .opInvoke, .opDrop, .push (.direct 1) (ByteArray.mk #[0x13]), .opPick, .push (.direct 1) (ByteArray.mk #[0x60]), .opSplit]
 private def mv3Fn_83__b20 : List UInt8 := [0x02, 0xd8, 0x00, 0x00, 0x8a, 0x01, 0x16, 0x79, 0x02, 0xd8, 0x00, 0x00, 0x8a, 0x7b, 0x51, 0x01, 0x26, 0x8a, 0x56, 0x8a, 0x5b, 0x8a, 0x01, 0x14, 0x79, 0x02, 0xf0, 0x00, 0x00, 0x8a, 0x5a, 0x79, 0x00, 0x00, 0x8a, 0x56, 0x8a, 0x5b, 0x8a, 0x6b, 0x00, 0x60, 0x01, 0x43, 0x8a, 0x75, 0x01, 0x13, 0x79, 0x01, 0x60, 0x7f]
 theorem mv3Fn_83__sz_c20 : mv3Fn_83__c20.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c20 : mv3Fn_83__c20.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c20 : mv3Fn_83__c20.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c20 : (mv3Fn_83__c20.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b20 := by decide
 def mv3Fn_83__c21 : Array Opcode := #[.opNip, .push (.direct 2) (ByteArray.mk #[0xa8, 0x00]), .opSplit, .opDrop, .opToAltStack, .opBegin, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opToAltStack, .opSmallInt 8, .opInvoke, .opSmallInt 11, .opInvoke, .opFromAltStack, .opSize, .opNot, .opSwap, .opToAltStack, .opUntil, .opFromAltStack, .opDrop, .opToAltStack, .push .op0 ByteArray.empty, .opSmallInt 15, .push (.direct 1) (ByteArray.mk #[0x43]), .opInvoke, .opDrop, .opSmallInt 7, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 15, .opInvoke, .opSmallInt 11, .opInvoke, .opToAltStack, .opSmallInt 13, .opPick]
 private def mv3Fn_83__b21 : List UInt8 := [0x77, 0x02, 0xa8, 0x00, 0x7f, 0x75, 0x6b, 0x65, 0x6c, 0x01, 0x18, 0x7f, 0x6b, 0x58, 0x8a, 0x5b, 0x8a, 0x6c, 0x82, 0x91, 0x7c, 0x6b, 0x66, 0x6c, 0x75, 0x6b, 0x00, 0x5f, 0x01, 0x43, 0x8a, 0x75, 0x57, 0x79, 0x00, 0x00, 0x8a, 0x5f, 0x8a, 0x5b, 0x8a, 0x6b, 0x5d, 0x79]
 theorem mv3Fn_83__sz_c21 : mv3Fn_83__c21.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c21 : mv3Fn_83__c21.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c21 : mv3Fn_83__c21.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c21 : (mv3Fn_83__c21.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b21 := by decide
 def mv3Fn_83__c22 : Array Opcode := #[.push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1e]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1e]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1e]), .opInvoke, .opSmallInt 8, .opPick, .opSmallInt 8, .opPick, .opSmallInt 8, .opPick, .opSmallInt 1, .opInvoke, .opSmallInt 11, .opPick, .opSmallInt 11, .opPick, .opSmallInt 11, .opPick, .opSmallInt 1, .opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 3, .opRoll, .opSmallInt 3, .opRoll, .opSmallInt 3, .opRoll, .opSmallInt 9, .opRoll, .opSmallInt 9, .opRoll, .opSmallInt 9, .opRoll, .opSmallInt 1]
 private def mv3Fn_83__b22 : List UInt8 := [0x00, 0x00, 0x8a, 0x01, 0x1e, 0x8a, 0x01, 0x1e, 0x8a, 0x01, 0x1e, 0x8a, 0x58, 0x79, 0x58, 0x79, 0x58, 0x79, 0x51, 0x8a, 0x5b, 0x79, 0x5b, 0x79, 0x5b, 0x79, 0x51, 0x8a, 0x54, 0x8a, 0x53, 0x7a, 0x53, 0x7a, 0x53, 0x7a, 0x59, 0x7a, 0x59, 0x7a, 0x59, 0x7a, 0x51]
 theorem mv3Fn_83__sz_c22 : mv3Fn_83__c22.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c22 : mv3Fn_83__c22.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c22 : mv3Fn_83__c22.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c22 : (mv3Fn_83__c22.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b22 := by decide
 def mv3Fn_83__c23 : Array Opcode := #[.opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 4, .opRoll, .opDrop, .opSmallInt 3, .opRoll, .opDrop, .opSmallInt 2, .opRoll, .opDrop, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opSmallInt 7, .opInvoke, .opSmallInt 7, .push (.direct 1) (ByteArray.mk #[0x2b]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x14]), .push (.direct 1) (ByteArray.mk #[0x2a]), .opInvoke, .opSmallInt 6, .push (.direct 1) (ByteArray.mk #[0x2b]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x15]), .push (.direct 1) (ByteArray.mk #[0x2a]), .opInvoke, .opSmallInt 4, .push (.direct 1) (ByteArray.mk #[0x2b]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x13]), .push (.direct 1) (ByteArray.mk #[0x2a]), .opInvoke, .opToAltStack, .opToAltStack, .opToAltStack, .opDrop]
 private def mv3Fn_83__b23 : List UInt8 := [0x8a, 0x54, 0x8a, 0x54, 0x7a, 0x75, 0x53, 0x7a, 0x75, 0x52, 0x7a, 0x75, 0x6c, 0x6c, 0x6c, 0x6c, 0x57, 0x8a, 0x57, 0x01, 0x2b, 0x8a, 0x01, 0x14, 0x01, 0x2a, 0x8a, 0x56, 0x01, 0x2b, 0x8a, 0x01, 0x15, 0x01, 0x2a, 0x8a, 0x54, 0x01, 0x2b, 0x8a, 0x01, 0x13, 0x01, 0x2a, 0x8a, 0x6b, 0x6b, 0x6b, 0x75]
 theorem mv3Fn_83__sz_c23 : mv3Fn_83__c23.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c23 : mv3Fn_83__c23.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c23 : mv3Fn_83__c23.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c23 : (mv3Fn_83__c23.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b23 := by decide
 def mv3Fn_83__c24 : Array Opcode := #[.opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opFromAltStack, .opFromAltStack, .opFromAltStack]
 private def mv3Fn_83__b24 : List UInt8 := [0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x6c, 0x6c, 0x6c]
 theorem mv3Fn_83__sz_c24 : mv3Fn_83__c24.size = 25 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_83__val_c24 : mv3Fn_83__c24.all validOpEncoding = true := by decide
+private theorem mv3Fn_83__val_c24 : mv3Fn_83__c24.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_83__enc_c24 : (mv3Fn_83__c24.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_83__b24 := by decide
 def mv3Fn_83__t0_0 : Array Opcode := mv3Fn_83__c0 ++ mv3Fn_83__c1
@@ -1485,21 +1485,21 @@ def mv3Fn_84__c0 : Array Opcode := #[.opSmallInt 1, .opOver, .opSmallInt 3, .opP
 private def mv3Fn_84__b0 : List UInt8 := [0x51, 0x78, 0x53, 0x79, 0x00, 0x55, 0x8a, 0x01, 0x14, 0x8a, 0x76, 0x53, 0x8a, 0x53, 0x79, 0x01, 0x18, 0x55, 0x8a, 0x01, 0x14, 0x8a, 0x76, 0x53, 0x7a, 0x53, 0x8a, 0x53, 0x79, 0x00, 0x55, 0x8a, 0x53, 0x8a, 0x53, 0x79, 0x01, 0x18, 0x55, 0x8a, 0x53, 0x8a, 0x52, 0x79]
 theorem mv3Fn_84__sz_c0 : mv3Fn_84__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_84__val_c0 : mv3Fn_84__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_84__val_c0 : mv3Fn_84__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_84__enc_c0 : (mv3Fn_84__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_84__b0 := by decide
 def mv3Fn_84__c1 : Array Opcode := #[.opSwap, .opSub, .opSmallInt 14, .opInvoke, .opAdd, .opToAltStack, .opDup, .opSmallInt 3, .opInvoke, .opDup, .opDup, .opSmallInt 3, .opInvoke, .opToAltStack, .opSmallInt 2, .opPick, .push (.direct 1) (ByteArray.mk #[0x30]), .opSmallInt 5, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x14]), .opInvoke, .opDrop, .opSmallInt 1, .opPick, .push (.direct 1) (ByteArray.mk #[0x48]), .opSmallInt 5, .opInvoke, .opSmallInt 14, .opInvoke, .op1Add, .opSwap, .opSub, .opSmallInt 3, .opInvoke, .opFromAltStack, .opFromAltStack, .opSmallInt 3, .opInvoke, .opSmallInt 2, .opPick]
 private def mv3Fn_84__b1 : List UInt8 := [0x7c, 0x94, 0x5e, 0x8a, 0x93, 0x6b, 0x76, 0x53, 0x8a, 0x76, 0x76, 0x53, 0x8a, 0x6b, 0x52, 0x79, 0x01, 0x30, 0x55, 0x8a, 0x01, 0x14, 0x8a, 0x75, 0x51, 0x79, 0x01, 0x48, 0x55, 0x8a, 0x5e, 0x8a, 0x8b, 0x7c, 0x94, 0x53, 0x8a, 0x6c, 0x6c, 0x53, 0x8a, 0x52, 0x79]
 theorem mv3Fn_84__sz_c1 : mv3Fn_84__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_84__val_c1 : mv3Fn_84__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_84__val_c1 : mv3Fn_84__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_84__enc_c1 : (mv3Fn_84__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_84__b1 := by decide
 def mv3Fn_84__c2 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x30]), .opSmallInt 5, .opInvoke, .opSmallInt 14, .opInvoke, .op1Add, .opSwap, .opSub, .opSmallInt 3, .opInvoke, .opSmallInt 2, .opPick, .push (.direct 1) (ByteArray.mk #[0x48]), .opSmallInt 5, .opInvoke, .opSmallInt 3, .opInvoke, .opAdd, .opNip]
 private def mv3Fn_84__b2 : List UInt8 := [0x01, 0x30, 0x55, 0x8a, 0x5e, 0x8a, 0x8b, 0x7c, 0x94, 0x53, 0x8a, 0x52, 0x79, 0x01, 0x48, 0x55, 0x8a, 0x53, 0x8a, 0x93, 0x77]
 theorem mv3Fn_84__sz_c2 : mv3Fn_84__c2.size = 19 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_84__val_c2 : mv3Fn_84__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_84__val_c2 : mv3Fn_84__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_84__enc_c2 : (mv3Fn_84__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_84__b2 := by decide
 def mv3Fn_84__t0_0 : Array Opcode := mv3Fn_84__c0 ++ mv3Fn_84__c1
@@ -1534,147 +1534,147 @@ def mv3Fn_85__c0 : Array Opcode := #[.opSmallInt 1, .opSmallInt 3, .opPick, .pus
 private def mv3Fn_85__b0 : List UInt8 := [0x51, 0x53, 0x79, 0x00, 0x55, 0x8a, 0x57, 0x79, 0x02, 0xa8, 0x00, 0x55, 0x8a, 0x01, 0x14, 0x8a, 0x76, 0x53, 0x8a, 0x57, 0x79, 0x02, 0xc0, 0x00, 0x55, 0x8a, 0x01, 0x14, 0x8a, 0x76, 0x53, 0x8a, 0x57, 0x79, 0x02, 0xd8, 0x00, 0x55, 0x8a, 0x01, 0x14, 0x8a, 0x76, 0x53, 0x8a, 0x57, 0x79, 0x02, 0xf0, 0x00, 0x55]
 theorem mv3Fn_85__sz_c0 : mv3Fn_85__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c0 : mv3Fn_85__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c0 : mv3Fn_85__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c0 : (mv3Fn_85__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b0 := by decide
 def mv3Fn_85__c1 : Array Opcode := #[.opInvoke, .push (.direct 1) (ByteArray.mk #[0x14]), .opInvoke, .opDup, .opSmallInt 3, .opInvoke, .opSmallInt 7, .opPick, .push (.direct 2) (ByteArray.mk #[0x08, 0x01]), .opSmallInt 5, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x14]), .opInvoke, .opDup, .opSmallInt 3, .opInvoke, .opSmallInt 4, .opPick, .push .op0 ByteArray.empty, .opSmallInt 5, .opInvoke, .opSmallInt 8, .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .opSmallInt 5, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x14]), .opInvoke, .opDup, .opSmallInt 3, .opInvoke, .opSmallInt 8, .opPick, .push (.direct 2) (ByteArray.mk #[0xd8, 0x00]), .opSplit, .opNip, .opSwap, .push (.direct 1) (ByteArray.mk #[0x49]), .opInvoke, .opSmallInt 3]
 private def mv3Fn_85__b1 : List UInt8 := [0x8a, 0x01, 0x14, 0x8a, 0x76, 0x53, 0x8a, 0x57, 0x79, 0x02, 0x08, 0x01, 0x55, 0x8a, 0x01, 0x14, 0x8a, 0x76, 0x53, 0x8a, 0x54, 0x79, 0x00, 0x55, 0x8a, 0x58, 0x79, 0x02, 0xc0, 0x00, 0x55, 0x8a, 0x01, 0x14, 0x8a, 0x76, 0x53, 0x8a, 0x58, 0x79, 0x02, 0xd8, 0x00, 0x7f, 0x77, 0x7c, 0x01, 0x49, 0x8a, 0x53]
 theorem mv3Fn_85__sz_c1 : mv3Fn_85__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c1 : mv3Fn_85__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c1 : mv3Fn_85__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c1 : (mv3Fn_85__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b1 := by decide
 def mv3Fn_85__c2 : Array Opcode := #[.opInvoke, .opSmallInt 7, .opPick, .push .op0 ByteArray.empty, .opSmallInt 5, .opInvoke, .opSmallInt 3, .opInvoke, .opSmallInt 6, .opPick, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .opSmallInt 5, .opInvoke, .opSmallInt 8, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opSmallInt 5, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1a]), .opInvoke, .opSmallInt 3, .opInvoke, .opSmallInt 6, .opPick, .push .op0 ByteArray.empty, .opSmallInt 5, .opInvoke, .opSmallInt 8, .opPick, .push (.direct 2) (ByteArray.mk #[0xa8, 0x00]), .opSmallInt 5, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1a]), .opInvoke, .opSmallInt 3, .opInvoke, .opSwap, .opSmallInt 7, .opPick, .push .op0 ByteArray.empty]
 private def mv3Fn_85__b2 : List UInt8 := [0x8a, 0x57, 0x79, 0x00, 0x55, 0x8a, 0x53, 0x8a, 0x56, 0x79, 0x02, 0x90, 0x00, 0x55, 0x8a, 0x58, 0x79, 0x01, 0x18, 0x55, 0x8a, 0x01, 0x1a, 0x8a, 0x53, 0x8a, 0x56, 0x79, 0x00, 0x55, 0x8a, 0x58, 0x79, 0x02, 0xa8, 0x00, 0x55, 0x8a, 0x01, 0x1a, 0x8a, 0x53, 0x8a, 0x7c, 0x57, 0x79, 0x00]
 theorem mv3Fn_85__sz_c2 : mv3Fn_85__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c2 : mv3Fn_85__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c2 : mv3Fn_85__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c2 : (mv3Fn_85__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b2 := by decide
 def mv3Fn_85__c3 : Array Opcode := #[.opSmallInt 5, .opInvoke, .opSmallInt 14, .opInvoke, .op1Add, .opSwap, .opSub, .opSmallInt 3, .opInvoke, .opSmallInt 6, .opPick, .push .op0 ByteArray.empty, .opSmallInt 5, .opInvoke, .opSmallInt 8, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opSmallInt 5, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1a]), .opInvoke, .opSmallInt 3, .opInvoke, .opSmallInt 6, .opPick, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .opSmallInt 5, .opInvoke, .opSmallInt 8, .opPick, .push (.direct 2) (ByteArray.mk #[0x20, 0x01]), .opSmallInt 5, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1a]), .opInvoke, .opSmallInt 3, .opInvoke, .opAdd, .opSmallInt 7, .opInvoke]
 private def mv3Fn_85__b3 : List UInt8 := [0x55, 0x8a, 0x5e, 0x8a, 0x8b, 0x7c, 0x94, 0x53, 0x8a, 0x56, 0x79, 0x00, 0x55, 0x8a, 0x58, 0x79, 0x01, 0x18, 0x55, 0x8a, 0x01, 0x1a, 0x8a, 0x53, 0x8a, 0x56, 0x79, 0x02, 0x90, 0x00, 0x55, 0x8a, 0x58, 0x79, 0x02, 0x20, 0x01, 0x55, 0x8a, 0x01, 0x1a, 0x8a, 0x53, 0x8a, 0x93, 0x57, 0x8a]
 theorem mv3Fn_85__sz_c3 : mv3Fn_85__c3.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c3 : mv3Fn_85__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c3 : mv3Fn_85__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c3 : (mv3Fn_85__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b3 := by decide
 def mv3Fn_85__c4 : Array Opcode := #[.opSmallInt 7, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opNip, .push (.direct 1) (ByteArray.mk #[0x78]), .opSplit, .opDrop, .opSmallInt 9, .opPick, .push (.direct 1) (ByteArray.mk #[0x30]), .opSplit, .opNip, .push (.direct 1) (ByteArray.mk #[0x78]), .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x33]), .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 8, .opPick, .push (.direct 2) (ByteArray.mk #[0xa8, 0x00]), .opSplit, .opNip, .push (.direct 1) (ByteArray.mk #[0x60]), .opSplit, .opDrop, .opSmallInt 5, .opPick, .push .op0 ByteArray.empty, .opSmallInt 5, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x49]), .opInvoke, .opSmallInt 4, .opPick, .push .op0 ByteArray.empty, .opSmallInt 5, .opInvoke]
 private def mv3Fn_85__b4 : List UInt8 := [0x57, 0x79, 0x01, 0x18, 0x7f, 0x77, 0x01, 0x78, 0x7f, 0x75, 0x59, 0x79, 0x01, 0x30, 0x7f, 0x77, 0x01, 0x78, 0x7f, 0x75, 0x01, 0x33, 0x8a, 0x51, 0x8a, 0x58, 0x79, 0x02, 0xa8, 0x00, 0x7f, 0x77, 0x01, 0x60, 0x7f, 0x75, 0x55, 0x79, 0x00, 0x55, 0x8a, 0x01, 0x49, 0x8a, 0x54, 0x79, 0x00, 0x55, 0x8a]
 theorem mv3Fn_85__sz_c4 : mv3Fn_85__c4.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c4 : mv3Fn_85__c4.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c4 : mv3Fn_85__c4.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c4 : (mv3Fn_85__c4.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b4 := by decide
 def mv3Fn_85__c5 : Array Opcode := #[.opSmallInt 3, .opInvoke, .opSmallInt 9, .opPick, .push .op0 ByteArray.empty, .opSmallInt 5, .opInvoke, .opSmallInt 14, .opInvoke, .op1Add, .opSwap, .opSub, .opSmallInt 3, .opInvoke, .opSmallInt 9, .opPick, .push (.direct 2) (ByteArray.mk #[0x08, 0x01]), .opSmallInt 5, .opInvoke, .opSmallInt 14, .opInvoke, .op1Add, .opSwap, .opSub, .opSmallInt 3, .opInvoke, .opSmallInt 7, .opPick, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .opSmallInt 5, .opInvoke, .opSmallInt 10, .opPick, .push (.direct 2) (ByteArray.mk #[0x20, 0x01]), .opSmallInt 5, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1a]), .opInvoke, .opSmallInt 3, .opInvoke]
 private def mv3Fn_85__b5 : List UInt8 := [0x53, 0x8a, 0x59, 0x79, 0x00, 0x55, 0x8a, 0x5e, 0x8a, 0x8b, 0x7c, 0x94, 0x53, 0x8a, 0x59, 0x79, 0x02, 0x08, 0x01, 0x55, 0x8a, 0x5e, 0x8a, 0x8b, 0x7c, 0x94, 0x53, 0x8a, 0x57, 0x79, 0x02, 0x90, 0x00, 0x55, 0x8a, 0x5a, 0x79, 0x02, 0x20, 0x01, 0x55, 0x8a, 0x01, 0x1a, 0x8a, 0x53, 0x8a]
 theorem mv3Fn_85__sz_c5 : mv3Fn_85__c5.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c5 : mv3Fn_85__c5.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c5 : mv3Fn_85__c5.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c5 : (mv3Fn_85__c5.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b5 := by decide
 def mv3Fn_85__c6 : Array Opcode := #[.opSmallInt 7, .opInvoke, .opSmallInt 9, .opPick, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .opSplit, .opDrop, .opSmallInt 12, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opNip, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x33]), .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 6, .opPick, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .opSplit, .opNip, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x31]), .opInvoke, .opAdd, .opAdd, .opAdd, .opAdd, .opAdd, .opAdd, .push (.direct 1) (ByteArray.mk #[0x39])]
 private def mv3Fn_85__b6 : List UInt8 := [0x57, 0x8a, 0x59, 0x79, 0x02, 0x90, 0x00, 0x7f, 0x75, 0x5c, 0x79, 0x01, 0x18, 0x7f, 0x77, 0x02, 0x90, 0x00, 0x7f, 0x75, 0x01, 0x33, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x54, 0x8a, 0x56, 0x79, 0x02, 0x90, 0x00, 0x7f, 0x77, 0x02, 0x90, 0x00, 0x7f, 0x75, 0x01, 0x31, 0x8a, 0x93, 0x93, 0x93, 0x93, 0x93, 0x93, 0x01, 0x39]
 theorem mv3Fn_85__sz_c6 : mv3Fn_85__c6.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c6 : mv3Fn_85__c6.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c6 : mv3Fn_85__c6.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c6 : (mv3Fn_85__c6.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b6 := by decide
 def mv3Fn_85__c7 : Array Opcode := #[.opPick, .opAdd, .opSmallInt 7, .opInvoke, .opSmallInt 15, .opInvoke, .opSmallInt 4, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x38]), .opPick, .opSmallInt 7, .opInvoke, .opSmallInt 4, .opInvoke, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x37]), .opPick, .push (.direct 1) (ByteArray.mk #[0x37]), .opBegin, .opDup, .op1Add, .opPick, .opRot, .opAdd, .opSwap, .op1Sub, .opDup, .push (.direct 1) (ByteArray.mk #[0x2a]), .opNumEqual, .opUntil, .opDrop, .opSmallInt 7, .opInvoke, .opSmallInt 4, .opInvoke, .opToAltStack, .opSmallInt 14, .opBegin, .push (.direct 1) (ByteArray.mk #[0x38])]
 private def mv3Fn_85__b7 : List UInt8 := [0x79, 0x93, 0x57, 0x8a, 0x5f, 0x8a, 0x54, 0x8a, 0x6b, 0x01, 0x38, 0x79, 0x57, 0x8a, 0x54, 0x8a, 0x6b, 0x01, 0x37, 0x79, 0x01, 0x37, 0x65, 0x76, 0x8b, 0x79, 0x7b, 0x93, 0x7c, 0x8c, 0x76, 0x01, 0x2a, 0x9c, 0x66, 0x75, 0x57, 0x8a, 0x54, 0x8a, 0x6b, 0x5e, 0x65, 0x01, 0x38]
 theorem mv3Fn_85__sz_c7 : mv3Fn_85__c7.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c7 : mv3Fn_85__c7.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c7 : mv3Fn_85__c7.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c7 : (mv3Fn_85__c7.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b7 := by decide
 def mv3Fn_85__c8 : Array Opcode := #[.opPick, .opSwap, .op1Sub, .opDup, .opNot, .opUntil, .opDrop, .push .op0 ByteArray.empty, .push (.direct 1) (ByteArray.mk #[0x4c]), .opPick, .opBegin, .opSize, .push (.direct 1) (ByteArray.mk #[0x18]), .opSub, .opSplit, .opSwap, .opToAltStack, .opSwap, .opToAltStack, .opSmallInt 8, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x12]), .opInvoke, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 6, .opRoll, .opSmallInt 10, .opInvoke, .opSmallInt 4, .opRoll, .opAdd, .opSmallInt 10, .opInvoke, .opFromAltStack, .opAdd]
 private def mv3Fn_85__b8 : List UInt8 := [0x79, 0x7c, 0x8c, 0x76, 0x91, 0x66, 0x75, 0x00, 0x01, 0x4c, 0x79, 0x65, 0x82, 0x01, 0x18, 0x94, 0x7f, 0x7c, 0x6b, 0x7c, 0x6b, 0x58, 0x8a, 0x01, 0x12, 0x8a, 0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x56, 0x7a, 0x5a, 0x8a, 0x54, 0x7a, 0x93, 0x5a, 0x8a, 0x6c, 0x93]
 theorem mv3Fn_85__sz_c8 : mv3Fn_85__c8.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c8 : mv3Fn_85__c8.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c8 : mv3Fn_85__c8.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c8 : (mv3Fn_85__c8.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b8 := by decide
 def mv3Fn_85__c9 : Array Opcode := #[.opFromAltStack, .opSize, .opNot, .opUntil, .opDrop, .opSmallInt 7, .opInvoke, .opSmallInt 4, .opInvoke, .opToAltStack, .push .op0 ByteArray.empty, .push (.direct 1) (ByteArray.mk #[0x3f]), .opPick, .opBegin, .opSize, .push (.direct 1) (ByteArray.mk #[0x18]), .opSub, .opSplit, .opSwap, .opToAltStack, .opSwap, .opToAltStack, .opSmallInt 8, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x12]), .opInvoke, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 6, .opRoll, .opSmallInt 10, .opInvoke, .opSmallInt 4, .opRoll, .opAdd, .opSmallInt 3]
 private def mv3Fn_85__b9 : List UInt8 := [0x6c, 0x82, 0x91, 0x66, 0x75, 0x57, 0x8a, 0x54, 0x8a, 0x6b, 0x00, 0x01, 0x3f, 0x79, 0x65, 0x82, 0x01, 0x18, 0x94, 0x7f, 0x7c, 0x6b, 0x7c, 0x6b, 0x58, 0x8a, 0x01, 0x12, 0x8a, 0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x56, 0x7a, 0x5a, 0x8a, 0x54, 0x7a, 0x93, 0x53]
 theorem mv3Fn_85__sz_c9 : mv3Fn_85__c9.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c9 : mv3Fn_85__c9.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c9 : mv3Fn_85__c9.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c9 : (mv3Fn_85__c9.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b9 := by decide
 def mv3Fn_85__c10 : Array Opcode := #[.opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opRoll, .opSmallInt 10, .opInvoke, .opSmallInt 4, .opRoll, .opAdd, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opRoll, .opSmallInt 10, .opInvoke, .opSmallInt 4, .opRoll, .opAdd, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opRoll, .opSmallInt 10, .opInvoke, .opSmallInt 4, .opRoll, .opAdd, .opSmallInt 3, .opPick]
 private def mv3Fn_85__b10 : List UInt8 := [0x79, 0x53, 0x79, 0x53, 0x79, 0x53, 0x7a, 0x5a, 0x8a, 0x54, 0x7a, 0x93, 0x53, 0x79, 0x53, 0x79, 0x53, 0x79, 0x53, 0x7a, 0x5a, 0x8a, 0x54, 0x7a, 0x93, 0x53, 0x79, 0x53, 0x79, 0x53, 0x79, 0x53, 0x7a, 0x5a, 0x8a, 0x54, 0x7a, 0x93, 0x53, 0x79]
 theorem mv3Fn_85__sz_c10 : mv3Fn_85__c10.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c10 : mv3Fn_85__c10.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c10 : mv3Fn_85__c10.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c10 : (mv3Fn_85__c10.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b10 := by decide
 def mv3Fn_85__c11 : Array Opcode := #[.opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opRoll, .opSmallInt 10, .opInvoke, .opSmallInt 4, .opRoll, .opAdd, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opRoll, .opSmallInt 10, .opInvoke, .opSmallInt 4, .opRoll, .opAdd, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opPick, .opSmallInt 3, .opRoll, .opSmallInt 10, .opInvoke, .opSmallInt 4, .opRoll, .opAdd, .opSmallInt 10, .opInvoke, .opFromAltStack]
 private def mv3Fn_85__b11 : List UInt8 := [0x53, 0x79, 0x53, 0x79, 0x53, 0x7a, 0x5a, 0x8a, 0x54, 0x7a, 0x93, 0x53, 0x79, 0x53, 0x79, 0x53, 0x79, 0x53, 0x7a, 0x5a, 0x8a, 0x54, 0x7a, 0x93, 0x53, 0x79, 0x53, 0x79, 0x53, 0x79, 0x53, 0x7a, 0x5a, 0x8a, 0x54, 0x7a, 0x93, 0x5a, 0x8a, 0x6c]
 theorem mv3Fn_85__sz_c11 : mv3Fn_85__c11.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c11 : mv3Fn_85__c11.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c11 : mv3Fn_85__c11.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c11 : (mv3Fn_85__c11.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b11 := by decide
 def mv3Fn_85__c12 : Array Opcode := #[.opAdd, .opFromAltStack, .opSize, .opNot, .opUntil, .opDrop, .opSmallInt 7, .opInvoke, .opSmallInt 3, .opRoll, .opDrop, .opSmallInt 4, .opInvoke, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opSmallInt 6, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x2f]), .opInvoke, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 4, .opInvoke, .opToAltStack, .opSmallInt 9, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke]
 private def mv3Fn_85__b12 : List UInt8 := [0x93, 0x6c, 0x82, 0x91, 0x66, 0x75, 0x57, 0x8a, 0x53, 0x7a, 0x75, 0x54, 0x8a, 0x6c, 0x6c, 0x6c, 0x6c, 0x56, 0x79, 0x00, 0x00, 0x8a, 0x01, 0x2f, 0x8a, 0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x54, 0x8a, 0x6b, 0x59, 0x79, 0x00, 0x00, 0x8a, 0x51, 0x8a]
 theorem mv3Fn_85__sz_c12 : mv3Fn_85__c12.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c12 : mv3Fn_85__c12.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c12 : mv3Fn_85__c12.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c12 : (mv3Fn_85__c12.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b12 := by decide
 def mv3Fn_85__c13 : Array Opcode := #[.opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 4, .opInvoke, .opToAltStack, .opSmallInt 9, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 4, .opInvoke, .opToAltStack, .opSmallInt 9, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 4, .opInvoke, .opFromAltStack, .opSwap, .opCat, .opFromAltStack, .opSwap, .opCat]
 private def mv3Fn_85__b13 : List UInt8 := [0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x54, 0x8a, 0x6b, 0x59, 0x79, 0x00, 0x00, 0x8a, 0x51, 0x8a, 0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x54, 0x8a, 0x6b, 0x59, 0x79, 0x00, 0x00, 0x8a, 0x51, 0x8a, 0x54, 0x8a, 0x6c, 0x7c, 0x7e, 0x6c, 0x7c, 0x7e]
 theorem mv3Fn_85__sz_c13 : mv3Fn_85__c13.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c13 : mv3Fn_85__c13.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c13 : mv3Fn_85__c13.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c13 : (mv3Fn_85__c13.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b13 := by decide
 def mv3Fn_85__c14 : Array Opcode := #[.opFromAltStack, .opSwap, .opCat, .opSmallInt 2, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .push (.direct 2) (ByteArray.mk #[0x80, 0x00]), .push (.direct 1) (ByteArray.mk #[0x15]), .opInvoke, .opSmallInt 4, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x40]), .push (.direct 1) (ByteArray.mk #[0x15]), .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 3, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 5, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 11, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke]
 private def mv3Fn_85__b14 : List UInt8 := [0x6c, 0x7c, 0x7e, 0x52, 0x79, 0x00, 0x00, 0x8a, 0x02, 0x80, 0x00, 0x01, 0x15, 0x8a, 0x54, 0x79, 0x00, 0x00, 0x8a, 0x01, 0x40, 0x01, 0x15, 0x8a, 0x52, 0x8a, 0x53, 0x79, 0x00, 0x00, 0x8a, 0x51, 0x8a, 0x55, 0x79, 0x00, 0x00, 0x8a, 0x5b, 0x79, 0x00, 0x00, 0x8a, 0x52, 0x8a]
 theorem mv3Fn_85__sz_c14 : mv3Fn_85__c14.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c14 : mv3Fn_85__c14.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c14 : mv3Fn_85__c14.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c14 : (mv3Fn_85__c14.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b14 := by decide
 def mv3Fn_85__c15 : Array Opcode := #[.opSmallInt 6, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 15, .opPick, .push (.direct 2) (ByteArray.mk #[0x20, 0x01]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 15, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 5, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .push (.direct 2) (ByteArray.mk #[0x80, 0x00]), .push (.direct 1) (ByteArray.mk #[0x15]), .opInvoke, .opSmallInt 9, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x40]), .push (.direct 1) (ByteArray.mk #[0x15]), .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 6, .opPick, .push (.direct 1) (ByteArray.mk #[0x30]), .push .op0 ByteArray.empty]
 private def mv3Fn_85__b15 : List UInt8 := [0x56, 0x79, 0x01, 0x18, 0x00, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x5f, 0x79, 0x02, 0x20, 0x01, 0x00, 0x8a, 0x5f, 0x8a, 0x51, 0x8a, 0x55, 0x79, 0x00, 0x00, 0x8a, 0x02, 0x80, 0x00, 0x01, 0x15, 0x8a, 0x59, 0x79, 0x00, 0x00, 0x8a, 0x01, 0x40, 0x01, 0x15, 0x8a, 0x52, 0x8a, 0x56, 0x79, 0x01, 0x30, 0x00]
 theorem mv3Fn_85__sz_c15 : mv3Fn_85__c15.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c15 : mv3Fn_85__c15.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c15 : mv3Fn_85__c15.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c15 : (mv3Fn_85__c15.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b15 := by decide
 def mv3Fn_85__c16 : Array Opcode := #[.opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 8, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 13, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 9, .opPick, .push (.direct 1) (ByteArray.mk #[0x48]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x12]), .opPick, .push (.direct 2) (ByteArray.mk #[0x20, 0x01]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 15, .opPick, .push (.direct 1) (ByteArray.mk #[0x60]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 15, .opInvoke]
 private def mv3Fn_85__b16 : List UInt8 := [0x8a, 0x51, 0x8a, 0x58, 0x79, 0x00, 0x00, 0x8a, 0x5d, 0x79, 0x00, 0x00, 0x8a, 0x52, 0x8a, 0x59, 0x79, 0x01, 0x48, 0x00, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x01, 0x12, 0x79, 0x02, 0x20, 0x01, 0x00, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x5f, 0x79, 0x01, 0x60, 0x00, 0x8a, 0x5f, 0x8a]
 theorem mv3Fn_85__sz_c16 : mv3Fn_85__c16.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c16 : mv3Fn_85__c16.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c16 : mv3Fn_85__c16.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c16 : (mv3Fn_85__c16.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b16 := by decide
 def mv3Fn_85__c17 : Array Opcode := #[.opSmallInt 1, .opInvoke, .opSmallInt 15, .opPick, .push (.direct 1) (ByteArray.mk #[0x78]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 15, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 15, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 15, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 15, .opPick, .push (.direct 1) (ByteArray.mk #[0x30]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 15, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x12]), .opPick, .push (.direct 1) (ByteArray.mk #[0x48]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 15, .opInvoke, .opSmallInt 5]
 private def mv3Fn_85__b17 : List UInt8 := [0x51, 0x8a, 0x5f, 0x79, 0x01, 0x78, 0x00, 0x8a, 0x5f, 0x8a, 0x51, 0x8a, 0x5f, 0x79, 0x00, 0x00, 0x8a, 0x51, 0x8a, 0x5f, 0x79, 0x01, 0x18, 0x00, 0x8a, 0x51, 0x8a, 0x5f, 0x79, 0x01, 0x30, 0x00, 0x8a, 0x5f, 0x8a, 0x01, 0x12, 0x79, 0x01, 0x48, 0x00, 0x8a, 0x5f, 0x8a, 0x55]
 theorem mv3Fn_85__sz_c17 : mv3Fn_85__c17.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c17 : mv3Fn_85__c17.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c17 : mv3Fn_85__c17.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c17 : (mv3Fn_85__c17.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b17 := by decide
 def mv3Fn_85__c18 : Array Opcode := #[.opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 1, .opInvoke, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 6, .opInvoke, .opSmallInt 7, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opRot, .opRot, .opSmallInt 8, .opRoll, .opSmallInt 8, .opRoll, .opSmallInt 8, .opRoll, .opSmallInt 8]
 private def mv3Fn_85__b18 : List UInt8 := [0x79, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x51, 0x8a, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x56, 0x8a, 0x57, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x7b, 0x7b, 0x58, 0x7a, 0x58, 0x7a, 0x58, 0x7a, 0x58]
 theorem mv3Fn_85__sz_c18 : mv3Fn_85__c18.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c18 : mv3Fn_85__c18.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c18 : mv3Fn_85__c18.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c18 : (mv3Fn_85__c18.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b18 := by decide
 def mv3Fn_85__c19 : Array Opcode := #[.opPick, .opSmallInt 8, .opPick, .opSmallInt 8, .opPick, .opSmallInt 6, .opInvoke, .opSmallInt 7, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSwap, .opSmallInt 7, .opMul, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00]), .opMod, .opSwap, .opRot, .opSmallInt 2, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 9, .opPick, .push .op0 ByteArray.empty, .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke, .opToAltStack, .opToAltStack, .opToAltStack, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop]
 private def mv3Fn_85__b19 : List UInt8 := [0x79, 0x58, 0x79, 0x58, 0x79, 0x56, 0x8a, 0x57, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x7c, 0x57, 0x95, 0x09, 0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x97, 0x7c, 0x7b, 0x52, 0x8a, 0x52, 0x8a, 0x51, 0x8a, 0x59, 0x79, 0x00, 0x00, 0x8a, 0x52, 0x8a, 0x6b, 0x6b, 0x6b, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75]
 theorem mv3Fn_85__sz_c19 : mv3Fn_85__c19.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c19 : mv3Fn_85__c19.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c19 : mv3Fn_85__c19.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c19 : (mv3Fn_85__c19.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b19 := by decide
 def mv3Fn_85__c20 : Array Opcode := #[.opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opFromAltStack, .opFromAltStack, .opFromAltStack]
 private def mv3Fn_85__b20 : List UInt8 := [0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x6c, 0x6c, 0x6c]
 theorem mv3Fn_85__sz_c20 : mv3Fn_85__c20.size = 10 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_85__val_c20 : mv3Fn_85__c20.all validOpEncoding = true := by decide
+private theorem mv3Fn_85__val_c20 : mv3Fn_85__c20.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_85__enc_c20 : (mv3Fn_85__c20.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_85__b20 := by decide
 def mv3Fn_85__t0_0 : Array Opcode := mv3Fn_85__c0 ++ mv3Fn_85__c1
@@ -1753,21 +1753,21 @@ def mv3Fn_86__c0 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x18]), .
 private def mv3Fn_86__b0 : List UInt8 := [0x01, 0x18, 0x7f, 0x6b, 0x58, 0x8a, 0x01, 0x12, 0x8a, 0x53, 0x7a, 0x4f, 0x6b, 0x65, 0x82, 0x02, 0xc0, 0x00, 0x94, 0x7f, 0x65, 0x82, 0x01, 0x30, 0x94, 0x7f, 0x01, 0x18, 0x7f, 0x59, 0x8a, 0x56, 0x79, 0x95, 0x7c, 0x57, 0x79, 0x95, 0x93, 0x7c, 0x57, 0x79, 0x95, 0x93, 0x7c, 0x59]
 theorem mv3Fn_86__sz_c0 : mv3Fn_86__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_86__val_c0 : mv3Fn_86__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_86__val_c0 : mv3Fn_86__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_86__enc_c0 : (mv3Fn_86__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_86__b0 := by decide
 def mv3Fn_86__c1 : Array Opcode := #[.opInvoke, .push (.direct 1) (ByteArray.mk #[0x18]), .opInvoke, .opAdd, .opAdd, .opToAltStack, .opSize, .opNot, .opUntil, .opDrop, .opSize, .opNot, .opUntil, .op2Drop, .op2Drop, .op1Negate, .opBegin, .opFromAltStack, .opDup, .push .op0 ByteArray.empty, .opLessThan, .opUntil, .opDrop, .opBegin, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opToAltStack, .op1Negate, .opToAltStack, .opSmallInt 8, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x12]), .opInvoke, .opBegin, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2]
 private def mv3Fn_86__b1 : List UInt8 := [0x8a, 0x01, 0x18, 0x8a, 0x93, 0x93, 0x6b, 0x82, 0x91, 0x66, 0x75, 0x82, 0x91, 0x66, 0x6d, 0x6d, 0x4f, 0x65, 0x6c, 0x76, 0x00, 0x9f, 0x66, 0x75, 0x65, 0x6c, 0x01, 0x18, 0x7f, 0x6b, 0x4f, 0x6b, 0x58, 0x8a, 0x01, 0x12, 0x8a, 0x65, 0x52, 0x79, 0x52, 0x79, 0x52]
 theorem mv3Fn_86__sz_c1 : mv3Fn_86__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_86__val_c1 : mv3Fn_86__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_86__val_c1 : mv3Fn_86__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_86__enc_c1 : (mv3Fn_86__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_86__b1 := by decide
 def mv3Fn_86__c2 : Array Opcode := #[.opPick, .opSmallInt 6, .opRoll, .opSmallInt 10, .opInvoke, .opSmallInt 4, .opRoll, .opAdd, .opToAltStack, .opSmallInt 3, .opPick, .push .op0 ByteArray.empty, .opLessThan, .opUntil, .push (.direct 1) (ByteArray.mk #[0x38]), .opInvoke, .opUntil, .opFromAltStack, .opDrop, .opNip, .opSmallInt 7, .opInvoke]
 private def mv3Fn_86__b2 : List UInt8 := [0x79, 0x56, 0x7a, 0x5a, 0x8a, 0x54, 0x7a, 0x93, 0x6b, 0x53, 0x79, 0x00, 0x9f, 0x66, 0x01, 0x38, 0x8a, 0x66, 0x6c, 0x75, 0x77, 0x57, 0x8a]
 theorem mv3Fn_86__sz_c2 : mv3Fn_86__c2.size = 22 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_86__val_c2 : mv3Fn_86__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_86__val_c2 : mv3Fn_86__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_86__enc_c2 : (mv3Fn_86__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_86__b2 := by decide
 def mv3Fn_86__t0_0 : Array Opcode := mv3Fn_86__c0 ++ mv3Fn_86__c1
@@ -1802,126 +1802,126 @@ def mv3Fn_87__c0 : Array Opcode := #[.opDepth, .opSmallInt 4, .opNumEqualVerify,
 private def mv3Fn_87__b0 : List UInt8 := [0x74, 0x54, 0x9d, 0x53, 0x79, 0x82, 0x01, 0x60, 0x9d, 0x01, 0x20, 0x7f, 0x54, 0x79, 0x82, 0x02, 0x40, 0x01, 0x9d, 0x76, 0xa8, 0x53, 0x7a, 0x88, 0x01, 0x40, 0x7f, 0x7c, 0x01, 0x00, 0x7e, 0x02, 0x01, 0x00, 0x65, 0x76, 0x7e, 0x82, 0x01, 0x40, 0x9c, 0x66, 0x81, 0x7d, 0x03, 0x0f, 0xfc, 0x00, 0x95, 0x84, 0x81, 0x78]
 theorem mv3Fn_87__sz_c0 : mv3Fn_87__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c0 : mv3Fn_87__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c0 : mv3Fn_87__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c0 : (mv3Fn_87__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b0 := by decide
 def mv3Fn_87__c1 : Array Opcode := #[.opSmallInt 3, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x41]), .opNum2Bin, .opSwap, .push (.direct 3) (ByteArray.mk #[0x10, 0xfc, 0x00]), .opMul, .opAnd, .opBin2Num, .opNot, .opVerify, .push (.direct 1) (ByteArray.mk #[0x35]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x35]), .opInvoke, .opSmallInt 1, .opPick, .opSize, .opNip, .push (.direct 2) (ByteArray.mk #[0xe8, 0x1b]), .opNumEqualVerify, .opSmallInt 2, .opRoll, .opDrop, .opTxOutputCount, .opDup, .opSmallInt 4, .opNum2Bin, .opSwap, .push .op0 ByteArray.empty, .opBegin, .opDup, .opOutputValue, .opSmallInt 8, .opNum2Bin, .opOver, .opOutputTokenCategory, .opSize, .opSmallInt 1]
 private def mv3Fn_87__b1 : List UInt8 := [0x53, 0x95, 0x93, 0x01, 0x41, 0x80, 0x7c, 0x03, 0x10, 0xfc, 0x00, 0x95, 0x84, 0x81, 0x91, 0x69, 0x01, 0x35, 0x8a, 0x01, 0x35, 0x8a, 0x51, 0x79, 0x82, 0x77, 0x02, 0xe8, 0x1b, 0x9d, 0x52, 0x7a, 0x75, 0xc4, 0x76, 0x54, 0x80, 0x7c, 0x00, 0x65, 0x76, 0xcc, 0x58, 0x80, 0x78, 0xd1, 0x82, 0x51]
 theorem mv3Fn_87__sz_c1 : mv3Fn_87__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c1 : mv3Fn_87__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c1 : mv3Fn_87__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c1 : (mv3Fn_87__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b1 := by decide
 def mv3Fn_87__c2 : Array Opcode := #[.opNum2Bin, .opSwap, .opCat, .opCat, .opOver, .opOutputTokenCommitment, .opSize, .opSmallInt 2, .opNum2Bin, .opSwap, .opCat, .opCat, .opOver, .opOutputTokenAmount, .opSmallInt 8, .opNum2Bin, .opCat, .opOver, .opOutputBytecode, .opSize, .opSmallInt 4, .opNum2Bin, .opSwap, .opCat, .opCat, .opSmallInt 3, .opRoll, .opSwap, .opCat, .opRot, .opRot, .op1Add, .op2Dup, .opNumEqual, .opUntil, .opDrop, .opDrop, .opSha256, .opSmallInt 7, .opSplit]
 private def mv3Fn_87__b2 : List UInt8 := [0x80, 0x7c, 0x7e, 0x7e, 0x78, 0xd2, 0x82, 0x52, 0x80, 0x7c, 0x7e, 0x7e, 0x78, 0xd3, 0x58, 0x80, 0x7e, 0x78, 0xcd, 0x82, 0x54, 0x80, 0x7c, 0x7e, 0x7e, 0x53, 0x7a, 0x7c, 0x7e, 0x7b, 0x7b, 0x8b, 0x6e, 0x9c, 0x66, 0x75, 0x75, 0xa8, 0x57, 0x7f]
 theorem mv3Fn_87__sz_c2 : mv3Fn_87__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c2 : mv3Fn_87__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c2 : mv3Fn_87__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c2 : (mv3Fn_87__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b2 := by decide
 def mv3Fn_87__c3 : Array Opcode := #[.opSmallInt 7, .opSplit, .opSmallInt 7, .opSplit, .opSmallInt 7, .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opSwap, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opSwap, .opCat, .opSwap, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opSwap, .opCat, .opSwap, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opSwap, .opCat, .push (.direct 32) (ByteArray.mk #[0x49, 0x81, 0xc8, 0xba, 0x74, 0x12, 0x67, 0x06, 0x87, 0x95, 0xe2, 0x21, 0x01, 0xe5, 0x8e, 0x7a, 0x95, 0x07, 0xe4, 0xac, 0x20, 0x24, 0x1e, 0x11, 0x4b, 0xd2, 0xd2, 0x0d, 0x06, 0xc4, 0x3e, 0xeb]), .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opSmallInt 4, .opPick, .opCat, .opSwap, .opCat, .opSha256, .opSmallInt 2, .opRoll, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .opRot, .opSmallInt 2, .opPick]
 private def mv3Fn_87__b3 : List UInt8 := [0x57, 0x7f, 0x57, 0x7f, 0x57, 0x7f, 0x75, 0x01, 0x00, 0x7e, 0x7c, 0x01, 0x00, 0x7e, 0x7c, 0x7e, 0x7c, 0x01, 0x00, 0x7e, 0x7c, 0x7e, 0x7c, 0x01, 0x00, 0x7e, 0x7c, 0x7e, 0x20, 0x49, 0x81, 0xc8, 0xba, 0x74, 0x12, 0x67, 0x06, 0x87, 0x95, 0xe2, 0x21, 0x01, 0xe5, 0x8e, 0x7a, 0x95, 0x07, 0xe4, 0xac, 0x20, 0x24, 0x1e, 0x11, 0x4b, 0xd2, 0xd2, 0x0d, 0x06, 0xc4, 0x3e, 0xeb, 0x01, 0x00, 0x7e, 0x54, 0x79, 0x7e, 0x7c, 0x7e, 0xa8, 0x52, 0x7a, 0x01, 0x20, 0x7f, 0x7b, 0x52, 0x79]
 theorem mv3Fn_87__sz_c3 : mv3Fn_87__c3.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c3 : mv3Fn_87__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c3 : mv3Fn_87__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c3 : (mv3Fn_87__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b3 := by decide
 def mv3Fn_87__c4 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x30]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x3a]), .opInvoke, .push .op0 ByteArray.empty, .opSmallInt 6, .opBegin, .opRot, .push (.direct 1) (ByteArray.mk #[0x16]), .opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 3, .opRoll, .opSwap, .opCat, .opRot, .op1Sub, .opDup, .opNot, .opUntil, .opDrop, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x16]), .opInvoke, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 4, .opInvoke, .opToAltStack, .opSmallInt 5, .opPick, .opSmallInt 9, .opInvoke, .opSmallInt 1, .opInvoke]
 private def mv3Fn_87__b4 : List UInt8 := [0x01, 0x30, 0x8a, 0x01, 0x3a, 0x8a, 0x00, 0x56, 0x65, 0x7b, 0x01, 0x16, 0x8a, 0x54, 0x8a, 0x53, 0x7a, 0x7c, 0x7e, 0x7b, 0x8c, 0x76, 0x91, 0x66, 0x75, 0x6b, 0x01, 0x16, 0x8a, 0x52, 0x79, 0x52, 0x79, 0x52, 0x79, 0x54, 0x8a, 0x6b, 0x55, 0x79, 0x59, 0x8a, 0x51, 0x8a]
 theorem mv3Fn_87__sz_c4 : mv3Fn_87__c4.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c4 : mv3Fn_87__c4.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c4 : mv3Fn_87__c4.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c4 : (mv3Fn_87__c4.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b4 := by decide
 def mv3Fn_87__c5 : Array Opcode := #[.opSmallInt 7, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .push (.direct 1) (ByteArray.mk #[0x55]), .opInvoke, .opSmallInt 5, .opRoll, .push (.direct 2) (ByteArray.mk #[0x30, 0x06]), .push (.direct 1) (ByteArray.mk #[0x29]), .opInvoke, .opFromAltStack, .opFromAltStack, .opSmallInt 5, .opPick, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .opSplit, .opToAltStack, .push (.direct 1) (ByteArray.mk #[0x33]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x18]), .opInvoke, .opAdd, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x13]), .opInvoke, .opSmallInt 14, .opInvoke, .op1Add, .opSwap, .opSub, .opSmallInt 3, .opInvoke]
 private def mv3Fn_87__b5 : List UInt8 := [0x57, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x55, 0x7a, 0x01, 0x55, 0x8a, 0x55, 0x7a, 0x02, 0x30, 0x06, 0x01, 0x29, 0x8a, 0x6c, 0x6c, 0x55, 0x79, 0x02, 0x90, 0x00, 0x7f, 0x6b, 0x01, 0x33, 0x8a, 0x01, 0x18, 0x8a, 0x93, 0x6c, 0x01, 0x13, 0x8a, 0x5e, 0x8a, 0x8b, 0x7c, 0x94, 0x53, 0x8a]
 theorem mv3Fn_87__sz_c5 : mv3Fn_87__c5.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c5 : mv3Fn_87__c5.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c5 : mv3Fn_87__c5.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c5 : (mv3Fn_87__c5.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b5 := by decide
 def mv3Fn_87__c6 : Array Opcode := #[.opFromAltStack, .opDup, .opToAltStack, .opSmallInt 8, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x12]), .opInvoke, .opSmallInt 7, .opPick, .push (.direct 2) (ByteArray.mk #[0x20, 0x01]), .opSplit, .opSwap, .opBegin, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opSwap, .push (.direct 1) (ByteArray.mk #[0x28]), .opInvoke, .opDrop, .opSize, .opNot, .opUntil, .opDrop, .push (.direct 2) (ByteArray.mk #[0x00, 0x03]), .opSplit, .opSwap, .opBegin, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opSwap, .push (.direct 1) (ByteArray.mk #[0x28]), .opInvoke, .opToAltStack, .opSize, .opNot, .opUntil, .opDrop, .push (.direct 1) (ByteArray.mk #[0x3f]), .opInvoke, .opDrop]
 private def mv3Fn_87__b6 : List UInt8 := [0x6c, 0x76, 0x6b, 0x58, 0x8a, 0x01, 0x12, 0x8a, 0x57, 0x79, 0x02, 0x20, 0x01, 0x7f, 0x7c, 0x65, 0x01, 0x18, 0x7f, 0x7c, 0x01, 0x28, 0x8a, 0x75, 0x82, 0x91, 0x66, 0x75, 0x02, 0x00, 0x03, 0x7f, 0x7c, 0x65, 0x01, 0x18, 0x7f, 0x7c, 0x01, 0x28, 0x8a, 0x6b, 0x82, 0x91, 0x66, 0x75, 0x01, 0x3f, 0x8a, 0x75]
 theorem mv3Fn_87__sz_c6 : mv3Fn_87__c6.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c6 : mv3Fn_87__c6.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c6 : mv3Fn_87__c6.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c6 : (mv3Fn_87__c6.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b6 := by decide
 def mv3Fn_87__c7 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x28]), .opInvoke, .opSwap, .opBegin, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opSwap, .push (.direct 1) (ByteArray.mk #[0x28]), .opInvoke, .opDup, .opToAltStack, .opDup, .opDup, .opSmallInt 3, .opInvoke, .push (.direct 9) (ByteArray.mk #[0xfa, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0x00]), .opAdd, .opOver, .opSmallInt 3, .opInvoke, .opDup, .opSmallInt 3, .opInvoke, .push (.direct 9) (ByteArray.mk #[0xdd, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0x00]), .opAdd, .opMul, .push (.direct 1) (ByteArray.mk #[0x22]), .opInvoke, .opRot, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 5, .opPick, .opSmallInt 3, .opRoll, .opSmallInt 10, .opInvoke, .opAdd]
 private def mv3Fn_87__b7 : List UInt8 := [0x01, 0x28, 0x8a, 0x7c, 0x65, 0x01, 0x18, 0x7f, 0x7c, 0x01, 0x28, 0x8a, 0x76, 0x6b, 0x76, 0x76, 0x53, 0x8a, 0x09, 0xfa, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0x00, 0x93, 0x78, 0x53, 0x8a, 0x76, 0x53, 0x8a, 0x09, 0xdd, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0x00, 0x93, 0x95, 0x01, 0x22, 0x8a, 0x7b, 0x55, 0x79, 0x55, 0x79, 0x55, 0x79, 0x53, 0x7a, 0x5a, 0x8a, 0x93]
 theorem mv3Fn_87__sz_c7 : mv3Fn_87__c7.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c7 : mv3Fn_87__c7.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c7 : mv3Fn_87__c7.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c7 : (mv3Fn_87__c7.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b7 := by decide
 def mv3Fn_87__c8 : Array Opcode := #[.opSwap, .opSize, .opNot, .opUntil, .opDrop, .push (.direct 1) (ByteArray.mk #[0x19]), .opInvoke, .opNip, .opNip, .opNip, .opMul, .opSwap, .push (.direct 1) (ByteArray.mk #[0x13]), .opInvoke, .opSmallInt 4, .opPick, .push (.direct 2) (ByteArray.mk #[0x08, 0x01]), .opSmallInt 5, .opInvoke, .opMul, .opAdd, .push (.direct 1) (ByteArray.mk #[0x22]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x19]), .opInvoke, .opSmallInt 7, .opRoll, .opSmallInt 7, .opRoll, .opSmallInt 7, .opRoll, .push (.direct 1) (ByteArray.mk #[0x18]), .opInvoke, .opAdd, .opNumEqualVerify, .push (.direct 1) (ByteArray.mk #[0x3a]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x16]), .opInvoke, .opSmallInt 4]
 private def mv3Fn_87__b8 : List UInt8 := [0x7c, 0x82, 0x91, 0x66, 0x75, 0x01, 0x19, 0x8a, 0x77, 0x77, 0x77, 0x95, 0x7c, 0x01, 0x13, 0x8a, 0x54, 0x79, 0x02, 0x08, 0x01, 0x55, 0x8a, 0x95, 0x93, 0x01, 0x22, 0x8a, 0x01, 0x19, 0x8a, 0x57, 0x7a, 0x57, 0x7a, 0x57, 0x7a, 0x01, 0x18, 0x8a, 0x93, 0x9d, 0x01, 0x3a, 0x8a, 0x01, 0x16, 0x8a, 0x54]
 theorem mv3Fn_87__sz_c8 : mv3Fn_87__c8.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c8 : mv3Fn_87__c8.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c8 : mv3Fn_87__c8.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c8 : (mv3Fn_87__c8.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b8 := by decide
 def mv3Fn_87__c9 : Array Opcode := #[.opInvoke, .opToAltStack, .opSmallInt 3, .opPick, .push (.direct 2) (ByteArray.mk #[0x08, 0x01]), .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x45]), .opInvoke, .opSmallInt 11, .opFromAltStack, .opFromAltStack, .opDup, .opToAltStack, .opSwap, .opToAltStack, .opSmallInt 8, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x12]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x54]), .opInvoke, .opFromAltStack, .opDup, .opToAltStack, .opSmallInt 8, .opInvoke, .opSmallInt 8, .opPick, .opSmallInt 9, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .push .op0 ByteArray.empty, .opSmallInt 7, .push (.direct 1) (ByteArray.mk #[0x39]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x30])]
 private def mv3Fn_87__b9 : List UInt8 := [0x8a, 0x6b, 0x53, 0x79, 0x02, 0x08, 0x01, 0x7f, 0x75, 0x01, 0x45, 0x8a, 0x5b, 0x6c, 0x6c, 0x76, 0x6b, 0x7c, 0x6b, 0x58, 0x8a, 0x01, 0x12, 0x8a, 0x01, 0x54, 0x8a, 0x6c, 0x76, 0x6b, 0x58, 0x8a, 0x58, 0x79, 0x59, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x00, 0x57, 0x01, 0x39, 0x8a, 0x01, 0x30]
 theorem mv3Fn_87__sz_c9 : mv3Fn_87__c9.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c9 : mv3Fn_87__c9.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c9 : mv3Fn_87__c9.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c9 : (mv3Fn_87__c9.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b9 := by decide
 def mv3Fn_87__c10 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x29]), .opInvoke, .opSmallInt 9, .opPick, .opSmallInt 4, .opPick, .push (.direct 1) (ByteArray.mk #[0x56]), .opInvoke, .opSmallInt 5, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opDrop, .opSmallInt 9, .opInvoke, .opSmallInt 1, .opInvoke, .opFromAltStack, .opSmallInt 9, .opInvoke, .opSmallInt 8, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opNip, .opSmallInt 9, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 7, .opRoll, .opSmallInt 7, .opRoll, .opSmallInt 7, .opRoll, .opSmallInt 4]
 private def mv3Fn_87__b10 : List UInt8 := [0x01, 0x29, 0x8a, 0x59, 0x79, 0x54, 0x79, 0x01, 0x56, 0x8a, 0x55, 0x79, 0x01, 0x18, 0x7f, 0x75, 0x59, 0x8a, 0x51, 0x8a, 0x6c, 0x59, 0x8a, 0x58, 0x79, 0x01, 0x18, 0x7f, 0x77, 0x59, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x54, 0x8a, 0x57, 0x7a, 0x57, 0x7a, 0x57, 0x7a, 0x54]
 theorem mv3Fn_87__sz_c10 : mv3Fn_87__c10.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c10 : mv3Fn_87__c10.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c10 : mv3Fn_87__c10.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c10 : (mv3Fn_87__c10.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b10 := by decide
 def mv3Fn_87__c11 : Array Opcode := #[.opInvoke, .opEqualVerify, .push (.direct 1) (ByteArray.mk #[0x16]), .opInvoke, .opSmallInt 4, .opInvoke, .opFromAltStack, .opOver, .opSmallInt 8, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x12]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x36]), .push .op0 ByteArray.empty, .opBegin, .opSmallInt 4, .opPick, .opSmallInt 4, .opPick, .opSmallInt 4, .opPick, .opSmallInt 3, .opRoll, .opSmallInt 10, .opInvoke, .opFromAltStack, .opAdd, .opSwap, .op1Sub, .opSwap, .opOver, .opNot, .opUntil, .opNip, .opNip, .opNip, .opNip, .opRot, .opRot, .opToAltStack]
 private def mv3Fn_87__b11 : List UInt8 := [0x8a, 0x88, 0x01, 0x16, 0x8a, 0x54, 0x8a, 0x6c, 0x78, 0x58, 0x8a, 0x01, 0x12, 0x8a, 0x01, 0x36, 0x00, 0x65, 0x54, 0x79, 0x54, 0x79, 0x54, 0x79, 0x53, 0x7a, 0x5a, 0x8a, 0x6c, 0x93, 0x7c, 0x8c, 0x7c, 0x78, 0x91, 0x66, 0x77, 0x77, 0x77, 0x77, 0x7b, 0x7b, 0x6b]
 theorem mv3Fn_87__sz_c11 : mv3Fn_87__c11.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c11 : mv3Fn_87__c11.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c11 : mv3Fn_87__c11.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c11 : (mv3Fn_87__c11.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b11 := by decide
 def mv3Fn_87__c12 : Array Opcode := #[.opToAltStack, .opSwap, .push (.direct 1) (ByteArray.mk #[0x16]), .opInvoke, .opSmallInt 4, .opInvoke, .opToAltStack, .opSwap, .opSmallInt 7, .opInvoke, .opFromAltStack, .opDup, .opToAltStack, .opSmallInt 8, .opInvoke, .opSmallInt 8, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opNip, .opSmallInt 9, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x23]), .opInvoke, .opSmallInt 13, .opPick, .opSmallInt 9, .opInvoke, .opSmallInt 2, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x23]), .opInvoke, .opSmallInt 14, .opPick, .push (.direct 2) (ByteArray.mk #[0x08, 0x01]), .push .op0 ByteArray.empty, .opInvoke, .opSmallInt 2, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x23])]
 private def mv3Fn_87__b12 : List UInt8 := [0x6b, 0x7c, 0x01, 0x16, 0x8a, 0x54, 0x8a, 0x6b, 0x7c, 0x57, 0x8a, 0x6c, 0x76, 0x6b, 0x58, 0x8a, 0x58, 0x79, 0x01, 0x18, 0x7f, 0x77, 0x59, 0x8a, 0x01, 0x23, 0x8a, 0x5d, 0x79, 0x59, 0x8a, 0x52, 0x8a, 0x01, 0x23, 0x8a, 0x5e, 0x79, 0x02, 0x08, 0x01, 0x00, 0x8a, 0x52, 0x8a, 0x01, 0x23]
 theorem mv3Fn_87__sz_c12 : mv3Fn_87__c12.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c12 : mv3Fn_87__c12.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c12 : mv3Fn_87__c12.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c12 : (mv3Fn_87__c12.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b12 := by decide
 def mv3Fn_87__c13 : Array Opcode := #[.opInvoke, .opSmallInt 16, .opPick, .opSmallInt 9, .opInvoke, .opSmallInt 2, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x23]), .opInvoke, .opSmallInt 11, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opDrop, .opSmallInt 9, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 2, .opInvoke, .opSmallInt 5, .opRoll, .opDrop, .opSmallInt 6, .opRoll, .opDrop, .opSmallInt 6, .opRoll, .opDrop, .opSmallInt 7, .opRoll, .opDrop, .push (.direct 1) (ByteArray.mk #[0x20]), .opSmallInt 6, .push (.direct 1) (ByteArray.mk #[0x39]), .opInvoke, .push (.direct 2) (ByteArray.mk #[0x00, 0x0c]), .push (.direct 1) (ByteArray.mk #[0x29])]
 private def mv3Fn_87__b13 : List UInt8 := [0x8a, 0x60, 0x79, 0x59, 0x8a, 0x52, 0x8a, 0x01, 0x23, 0x8a, 0x5b, 0x79, 0x01, 0x18, 0x7f, 0x75, 0x59, 0x8a, 0x52, 0x8a, 0x51, 0x8a, 0x52, 0x8a, 0x55, 0x7a, 0x75, 0x56, 0x7a, 0x75, 0x56, 0x7a, 0x75, 0x57, 0x7a, 0x75, 0x01, 0x20, 0x56, 0x01, 0x39, 0x8a, 0x02, 0x00, 0x0c, 0x01, 0x29]
 theorem mv3Fn_87__sz_c13 : mv3Fn_87__c13.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c13 : mv3Fn_87__c13.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c13 : mv3Fn_87__c13.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c13 : (mv3Fn_87__c13.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b13 := by decide
 def mv3Fn_87__c14 : Array Opcode := #[.opInvoke, .opRot, .opDrop, .push .op0 ByteArray.empty, .opSmallInt 7, .opSmallInt 3, .opRoll, .opSmallInt 3, .opRoll, .opSmallInt 7, .opRoll, .opSmallInt 7, .opRoll, .opSmallInt 7, .opRoll, .push (.direct 1) (ByteArray.mk #[0x48]), .opInvoke, .opSmallInt 5, .opRoll, .opSmallInt 8, .opSplit, .opSwap, .opSmallInt 6, .opRoll, .opSwap, .opSmallInt 16, .push (.direct 1) (ByteArray.mk #[0x44]), .opInvoke, .opSwap, .opSize, .opNip, .opNot, .opVerify, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opSmallInt 12, .opPick, .opSmallInt 10]
 private def mv3Fn_87__b14 : List UInt8 := [0x8a, 0x7b, 0x75, 0x00, 0x57, 0x53, 0x7a, 0x53, 0x7a, 0x57, 0x7a, 0x57, 0x7a, 0x57, 0x7a, 0x01, 0x48, 0x8a, 0x55, 0x7a, 0x58, 0x7f, 0x7c, 0x56, 0x7a, 0x7c, 0x60, 0x01, 0x44, 0x8a, 0x7c, 0x82, 0x77, 0x91, 0x69, 0x6c, 0x6c, 0x6c, 0x6c, 0x5c, 0x79, 0x5a]
 theorem mv3Fn_87__sz_c14 : mv3Fn_87__c14.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c14 : mv3Fn_87__c14.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c14 : mv3Fn_87__c14.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c14 : (mv3Fn_87__c14.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b14 := by decide
 def mv3Fn_87__c15 : Array Opcode := #[.opPick, .opCat, .opSmallInt 6, .opPick, .opCat, .opSmallInt 12, .opPick, .opCat, .opSmallInt 11, .opPick, .opCat, .opSmallInt 1, .opPick, .opCat, .opSmallInt 3, .opPick, .opCat, .opSmallInt 2, .opPick, .opCat, .opSmallInt 4, .opPick, .opCat, .opSmallInt 14, .opPick, .push (.direct 2) (ByteArray.mk #[0x08, 0x03]), .opSplit, .opToAltStack, .opEqualVerify, .opFromAltStack, .opSmallInt 1, .opSplit, .opSwap, .opSmallInt 16, .opInvoke, .opSmallInt 2, .opLShiftNum, .opSplit, .push (.direct 1) (ByteArray.mk #[0x11]), .opSplit]
 private def mv3Fn_87__b15 : List UInt8 := [0x79, 0x7e, 0x56, 0x79, 0x7e, 0x5c, 0x79, 0x7e, 0x5b, 0x79, 0x7e, 0x51, 0x79, 0x7e, 0x53, 0x79, 0x7e, 0x52, 0x79, 0x7e, 0x54, 0x79, 0x7e, 0x5e, 0x79, 0x02, 0x08, 0x03, 0x7f, 0x6b, 0x88, 0x6c, 0x51, 0x7f, 0x7c, 0x60, 0x8a, 0x52, 0x8d, 0x7f, 0x01, 0x11, 0x7f]
 theorem mv3Fn_87__sz_c15 : mv3Fn_87__c15.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c15 : mv3Fn_87__c15.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c15 : mv3Fn_87__c15.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c15 : (mv3Fn_87__c15.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b15 := by decide
 def mv3Fn_87__c16 : Array Opcode := #[.opSize, .opNip, .opNot, .opVerify, .opSmallInt 6, .opPick, .push (.direct 1) (ByteArray.mk #[0x11]), .push (.direct 3) (ByteArray.mk #[0x00, 0x00, 0x08]), .opSmallInt 4, .opRoll, .opSmallInt 4, .opRoll, .push (.direct 1) (ByteArray.mk #[0x53]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x34]), .opInvoke, .opSmallInt 6, .opPick, .push (.direct 1) (ByteArray.mk #[0x59]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x3f]), .opInvoke, .opNip, .opSmallInt 9, .opInvoke, .opSmallInt 1, .opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 9, .opRoll, .opSmallInt 9, .opRoll, .opSmallInt 9, .opRoll, .opSmallInt 4, .opInvoke, .opEqualVerify, .opBegin, .opDrop]
 private def mv3Fn_87__b16 : List UInt8 := [0x82, 0x77, 0x91, 0x69, 0x56, 0x79, 0x01, 0x11, 0x03, 0x00, 0x00, 0x08, 0x54, 0x7a, 0x54, 0x7a, 0x01, 0x53, 0x8a, 0x01, 0x34, 0x8a, 0x56, 0x79, 0x01, 0x59, 0x8a, 0x01, 0x3f, 0x8a, 0x77, 0x59, 0x8a, 0x51, 0x8a, 0x54, 0x8a, 0x59, 0x7a, 0x59, 0x7a, 0x59, 0x7a, 0x54, 0x8a, 0x88, 0x65, 0x75]
 theorem mv3Fn_87__sz_c16 : mv3Fn_87__c16.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c16 : mv3Fn_87__c16.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c16 : mv3Fn_87__c16.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c16 : (mv3Fn_87__c16.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b16 := by decide
 def mv3Fn_87__c17 : Array Opcode := #[.opDepth, .opNot, .opUntil, .opSmallInt 1]
 private def mv3Fn_87__b17 : List UInt8 := [0x74, 0x91, 0x66, 0x51]
 theorem mv3Fn_87__sz_c17 : mv3Fn_87__c17.size = 4 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_87__val_c17 : mv3Fn_87__c17.all validOpEncoding = true := by decide
+private theorem mv3Fn_87__val_c17 : mv3Fn_87__c17.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_87__enc_c17 : (mv3Fn_87__c17.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_87__b17 := by decide
 def mv3Fn_87__t0_0 : Array Opcode := mv3Fn_87__c0 ++ mv3Fn_87__c1
@@ -1994,28 +1994,28 @@ def mv3Fn_88__c0 : Array Opcode := #[.opDepth, .opSmallInt 2, .opNumEqualVerify,
 private def mv3Fn_88__b0 : List UInt8 := [0x74, 0x52, 0x9d, 0x74, 0x52, 0x94, 0x79, 0x82, 0x01, 0x30, 0x9d, 0x01, 0x41, 0x8a, 0x02, 0x58, 0x01, 0x7f, 0x77, 0x02, 0xa8, 0x00, 0x7f, 0x75, 0x00, 0xca, 0x02, 0x20, 0x07, 0x7f, 0x77, 0x02, 0x08, 0x01, 0x7f, 0x01, 0x18, 0x7f, 0x77, 0x02, 0x00, 0x03, 0x7f, 0x02, 0x10, 0x02, 0x7f, 0x75, 0x00, 0xca, 0x01, 0x65, 0x7f, 0x77, 0x02, 0x40, 0x01, 0x7f]
 theorem mv3Fn_88__sz_c0 : mv3Fn_88__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_88__val_c0 : mv3Fn_88__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_88__val_c0 : mv3Fn_88__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_88__enc_c0 : (mv3Fn_88__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_88__b0 := by decide
 def mv3Fn_88__c1 : Array Opcode := #[.opDrop, .push .op0 ByteArray.empty, .opInputBytecode, .push (.direct 1) (ByteArray.mk #[0x22]), .opSplit, .opNip, .push (.direct 1) (ByteArray.mk #[0x40]), .opSplit, .opDrop, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .opSmallInt 7, .opPick, .push (.direct 2) (ByteArray.mk #[0xa8, 0x02]), .push (.direct 1) (ByteArray.mk #[0x1d]), .opInvoke, .opSmallInt 9, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x57]), .opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 2, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opDrop, .opEqualVerify, .opDup, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .opNip, .push (.direct 2) (ByteArray.mk #[0x38, 0x01]), .opSplit, .opDrop, .opSmallInt 1, .opPick, .push (.direct 2) (ByteArray.mk #[0x58, 0x01]), .opSplit, .opNip]
 private def mv3Fn_88__b1 : List UInt8 := [0x75, 0x00, 0xca, 0x01, 0x22, 0x7f, 0x77, 0x01, 0x40, 0x7f, 0x75, 0x01, 0x20, 0x7f, 0x57, 0x79, 0x02, 0xa8, 0x02, 0x01, 0x1d, 0x8a, 0x59, 0x8a, 0x01, 0x57, 0x8a, 0x54, 0x8a, 0x52, 0x79, 0x01, 0x18, 0x7f, 0x75, 0x88, 0x76, 0x01, 0x20, 0x7f, 0x77, 0x02, 0x38, 0x01, 0x7f, 0x75, 0x51, 0x79, 0x02, 0x58, 0x01, 0x7f, 0x77]
 theorem mv3Fn_88__sz_c1 : mv3Fn_88__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_88__val_c1 : mv3Fn_88__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_88__val_c1 : mv3Fn_88__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_88__enc_c1 : (mv3Fn_88__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_88__b1 := by decide
 def mv3Fn_88__c2 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0xa8, 0x00]), .opSplit, .opDrop, .opSmallInt 2, .opPick, .push (.direct 2) (ByteArray.mk #[0x00, 0x02]), .opSplit, .opNip, .push (.direct 2) (ByteArray.mk #[0xa8, 0x00]), .opSplit, .opDrop, .opSmallInt 3, .opPick, .push (.direct 2) (ByteArray.mk #[0xc0, 0x02]), .push (.direct 1) (ByteArray.mk #[0x1d]), .opInvoke, .opSmallInt 4, .opPick, .push (.direct 2) (ByteArray.mk #[0xd8, 0x02]), .push (.direct 1) (ByteArray.mk #[0x1d]), .opInvoke, .opSmallInt 5, .opPick, .push (.direct 2) (ByteArray.mk #[0xf0, 0x02]), .push (.direct 1) (ByteArray.mk #[0x1d]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x58]), .opInvoke, .opSmallInt 4, .opInvoke, .opSmallInt 2, .opPick, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opNip, .opEqualVerify, .opBegin, .opDrop, .opDepth, .opNot]
 private def mv3Fn_88__b2 : List UInt8 := [0x02, 0xa8, 0x00, 0x7f, 0x75, 0x52, 0x79, 0x02, 0x00, 0x02, 0x7f, 0x77, 0x02, 0xa8, 0x00, 0x7f, 0x75, 0x53, 0x79, 0x02, 0xc0, 0x02, 0x01, 0x1d, 0x8a, 0x54, 0x79, 0x02, 0xd8, 0x02, 0x01, 0x1d, 0x8a, 0x55, 0x79, 0x02, 0xf0, 0x02, 0x01, 0x1d, 0x8a, 0x01, 0x58, 0x8a, 0x54, 0x8a, 0x52, 0x79, 0x01, 0x18, 0x7f, 0x77, 0x88, 0x65, 0x75, 0x74, 0x91]
 theorem mv3Fn_88__sz_c2 : mv3Fn_88__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_88__val_c2 : mv3Fn_88__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_88__val_c2 : mv3Fn_88__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_88__enc_c2 : (mv3Fn_88__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_88__b2 := by decide
 def mv3Fn_88__c3 : Array Opcode := #[.opUntil, .opSmallInt 1]
 private def mv3Fn_88__b3 : List UInt8 := [0x66, 0x51]
 theorem mv3Fn_88__sz_c3 : mv3Fn_88__c3.size = 2 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_88__val_c3 : mv3Fn_88__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_88__val_c3 : mv3Fn_88__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_88__enc_c3 : (mv3Fn_88__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_88__b3 := by decide
 def mv3Fn_88__t0_0 : Array Opcode := mv3Fn_88__c0 ++ mv3Fn_88__c1
@@ -2052,49 +2052,49 @@ def mv3Fn_89__c0 : Array Opcode := #[.opDepth, .opSmallInt 3, .opNumEqualVerify,
 private def mv3Fn_89__b0 : List UInt8 := [0x74, 0x53, 0x9d, 0x00, 0xc0, 0x52, 0x9c, 0x63, 0x02, 0xc0, 0x12, 0x67, 0x02, 0x00, 0x11, 0x68, 0x53, 0x79, 0x82, 0x77, 0x94, 0x80, 0x88, 0x01, 0x41, 0x8a, 0x02, 0x08, 0x03, 0x7f, 0x77, 0x51, 0x7f, 0x7c, 0x60, 0x8a, 0x52, 0x8d, 0x7f, 0x75, 0xc0, 0x52, 0x9c, 0x63, 0x01, 0x24, 0x7f, 0x75]
 theorem mv3Fn_89__sz_c0 : mv3Fn_89__c0.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_89__val_c0 : mv3Fn_89__c0.all validOpEncoding = true := by decide
+private theorem mv3Fn_89__val_c0 : mv3Fn_89__c0.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_89__enc_c0 : (mv3Fn_89__c0.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_89__b0 := by decide
 def mv3Fn_89__c1 : Array Opcode := #[.opElse, .push (.direct 1) (ByteArray.mk #[0x24]), .opSplit, .opNip, .opEndIf, .opSize, .push .op0 ByteArray.empty, .opGreaterThan, .opVerify, .push .op0 ByteArray.empty, .opSmallInt 4, .opPick, .opSmallInt 2, .opPick, .opBegin, .opSmallInt 4, .opSplit, .opToAltStack, .opSwap, .push (.direct 2) (ByteArray.mk #[0x10, 0x02]), .opSplit, .opToAltStack, .opSha256, .opCat, .opCat, .opFromAltStack, .opFromAltStack, .opSize, .opNot, .opUntil, .opDrop, .opSize, .opNip, .opNot, .opVerify, .opSmallInt 2, .opPick, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .opDrop]
 private def mv3Fn_89__b1 : List UInt8 := [0x67, 0x01, 0x24, 0x7f, 0x77, 0x68, 0x82, 0x00, 0xa0, 0x69, 0x00, 0x54, 0x79, 0x52, 0x79, 0x65, 0x54, 0x7f, 0x6b, 0x7c, 0x02, 0x10, 0x02, 0x7f, 0x6b, 0xa8, 0x7e, 0x7e, 0x6c, 0x6c, 0x82, 0x91, 0x66, 0x75, 0x82, 0x77, 0x91, 0x69, 0x52, 0x79, 0x01, 0x20, 0x7f, 0x75]
 theorem mv3Fn_89__sz_c1 : mv3Fn_89__c1.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_89__val_c1 : mv3Fn_89__c1.all validOpEncoding = true := by decide
+private theorem mv3Fn_89__val_c1 : mv3Fn_89__c1.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_89__enc_c1 : (mv3Fn_89__c1.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_89__b1 := by decide
 def mv3Fn_89__c2 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x13]), .opRot, .opSmallInt 5, .opPick, .push (.direct 1) (ByteArray.mk #[0x4d]), .opInvoke, .opSmallInt 1, .opPick, .push (.direct 1) (ByteArray.mk #[0x20]), .opSplit, .opNip, .push (.direct 2) (ByteArray.mk #[0x90, 0x00]), .opSplit, .opDrop, .opToAltStack, .op1Negate, .opToAltStack, .push (.direct 9) (ByteArray.mk #[0x9b, 0x0b, 0xbb, 0x71, 0xfc, 0x93, 0x1f, 0xc0, 0x00]), .opSmallInt 5, .push (.direct 1) (ByteArray.mk #[0x4b]), .opInvoke, .opSmallInt 5, .opPick, .opBegin, .opSmallInt 4, .opSplit, .opToAltStack, .opSmallInt 16, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x4c]), .opInvoke, .opFromAltStack, .opSwap, .opToAltStack, .opSize, .opNot, .opUntil, .opDrop, .op2Drop, .op2Drop]
 private def mv3Fn_89__b2 : List UInt8 := [0x01, 0x13, 0x7b, 0x55, 0x79, 0x01, 0x4d, 0x8a, 0x51, 0x79, 0x01, 0x20, 0x7f, 0x77, 0x02, 0x90, 0x00, 0x7f, 0x75, 0x6b, 0x4f, 0x6b, 0x09, 0x9b, 0x0b, 0xbb, 0x71, 0xfc, 0x93, 0x1f, 0xc0, 0x00, 0x55, 0x01, 0x4b, 0x8a, 0x55, 0x79, 0x65, 0x54, 0x7f, 0x6b, 0x60, 0x8a, 0x01, 0x4c, 0x8a, 0x6c, 0x7c, 0x6b, 0x82, 0x91, 0x66, 0x75, 0x6d, 0x6d]
 theorem mv3Fn_89__sz_c2 : mv3Fn_89__c2.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_89__val_c2 : mv3Fn_89__c2.all validOpEncoding = true := by decide
+private theorem mv3Fn_89__val_c2 : mv3Fn_89__c2.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_89__enc_c2 : (mv3Fn_89__c2.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_89__b2 := by decide
 def mv3Fn_89__c3 : Array Opcode := #[.opDrop, .push .op0 ByteArray.empty, .opSmallInt 4, .opPick, .opBegin, .opSize, .push (.direct 2) (ByteArray.mk #[0x10, 0x02]), .opSub, .opSplit, .push (.direct 2) (ByteArray.mk #[0x00, 0x02]), .opSplit, .opDrop, .opFromAltStack, .opRot, .opSize, .opNot, .opUntil, .opDrop, .opFromAltStack, .opDrop, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opSwap, .opSmallInt 9, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x18]), .opInvoke, .opAdd, .opSwap, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opSwap, .opSmallInt 9, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x18]), .opInvoke, .opAdd, .opSwap, .opBegin]
 private def mv3Fn_89__b3 : List UInt8 := [0x75, 0x00, 0x54, 0x79, 0x65, 0x82, 0x02, 0x10, 0x02, 0x94, 0x7f, 0x02, 0x00, 0x02, 0x7f, 0x75, 0x6c, 0x7b, 0x82, 0x91, 0x66, 0x75, 0x6c, 0x75, 0x6c, 0x01, 0x18, 0x7f, 0x7c, 0x59, 0x8a, 0x01, 0x18, 0x8a, 0x93, 0x7c, 0x01, 0x18, 0x7f, 0x7c, 0x59, 0x8a, 0x01, 0x18, 0x8a, 0x93, 0x7c, 0x65]
 theorem mv3Fn_89__sz_c3 : mv3Fn_89__c3.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_89__val_c3 : mv3Fn_89__c3.all validOpEncoding = true := by decide
+private theorem mv3Fn_89__val_c3 : mv3Fn_89__c3.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_89__enc_c3 : (mv3Fn_89__c3.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_89__b3 := by decide
 def mv3Fn_89__c4 : Array Opcode := #[.push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opToAltStack, .opSmallInt 9, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x12]), .opInvoke, .opFromAltStack, .opSize, .opNot, .opUntil, .opDrop, .op1Negate, .opToAltStack, .opBegin, .opSmallInt 15, .opRoll, .opSmallInt 15, .opRoll, .push (.direct 1) (ByteArray.mk #[0x50]), .opInvoke, .opToAltStack, .opSmallInt 7, .opInvoke, .opFromAltStack, .opSwap, .opToAltStack, .opSwap, .opToAltStack, .opSwap, .opToAltStack, .opToAltStack, .opSmallInt 14, .opPick, .opSize, .opNip, .opNot, .opUntil, .op2Drop, .op2Drop]
 private def mv3Fn_89__b4 : List UInt8 := [0x01, 0x18, 0x7f, 0x6b, 0x59, 0x8a, 0x01, 0x12, 0x8a, 0x6c, 0x82, 0x91, 0x66, 0x75, 0x4f, 0x6b, 0x65, 0x5f, 0x7a, 0x5f, 0x7a, 0x01, 0x50, 0x8a, 0x6b, 0x57, 0x8a, 0x6c, 0x7c, 0x6b, 0x7c, 0x6b, 0x7c, 0x6b, 0x6b, 0x5e, 0x79, 0x82, 0x77, 0x91, 0x66, 0x6d, 0x6d]
 theorem mv3Fn_89__sz_c4 : mv3Fn_89__c4.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_89__val_c4 : mv3Fn_89__c4.all validOpEncoding = true := by decide
+private theorem mv3Fn_89__val_c4 : mv3Fn_89__c4.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_89__enc_c4 : (mv3Fn_89__c4.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_89__b4 := by decide
 def mv3Fn_89__c5 : Array Opcode := #[.op2Drop, .op2Drop, .op2Drop, .op2Drop, .op2Drop, .opDrop, .push (.direct 1) (ByteArray.mk #[0x34]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x51]), .opInvoke, .opBegin, .opFromAltStack, .push (.direct 1) (ByteArray.mk #[0x52]), .opInvoke, .opFromAltStack, .opFromAltStack, .opFromAltStack, .opSmallInt 6, .opRoll, .push (.direct 9) (ByteArray.mk #[0x01, 0x00, 0x00, 0x04, 0xff, 0xff, 0xff, 0xfb, 0x00]), .push (.direct 1) (ByteArray.mk #[0x11]), .opInvoke, .push (.direct 1) (ByteArray.mk #[0x15]), .opInvoke, .opSmallInt 3, .opRoll, .opNumEqualVerify, .opRot, .opNumEqualVerify, .opNumEqualVerify, .opFromAltStack, .opDup, .push .op0 ByteArray.empty, .opLessThan, .opSwap, .opToAltStack, .opUntil, .opFromAltStack, .opDrop, .opBegin]
 private def mv3Fn_89__b5 : List UInt8 := [0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x75, 0x01, 0x34, 0x8a, 0x01, 0x51, 0x8a, 0x65, 0x6c, 0x01, 0x52, 0x8a, 0x6c, 0x6c, 0x6c, 0x56, 0x7a, 0x09, 0x01, 0x00, 0x00, 0x04, 0xff, 0xff, 0xff, 0xfb, 0x00, 0x01, 0x11, 0x8a, 0x01, 0x15, 0x8a, 0x53, 0x7a, 0x9d, 0x7b, 0x9d, 0x9d, 0x6c, 0x76, 0x00, 0x9f, 0x7c, 0x6b, 0x66, 0x6c, 0x75, 0x65]
 theorem mv3Fn_89__sz_c5 : mv3Fn_89__c5.size = 40 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_89__val_c5 : mv3Fn_89__c5.all validOpEncoding = true := by decide
+private theorem mv3Fn_89__val_c5 : mv3Fn_89__c5.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_89__enc_c5 : (mv3Fn_89__c5.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_89__b5 := by decide
 def mv3Fn_89__c6 : Array Opcode := #[.opDrop, .opDepth, .opNot, .opUntil, .opSmallInt 1]
 private def mv3Fn_89__b6 : List UInt8 := [0x75, 0x74, 0x91, 0x66, 0x51]
 theorem mv3Fn_89__sz_c6 : mv3Fn_89__c6.size = 5 := rfl
 set_option maxRecDepth 40000 in
-private theorem mv3Fn_89__val_c6 : mv3Fn_89__c6.all validOpEncoding = true := by decide
+private theorem mv3Fn_89__val_c6 : mv3Fn_89__c6.all validOpEncoding = true := array_all_of_list_all (by decide)
 set_option maxRecDepth 40000 in
 private theorem mv3Fn_89__enc_c6 : (mv3Fn_89__c6.toList.map (fun o => (encodeOpcode o).data.toList)).flatten = mv3Fn_89__b6 := by decide
 def mv3Fn_89__t0_0 : Array Opcode := mv3Fn_89__c0 ++ mv3Fn_89__c1

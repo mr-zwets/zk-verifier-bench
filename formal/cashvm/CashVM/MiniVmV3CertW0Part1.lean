@@ -15,6 +15,8 @@ Part 1 of direct zero-`sorry` Lean 4 bytecode certification of shipped `mv3FnBod
 
 namespace CashVM.MiniVmV3Cert
 
+set_option maxRecDepth 4000
+
 open CashVM CashVM.Hoare CashVM.HoareStep CashVM.WhirLayer2
 open CashVM.WhirD13Bytes CashVM.WhirD13Spec CashVM.WhirD13Cert
 open CashVM.WhirD13V2Bytes CashVM.WhirD13V2Spec CashVM.WhirD13V2Cert
@@ -73,7 +75,7 @@ theorem mv3Fn85_op_c0 (i : Nat) (hi : i < 40) : mv3FnOps_85[i]'(by rw [mv3FnOps_
   unfold mv3Fn_85__t3_0; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t2_0]; omega)]
   unfold mv3Fn_85__t2_0; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t1_0]; omega)]
   unfold mv3Fn_85__t1_0; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t0_0]; omega)]
-  unfold mv3Fn_85__t0_0; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c0]; omega)]
+  unfold mv3Fn_85__t0_0; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c0]; omega)]; rfl
 
 theorem mv3Fn85_op_c1 (i : Nat) (hi : i < 40) : mv3FnOps_85[40 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c1[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -81,7 +83,7 @@ theorem mv3Fn85_op_c1 (i : Nat) (hi : i < 40) : mv3FnOps_85[40 + i]'(by rw [mv3F
   unfold mv3Fn_85__t2_0; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t1_0]; omega)]
   unfold mv3Fn_85__t1_0; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t0_0]; omega)]
   unfold mv3Fn_85__t0_0; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_c0]; omega)]
-  simp only [mv3Fn85_sz_c0, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn85_sz_c0, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn85_op_c2 (i : Nat) (hi : i < 40) : mv3FnOps_85[80 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c2[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -89,7 +91,7 @@ theorem mv3Fn85_op_c2 (i : Nat) (hi : i < 40) : mv3FnOps_85[80 + i]'(by rw [mv3F
   unfold mv3Fn_85__t2_0; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t1_0]; omega)]
   unfold mv3Fn_85__t1_0; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t0_0]; omega)]
   simp only [mv3Fn85_sz_t0_0, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_85__t0_1; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c2]; omega)]
+  unfold mv3Fn_85__t0_1; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c2]; omega)]; rfl
 
 theorem mv3Fn85_op_c3 (i : Nat) (hi : i < 40) : mv3FnOps_85[120 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c3[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -98,7 +100,7 @@ theorem mv3Fn85_op_c3 (i : Nat) (hi : i < 40) : mv3FnOps_85[120 + i]'(by rw [mv3
   unfold mv3Fn_85__t1_0; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t0_0]; omega)]
   simp only [mv3Fn85_sz_t0_0, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_85__t0_1; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_c2]; omega)]
-  simp only [mv3Fn85_sz_c2, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn85_sz_c2, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn85_op_c4 (i : Nat) (hi : i < 40) : mv3FnOps_85[160 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c4[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -106,7 +108,7 @@ theorem mv3Fn85_op_c4 (i : Nat) (hi : i < 40) : mv3FnOps_85[160 + i]'(by rw [mv3
   unfold mv3Fn_85__t2_0; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t1_0]; omega)]
   simp only [mv3Fn85_sz_t1_0, show 160 + i - 160 = i by omega]
   unfold mv3Fn_85__t1_1; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t0_2]; omega)]
-  unfold mv3Fn_85__t0_2; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c4]; omega)]
+  unfold mv3Fn_85__t0_2; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c4]; omega)]; rfl
 
 theorem mv3Fn85_op_c5 (i : Nat) (hi : i < 40) : mv3FnOps_85[200 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c5[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -115,7 +117,7 @@ theorem mv3Fn85_op_c5 (i : Nat) (hi : i < 40) : mv3FnOps_85[200 + i]'(by rw [mv3
   simp only [mv3Fn85_sz_t1_0, show 200 + i - 160 = 40 + i by omega]
   unfold mv3Fn_85__t1_1; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t0_2]; omega)]
   unfold mv3Fn_85__t0_2; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_c4]; omega)]
-  simp only [mv3Fn85_sz_c4, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn85_sz_c4, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn85_op_c6 (i : Nat) (hi : i < 40) : mv3FnOps_85[240 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c6[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -124,7 +126,7 @@ theorem mv3Fn85_op_c6 (i : Nat) (hi : i < 40) : mv3FnOps_85[240 + i]'(by rw [mv3
   simp only [mv3Fn85_sz_t1_0, show 240 + i - 160 = 80 + i by omega]
   unfold mv3Fn_85__t1_1; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t0_2]; omega)]
   simp only [mv3Fn85_sz_t0_2, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_85__t0_3; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c6]; omega)]
+  unfold mv3Fn_85__t0_3; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c6]; omega)]; rfl
 
 theorem mv3Fn85_op_c7 (i : Nat) (hi : i < 40) : mv3FnOps_85[280 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c7[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -134,7 +136,7 @@ theorem mv3Fn85_op_c7 (i : Nat) (hi : i < 40) : mv3FnOps_85[280 + i]'(by rw [mv3
   unfold mv3Fn_85__t1_1; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t0_2]; omega)]
   simp only [mv3Fn85_sz_t0_2, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_85__t0_3; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_c6]; omega)]
-  simp only [mv3Fn85_sz_c6, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn85_sz_c6, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn85_op_c8 (i : Nat) (hi : i < 40) : mv3FnOps_85[320 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c8[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -142,7 +144,7 @@ theorem mv3Fn85_op_c8 (i : Nat) (hi : i < 40) : mv3FnOps_85[320 + i]'(by rw [mv3
   simp only [mv3Fn85_sz_t2_0, show 320 + i - 320 = i by omega]
   unfold mv3Fn_85__t2_1; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t1_2]; omega)]
   unfold mv3Fn_85__t1_2; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t0_4]; omega)]
-  unfold mv3Fn_85__t0_4; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c8]; omega)]
+  unfold mv3Fn_85__t0_4; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c8]; omega)]; rfl
 
 theorem mv3Fn85_op_c9 (i : Nat) (hi : i < 40) : mv3FnOps_85[360 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c9[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -151,7 +153,7 @@ theorem mv3Fn85_op_c9 (i : Nat) (hi : i < 40) : mv3FnOps_85[360 + i]'(by rw [mv3
   unfold mv3Fn_85__t2_1; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t1_2]; omega)]
   unfold mv3Fn_85__t1_2; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t0_4]; omega)]
   unfold mv3Fn_85__t0_4; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_c8]; omega)]
-  simp only [mv3Fn85_sz_c8, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn85_sz_c8, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn85_op_c10 (i : Nat) (hi : i < 40) : mv3FnOps_85[400 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c10[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -160,7 +162,7 @@ theorem mv3Fn85_op_c10 (i : Nat) (hi : i < 40) : mv3FnOps_85[400 + i]'(by rw [mv
   unfold mv3Fn_85__t2_1; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t1_2]; omega)]
   unfold mv3Fn_85__t1_2; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t0_4]; omega)]
   simp only [mv3Fn85_sz_t0_4, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_85__t0_5; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c10]; omega)]
+  unfold mv3Fn_85__t0_5; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c10]; omega)]; rfl
 
 theorem mv3Fn85_op_c11 (i : Nat) (hi : i < 40) : mv3FnOps_85[440 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c11[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -170,7 +172,7 @@ theorem mv3Fn85_op_c11 (i : Nat) (hi : i < 40) : mv3FnOps_85[440 + i]'(by rw [mv
   unfold mv3Fn_85__t1_2; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t0_4]; omega)]
   simp only [mv3Fn85_sz_t0_4, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_85__t0_5; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_c10]; omega)]
-  simp only [mv3Fn85_sz_c10, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn85_sz_c10, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn85_op_c12 (i : Nat) (hi : i < 40) : mv3FnOps_85[480 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c12[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -179,7 +181,7 @@ theorem mv3Fn85_op_c12 (i : Nat) (hi : i < 40) : mv3FnOps_85[480 + i]'(by rw [mv
   unfold mv3Fn_85__t2_1; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t1_2]; omega)]
   simp only [mv3Fn85_sz_t1_2, show 160 + i - 160 = i by omega]
   unfold mv3Fn_85__t1_3; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t0_6]; omega)]
-  unfold mv3Fn_85__t0_6; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c12]; omega)]
+  unfold mv3Fn_85__t0_6; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c12]; omega)]; rfl
 
 theorem mv3Fn85_op_c13 (i : Nat) (hi : i < 40) : mv3FnOps_85[520 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c13[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -189,7 +191,7 @@ theorem mv3Fn85_op_c13 (i : Nat) (hi : i < 40) : mv3FnOps_85[520 + i]'(by rw [mv
   simp only [mv3Fn85_sz_t1_2, show 200 + i - 160 = 40 + i by omega]
   unfold mv3Fn_85__t1_3; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t0_6]; omega)]
   unfold mv3Fn_85__t0_6; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_c12]; omega)]
-  simp only [mv3Fn85_sz_c12, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn85_sz_c12, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn85_op_c14 (i : Nat) (hi : i < 40) : mv3FnOps_85[560 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c14[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -199,7 +201,7 @@ theorem mv3Fn85_op_c14 (i : Nat) (hi : i < 40) : mv3FnOps_85[560 + i]'(by rw [mv
   simp only [mv3Fn85_sz_t1_2, show 240 + i - 160 = 80 + i by omega]
   unfold mv3Fn_85__t1_3; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t0_6]; omega)]
   simp only [mv3Fn85_sz_t0_6, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_85__t0_7; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c14]; omega)]
+  unfold mv3Fn_85__t0_7; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c14]; omega)]; rfl
 
 theorem mv3Fn85_op_c15 (i : Nat) (hi : i < 40) : mv3FnOps_85[600 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c15[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -210,14 +212,14 @@ theorem mv3Fn85_op_c15 (i : Nat) (hi : i < 40) : mv3FnOps_85[600 + i]'(by rw [mv
   unfold mv3Fn_85__t1_3; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t0_6]; omega)]
   simp only [mv3Fn85_sz_t0_6, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_85__t0_7; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_c14]; omega)]
-  simp only [mv3Fn85_sz_c14, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn85_sz_c14, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn85_op_c16 (i : Nat) (hi : i < 40) : mv3FnOps_85[640 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c16[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t3_0]; omega)]
   simp only [mv3Fn85_sz_t3_0, show 640 + i - 640 = i by omega]
   unfold mv3Fn_85__t2_2; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t1_4]; omega)]
   unfold mv3Fn_85__t1_4; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t0_8]; omega)]
-  unfold mv3Fn_85__t0_8; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c16]; omega)]
+  unfold mv3Fn_85__t0_8; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c16]; omega)]; rfl
 
 theorem mv3Fn85_op_c17 (i : Nat) (hi : i < 40) : mv3FnOps_85[680 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c17[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -225,7 +227,7 @@ theorem mv3Fn85_op_c17 (i : Nat) (hi : i < 40) : mv3FnOps_85[680 + i]'(by rw [mv
   unfold mv3Fn_85__t2_2; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t1_4]; omega)]
   unfold mv3Fn_85__t1_4; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t0_8]; omega)]
   unfold mv3Fn_85__t0_8; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_c16]; omega)]
-  simp only [mv3Fn85_sz_c16, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn85_sz_c16, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn85_op_c18 (i : Nat) (hi : i < 40) : mv3FnOps_85[720 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c18[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -233,7 +235,7 @@ theorem mv3Fn85_op_c18 (i : Nat) (hi : i < 40) : mv3FnOps_85[720 + i]'(by rw [mv
   unfold mv3Fn_85__t2_2; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_t1_4]; omega)]
   unfold mv3Fn_85__t1_4; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t0_8]; omega)]
   simp only [mv3Fn85_sz_t0_8, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_85__t0_9; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c18]; omega)]
+  unfold mv3Fn_85__t0_9; rw [Array.getElem_append_left (by rw [mv3Fn85_sz_c18]; omega)]; rfl
 
 theorem mv3Fn85_op_c19 (i : Nat) (hi : i < 40) : mv3FnOps_85[760 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c19[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t3_0]; omega)]
@@ -242,13 +244,13 @@ theorem mv3Fn85_op_c19 (i : Nat) (hi : i < 40) : mv3FnOps_85[760 + i]'(by rw [mv
   unfold mv3Fn_85__t1_4; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t0_8]; omega)]
   simp only [mv3Fn85_sz_t0_8, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_85__t0_9; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_c18]; omega)]
-  simp only [mv3Fn85_sz_c18, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn85_sz_c18, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn85_op_c20 (i : Nat) (hi : i < 10) : mv3FnOps_85[800 + i]'(by rw [mv3FnOps_85_size]; omega) = mv3Fn_85__c20[i]'hi := by
   unfold mv3FnOps_85; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t3_0]; omega)]
   simp only [mv3Fn85_sz_t3_0, show 800 + i - 640 = 160 + i by omega]
   unfold mv3Fn_85__t2_2; rw [Array.getElem_append_right (by rw [mv3Fn85_sz_t1_4]; omega)]
-  simp only [mv3Fn85_sz_t1_4, show 160 + i - 160 = i by omega]
+  simp only [mv3Fn85_sz_t1_4, show 160 + i - 160 = i by omega]; rfl
 
 /-! ## Section 2: Shared Constants & Algebraic Helpers -/
 
@@ -412,9 +414,9 @@ theorem mv3_w0_pPk_oneMinus (z : EF3) (hz : z.canonical) :
         rw [← Nat.mul_add, ← Nat.mul_add]; congr 2; omega
       omega
     have hcast := congrArg Int.ofNat (hsub (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add] at hcast
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hcast
     change Int.ofNat (PNat + 256 ^ 17 * (PNat + 256 ^ 17 * PNat)) + 1 - Int.ofNat (z.c0.toNat + 256 ^ 17 * (z.c1.toNat + 256 ^ 17 * z.c2.toNat)) = _
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have h2Plt : 2 * PNat < 256 ^ 17 := by decide
   have hPgt1 : 1 < PNat := by decide
   refine ⟨⟨PNat + 1 - z.c0.toNat, PNat - z.c1.toNat, PNat - z.c2.toNat, by omega, by omega, by omega, hval⟩, ?_⟩
@@ -424,15 +426,15 @@ theorem mv3_w0_pPk_oneMinus (z : EF3) (hz : z.canonical) :
   refine ⟨?_, ?_, ?_⟩
   · have h : Int.ofNat (PNat + 1 - z.c0.toNat) = 1 - z.c0 + P := by
       have h0 := ofNat_toNat_eq hz.1.1; rw [hPof]
-      simp only [Int.ofNat_eq_coe] at h0 ⊢; rw [Int.ofNat_sub (by omega), Int.natCast_add]; omega
+      simp only [Int.ofNat_eq_natCast] at h0 ⊢; rw [Int.ofNat_sub (by omega), Int.natCast_add]; omega
     rw [h]
   · have h : Int.ofNat (PNat - z.c1.toNat) = 0 - z.c1 + P := by
       have h1 := ofNat_toNat_eq hz.2.1.1; rw [hPof]
-      simp only [Int.ofNat_eq_coe] at h1 ⊢; rw [Int.ofNat_sub (by omega)]; omega
+      simp only [Int.ofNat_eq_natCast] at h1 ⊢; rw [Int.ofNat_sub (by omega)]; omega
     rw [h]
   · have h : Int.ofNat (PNat - z.c2.toNat) = 0 - z.c2 + P := by
       have h2 := ofNat_toNat_eq hz.2.2.1; rw [hPof]
-      simp only [Int.ofNat_eq_coe] at h2 ⊢; rw [Int.ofNat_sub (by omega)]; omega
+      simp only [Int.ofNat_eq_natCast] at h2 ⊢; rw [Int.ofNat_sub (by omega)]; omega
     rw [h]
 
 theorem mv3_w0_fitsNum_pPk : FitsNum P_PACKED :=
@@ -475,7 +477,7 @@ theorem mv3_w0_packedBound_add_unp {M1 M2 : Nat} {u v : Int}
       Int.ofNat ((x0 + y0) + 256 ^ 17 * ((x1 + y1) + 256 ^ 17 * (x2 + y2))) := by
     have hnat : ∀ (B : Nat), (x0 + B * (x1 + B * x2)) + (y0 + B * (y1 + B * y2)) = (x0 + y0) + B * ((x1 + y1) + B * (x2 + y2)) :=
       fun B => by simp only [Nat.mul_add, Nat.add_mul]; omega
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
   refine ⟨⟨x0 + y0, x1 + y1, x2 + y2, by omega, by omega, by omega, hadd⟩, ?_⟩
   rw [hadd, unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega),
@@ -537,7 +539,7 @@ theorem cert_mv3_fn36_MULE_PK_unred1P4P :
         have := Nat.mul_lt_mul_of_pos_left (show a1 + 256 ^ 17 * a2 < 256 ^ 17 + 256 ^ 17 * PNat by omega) (by decide : 0 < 256 ^ 17)
         omega
       have h3 : 256 ^ 17 + 256 ^ 17 * (256 ^ 17 + 256 ^ 17 * PNat) ≤ 256 ^ 34 * (PNat + 2) := by decide
-      omega
+      exact Nat.lt_of_lt_of_le h2 h3
     have hltB : b0 + 256 ^ 17 * (b1 + 256 ^ 17 * b2) < 256 ^ 34 * (4 * PNat + 2) := by
       have h1 : 4 * PNat < 256 ^ 17 := by decide
       have h2 : b0 + 256 ^ 17 * (b1 + 256 ^ 17 * b2) < 256 ^ 17 + 256 ^ 17 * (256 ^ 17 + 256 ^ 17 * (4 * PNat)) := by
@@ -545,11 +547,11 @@ theorem cert_mv3_fn36_MULE_PK_unred1P4P :
         have := Nat.mul_lt_mul_of_pos_left (show b1 + 256 ^ 17 * b2 < 256 ^ 17 + 256 ^ 17 * (4 * PNat) by omega) (by decide : 0 < 256 ^ 17)
         omega
       have h3 : 256 ^ 17 + 256 ^ 17 * (256 ^ 17 + 256 ^ 17 * (4 * PNat)) ≤ 256 ^ 34 * (4 * PNat + 2) := by decide
-      omega
+      exact Nat.lt_of_lt_of_le h2 h3
     have hmul : (a0 + 256 ^ 17 * (a1 + 256 ^ 17 * a2)) * (b0 + 256 ^ 17 * (b1 + 256 ^ 17 * b2)) < (256 ^ 34 * (PNat + 2)) * (256 ^ 34 * (4 * PNat + 2)) :=
       Nat.mul_lt_mul'' hltA hltB
     have hbound : (256 ^ 34 * (PNat + 2)) * (256 ^ 34 * (4 * PNat + 2)) < 256 ^ 85 := by decide
-    exact fitsNum_of_natAbs_lt _ 85 (by decide) (by change (a0 + 256 ^ 17 * (a1 + 256 ^ 17 * a2)) * (b0 + 256 ^ 17 * (b1 + 256 ^ 17 * b2)) < 256 ^ 85; omega)
+    exact fitsNum_of_natAbs_lt _ 85 (by decide) (by change (a0 + 256 ^ 17 * (a1 + 256 ^ 17 * a2)) * (b0 + 256 ^ 17 * (b1 + 256 ^ 17 * b2)) < 256 ^ 85; exact Nat.lt_trans hmul hbound)
   have hstep1 : stepOne
       { ops := mv3FnOps_36, ip := 0, codeSep := cs, stack := encodeScriptNum wb :: encodeScriptNum wa :: rest,
         altStack := altOut, controlStack := ctrl, fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none }

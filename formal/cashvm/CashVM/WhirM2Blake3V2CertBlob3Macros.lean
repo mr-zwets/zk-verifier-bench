@@ -156,6 +156,21 @@ theorem cert_m2v2_b3Fn3_LAYER_U :
      by rw [sc_unpack17_pack17 hepC, sc_unpack17_pack17 hetaC]⟩
   exact runsTo_refl _
 
+private theorem b3m_cost_1 (k0 k1 k2 : Nat) :
+    1+(1+(1+(1+((1+23)+(1+(1+(1+(1+(1+(1+(1+(1+((1+6)+(1+(1+(1+(1+(1+(1+((1+40)+(1+(1+(1+(1+(1+((1+34)+(1+(1+((1+(1+47*(k0+1)))+(1+(1+((1+(1+47*(k1+1)))+(1+(1+((1+(1+47*(k2+1)))+0))))))))))))))))))))))))))))))))))) =
+    142 + 47 * (k0 + k1 + k2 + 3) := by
+  simp only [Nat.add_zero, Nat.add_assoc]; omega
+
+private theorem b3m_cost_2 (n k0 k1 k2 : Nat) :
+    1+(1+((1+11)+(1+(1+((1+23)+(1+(1+(1+(1+(1+((1+(5+101*n))+(1+(1+((1+11)+(1+(1+((1+(142+47*(k0+k1+k2+3)))+0))))))))))))))))) =
+    210 + 101 * n + 47 * (k0 + k1 + k2 + 3) := by
+  simp only [Nat.add_zero, Nat.add_assoc]; omega
+
+private theorem b3m_cost_3 (n k0 k1 k2 k9 : Nat) :
+    1+((1+(234+101*n+47*(k0+k1+k2+3)))+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+595)+(1+(1+(1+(1+(1+(1+(1+(1+((1+(948+47*(k9+1)))+(1+(1+0))))))))))))))))))))))) =
+    1801 + 101 * n + 47 * (k0 + k1 + k2 + k9 + 4) := by
+  simp only [Nat.add_zero, Nat.add_assoc]; omega
+
 /-- **Certified `m2v2B3FnOps_9` (`id = 0x43`, `LAYER_CHECK_SQZ`, 36 ops, exact cost `142 + 47*(k0+k1+k2+3)`):**
     Verifies `EF3.add (unpack17 tUnred) vg = finClaim`, observes `bnd` (`216 B`) into `st`,
     accumulates `gkrAcc' = gkrAcc + vg * etaPow`, advances `etaPow' = etaPow * eta`, and
@@ -211,7 +226,7 @@ theorem cert_m2v2_b3Fn9_LAYER_CHECK_SQZ :
   let stS1 := (sqzEfIter k1 stS0).1
   let s1 := (sqzEfIter k1 stS0).2
   have hstS1Sz : stS1.size = 32 := b3_sqzEfIter_size k1 stS0
-  apply rt_cast_cost (by omega : 1+(1+(1+(1+((1+23)+(1+(1+(1+(1+(1+(1+(1+(1+((1+6)+(1+(1+(1+(1+(1+(1+((1+40)+(1+(1+(1+(1+(1+((1+34)+(1+(1+((1+(1+47*(k0+1)))+(1+(1+((1+(1+47*(k1+1)))+(1+(1+((1+(1+47*(k2+1)))+0))))))))))))))))))))))))))))))))))) = 142 + 47 * (k0 + k1 + k2 + 3))
+  apply rt_cast_cost (b3m_cost_1 k0 k1 k2)
   apply rt_dup hact (by decide) rfl
   apply rt_toAlt hact (by decide) rfl
   apply rt_add hcfg hact (by decide) rfl hfT (b3_pack17_fits vg hvgC) hfSum
@@ -326,7 +341,7 @@ theorem cert_m2v2_b3Fn1_LAYER_VERIFY :
   have htB' : PackedBound (15 * PNat ^ 2) (m2v2MulUnredPk (pack17 eqV) (pack17 comb)) := by simpa using htB
   have htU : unpack17 (m2v2MulUnredPk (pack17 eqV) (pack17 comb)) = EF3.mul eqV comb := by
     rw [htU', sc_unpack17_pack17 hEqC, sc_unpack17_pack17 hCombC]
-  apply rt_cast_cost (by omega : 1+(1+((1+11)+(1+(1+((1+23)+(1+(1+(1+(1+(1+((1+(5+101*rCur.length))+(1+(1+((1+11)+(1+(1+((1+(142+47*(k0+k1+k2+3)))+0))))))))))))))))) = 210 + 101 * rCur.length + 47 * (k0 + k1 + k2 + 3))
+  apply rt_cast_cost (b3m_cost_2 rCur.length k0 k1 k2)
   apply rt_roll hcfg hact (by decide) rfl (fitsNum_small k (by omega)) hrem
   apply rt_smallInt 3 hact (by decide) rfl
   rw [m2v2_enc_small 3 (by decide) (by decide)]
@@ -703,7 +718,7 @@ theorem cert_m2v2_b3Fn4_LAYER_TRANSITION :
     have h := m2v2_ba_extract_shift proofRem 24 (proofRem.size - 24) 216 (proofRem.size - 24) (by omega) (by omega) (by omega)
     rw [show 24 + (proofRem.size - 24) = proofRem.size by omega] at h; exact h
   have hdeg9Sz : (proofRem.extract 24 240).size = 216 := by rw [ba_size_extract _ 24 240 (by omega)]; omega
-  apply rt_cast_cost (by omega : 1+((1+(234+101*rCur.length+47*(k0+k1+k2+3)))+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+595)+(1+(1+(1+(1+(1+(1+(1+(1+((1+(948+47*(k9+1)))+(1+(1+0))))))))))))))))))))))) = 1801 + 101 * rCur.length + 47 * (k0 + k1 + k2 + k9 + 4))
+  apply rt_cast_cost (b3m_cost_3 rCur.length k0 k1 k2 k9)
   apply rt_push (.direct 1) _ hcfg hact (by decide) rfl (by decide) (by decide)
   apply rt_invoke cert_m2v2_b3Fn8_LAYER_ACCUM hact (by decide) rfl hlk44 decode_m2v2B3FnBody_8
     ⟨hcfg, htbl, rfl, k, k0, k1, k2, pComb, qComb, muCur, vg, finClaim, etaPow, gkrAcc, eta,

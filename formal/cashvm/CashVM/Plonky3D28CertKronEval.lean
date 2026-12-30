@@ -275,7 +275,9 @@ private theorem p3_unpack_push_step (b0 b1 b2 : ByteArray) (k : Nat) (acc : List
       p3Unpack17x3Push (b0.extract 17 b0.size) (b1.extract 17 b1.size) (b2.extract 17 b2.size) k
         (pushP3EF3 ⟨decodeScriptNum (b0.extract 0 17) % P,
                     decodeScriptNum (b1.extract 0 17) % P,
-                    decodeScriptNum (b2.extract 0 17) % P⟩ acc) := rfl
+                    decodeScriptNum (b2.extract 0 17) % P⟩ acc) := by
+  conv => lhs; unfold p3Unpack17x3Push
+  rfl
 
 private theorem p3_unpack_nonneg_step (b0 b1 b2 : ByteArray) (k : Nat) :
     p3Unpack17x3Nonneg (k + 1) b0 b1 b2 =
@@ -340,7 +342,7 @@ private theorem p3_unpack17x3_fixed_lanes :
         (fun x hx => hb2 x (List.mem_cons_of_mem _ hx))
         hsp0.2.2 hsp1.2.2 hsp2.2.2
       rw [p3_unpack_nonneg_step, p3_unpack_push_step, hdec0, hdec1, hdec2]
-      refine ⟨⟨Int.ofNat_zero_le _, Int.ofNat_zero_le _, Int.ofNat_zero_le _, hrec.1⟩, ?_⟩
+      refine ⟨⟨Int.natCast_nonneg _, Int.natCast_nonneg _, Int.natCast_nonneg _, hrec.1⟩, ?_⟩
       rw [hrec.2]
       have hpushApp : ∀ (xs : List P3EF3) (e : P3EF3) (r : List ByteArray),
           pushP3EF3List xs (pushP3EF3 e r) = pushP3EF3List (xs ++ [e]) r := by
@@ -384,7 +386,10 @@ theorem p3_split187_eleven_slots (L0 L1 L2 : P3Lanes11)
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
   have hpackEq : ∀ (L : P3Lanes11),
       packFixedLanes [L.l0, L.l1, L.l2, L.l3, L.l4, L.l5, L.l6, L.l7, L.l8, L.l9, L.l10] = L.pack := by
-    intro L; simp [packFixedLanes, P3Lanes11.pack]
+    intro L
+    change L.l0 + B136 * (L.l1 + B136 * (L.l2 + B136 * (L.l3 + B136 * (L.l4 + B136 *
+      (L.l5 + B136 * (L.l6 + B136 * (L.l7 + B136 * (L.l8 + B136 * (L.l9 + B136 * (L.l10 + B136 * 0)))))))))) = _
+    rw [Nat.mul_zero, Nat.add_zero]; rfl
   have hunp := p3_unpack17x3_fixed_lanes 11 187
     [L0.l0, L0.l1, L0.l2, L0.l3, L0.l4, L0.l5, L0.l6, L0.l7, L0.l8, L0.l9, L0.l10]
     [L1.l0, L1.l1, L1.l2, L1.l3, L1.l4, L1.l5, L1.l6, L1.l7, L1.l8, L1.l9, L1.l10]
@@ -515,9 +520,9 @@ private theorem kron_ba_cons {bs : ByteArray} {b : UInt8} {tl : List UInt8}
     change bs.data.toList.length = tl.length + 1; rw [hl]; rfl
   refine ⟨by omega, ?_, ?_⟩
   · apply ba_ext; rw [ba_data_extract bs 0 1 (by decide)]
-    apply Array.toList_inj.mp; simp [Array.toList_extract, List.extract_eq_drop_take, hl]
+    apply Array.toList_inj.mp; simp [Array.toList_extract, List.extract_eq_take_drop, hl]
   · rw [ba_data_extract bs 1 bs.size (by omega)]
-    simp [Array.toList_extract, List.extract_eq_drop_take, hl, hsz]
+    simp [Array.toList_extract, List.extract_eq_take_drop, hl, hsz]
 
 private theorem kron_ba_split {bs : ByteArray} {l : List UInt8} (hl : bs.data.toList = l)
     (k : Nat) (hk : k ≤ l.length) :
@@ -527,9 +532,9 @@ private theorem kron_ba_split {bs : ByteArray} {l : List UInt8} (hl : bs.data.to
   have hsz : bs.size = l.length := by change bs.data.toList.length = l.length; rw [hl]
   refine ⟨by omega, ?_, ?_⟩
   · rw [ba_data_extract bs 0 k (Nat.zero_le _)]
-    simp [Array.toList_extract, List.extract_eq_drop_take, hl]
+    simp [Array.toList_extract, List.extract_eq_take_drop, hl]
   · rw [ba_data_extract bs k bs.size (by omega)]
-    simp only [Array.toList_extract, List.extract_eq_drop_take, hl, hsz]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, hl, hsz]
     exact List.take_of_length_le (by simp)
 
 private theorem kron_decode_u8_lt128 (b : UInt8) (hb : b.toNat < 128) :
@@ -1058,14 +1063,10 @@ private theorem kron_loop_sound :
                   refine P3Fn9LoopRun.cons (m1 := m1) (m2 := m2)
                     hg ha hb
                     (hfitOfLe hl0 hbd0Lt) (hfitOfLe hl1 hbd0Lt) (hfitOfLe hl2 hbd0Lt)
-                    (Int.ofNat_zero_le _) (fitsNum_small b1 (by have : 256^8 < 256^10 := by decide
-                                                                omega))
-                    (by rw [hfdiv1]; exact fitsNum_small (b1 / 4) (by have : 256^8 < 256^10 := by decide
-                                                                      omega))
-                    (Int.ofNat_zero_le _) (fitsNum_small b2 (by have : 256^8 < 256^10 := by decide
-                                                                omega))
-                    (by rw [hfdiv2]; exact fitsNum_small (b2 / 4) (by have : 256^8 < 256^10 := by decide
-                                                                      omega))
+                    (Int.natCast_nonneg _) (fitsNum_small b1 (by have : 256^8 < 256^10 := (by decide); omega))
+                    (by rw [hfdiv1]; exact fitsNum_small (b1 / 4) (by have : 256^8 < 256^10 := (by decide); omega))
+                    (Int.natCast_nonneg _) (fitsNum_small b2 (by have : 256^8 < 256^10 := (by decide); omega))
+                    (by rw [hfdiv2]; exact fitsNum_small (b2 / 4) (by have : 256^8 < 256^10 := (by decide); omega))
                     ?_ ?_
                   · dsimp only
                     rw [hv1'Eq, hv2'Eq]

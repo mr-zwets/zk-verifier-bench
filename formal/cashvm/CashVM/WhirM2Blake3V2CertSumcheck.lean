@@ -48,14 +48,14 @@ private theorem sc_ba_extract_append_left (a b : ByteArray) :
     (a ++ b).extract 0 a.size = a := by
   apply ba_ext; rw [ba_data_extract (a ++ b) 0 a.size (Nat.zero_le _), ba_data_append]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, Array.toList_append, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+  simp only [Array.toList_extract, Array.toList_append, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
   exact List.take_left' rfl
 
 private theorem sc_ba_extract_append_right (a b : ByteArray) :
     (a ++ b).extract a.size (a ++ b).size = b := by
   apply ba_ext; rw [ba_data_extract (a ++ b) a.size (a ++ b).size (by rw [sc_ba_size_append]; omega), ba_data_append]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, Array.toList_append, List.extract_eq_drop_take]
+  simp only [Array.toList_extract, Array.toList_append, List.extract_eq_take_drop]
   rw [List.drop_left' (by rfl), List.take_of_length_le (by change b.size ≤ (a ++ b).size - a.size; rw [sc_ba_size_append]; omega)]
 
 private theorem sc_lt_pow51_of_128 {n : Nat} (h : n < 128 * 256 ^ 50) : n < 256 ^ 51 := by
@@ -349,7 +349,7 @@ theorem sc_packedBound_add {M1 M2 : Nat} {u v : Int}
       (x0 + B * (x1 + B * x2)) + (y0 + B * (y1 + B * y2)) =
       (x0 + y0) + B * ((x1 + y1) + B * (x2 + y2)) := fun B => by
     simp only [Nat.mul_add, Nat.add_mul]; omega
-  simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
+  simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
 
 theorem sc_packedBound_mono {M1 M2 : Nat} {u : Int} (hle : M1 ≤ M2) (hu : PackedBound M1 u) :
     PackedBound M2 u := by
@@ -373,24 +373,24 @@ theorem sc_unpack17_pack17 {a : EF3} (ha : a.canonical) : unpack17 (pack17 a) = 
               x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2) := by
     apply Int.ofNat.inj; rw [← heq]; unfold pack17
     conv => rhs; rw [hB1, hB2, ← ofNat_toNat_eq ha.1.1, ← ofNat_toNat_eq ha.2.1.1, ← ofNat_toNat_eq ha.2.2.1]
-    simp only [Int.ofNat_eq_coe, ← Int.natCast_mul, ← Int.natCast_add]; congr 1
+    simp only [Int.ofNat_eq_natCast, ← Int.natCast_mul, ← Int.natCast_add]; congr 1
     have c1 : a.c1.toNat * 256 ^ 17 = 256 ^ 17 * a.c1.toNat := Nat.mul_comm _ _
     have c2 : a.c2.toNat * (256 ^ 17 * 256 ^ 17) = 256 ^ 17 * (256 ^ 17 * a.c2.toNat) := by
       rw [Nat.mul_comm, Nat.mul_assoc]
     rw [Nat.mul_add, c1, c2, Nat.add_assoc]
   have ha0 := fpCanon_toNat_lt ha.1; have ha1 := fpCanon_toNat_lt ha.2.1; have ha2 := fpCanon_toNat_lt ha.2.2
   have h0 : a.c0.toNat = x0 := by
-    have h := congrArg (· % 256 ^ 17) heq'; dsimp only at h
+    have h := congrArg (· % 256 ^ 17) heq'
     rw [Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h; exact h
   have hd : a.c1.toNat + 256 ^ 17 * a.c2.toNat = x1 + 256 ^ 17 * x2 := by
-    have h := congrArg (· / 256 ^ 17) heq'; dsimp only at h
+    have h := congrArg (· / 256 ^ 17) heq'
     rw [Nat.add_mul_div_left _ _ (by decide), Nat.add_mul_div_left _ _ (by decide),
         Nat.div_eq_of_lt (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.zero_add] at h; exact h
   have h1 : a.c1.toNat = x1 := by
-    have h := congrArg (· % 256 ^ 17) hd; dsimp only at h
+    have h := congrArg (· % 256 ^ 17) hd
     rw [Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h; exact h
   have h2 : a.c2.toNat = x2 := by
-    have h := congrArg (· / 256 ^ 17) hd; dsimp only at h
+    have h := congrArg (· / 256 ^ 17) hd
     rw [Nat.add_mul_div_left _ _ (by decide), Nat.add_mul_div_left _ _ (by decide),
         Nat.div_eq_of_lt (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.zero_add] at h; exact h
   rw [← h0, ← h1, ← h2, ofNat_toNat_eq ha.1.1, ofNat_toNat_eq ha.2.1.1, ofNat_toNat_eq ha.2.2.1,
@@ -406,7 +406,7 @@ theorem sc_unpack17_add {M1 M2 : Nat} {u v : Int}
     have hnat : ∀ (B : Nat),
         (x0 + B * (x1 + B * x2)) + (y0 + B * (y1 + B * y2)) =
         (x0 + y0) + B * ((x1 + y1) + B * (x2 + y2)) := fun B => by simp only [Nat.mul_add, Nat.add_mul]; omega
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
   rw [hadd, unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega)]
@@ -453,7 +453,7 @@ theorem sc_mulCol17Pk_packedBound (a b : EF3) (ha : a.canonical) (hb : b.canonic
       generalize B * (B * (b0 * a2)) = C0; generalize B * (B * (b1 * a1)) = C1; generalize B * (B * (b2 * a0)) = C2
       omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast
     dsimp only [a0, a1, a2, u1, u2, b0, b1, b2] at hcast
     conv at hcast => lhs; rw [
       Int.toNat_of_nonneg hw1.1, Int.toNat_of_nonneg hw2.1,
@@ -553,21 +553,21 @@ theorem mule_fold85_algebra_2x4P (a0 a1 a2 b0 b1 b2 : Nat)
                ⟨Int.ofNat b0 % P, Int.ofNat b1 % P, Int.ofNat b2 % P⟩).c0 := by
     unfold EF3.mul; dsimp only
     have h7 : ((7 : Nat) : Int) = 7 := rfl
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
   have hc1 : Int.ofNat (a0 * b1 + a1 * b0 + 7 * (a2 * b2)) % P =
       (EF3.mul ⟨Int.ofNat a0 % P, Int.ofNat a1 % P, Int.ofNat a2 % P⟩
                ⟨Int.ofNat b0 % P, Int.ofNat b1 % P, Int.ofNat b2 % P⟩).c1 := by
     unfold EF3.mul; dsimp only
     have h7 : ((7 : Nat) : Int) = 7 := rfl
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
   have hc2 : Int.ofNat (a0 * b2 + a1 * b1 + a2 * b0) % P =
       (EF3.mul ⟨Int.ofNat a0 % P, Int.ofNat a1 % P, Int.ofNat a2 % P⟩
                ⟨Int.ofNat b0 % P, Int.ofNat b1 % P, Int.ofNat b2 % P⟩).c2 := by
     unfold EF3.mul; dsimp only
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, Int.add_emod, Int.mul_emod, Int.emod_emod]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, Int.add_emod, Int.mul_emod, Int.emod_emod]
   exact ⟨hlo, hhi, hr0, hr1, hs2,
-    by simpa only [Int.ofNat_eq_coe, Int.natCast_mul] using congrArg Int.ofNat hprodNat,
-    by simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hfoldNat,
+    by simpa only [Int.ofNat_eq_natCast, Int.natCast_mul] using congrArg Int.ofNat hprodNat,
+    by simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, show ((7 : Nat) : Int) = 7 from rfl] using congrArg Int.ofNat hfoldNat,
     hc0, hc1, hc2⟩
 
 theorem cert_m2v2_fn46_MULE_PK_unred_2x4 :
@@ -688,7 +688,7 @@ private theorem sc_pack17_eq_nat (e : EF3) (he : e.canonical) :
   have hB2 : B272 = Int.ofNat (256 ^ 17 * 256 ^ 17) := by decide
   unfold pack17
   conv => lhs; rw [hB1, hB2, ← ofNat_toNat_eq he.1.1, ← ofNat_toNat_eq he.2.1.1, ← ofNat_toNat_eq he.2.2.1]
-  simp only [Int.ofNat_eq_coe, ← Int.natCast_mul, ← Int.natCast_add]; congr 1
+  simp only [Int.ofNat_eq_natCast, ← Int.natCast_mul, ← Int.natCast_add]; congr 1
   have c1 : e.c1.toNat * 256 ^ 17 = 256 ^ 17 * e.c1.toNat := Nat.mul_comm _ _
   have c2 : e.c2.toNat * (256 ^ 17 * 256 ^ 17) = 256 ^ 17 * (256 ^ 17 * e.c2.toNat) := by
     rw [Nat.mul_comm, Nat.mul_assoc]
@@ -740,7 +740,7 @@ private theorem eqFactor_packed_algebra (a b : EF3) (ha : a.canonical) (hb : b.c
       have h1B := congrArg (fun z => B * z) h1; simp only [Nat.mul_add] at h1B
       have h2B := congrArg (fun z => B * (B * z)) h2; simp only [Nat.mul_add] at h2B; omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add] at hcast ⊢
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hcast ⊢
     omega
   have hpb : PackedBound (4 * PNat) ((pack17 ab + pack17 ab) - pack17 b - pack17 a + (P_PACKED + P_PACKED) + 1) :=
     ⟨u0, u1, u2, hu0, hu1, hu2, htEq⟩
@@ -780,7 +780,7 @@ private theorem eqFactor_packed_algebra (a b : EF3) (ha : a.canonical) (hb : b.c
       have hxn := fpCanon_toNat_lt hx; have hyn := fpCanon_toNat_lt hy; have hzn := fpCanon_toNat_lt hz
       have h1 : 2 * x.toNat + 2 * PNat - y.toNat - z.toNat + y.toNat + z.toNat = 2 * x.toNat + 2 * PNat := by omega
       have h2 := congrArg Int.ofNat h1
-      simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at h2 ⊢
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at h2 ⊢
       rw [Int.toNat_of_nonneg hx.1, Int.toNat_of_nonneg hy.1, Int.toNat_of_nonneg hz.1,
           show (PNat : Int) = P from rfl] at h2
       omega
@@ -1026,7 +1026,7 @@ private theorem fn71_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg c
       refine rt_cast_cost (c1 := 72 + 90 + 1) (by decide) (runsTo_trans hAB ?_)
       exact runsTo_until_exit _ 3 ctrl (encodeBool true) _ rfl hact (by dsimp; decide) rfl rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (bTail.size == 0) = false := by rw [hbTailSz]; simp [BEq.beq]; omega
+      have hbeq : (bTail.size == 0) = false := by rw [hbTailSz]; simp [BEq.beq]
       rw [hbeq] at hAB
       have haTC : ∀ i < m' + 1, (decodeEF3_24 (aTail.extract (24 * i) (24 * (i + 1)))).canonical := fun i hi => by
         have h := ba_extract_extract aBlob 24 aBlob.size (24 * i) 24 (by omega) (by omega)
@@ -1178,7 +1178,7 @@ private theorem fn73_inner_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
     have heSz : eBytes.size = 24 := by rw [ba_size_extract _ _ _ (by omega)]; omega
     have hcPrefSz : cPref.size = 24 * m := by rw [ba_size_extract _ 0 _ (by omega)]; omega
     have hsubEq : Int.ofNat chunk.size - Int.ofNat 24 = Int.ofNat (24 * m) := by
-      rw [hsz]; simp only [Int.ofNat_eq_coe]; omega
+      rw [hsz]; simp only [Int.ofNat_eq_natCast]; omega
     rcases hacc with ⟨x0, x1, x2, hx0, hx1, hx2, haccEq⟩
     have hB128 : PNat + 3 * PNat * PNat < 128 * 256 ^ 16 := by decide
     have hx0' : x0 < 128 * 256 ^ 16 := by omega
@@ -1264,7 +1264,7 @@ private theorem fn73_inner_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
       refine rt_cast_cost (c1 := 39 + 42 + 1) (by decide) (runsTo_trans hAB ?_)
       exact runsTo_until_exit _ 12 ctrl (encodeBool true) _ rfl hact (by dsimp only; rw [m2v2FnOps_73_size]; omega) (by dsimp only; rw [fn73_c0 37 (by decide)]; rfl) rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (cPref.size == 0) = false := by rw [hcPrefSz]; simp [BEq.beq]; omega
+      have hbeq : (cPref.size == 0) = false := by rw [hcPrefSz]; simp [BEq.beq]
       rw [hbeq] at hAB
       have hsubExt : ∀ i < m' + 1, cPref.extract (24 * i) (24 * (i + 1)) = chunk.extract (24 * i) (24 * (i + 1)) := fun i hi => by
         have h := ba_extract_extract chunk 0 (24 * (m' + 1)) (24 * i) 24 (by omega) (by omega)
@@ -1315,7 +1315,7 @@ private theorem fn73_outer_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
     have hbPrefSz : bPref.size = 96 * m := by rw [ba_size_extract _ 0 _ (by omega)]; omega
     have hchunkSz : chunk.size = 96 := by rw [ba_size_extract _ _ _ (by omega)]; omega
     have hsubEq : Int.ofNat blob.size - Int.ofNat 96 = Int.ofNat (96 * m) := by
-      rw [hsz]; simp only [Int.ofNat_eq_coe]; omega
+      rw [hsz]; simp only [Int.ofNat_eq_natCast]; omega
     have hPre : RunsTo 8
         { ops := m2v2FnOps_73, ip := 5, codeSep := cs,
           stack := encodeScriptNum acc ::
@@ -1385,7 +1385,7 @@ private theorem fn73_outer_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
       refine rt_cast_cost (c1 := 8 + 82 * 4 + 6 + 1) (by decide) (runsTo_trans hStep ?_)
       exact runsTo_until_exit _ 4 ctrl (encodeBool true) _ rfl hact (by dsimp only; rw [m2v2FnOps_73_size]; omega) (by dsimp only; rw [fn73_c1 44 (by decide) (by decide)]; rfl) rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (bPref.size == 0) = false := by rw [hbPrefSz]; simp [BEq.beq]; omega
+      have hbeq : (bPref.size == 0) = false := by rw [hbPrefSz]; simp [BEq.beq]
       rw [hbeq] at hStep
       have hbExt : ∀ i < 4 * (m' + 1), bPref.extract (24 * i) (24 * (i + 1)) = blob.extract (24 * i) (24 * (i + 1)) := fun i hi => by
         have h := ba_extract_extract blob 0 (96 * (m' + 1)) (24 * i) 24 (by omega) (by omega)
@@ -1591,7 +1591,7 @@ private theorem scDeg2_p1_algebra (claim p0 p2 : EF3) (hc : claim.canonical) (h0
       have h1B := congrArg (fun z => B * z) hb; simp only [Nat.mul_add] at h1B
       have h2B := congrArg (fun z => B * (B * z)) hc'; simp only [Nat.mul_add] at h2B; omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add] at hcast ⊢
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hcast ⊢
     omega
   have hpb : PackedBound (4 * PNat) (pack17 claim - (pack17 p0 + pack17 p0) - pack17 p2 + 3 * P_PACKED) :=
     ⟨u0, u1, u2, hu0, hu1, hu2, htEq⟩
@@ -1619,11 +1619,11 @@ private theorem scDeg2_p1_algebra (claim p0 p2 : EF3) (hc : claim.canonical) (h0
       have hcn := fpCanon_toNat_lt hc'; have hxn := fpCanon_toNat_lt hx'; have hyn := fpCanon_toNat_lt hy'
       have h1 : c.toNat + 3 * PNat - 2 * x.toNat - y.toNat + 2 * x.toNat + y.toNat = c.toNat + 3 * PNat := by omega
       have h2 := congrArg Int.ofNat h1
-      simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at h2
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at h2
       rw [Int.toNat_of_nonneg hc'.1, Int.toNat_of_nonneg hx'.1, Int.toNat_of_nonneg hy'.1,
           show (PNat : Int) = P from rfl] at h2
       have h3 : Int.ofNat (c.toNat + 3 * PNat - 2 * x.toNat - y.toNat) = c - 2 * x - y + 3 * P := by
-        simp only [Int.ofNat_eq_coe]; omega
+        simp only [Int.ofNat_eq_natCast]; omega
       rw [h3, Int.add_emod _ (3 * P), show (3 * P) % P = 0 by unfold P pGoldilocks; decide, Int.add_zero, Int.emod_emod]
       rw [Int.add_emod_right, Int.sub_emod c (((x + x) % P + y) % P), Int.emod_emod, ← Int.sub_emod,
           Int.sub_emod c ((x + x) % P + y), Int.add_emod ((x + x) % P) y, Int.emod_emod, ← Int.add_emod, ← Int.sub_emod]
@@ -2030,7 +2030,7 @@ private theorem fn72_round (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg 
                  encodeScriptNum (Int.ofNat (n - 1)) :: encodeScriptNum powLimit :: rest,
         altStack := chalsNext :: altOut, controlStack := ctrl,
         fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
-    have h1sub : Int.ofNat n - 1 = Int.ofNat (n - 1) := by simp only [Int.ofNat_eq_coe]; omega
+    have h1sub : Int.ofNat n - 1 = Int.ofNat (n - 1) := by simp only [Int.ofNat_eq_natCast]; omega
     apply rt_cast_cost (c1 := 1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+0))))))))))))))))) (by decide)
     apply rt_fromAlt hact (by rw [m2v2FnOps_72_size]; omega) (by rw [fn72_c2 91 (by decide) (by decide)]; rfl)
     apply rt_fromAlt hact (by rw [m2v2FnOps_72_size]; omega) (by rw [fn72_c2 92 (by decide) (by decide)]; rfl)
@@ -2099,7 +2099,7 @@ private theorem fn72_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg c
     | nil =>
       simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.sub_self, m2v2ScDeg2Stream,
                  m2v2ScDeg2Spec, Nat.add_zero] at hR ⊢
-      have hbaE : ByteArray.empty ++ tailMsg = tailMsg := by apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]
+      have hbaE : ByteArray.empty ++ tailMsg = tailMsg := by apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
       rw [hbaE] at hR
       refine rt_cast_cost (c1 := (298 + if powLimit = 0 then 0 else 16) + 39 * (w.sqzK + 1) + 1) (by omega)
         (runsTo_trans hR ?_)
@@ -2393,7 +2393,7 @@ private theorem fn70_inner_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
     have heSz : eBytes.size = 24 := by rw [ba_size_extract _ _ _ (by omega)]; omega
     have hprefSz : pref.size = 24 * m := by rw [ba_size_extract _ 0 _ (by omega)]; omega
     have hsubEq : Int.ofNat buf.size - Int.ofNat 24 = Int.ofNat (24 * m) := by
-      rw [hsz]; simp only [Int.ofNat_eq_coe]; omega
+      rw [hsz]; simp only [Int.ofNat_eq_natCast]; omega
     have hpkB := pack17_packedBound e heC
     have hs'B : PackedBound (Ms + PNat) (s + pack17 e) := sc_packedBound_add hs hpkB
     have hsm : (m + 1) * PNat = m * PNat + PNat := Nat.succ_mul m PNat
@@ -2489,7 +2489,7 @@ private theorem fn70_inner_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
       refine rt_cast_cost (c1 := 44 + 41 + 1) (by decide) (runsTo_trans hAB ?_)
       exact runsTo_until_exit _ 44 ctrl (encodeBool true) _ rfl hact (by dsimp only; rw [m2v2FnOps_70_size]; omega) (by dsimp only; rw [fn70_c1 73 (by decide) (by decide)]; rfl) rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (pref.size == 0) = false := by rw [hprefSz]; simp [BEq.beq]; omega
+      have hbeq : (pref.size == 0) = false := by rw [hprefSz]; simp [BEq.beq]
       rw [hbeq] at hAB
       have hsubExt : ∀ i < m' + 1, pref.extract (24 * i) (24 * (i + 1)) = buf.extract (24 * i) (24 * (i + 1)) := fun i hi => by
         have h := ba_extract_extract buf 0 (24 * (m' + 1)) (24 * i) 24 (by omega) (by omega)
@@ -2550,7 +2550,7 @@ private theorem scDeg9_p1_algebra (claim p0 : EF3) (sOther : Int)
       have h1B := congrArg (fun z => B * z) hb; simp only [Nat.mul_add] at h1B
       have h2B := congrArg (fun z => B * (B * z)) hc'; simp only [Nat.mul_add] at h2B; omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add] at hcast ⊢
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hcast ⊢
     omega
   have hpb : PackedBound (11 * PNat) (pack17 claim - (sOther + (pack17 p0 + pack17 p0)) + 10 * P_PACKED) :=
     ⟨u0, u1, u2, hu0, hu1, hu2, htEq⟩
@@ -2577,10 +2577,10 @@ private theorem scDeg9_p1_algebra (claim p0 : EF3) (sOther : Int)
       have hcn := fpCanon_toNat_lt hc'; have hxn := fpCanon_toNat_lt hx'
       have h1 : c.toNat + 10 * PNat - (sn + 2 * x.toNat) + (sn + 2 * x.toNat) = c.toNat + 10 * PNat := by omega
       have h2 := congrArg Int.ofNat h1
-      simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at h2
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at h2
       rw [Int.toNat_of_nonneg hc'.1, Int.toNat_of_nonneg hx'.1, show (PNat : Int) = P from rfl] at h2
       have h3 : Int.ofNat (c.toNat + 10 * PNat - (sn + 2 * x.toNat)) = c - Int.ofNat sn - 2 * x + 10 * P := by
-        simp only [Int.ofNat_eq_coe]; omega
+        simp only [Int.ofNat_eq_natCast]; omega
       rw [h3, Int.add_emod _ (10 * P), show (10 * P) % P = 0 by unfold P pGoldilocks; decide, Int.add_zero, Int.emod_emod]
       have haL : ∀ a b : Int, (a % P + b) % P = (a + b) % P := fun a b => by rw [Int.add_emod, Int.emod_emod, ← Int.add_emod]
       have haR : ∀ a b : Int, (a + b % P) % P = (a + b) % P := fun a b => by rw [Int.add_emod, Int.emod_emod, ← Int.add_emod]
@@ -2738,7 +2738,7 @@ private theorem fn70_round_tail (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
         stack := encodeBool (n - 1 == 0) :: encodeScriptNum (pack17 claimNext) :: stNext :: tailMsg ::
                  encodeScriptNum (Int.ofNat (n - 1)) :: rest,
         altStack := chalsNext :: altOut, controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
-    have h1sub : Int.ofNat n - 1 = Int.ofNat (n - 1) := by simp only [Int.ofNat_eq_coe]; omega
+    have h1sub : Int.ofNat n - 1 = Int.ofNat (n - 1) := by simp only [Int.ofNat_eq_natCast]; omega
     apply rt_cast_cost (c1 := 1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+0))))))))))))) (by decide)
     apply rt_smallInt 3 hact (by rw [m2v2FnOps_70_size]; omega) (by rw [fn70_c2 107 (by decide) (by decide)]; rfl)
     apply rt_roll hcfg hact (by rw [m2v2FnOps_70_size]; omega) (by rw [fn70_c2 108 (by decide) (by decide)]; rfl) (fitsNum_small 3 (by decide)) rfl
@@ -2888,7 +2888,7 @@ private theorem fn70_round (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg 
           rw [h4, heEq]
           have hnat : ∀ B : Nat, (a0 + B * (a1 + B * a2)) + (e0 + B * (e1 + B * e2)) =
               (a0 + e0) + B * ((a1 + e1) + B * (a2 + e2)) := fun B => by simp only [Nat.mul_add, Nat.add_mul]; omega
-          simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
+          simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
         obtain ⟨b0, b1, b2, hb0, hb1, hb2, hEq⟩ := ihj buf (by omega) (fun i hi => hcan i (by omega))
           (s0 + pack17 e) _ (M + (PNat - 1)) ⟨a0 + e0, a1 + e1, a2 + e2, by omega, by omega, by omega, hadd⟩
         refine ⟨b0, b1, b2, ?_, ?_, ?_, hEq⟩ <;> (rw [Nat.succ_mul]; omega)
@@ -2944,7 +2944,7 @@ private theorem fn70_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg c
     | nil =>
       simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.sub_self, m2v2ScDeg9Stream,
                  m2v2ScDeg9Spec, Nat.add_zero] at hR ⊢
-      have hbaE : ByteArray.empty ++ tailMsg = tailMsg := by apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]
+      have hbaE : ByteArray.empty ++ tailMsg = tailMsg := by apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
       rw [hbaE] at hR
       refine rt_cast_cost (c1 := 968 + 39 * (w.sqzK + 1) + 1) (by omega) (runsTo_trans hR ?_)
       exact runsTo_until_exit _ 4 ctrl (encodeBool true) _ rfl hact (by dsimp only; rw [m2v2FnOps_70_size]; omega) (by dsimp only; rw [fn70_c3 120 (by decide) (by decide)]; rfl) rfl rfl (by decide)

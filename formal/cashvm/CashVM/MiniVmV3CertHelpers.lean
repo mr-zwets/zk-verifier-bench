@@ -447,7 +447,7 @@ private theorem mv3_fpCanon_mul_mod (a b : Int) : FpCanon ((a * b) % P) :=
   ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
 
 private theorem mv3_ofNat_succ_sub_one (m : Nat) : Int.ofNat (m + 1) - 1 = Int.ofNat m := by
-  simp only [Int.ofNat_eq_coe]; omega
+  simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem mv3_encodeNotInt_nat (n : Nat) :
     encodeScriptNum (if (Int.ofNat n == 0) = true then 1 else 0) = encodeBool (n == 0) := by
@@ -855,13 +855,13 @@ theorem eqStepPkVal_props (a b : EF3) (ha : a.canonical) (hb : b.canonical) :
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17) a.c0.toNat a.c1.toNat a.c2.toNat
       b.c0.toNat b.c1.toNat b.c2.toNat (EF3.mul a b).c0.toNat (EF3.mul a b).c1.toNat (EF3.mul a b).c2.toNat PNat
       ha0 ha1 ha2 hb0 hb1 hb2)
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast ⊢
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast ⊢
     omega
   refine ⟨⟨r0, r1, r2, hr0, hr1, hr2, hEq⟩, ?_⟩
   have h4Plt : 4 * PNat < 256 ^ 17 := by decide
   rw [hEq, unpack17_of_packed (by omega) (by omega) (by omega)]
   have hmodEq : ∀ x y : Int, (x - y) % P = 0 → x % P = y % P := fun x y h => by
-    have h0 := Int.emod_add_ediv (x - y) P
+    have h0 := Int.emod_add_mul_ediv (x - y) P
     rw [h, Int.zero_add] at h0
     have hx : x = y + P * ((x - y) / P) := by omega
     rw [hx, Int.add_mul_emod_self_left]
@@ -872,7 +872,6 @@ theorem eqStepPkVal_props (a b : EF3) (ha : a.canonical) (hb : b.canonical) :
     dsimp [r0]
     have h1 := Int.natCast_sub (by omega : a.c0.toNat ≤ 2 * ((EF3.mul a b).c0.toNat + PNat) + 1 - b.c0.toNat)
     have h2 := Int.natCast_sub (by omega : b.c0.toNat ≤ 2 * ((EF3.mul a b).c0.toNat + PNat) + 1)
-    simp only [Int.ofNat_eq_coe] at h1 h2 ⊢
     rw [h1, h2, Int.natCast_add, Int.natCast_mul, Int.natCast_add,
         Int.toNat_of_nonneg ha.1.1, Int.toNat_of_nonneg hb.1.1, Int.toNat_of_nonneg habC.1.1, ← hPeq]
     omega
@@ -880,7 +879,6 @@ theorem eqStepPkVal_props (a b : EF3) (ha : a.canonical) (hb : b.canonical) :
     dsimp [r1]
     have h1 := Int.natCast_sub (by omega : a.c1.toNat ≤ 2 * ((EF3.mul a b).c1.toNat + PNat) - b.c1.toNat)
     have h2 := Int.natCast_sub (by omega : b.c1.toNat ≤ 2 * ((EF3.mul a b).c1.toNat + PNat))
-    simp only [Int.ofNat_eq_coe] at h1 h2 ⊢
     rw [h1, h2, Int.natCast_mul, Int.natCast_add,
         Int.toNat_of_nonneg ha.2.1.1, Int.toNat_of_nonneg hb.2.1.1, Int.toNat_of_nonneg habC.2.1.1, ← hPeq]
     omega
@@ -888,7 +886,6 @@ theorem eqStepPkVal_props (a b : EF3) (ha : a.canonical) (hb : b.canonical) :
     dsimp [r2]
     have h1 := Int.natCast_sub (by omega : a.c2.toNat ≤ 2 * ((EF3.mul a b).c2.toNat + PNat) - b.c2.toNat)
     have h2 := Int.natCast_sub (by omega : b.c2.toNat ≤ 2 * ((EF3.mul a b).c2.toNat + PNat))
-    simp only [Int.ofNat_eq_coe] at h1 h2 ⊢
     rw [h1, h2, Int.natCast_mul, Int.natCast_add,
         Int.toNat_of_nonneg ha.2.2.1, Int.toNat_of_nonneg hb.2.2.1, Int.toNat_of_nonneg habC.2.2.1, ← hPeq]
     omega
@@ -1007,7 +1004,7 @@ theorem cert_mv3_fn71_EQ_STEP_PK :
     have hPeq : P = Int.ofNat PNat := by decide
     rw [hB1, hB2, hPeq]
     change _ = Int.ofNat (PNat + 256 ^ 17 * (PNat + 256 ^ 17 * PNat))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     have h1 : (PNat : Int) * (256 ^ 17 : Nat) = (256 ^ 17 : Nat) * PNat := Int.mul_comm _ _
     have h2 : (PNat : Int) * ((256 ^ 17 : Nat) * (256 ^ 17 : Nat)) = (256 ^ 17 : Nat) * ((256 ^ 17 : Nat) * PNat) := by
       rw [Int.mul_comm, Int.mul_assoc]
@@ -1293,7 +1290,7 @@ theorem cert_mv3_fn72_EQ_PART_PK :
     have hPeq : P = Int.ofNat PNat := by decide
     rw [hB1, hB2, hPeq]
     change _ = Int.ofNat (PNat + 256 ^ 17 * (PNat + 256 ^ 17 * PNat))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     have h1 : (PNat : Int) * (256 ^ 17 : Nat) = (256 ^ 17 : Nat) * PNat := Int.mul_comm _ _
     have h2 : (PNat : Int) * ((256 ^ 17 : Nat) * (256 ^ 17 : Nat)) = (256 ^ 17 : Nat) * ((256 ^ 17 : Nat) * PNat) := by
       rw [Int.mul_comm, Int.mul_assoc]
@@ -1330,7 +1327,7 @@ theorem cert_mv3_fn72_EQ_PART_PK :
       rw [Nat.add_mul] at g1 g2; omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17) (EF3.mul g z).c0.toNat (EF3.mul g z).c1.toNat (EF3.mul g z).c2.toNat
       z.c0.toNat z.c1.toNat z.c2.toNat PNat hz0 hz1 hz2)
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast ⊢
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast ⊢
     omega
   have hfacBd : PackedBound (4 * PNat) (pack17 (EF3.mul g z) - pack17 z + P_PACKED + 1) :=
     ⟨r0, r1, r2, by dsimp [r0]; omega, by dsimp [r1]; omega, by dsimp [r2]; omega, hfacEq⟩
@@ -1344,7 +1341,7 @@ theorem cert_mv3_fn72_EQ_PART_PK :
         (EF3.mul g z).c0.toNat + PNat + 1 - z.c0.toNat := by omega
     rw [← hnat]
     have hstep : ∀ (a0 hi : Nat), Int.ofNat (a0 + 1 + hi) - 1 = Int.ofNat (a0 + hi) := by
-      intro a0 hi; simp only [Int.ofNat_eq_coe, Int.natCast_add]; omega
+      intro a0 hi; simp only [Int.ofNat_eq_natCast, Int.natCast_add]; omega
     exact hstep _ _
   have hsubFits : FitsNum (pack17 (EF3.mul g z) - pack17 z) := by
     rcases hpGZ with ⟨g0, g1, g2, hg0', hg1', hg2', hgzE⟩
@@ -1364,12 +1361,12 @@ theorem cert_mv3_fn72_EQ_PART_PK :
       intro a b M ha hb
       by_cases hle : b ≤ a
       · have : Int.ofNat a - Int.ofNat b = Int.ofNat (a - b) := by
-          simp only [Int.ofNat_eq_coe]; exact (Int.natCast_sub hle).symm
+          simp only [Int.ofNat_eq_natCast]; exact (Int.natCast_sub hle).symm
         rw [this]; change a - b < M; omega
       · have hle2 : a ≤ b := Nat.le_of_not_le hle
         have : Int.ofNat a - Int.ofNat b = -Int.ofNat (b - a) := by
           have h := Int.natCast_sub hle2
-          simp only [Int.ofNat_eq_coe] at h ⊢; omega
+          simp only [Int.ofNat_eq_natCast] at h ⊢; omega
         rw [this, Int.natAbs_neg]; change b - a < M; omega
     have hlt : (pack17 (EF3.mul g z) - pack17 z).natAbs < 256 ^ 51 := by
       rw [hgzE, hzE]; exact hsubNat _ _ (256 ^ 51) h1' h2'
@@ -1384,17 +1381,14 @@ theorem cert_mv3_fn72_EQ_PART_PK :
     have h0e : Int.ofNat r0 = (EF3.mul g z).c0 + P + 1 - z.c0 := by
       dsimp [r0]
       have hsub := Int.natCast_sub (by omega : z.c0.toNat ≤ (EF3.mul g z).c0.toNat + PNat + 1)
-      simp only [Int.ofNat_eq_coe] at hsub ⊢
       rw [hsub, Int.natCast_add, Int.natCast_add, Int.toNat_of_nonneg hz.1.1, Int.toNat_of_nonneg hgzC.1.1, ← hPeq]; rfl
     have h1e : Int.ofNat r1 = (EF3.mul g z).c1 + P - z.c1 := by
       dsimp [r1]
       have hsub := Int.natCast_sub (by omega : z.c1.toNat ≤ (EF3.mul g z).c1.toNat + PNat)
-      simp only [Int.ofNat_eq_coe] at hsub ⊢
       rw [hsub, Int.natCast_add, Int.toNat_of_nonneg hz.2.1.1, Int.toNat_of_nonneg hgzC.2.1.1, ← hPeq]
     have h2e : Int.ofNat r2 = (EF3.mul g z).c2 + P - z.c2 := by
       dsimp [r2]
       have hsub := Int.natCast_sub (by omega : z.c2.toNat ≤ (EF3.mul g z).c2.toNat + PNat)
-      simp only [Int.ofNat_eq_coe] at hsub ⊢
       rw [hsub, Int.natCast_add, Int.toNat_of_nonneg hz.2.2.1, Int.toNat_of_nonneg hgzC.2.2.1, ← hPeq]
     rw [h0e, h1e, h2e]
     refine ⟨?_, ?_, ?_⟩

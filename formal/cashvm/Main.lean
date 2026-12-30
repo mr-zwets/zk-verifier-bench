@@ -29,7 +29,7 @@ def hexVal (c : Char) : Option UInt8 :=
   else none
 
 def fromHex (s : String) : ByteArray := Id.run do
-  let cs := s.trim.toList.toArray
+  let cs := s.trimAscii.toString.toList.toArray
   let mut out := ByteArray.emptyWithCapacity (cs.size / 2)
   let mut i := 0
   while i + 1 < cs.size do
@@ -40,20 +40,20 @@ def fromHex (s : String) : ByteArray := Id.run do
   return out
 
 def parseInt (s : String) : Int :=
-  match s.trim.toInt? with
+  match s.trimAscii.toString.toInt? with
   | some z => z
   | none => 0
 
 def parseNat (s : String) : Nat :=
-  match s.trim.toNat? with
+  match s.trimAscii.toString.toNat? with
   | some n => n
   | none => 0
 
 def parseConfig (mode : String) : VmConfig :=
-  if mode.trim == "unbounded" then VmConfig.unbounded else VmConfig.bch2026
+  if mode.trimAscii.toString == "unbounded" then VmConfig.unbounded else VmConfig.bch2026
 
 def splitCharNonEmpty (s : String) (sep : Char) : List String :=
-  if s.trim.isEmpty then [] else s.splitOn sep.toString
+  if s.trimAscii.toString.isEmpty then [] else s.splitOn sep.toString
 
 def parseInputs (spec : String) : Array TxInput :=
   (splitCharNonEmpty spec ';').foldl (fun acc item =>
@@ -75,10 +75,10 @@ def parseOutputs (spec : String) : Array TxOutput :=
     let tokCommit := parts.getD 4 ""
     let tokAmt := parseInt (parts.getD 5 "0")
     let tok : Option TokenData :=
-      if tokCat.trim.isEmpty then none
+      if tokCat.trimAscii.toString.isEmpty then none
       else
         let nft : Option NftData :=
-          match tokCap.trim with
+          match tokCap.trimAscii.toString with
           | "immutable" => some { capability := .none, commitment := fromHex tokCommit }
           | "mutable" => some { capability := .mutable, commitment := fromHex tokCommit }
           | "minting" => some { capability := .minting, commitment := fromHex tokCommit }
@@ -190,6 +190,6 @@ def main : IO Unit := do
   repeat do
     let line ← stdin.getLine
     if line.isEmpty then break
-    let trimmed := line.trimRight
+    let trimmed := line.trimAsciiEnd.toString
     if !trimmed.isEmpty then
       IO.println (handleLine trimmed)

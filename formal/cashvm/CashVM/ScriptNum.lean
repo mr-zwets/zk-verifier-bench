@@ -371,7 +371,6 @@ theorem toBoolBytes_of_lastByteNonZero {neg : Bool} {bs : List UInt8} (hlz : las
 /-- **Theorem (`toBool_encode_iff`):** `toBool (encodeScriptNum z) = true ↔ z ≠ 0`. -/
 theorem toBool_encode_iff (z : Int) : toBool (encodeScriptNum z) = true ↔ z ≠ 0 := by
   unfold toBool encodeScriptNum
-  simp only [List.toList_toArray]
   cases z with
   | ofNat n =>
     cases n with

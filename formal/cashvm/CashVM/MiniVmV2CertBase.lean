@@ -139,7 +139,7 @@ private theorem miniVmV2_R_loop_extract (tx : Tx) (inputIdx : Nat) (cfg : VmConf
       Array.getElem?_eq_getElem (by omega)
     change (runLoop f2 (stepOne _ .opUtxoBytecode)).error = none at hok
     have htoNatI : (Int.ofNat i).toNat = i := rfl
-    have hnotNegI : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+    have hnotNegI : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
     cases hchkU : checkItemLen cfg (tx.sourceOutputs[i]'(by omega)).lockingBytecode with
     | some errU =>
       have hs6 : stepOne
@@ -285,7 +285,7 @@ private theorem miniVmV2_R_loop_extract (tx : Tx) (inputIdx : Nat) (cfg : VmConf
               stack := encodeScriptNum (Int.ofNat (i + 1)) :: initStack, altStack := [],
               controlStack := [.loop 4 false], fnTable := [], tx := tx,
               inputIndex := inputIdx, cfg := cfg, error := none } := by
-          unfold stepOne; rw [hne4]; simp [executionIsActive, encodeBool, toBool, toBoolBytes]; rfl
+          unfold stepOne; rw [hne4]; simp [executionIsActive, encodeBool, toBool, toBoolBytes]
         have hok' : (runLoop f9 (stepOne
             { ops := miniVmV2_R_ops, ip := 13, codeSep := 0,
               stack := encodeBool (Int.ofNat (i + 1) == 4) :: encodeScriptNum (Int.ofNat (i + 1)) :: initStack,
@@ -1039,7 +1039,7 @@ private theorem miniVmV2_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmConf
       apply runsTo_step_eq _ _ .opUtxoBytecode rfl (by dsimp; decide) rfl
       unfold stepOne stepActive
       have hU : tx.sourceOutputs[i]? = some (tx.sourceOutputs[i]'(by omega)) := Array.getElem?_eq_getElem (by omega)
-      have hnotNeg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+      have hnotNeg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
       have htoN : (Int.ofNat i).toNat = i := rfl
       simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
                  decodeNum_okCfg_encode hcfg hfitI, hnotNeg, htoN, hU, hAllR i hi]
@@ -1097,8 +1097,7 @@ private theorem miniVmV2_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmConf
       by_cases h4eq : i + 1 = 4
       · simp [h4eq, executionIsActive, encodeBool, toBool, toBoolBytes]
       · have hne : (Int.ofNat (i + 1) == 4) = false := by simp; omega
-        have htb : toBoolBytes ByteArray.empty.data.toList = false := rfl
-        rw [hne]; simp [h4eq, executionIsActive, encodeBool, toBool, htb]
+        rw [hne]; simp [h4eq, executionIsActive, encodeBool, toBool, toBoolBytes]
     exact runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans hs5 hs6) hs7) hs8) hs9) hs10) hs11) hs12) hs13
   have r0 := stepIter 0 (by decide)
   have r1 := stepIter 1 (by decide)
@@ -1172,7 +1171,7 @@ private theorem miniVmV2_R_e2e_dispatch_aux (blob : ByteArray)
     apply ba_ext
     rw [ba_data_extract _ 0 3 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero, u1, ba_data_append, Array.toList_append]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero, u1, ba_data_append, Array.toList_append]
     rw [List.append_assoc, List.take_append_of_le_length (by decide)]; rfl
   have hSplit3R : u1.extract 3 u1.size = blob ++ u1Tail := by
     apply ba_ext
@@ -1181,7 +1180,7 @@ private theorem miniVmV2_R_e2e_dispatch_aux (blob : ByteArray)
     have hu1Sz : u1.size = 3 + blob.data.size + u1Tail.data.size := by
       change u1.data.size = _; simp only [u1, ba_data_append, Array.size_append]; rfl
     rw [hu1Sz]
-    simp only [Array.toList_extract, List.extract_eq_drop_take, u1, ba_data_append, Array.toList_append]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, u1, ba_data_append, Array.toList_append]
     rw [List.append_assoc, List.drop_append_of_le_length (by decide)]
     have hd3 : List.drop 3 ([77, 130, 34] : List UInt8) = [] := rfl
     change List.take (3 + blob.data.size + u1Tail.data.size - 3)
@@ -1213,7 +1212,7 @@ private theorem miniVmV2_R_e2e_dispatch_aux (blob : ByteArray)
     rw [ba_data_extract _ 0 8834 (by decide)]
     apply Array.toList_inj.mp
     have hb : blob.data.toList.length = 8834 := hblobSz
-    simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append, List.drop_zero, Nat.sub_zero]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   rw [hSplitBL] at h23
   have h24 := step1_drop { st0 with stack := (blob ++ u1Tail).extract 8834 (blob ++ u1Tail).size :: blob :: sk, ip := 24 }
@@ -1346,7 +1345,7 @@ def mv2FnOps_67 : Array Opcode :=
   #[.opSmallInt 14, .opInvoke, .opDup, .opSmallInt 15, .opInvoke, .opLessThan, .opVerify]
 
 theorem decode_mv2FnBody_67 : decodeBytecode mv2FnBody_67 = some mv2FnOps_67 :=
-  decode_of_list_eq mv2FnBody_67 mv2FnOps_67 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_67 mv2FnOps_67 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn67_UNP_F :
     FnSpec mv2FnOps_67 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -1437,7 +1436,7 @@ theorem cert_mv2_fn67_UNP_F_iff
   · intro ⟨hok, _⟩
     rw [hfin6] at hok
     by_cases hlt : x < P
-    · exact ⟨Int.ofNat_nonneg _, hlt⟩
+    · exact ⟨Int.natCast_nonneg _, hlt⟩
     · have hfalse : decide (x < P) = false := decide_eq_false hlt
       rw [hfalse] at hok
       obtain ⟨f', _, hstep⟩ := runLoop_step_of_ok hok rfl (by decide : 6 < mv2FnOps_67.size)
@@ -1462,7 +1461,7 @@ def mv2FnOps_58 : Array Opcode :=
     .opSmallInt 4, .opSplit, .opDrop, .opSmallInt 14, .opInvoke, .opRot, .opLessThan, .opVerify]
 
 theorem decode_mv2FnBody_58 : decodeBytecode mv2FnBody_58 = some mv2FnOps_58 :=
-  decode_of_list_eq mv2FnBody_58 mv2FnOps_58 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_58 mv2FnOps_58 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn58_CHK_POW :
     FnSpec mv2FnOps_58 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -1632,7 +1631,7 @@ def mv2FnOps_41 : Array Opcode :=
     .opInvoke, .opDrop, .opSize, .opNot, .opUntil, .opDrop]
 
 theorem decode_mv2FnBody_41 : decodeBytecode mv2FnBody_41 = some mv2FnOps_41 :=
-  decode_of_list_eq mv2FnBody_41 mv2FnOps_41 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_41 mv2FnOps_41 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn41_CHK_U64_LOOP :
     FnSpec mv2FnOps_41 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -1752,7 +1751,7 @@ def mv2FnOps_47 : Array Opcode :=
     .opSmallInt 14, .opInvoke, .opFromAltStack, .opFromAltStack]
 
 theorem decode_mv2FnBody_47 : decodeBytecode mv2FnBody_47 = some mv2FnOps_47 :=
-  decode_of_list_eq mv2FnBody_47 mv2FnOps_47 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_47 mv2FnOps_47 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn47_UNP_3X_U64_ALT :
     FnSpec mv2FnOps_47 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -1831,7 +1830,7 @@ def mv2FnOps_30 : Array Opcode :=
   #[.opSplit, .opSmallInt 6, .opRoll, .opSmallInt 2, .opPick, .push (.direct 1) (ByteArray.mk #[0x22]), .opInvoke]
 
 theorem decode_mv2FnBody_30 : decodeBytecode mv2FnBody_30 = some mv2FnOps_30 :=
-  decode_of_list_eq mv2FnBody_30 mv2FnOps_30 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_30 mv2FnOps_30 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn30_SPLIT_ROLL6_OBS :
     FnSpec mv2FnOps_30 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -1875,7 +1874,7 @@ def mv2FnOps_27 : Array Opcode :=
   #[.opAdd, .push (.direct 9) pGoldilocksBytes, .opMod, .opRot, .opRot]
 
 theorem decode_mv2FnBody_27 : decodeBytecode mv2FnBody_27 = some mv2FnOps_27 :=
-  decode_of_list_eq mv2FnBody_27 mv2FnOps_27 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_27 mv2FnOps_27 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn27_ADD_MOD_P_ROT2 :
     FnSpec mv2FnOps_27 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -1918,7 +1917,7 @@ def mv2FnOps_40 : Array Opcode :=
     .push (.direct 2) (ByteArray.mk #[0x00, 0x0c]), .opSplit, .opDrop]
 
 theorem decode_mv2FnBody_40 : decodeBytecode mv2FnBody_40 = some mv2FnOps_40 :=
-  decode_of_list_eq mv2FnBody_40 mv2FnOps_40 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_40 mv2FnOps_40 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn40_READ_HEAD_EVAL_SLICE :
     FnSpec mv2FnOps_40 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
@@ -1969,7 +1968,7 @@ def mv2FnOps_52 : Array Opcode :=
     .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit]
 
 theorem decode_mv2FnBody_52 : decodeBytecode mv2FnBody_52 = some mv2FnOps_52 :=
-  decode_of_list_eq mv2FnBody_52 mv2FnOps_52 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_52 mv2FnOps_52 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn52_READ_IN1_AUX48 :
     FnSpec mv2FnOps_52 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
@@ -2049,7 +2048,7 @@ def mv2FnOps_54 : Array Opcode :=
     .opOver, .opSize, .opNip, .opNumEqualVerify, .opDup]
 
 theorem decode_mv2FnBody_54 : decodeBytecode mv2FnBody_54 = some mv2FnOps_54 :=
-  decode_of_list_eq mv2FnBody_54 mv2FnOps_54 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_54 mv2FnOps_54 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn54_READ_HEAD_SHARED :
     FnSpec mv2FnOps_54 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>

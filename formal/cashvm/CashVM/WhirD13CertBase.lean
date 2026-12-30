@@ -300,25 +300,25 @@ theorem split51_three_slots (x0 x1 x2 : Nat)
     apply ba_ext
     rw [ba_data_extract _ 0 17 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray, bs, hsplit1, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray, bs, hsplit1, List.drop_zero, Nat.sub_zero]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   have hexRem : bs.extract 17 51 = ByteArray.mk (encodeNatFixed 34 (x1 + 256 ^ 17 * x2)).toArray := by
     apply ba_ext
     rw [ba_data_extract _ 17 51 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray, bs, hsplit1]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray, bs, hsplit1]
     rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append, List.take_of_length_le (by omega)]
   have hex1 : (bs.extract 17 51).extract 0 17 = ByteArray.mk (encodeNatFixed 17 x1).toArray := by
     rw [hexRem]; apply ba_ext
     rw [ba_data_extract _ 0 17 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray, hsplit2, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray, hsplit2, List.drop_zero, Nat.sub_zero]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   have hex2 : (bs.extract 17 51).extract 17 34 = ByteArray.mk (encodeNatFixed 17 x2).toArray := by
     rw [hexRem]; apply ba_ext
     rw [ba_data_extract _ 17 34 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray, hsplit2]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray, hsplit2]
     rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append, List.take_of_length_le (by omega)]
   have hdec0 : decodeScriptNum (ByteArray.mk (encodeNatFixed 17 x0).toArray) = Int.ofNat x0 := by
     simpa [decodeScriptNum] using decodeScriptNumBytes_encodeNatFixed 16 x0 hx0
@@ -363,13 +363,13 @@ theorem split85_at_51 (lo hi : Nat) (hlo : lo < 128 * 256 ^ 50) (hhi : hi < 128 
     apply ba_ext
     rw [ba_data_extract _ 0 51 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray, bs, hsplit, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray, bs, hsplit, List.drop_zero, Nat.sub_zero]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   have hexHi : bs.extract 51 85 = ByteArray.mk (encodeNatFixed 34 hi).toArray := by
     apply ba_ext
     rw [ba_data_extract _ 51 85 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray, bs, hsplit]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray, bs, hsplit]
     rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append, List.take_of_length_le (by omega)]
   have hdecLo : decodeScriptNum (ByteArray.mk (encodeNatFixed 51 lo).toArray) = Int.ofNat lo := by
     simpa [decodeScriptNum] using decodeScriptNumBytes_encodeNatFixed 50 lo hlo
@@ -391,7 +391,7 @@ private theorem decodeNum_of_encodeNumChecked (cfg : VmConfig) (z : Int) (bs : B
     · injection h with hbs; subst hbs
       refine ⟨rfl, ?_⟩
       unfold decodeNum
-      simp [*, encode_isMinimal, decode_encode_id]
+      simp_all [encode_isMinimal, decode_encode_id]
 
 /-- Exact 70-byte `whirD13_R` is NOT a 35-byte P2SH32 script (`size = 70 ≠ 35`). -/
 theorem whirD13_R_not_p2sh32 : isP2SH32 whirD13_R = none := by decide
@@ -458,7 +458,7 @@ private theorem whirD13_R_loop_extract (tx : Tx) (inputIdx : Nat) (cfg : VmConfi
         Array.getElem?_eq_getElem (by omega)
       change (runLoop f2 (stepOne _ .opUtxoBytecode)).error = none at hok
       have htoNatI : (Int.ofNat i).toNat = i := rfl
-      have hnotNegI : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+      have hnotNegI : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
       cases hchkU : checkItemLen cfg (tx.sourceOutputs[i]'(by omega)).lockingBytecode with
       | none =>
         have hs6 : stepOne
@@ -613,7 +613,7 @@ private theorem whirD13_R_loop_extract (tx : Tx) (inputIdx : Nat) (cfg : VmConfi
                 stack := encodeScriptNum (Int.ofNat (i + 1)) :: initStack, altStack := [],
                 controlStack := [.loop 4 false], fnTable := [], tx := tx,
                 inputIndex := inputIdx, cfg := cfg, error := none } := by
-            unfold stepOne; rw [hne5]; simp [executionIsActive, encodeBool, toBool, toBoolBytes]; rfl
+            unfold stepOne; rw [hne5]; simp [executionIsActive, encodeBool, toBool, toBoolBytes]
           change (runLoop f9 (stepOne _ .opUntil)).error = none at hok
           rw [hs13] at hok
           obtain ⟨hTail, fEnd, hEnd⟩ := ih (i + 1) (by omega) f9 hok (by omega) (by omega) (by omega)
@@ -1514,7 +1514,7 @@ private theorem whirD13_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmConfi
       apply runsTo_step_eq _ _ .opUtxoBytecode rfl (by dsimp; decide) rfl
       unfold stepOne stepActive
       have hU : tx.sourceOutputs[i]? = some (tx.sourceOutputs[i]'(by omega)) := Array.getElem?_eq_getElem (by omega)
-      have hnotNeg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+      have hnotNeg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
       have htoNat : (Int.ofNat i).toNat = i := rfl
       simp only [executionIsActive, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
                  decodeNum_okCfg_encode hcfg hfitI, hnotNeg, htoNat, hU, hAllR i hi]
@@ -1587,9 +1587,8 @@ private theorem whirD13_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmConfi
       by_cases h5eq : i + 1 = 5
       · simp [h5eq, executionIsActive, encodeBool, toBool, toBoolBytes]
       · have hne : (Int.ofNat (i + 1) == 5) = false := by simp; omega
-        have htb : toBoolBytes ByteArray.empty.data.toList = false := rfl
         rw [hne]
-        simp [h5eq, executionIsActive, encodeBool, toBool, htb]
+        simp [h5eq, executionIsActive, encodeBool, toBool, toBoolBytes]
     exact runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans h0 h1) h2) h3) h4) h5s) h6) h7) h8
   have r0 := hiter 0 (by decide)
   have r1 := hiter 1 (by decide)
@@ -1661,7 +1660,7 @@ private theorem whirD13_R_e2e_dispatch_aux (blob : ByteArray)
     apply ba_ext
     rw [ba_data_extract _ 0 3 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero, u1, ba_data_append, Array.toList_append]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero, u1, ba_data_append, Array.toList_append]
     rw [List.append_assoc, List.take_append_of_le_length (by decide)]; rfl
   have hex3_1 : u1.extract 3 u1.size = blob ++ tail := by
     apply ba_ext
@@ -1670,7 +1669,7 @@ private theorem whirD13_R_e2e_dispatch_aux (blob : ByteArray)
     have hu1Sz : u1.size = 3 + blob.data.size + tail.data.size := by
       change u1.data.size = _; simp only [u1, ba_data_append, Array.size_append]; rfl
     rw [hu1Sz]
-    simp only [Array.toList_extract, List.extract_eq_drop_take, u1, ba_data_append, Array.toList_append]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, u1, ba_data_append, Array.toList_append]
     rw [List.append_assoc, List.drop_append_of_le_length (by decide)]
     have hd3 : List.drop 3 ([77, 149, 38] : List UInt8) = [] := rfl
     change List.take (3 + blob.data.size + tail.data.size - 3)
@@ -1702,7 +1701,7 @@ private theorem whirD13_R_e2e_dispatch_aux (blob : ByteArray)
     rw [ba_data_extract _ 0 9877 (by decide)]
     apply Array.toList_inj.mp
     have hb : blob.data.toList.length = 9877 := hblobSz
-    simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append, List.drop_zero, Nat.sub_zero]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   rw [hexBlob] at h23
   have h24 := step1_drop { st0 with stack := (blob ++ tail).extract 9877 (blob ++ tail).size :: blob :: sk, ip := 24 }
@@ -1879,7 +1878,7 @@ theorem fnLookup_70 : fnLookup whirD13_fnTable (ByteArray.mk #[0x46]) = some fnB
 def fnOps_17 : Array Opcode := #[.push (.direct 9) pGoldilocksBytes]
 theorem decode_fnBody_17 : decodeBytecode fnBody_17 = some fnOps_17 := by
   rw [show fnBody_17 = encodeBytecode fnOps_17 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_17 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_17 (by unfold fnOps_17; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_17` (`P_CONST`, 10 B):** pushes `encodeScriptNum P`. -/
 theorem cert_fn17_P_CONST :
@@ -1892,13 +1891,13 @@ theorem cert_fn17_P_CONST :
       ops := fnOps_17, ip := 0, codeSep := cs, stack := sin, altStack := altOut,
       controlStack := ctrl, fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none }
     (.direct 9) pGoldilocksBytes rfl hcfg hact (by dsimp; decide) rfl (by decide) (by decide)
-  simpa [encodeScriptNum_pGoldilocks] using h
+  simpa [encodeScriptNum_pGoldilocks, fnOps_17] using h
 
 /-- Exact decoded AST of `fnBody_15` (`P_PK`, 44 B). -/
 def fnOps_15 : Array Opcode := #[.push (.direct 43) pPackedBytes]
 theorem decode_fnBody_15 : decodeBytecode fnBody_15 = some fnOps_15 := by
   rw [show fnBody_15 = encodeBytecode fnOps_15 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_15 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_15 (by unfold fnOps_15; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_15` (`P_PK`, 44 B):** pushes `encodeScriptNum P_PACKED`. -/
 theorem cert_fn15_P_PK :
@@ -1911,13 +1910,13 @@ theorem cert_fn15_P_PK :
       ops := fnOps_15, ip := 0, codeSep := cs, stack := sin, altStack := altOut,
       controlStack := ctrl, fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none }
     (.direct 43) pPackedBytes rfl hcfg hact (by dsimp; decide) rfl (by decide) (by decide)
-  simpa [encodeScriptNum_pPacked] using h
+  simpa [encodeScriptNum_pPacked, fnOps_15] using h
 
 /-- Exact decoded AST of `fnBody_32` (`DUP3_TOP`, 6 B). -/
 def fnOps_32 : Array Opcode := #[.opSmallInt 2, .opPick, .opSmallInt 2, .opPick, .opSmallInt 2, .opPick]
 theorem decode_fnBody_32 : decodeBytecode fnBody_32 = some fnOps_32 := by
   rw [show fnBody_32 = encodeBytecode fnOps_32 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_32 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_32 (by unfold fnOps_32; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_32` (`DUP3_TOP`, 6 B):** duplicates the top 3 stack items (`EF3` triple). -/
 theorem cert_fn32_DUP3_TOP :
@@ -1946,7 +1945,7 @@ theorem cert_fn32_DUP3_TOP :
 def fnOps_23 : Array Opcode := #[.opSplit, .opNip, .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit, .opDrop]
 theorem decode_fnBody_23 : decodeBytecode fnBody_23 = some fnOps_23 := by
   rw [show fnBody_23 = encodeBytecode fnOps_23 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_23 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_23 (by unfold fnOps_23; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_23` (`SLICE_24`, 6 B):** extracts `blob.extract off (off + 24)`. -/
 theorem cert_fn23_SLICE_24 :
@@ -1987,7 +1986,7 @@ theorem cert_fn23_SLICE_24 :
 def fnOps_25 : Array Opcode := #[.opSplit, .opNip, .push (.direct 2) (ByteArray.mk #[0xa8, 0x00]), .opSplit, .opDrop]
 theorem decode_fnBody_25 : decodeBytecode fnBody_25 = some fnOps_25 := by
   rw [show fnBody_25 = encodeBytecode fnOps_25 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_25 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_25 (by unfold fnOps_25; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_25` (`SLICE_168`, 7 B):** extracts `blob.extract off (off + 168)` (7×24 B row point). -/
 theorem cert_fn25_SLICE_168 :
@@ -2028,7 +2027,7 @@ theorem cert_fn25_SLICE_168 :
 def fnOps_44 : Array Opcode := #[.opSwap, .push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opSwap, .opCat, .opSha256]
 theorem decode_fnBody_44 : decodeBytecode fnBody_44 = some fnOps_44 := by
   rw [show fnBody_44 = encodeBytecode fnOps_44 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_44 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_44 (by unfold fnOps_44; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_44` (`OBS`, 7 B):** Fiat-Shamir transcript absorb `SHA256(st || 0x00 || msg)`. -/
 theorem cert_fn44_OBS :
@@ -2066,7 +2065,7 @@ def fnOps_68 : Array Opcode :=
 set_option maxRecDepth 20000 in
 theorem decode_fnBody_68 : decodeBytecode fnBody_68 = some fnOps_68 := by
   rw [show fnBody_68 = encodeBytecode fnOps_68 by decide]
-  exact decodeBytecode_encodeBytecode fnOps_68 (by decide)
+  exact decodeBytecode_encodeBytecode fnOps_68 (by unfold fnOps_68; rw [List.all_toArray]; decide)
 
 /-- **Certified `fnBody_68` (`CHK_POW`, 17 B) — Compositional `FnSpec`:** -/
 theorem cert_fn68_CHK_POW :
@@ -2204,7 +2203,6 @@ theorem cert_fn68_CHK_POW_iff (limit : Int) (nonce st : ByteArray) (rest : List 
     apply Classical.byContradiction; intro hnot
     have hwf : ¬ (word < limit) := hnot
     simp [hwf, encodeBool, toBool, toBoolBytes] at ht
-    exact Bool.noConfusion ht
   · intro hval
     have hrun := cert_fn68_CHK_POW tx idx cfg [] (encodeScriptNum limit :: nonce :: st :: rest) []
       16 (chkPowNext st nonce :: rest) [] []

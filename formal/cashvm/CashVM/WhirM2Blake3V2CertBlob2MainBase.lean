@@ -1440,7 +1440,7 @@ theorem b2Fn71_ttbl_double_loop {ops : Array Opcode} {ip0 cs : Nat} {cfg : VmCon
                 altStack := alt, controlStack := .loop ip0 false :: ctrl, fnTable := fn, tx, inputIndex := idx, cfg, error := none }
               .opUntil rfl (by dsimp only; omega) h14 (by
                 have h0e : encodeScriptNum 0 = ByteArray.empty := rfl
-                rw [h0e]; unfold stepOne; simp [executionIsActive, hact, toBool, toBoolBytes]; rfl)
+                rw [h0e]; unfold stepOne; simp [executionIsActive, hact, toBool, toBoolBytes])
             apply runsTo_trans hCont
             have heq : (accCur ++ b51') ++ m2v2ConcatBA bsOut2 = accCur ++ m2v2ConcatBA (b51' :: bsOut2) := by
               simp only [m2v2ConcatBA]; apply ba_ext; simp only [ba_data_append, Array.append_assoc]
@@ -1534,7 +1534,7 @@ theorem b2_packedBound_sub_from_kP {k : Nat} (hk : k * PNat + 1 < 256 ^ 17)
     have h1 : Int.ofNat (k * PNat - a) = (P - Int.ofNat a % P) + (Int.ofNat k - 1 - Int.ofNat a / P) * P := by
       have hsub : (k * PNat - a) + a = k * PNat := Nat.sub_add_cancel (by omega)
       have hi : Int.ofNat (k * PNat - a) + Int.ofNat a = Int.ofNat (k * PNat) := congrArg Int.ofNat hsub
-      have hdm := Int.ediv_add_emod (Int.ofNat a) P
+      have hdm := Int.mul_ediv_add_emod (Int.ofNat a) P
       have hkp : Int.ofNat (k * PNat) = Int.ofNat k * P := by unfold PNat P; rfl
       rw [hkp] at hi
       have hmul : (Int.ofNat k - 1 - Int.ofNat a / P) * P = Int.ofNat k * P - P - P * (Int.ofNat a / P) := by
@@ -1548,9 +1548,9 @@ theorem b2_ef3_sub_assoc_add (a b c : EF3) :
   unfold EF3.sub EF3.add fSub fAdd; simp only [EF3.mk.injEq]
   have h : ∀ x y z : Int, ((x - y + P) % P - z + P) % P = (x - (y + z) % P + P) % P := fun x y z => by
     have h1 : (x - y + P) % P - z + P = (x - y - z + 2 * P) - ((x - y + P) / P) * P := by
-      have hdm := Int.ediv_add_emod (x - y + P) P; rw [Int.mul_comm] at hdm; omega
+      have hdm := Int.mul_ediv_add_emod (x - y + P) P; rw [Int.mul_comm] at hdm; omega
     have h2 : x - (y + z) % P + P = (x - y - z + 2 * P) + ((y + z) / P - 1) * P := by
-      have hdm := Int.ediv_add_emod (y + z) P; rw [Int.mul_comm] at hdm
+      have hdm := Int.mul_ediv_add_emod (y + z) P; rw [Int.mul_comm] at hdm
       have hmul : ((y + z) / P - 1) * P = ((y + z) / P) * P - P := by simp [Int.sub_mul]
       omega
     rw [h1, Int.sub_mul_emod_self_right, Int.add_mul_emod_self_right, h2, Int.add_mul_emod_self_right, Int.add_mul_emod_self_right]

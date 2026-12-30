@@ -248,7 +248,7 @@ private theorem validOpEncoding_macOps (cDepth uDepth : Nat) (hc : 1 ≤ cDepth)
 private theorem validOpEncoding_macRange (baseDepth j k : Nat) (hb : 1 ≤ baseDepth) (hj : j + k ≤ 18) :
     (fn104_macRange baseDepth j k).all validOpEncoding = true := by
   induction k generalizing j with
-  | zero => rfl
+  | zero => unfold fn104_macRange; exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
   | succ m ih =>
     unfold fn104_macRange
     exact array_all_append _ _ _
@@ -259,9 +259,9 @@ private theorem validOpEncoding_group7Ops : fn104_group7Ops.all validOpEncoding 
   unfold fn104_group7Ops
   apply array_all_append _ _ _
   · apply array_all_append _ _ _
-    · rfl
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
     · exact validOpEncoding_macRange 129 1 15 (by omega) (by omega)
-  · rfl
+  · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 private theorem validOpEncoding_groupOps (g : Nat) : (fn104_groupOps g).all validOpEncoding = true := by
   unfold fn104_groupOps
@@ -379,7 +379,7 @@ theorem decode_v2FnBody_104 : decodeBytecode v2FnBody_104 = some v2FnOps_104 := 
   · intro o ho
     simp only [fn104_oChunks, List.mem_cons, List.not_mem_nil, or_false] at ho
     rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · decide
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
     · exact validOpEncoding_group7Ops
     · exact validOpEncoding_groupOps 6
     · exact validOpEncoding_groupOps 5
@@ -388,7 +388,7 @@ theorem decode_v2FnBody_104 : decodeBytecode v2FnBody_104 = some v2FnOps_104 := 
     · exact validOpEncoding_groupOps 2
     · exact validOpEncoding_groupOps 1
     · exact validOpEncoding_groupOps 0
-    · decide
+    · exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 theorem v2FnLookup_104 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x68]) = some v2FnBody_104 := rfl
 
@@ -448,7 +448,7 @@ private theorem encodeScriptNum_of_lt128 (n : Nat) (hn1 : 1 ≤ n) (hn2 : n < 12
     have hlt : ¬ ((UInt8.ofNat (m + 1)).toNat ≥ 128) := by
       have : (UInt8.ofNat (m + 1)).toNat = (m + 1) % 256 := rfl
       omega
-    rw [if_neg hlt]; rfl
+    rw [ite_eq_right hlt]; rfl
 
 private theorem encodeScriptNum_of_ge128 (n : Nat) (hn1 : 128 ≤ n) (hn2 : n < 256) :
     encodeScriptNum (Int.ofNat n) = ByteArray.mk #[UInt8.ofNat n, 0x00] := by
@@ -461,7 +461,7 @@ private theorem encodeScriptNum_of_ge128 (n : Nat) (hn1 : 128 ≤ n) (hn2 : n < 
     have hge : (UInt8.ofNat (m + 1)).toNat ≥ 128 := by
       have : (UInt8.ofNat (m + 1)).toNat = (m + 1) % 256 := rfl
       omega
-    rw [if_pos hge]; rfl
+    rw [ite_eq_left hge]; rfl
 
 private theorem rt_pushPosNat {ops ip cs sk alt ctrl fn tx idx cfg c stEnd}
     (n : Nat) (hn1 : 1 ≤ n) (hn2 : n ≤ 200)
@@ -1445,10 +1445,10 @@ theorem cert_v2_fn104_FINAL_EVAL :
     simpa [List.append_assoc] using h9
   have hA := runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans h0' h1) h2) h3) h4
   have hB := runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans h5 h6) h7) h8) h9'
-  have hAll := runsTo_trans hA hB
+  have hAll := rt_cast_cost (by decide : 128 + 117 + 120 + 120 + 120 + (120 + 120 + 120 + 116 + 38) = 1119) (runsTo_trans hA hB)
   have hsz : v2FnOps_104.size = 807 := by
     simp only [v2FnOps_104, Array.size_append, fn104_preOps_size, fn104_group7Ops_size,
                fn104_groupOps_size, fn104_sufOps_size]
-  simpa only [WhirD13V2Spec.finalEvalSpec, evalPoly128EF3, s, coeffStk, hsz] using hAll
+  simpa only [WhirD13V2Spec.finalEvalSpec, evalPoly128EF3, s, coeffStk, hsz, List.cons_append] using hAll
 
 end CashVM.WhirD13V2Cert

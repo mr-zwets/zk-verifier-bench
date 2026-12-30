@@ -57,7 +57,7 @@ theorem m2v2_ba_size_append (a b : ByteArray) : (a ++ b).size = a.size + b.size 
 theorem m2v2_ba_extract_append_left (a b : ByteArray) : (a ++ b).extract 0 a.size = a := by
   apply ba_ext; rw [ba_data_extract _ 0 a.size (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append,
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append,
              List.drop_zero, Nat.sub_zero]
   have hlen : a.size = a.data.toList.length := rfl; rw [hlen, List.take_left]
 
@@ -66,7 +66,7 @@ theorem m2v2_ba_extract_append_right (a b : ByteArray) : (a ++ b).extract a.size
     change a.data.size ≤ (a ++ b).data.size; rw [ba_data_append, Array.size_append]; omega
   apply ba_ext; rw [ba_data_extract _ a.size (a ++ b).size hle]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   have hlen : a.size = a.data.toList.length := rfl; rw [hlen, List.drop_left]
   apply List.take_of_length_le
   change b.data.size ≤ (a ++ b).data.size - a.data.size
@@ -675,7 +675,7 @@ private theorem whirM2V2_R_loop_extract (tx : Tx) (inputIdx : Nat) (cfg : VmConf
       Array.getElem?_eq_getElem (by omega)
     change (runLoop f2 (stepOne _ .opUtxoBytecode)).error = none at hok
     have htoNatI : (Int.ofNat i).toNat = i := rfl
-    have hnotNegI : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+    have hnotNegI : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
     cases hchkU : checkItemLen cfg (tx.sourceOutputs[i]'(by omega)).lockingBytecode with
     | some errU =>
       have hs6 : stepOne
@@ -817,7 +817,7 @@ private theorem whirM2V2_R_loop_extract (tx : Tx) (inputIdx : Nat) (cfg : VmConf
               stack := encodeScriptNum (Int.ofNat (i + 1)) :: initStack,
               altStack := [], controlStack := [.loop 4 false], fnTable := [], tx := tx,
               inputIndex := inputIdx, cfg := cfg, error := none } := by
-          unfold stepOne; simp [executionIsActive, encodeBool, toBool, toBoolBytes]; rfl
+          unfold stepOne; simp [executionIsActive, encodeBool, toBool, toBoolBytes]
         rw [hdec, hs13] at hok
         obtain ⟨hrest, fEnd, hokEnd⟩ := ih (i + 1) f9 hlt8 (by omega) hok
         refine ⟨fun k hge hk => ?_, fEnd, hokEnd⟩
@@ -2414,7 +2414,7 @@ private theorem whirM2V2_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmConf
       apply rt_dup hact (by decide) rfl
       apply runsTo_trans (runsTo_step_eq _ _ .opUtxoBytecode rfl (by decide : 6 < whirM2V2_R_ops.size) rfl (by
         unfold stepOne stepActive
-        have hnn : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+        have hnn : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
         have hto : (Int.ofNat i).toNat = i := rfl
         simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, decodeNum_okCfg_encode hcfg hfitI, hnn, hto, hUtxo, hRi]
         exact pushChecked_okCfg hcfg hRsz _))
@@ -2424,7 +2424,7 @@ private theorem whirM2V2_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmConf
         exact pushChecked_okCfg hcfg hRsz _))
       dsimp only
       apply rt_eqVerify hact (by decide) rfl rfl
-      have hadd : Int.ofNat i + 1 = Int.ofNat (i + 1) := by simp only [Int.ofNat_eq_coe]; omega
+      have hadd : Int.ofNat i + 1 = Int.ofNat (i + 1) := by simp only [Int.ofNat_eq_natCast]; omega
       apply rt_1add hcfg hact (by decide) rfl hfitI (by rw [hadd]; exact hfitI1)
       rw [hadd]
       apply rt_dup hact (by decide) rfl
@@ -2459,7 +2459,7 @@ private theorem whirM2V2_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmConf
             stack := encodeScriptNum (Int.ofNat (i + 1)) :: sk, altStack := [],
             controlStack := [.loop 4 false], fnTable := [], tx := tx,
             inputIndex := inputIdx, cfg := cfg, error := none } :=
-        runsTo_step_eq _ _ .opUntil rfl (by decide : 13 < whirM2V2_R_ops.size) rfl (by unfold stepOne; simp [executionIsActive, encodeBool, toBool, toBoolBytes]; rfl)
+        runsTo_step_eq _ _ .opUntil rfl (by decide : 13 < whirM2V2_R_ops.size) rfl (by unfold stepOne; simp [executionIsActive, encodeBool, toBool, toBoolBytes])
       have hrec := ih (i + 1) (by omega) (by omega)
       exact rt_cast_cost (by omega) (runsTo_trans (runsTo_trans hIter8 h13) hrec)
 
@@ -2530,7 +2530,6 @@ theorem whirM2V2_R_e2e_dispatch (tx : Tx) (inputIdx : Nat) (cfg : VmConfig) (hcf
         controlStack := [], fnTable := [], tx := tx, inputIndex := inputIdx, cfg := cfg, error := none }
       .opTxInputCount rfl (by decide : 0 < whirM2V2_R_ops.size) rfl (by
         unfold stepOne stepActive; simp [hact0, hN8]))
-    dsimp only
     apply rt_smallInt 8 hact0 (by decide) rfl
     apply rt_numEqVerify hcfg hact0 (by decide) rfl (fitsNum_small 8 (by decide)) (fitsNum_small 8 (by decide)) rfl
     apply rt_push .op0 ByteArray.empty hcfg hact0 (by decide) rfl (by decide) (by decide)
@@ -2635,7 +2634,7 @@ theorem cert_m2v2_fn60_UNP_F_iff
   let v : Int := Int.ofNat (decodeNatLE bs.data.toList)
   constructor
   · intro ⟨hok, _⟩
-    have hvNn : 0 ≤ v := Int.ofNat_nonneg _
+    have hvNn : 0 ≤ v := Int.natCast_nonneg _
     have hlt64 : decodeNatLE bs.data.toList < 256 ^ 8 := by
       have h := decodeNatLE_lt_256_pow bs.data.toList
       have hlen : bs.data.toList.length = 8 := hbsSz
@@ -2963,7 +2962,7 @@ theorem cert_m2v2_fn65_CHK_POW_iff
     have hl : (h.extract 0 4).data.toList.length = 4 := hH4sz
     rw [hl] at this; exact this
   have hValFit : FitsNum (Int.ofNat (decodeNatLE (h.extract 0 4).data.toList)) :=
-    fitsNum_of_nonneg_lt (Int.ofNat_nonneg _) (Int.ofNat_lt.mpr (Nat.lt_trans hValLt (by decide : 256 ^ 4 < 256 ^ 8))) (by decide)
+    fitsNum_of_nonneg_lt (Int.natCast_nonneg _) (Int.ofNat_lt.mpr (Nat.lt_trans hValLt (by decide : 256 ^ 4 < 256 ^ 8))) (by decide)
   have hPre : RunsTo 15 st0
       { ops := m2v2FnOps_65, ip := 15, codeSep := 0,
         stack := encodeBool (decide (Int.ofNat (decodeNatLE (h.extract 0 4).data.toList) < bound)) :: h :: rest,

@@ -112,8 +112,8 @@ theorem checkItemLen_okCfg {cfg : VmConfig} (hcfg : OkCfg cfg) {bs : ByteArray}
   unfold checkItemLen
   rcases hcfg.2.1 with h0 | hle
   · simp [h0]
-  · have : ¬ (bs.data.size > cfg.maxStackItemLength) := by omega
-    simp [this]
+  · have hle' : bs.size ≤ cfg.maxStackItemLength := Nat.le_trans hsz hle
+    simp [Nat.not_lt.mpr hle']
 
 theorem pushChecked_okCfg {st : VmState} (hcfg : OkCfg st.cfg) {item : ByteArray}
     (hsz : item.data.size ≤ 10000) (rest : List ByteArray) :
@@ -125,12 +125,10 @@ theorem decodeNum_okCfg_minimal {cfg : VmConfig} (hcfg : OkCfg cfg) {bs : ByteAr
     (hm : isMinimal bs = true) (hsz : bs.data.size ≤ 10000) :
     decodeNum cfg bs = .ok (decodeScriptNum bs) := by
   unfold decodeNum
-  have h1 : (cfg.maxVmNumberLength != 0 && bs.data.size > cfg.maxVmNumberLength) = false := by
-    rcases hcfg.2.2.1 with h0 | hle
-    · simp [h0]
-    · have : ¬ (bs.data.size > cfg.maxVmNumberLength) := by omega
-      simp [this]
-  simp [h1, hm]
+  rcases hcfg.2.2.1 with h0 | hle
+  · simp [h0, hm]
+  · have hle' : bs.size ≤ cfg.maxVmNumberLength := Nat.le_trans hsz hle
+    simp [Nat.not_lt.mpr hle', hm]
 
 theorem decodeNum_okCfg_encode {cfg : VmConfig} (hcfg : OkCfg cfg) {z : Int} (hz : FitsNum z) :
     decodeNum cfg (encodeScriptNum z) = .ok z := by
@@ -140,36 +138,34 @@ theorem decodeNum_okCfg_nonminimal {cfg : VmConfig} (hcfg : OkCfg cfg) {bs : Byt
     (hsz : bs.data.size ≤ 10000) :
     decodeNum cfg bs false cfg.maxStackItemLength = .ok (decodeScriptNum bs) := by
   unfold decodeNum
-  have h1 : (cfg.maxStackItemLength != 0 && bs.data.size > cfg.maxStackItemLength) = false := by
-    rcases hcfg.2.1 with h0 | hle
-    · simp [h0]
-    · have : ¬ (bs.data.size > cfg.maxStackItemLength) := by omega
-      simp [this]
-  simp [h1]
+  rcases hcfg.2.1 with h0 | hle
+  · simp [h0]
+  · have hle' : bs.size ≤ cfg.maxStackItemLength := Nat.le_trans hsz hle
+    simp [Nat.not_lt.mpr hle']
 
 theorem encodeNumChecked_okCfg {cfg : VmConfig} (hcfg : OkCfg cfg) {z : Int} (hz : FitsNum z) :
     encodeNumChecked cfg z = .ok (encodeScriptNum z) := by
   unfold encodeNumChecked
-  have h1 : (cfg.maxVmNumberLength != 0 && (encodeScriptNum z).data.size > cfg.maxVmNumberLength) = false := by
+  have h1 : ¬ (cfg.maxVmNumberLength ≠ 0 ∧ cfg.maxVmNumberLength < (encodeScriptNum z).size) := by
     rcases hcfg.2.2.1 with h0 | hle
     · simp [h0]
-    · have : ¬ ((encodeScriptNum z).data.size > cfg.maxVmNumberLength) := by unfold FitsNum at hz; omega
-      simp [this]
-  have h2 : (cfg.maxStackItemLength != 0 && (encodeScriptNum z).data.size > cfg.maxStackItemLength) = false := by
+    · have hle' : (encodeScriptNum z).size ≤ cfg.maxVmNumberLength := Nat.le_trans hz hle
+      omega
+  have h2 : ¬ (cfg.maxStackItemLength ≠ 0 ∧ cfg.maxStackItemLength < (encodeScriptNum z).size) := by
     rcases hcfg.2.1 with h0 | hle
     · simp [h0]
-    · have : ¬ ((encodeScriptNum z).data.size > cfg.maxStackItemLength) := by unfold FitsNum at hz; omega
-      simp [this]
+    · have hle' : (encodeScriptNum z).size ≤ cfg.maxStackItemLength := Nat.le_trans hz hle
+      omega
   simp [h1, h2]
 
 theorem encodeNumChecked_okCfg_stackMax {cfg : VmConfig} (hcfg : OkCfg cfg) {z : Int} (hz : FitsNum z) :
     encodeNumChecked cfg z cfg.maxStackItemLength = .ok (encodeScriptNum z) := by
   unfold encodeNumChecked
-  have h2 : (cfg.maxStackItemLength != 0 && (encodeScriptNum z).data.size > cfg.maxStackItemLength) = false := by
+  have h2 : ¬ (cfg.maxStackItemLength ≠ 0 ∧ cfg.maxStackItemLength < (encodeScriptNum z).size) := by
     rcases hcfg.2.1 with h0 | hle
     · simp [h0]
-    · have : ¬ ((encodeScriptNum z).data.size > cfg.maxStackItemLength) := by unfold FitsNum at hz; omega
-      simp [this]
+    · have hle' : (encodeScriptNum z).size ≤ cfg.maxStackItemLength := Nat.le_trans hz hle
+      omega
   simp [h2]
 
 /-! ## Section 2: Fuel-Polymorphic Continuation Judgment `RunsTo` -/
@@ -1085,7 +1081,7 @@ theorem evalOps_frame {ops : Array Opcode}
         have h := (hSteps (m + 1) hm).1
         dsimp only [stepIter] at h
         change (if h' : sm.ip < ops.size then stepOne sm (ops[sm.ip]'h') else sm).error = none at h
-        rw [dif_pos hmIpLt] at h
+        rw [dite_eq_left hmIpLt] at h
         exact h
       have hStepF := stepOne_frame sm (ops[sm.ip]'hmIpLt) frame (hsafe sm.ip hmIpLt).1 hNextErr
       have hIpSm : sm.ip < sm.ops.size := by rw [hmOps]; exact hmIpLt
@@ -1204,7 +1200,7 @@ theorem step1_pick (st : VmState) (n : Nat) (item : ByteArray) (r : List ByteArr
     RunsTo 1 st { st with stack := item :: r, ip := st.ip + 1 } := by
   apply runsTo_step_eq st _ .opPick he hip hop
   unfold stepOne stepActive
-  have hneg : ¬ (Int.ofNat n < 0) := Int.not_lt.mpr (Int.ofNat_nonneg n)
+  have hneg : ¬ (Int.ofNat n < 0) := Int.not_lt.mpr (Int.natCast_nonneg n)
   have hdec := decodeNum_okCfg_encode hcfg hn
   have hto : (Int.ofNat n).toNat = n := rfl
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs, hdec, hneg, hto, hget]
@@ -1217,7 +1213,7 @@ theorem step1_roll (st : VmState) (n : Nat) (item : ByteArray) (r r' : List Byte
     RunsTo 1 st { st with stack := item :: r', ip := st.ip + 1 } := by
   apply runsTo_step_eq st _ .opRoll he hip hop
   unfold stepOne stepActive
-  have hneg : ¬ (Int.ofNat n < 0) := Int.not_lt.mpr (Int.ofNat_nonneg n)
+  have hneg : ¬ (Int.ofNat n < 0) := Int.not_lt.mpr (Int.natCast_nonneg n)
   have hdec := decodeNum_okCfg_encode hcfg hn
   have hto : (Int.ofNat n).toNat = n := rfl
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs, hdec, hneg, hto, hrem]
@@ -1255,7 +1251,7 @@ theorem step1_split (st : VmState) (k : Nat) (item : ByteArray) (r : List ByteAr
   have hdec := decodeNum_okCfg_encode hcfg hk
   have hto : (Int.ofNat k).toNat = k := rfl
   have h1 : (decide (Int.ofNat k < 0) || decide (k > item.size)) = false := by
-    have : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.ofNat_nonneg k)
+    have : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.natCast_nonneg k)
     have : ¬ (k > item.size) := by omega
     simp [*]
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs, hdec, hto, h1]
@@ -1280,7 +1276,7 @@ theorem step1_num2bin (st : VmState) (len : Nat) (z : Int) (out : ByteArray) (r 
   unfold stepOne stepActive
   have hdec := decodeNum_okCfg_encode hcfg hlenFit
   have hto : (Int.ofNat len).toNat = len := rfl
-  have hneg : ¬ (Int.ofNat len < 0) := Int.not_lt.mpr (Int.ofNat_nonneg len)
+  have hneg : ¬ (Int.ofNat len < 0) := Int.not_lt.mpr (Int.natCast_nonneg len)
   have hmax : (st.cfg.maxStackItemLength != 0 && len > st.cfg.maxStackItemLength) = false := by
     rcases hcfg.2.1 with h0 | hle
     · simp [h0]
@@ -1344,7 +1340,7 @@ theorem step1_lshiftnum (st : VmState) (x : Int) (s : Nat) (r : List ByteArray)
   have hdecS := decodeNum_okCfg_encode hcfg hsFit
   have hdecX := decodeNum_okCfg_encode hcfg hx
   have hto : (Int.ofNat s).toNat = s := rfl
-  have hneg : ¬ (Int.ofNat s < 0) := Int.not_lt.mpr (Int.ofNat_nonneg s)
+  have hneg : ¬ (Int.ofNat s < 0) := Int.not_lt.mpr (Int.natCast_nonneg s)
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs,
     hdecS, hdecX, hneg, hto]
   by_cases hx0 : x = 0
@@ -1369,7 +1365,7 @@ theorem step1_rshiftnum (st : VmState) (x : Int) (s : Nat) (r : List ByteArray)
   have hdecS := decodeNum_okCfg_encode hcfg hsFit
   have hdecX := decodeNum_okCfg_encode hcfg hx
   have hto : (Int.ofNat s).toNat = s := rfl
-  have hneg : ¬ (Int.ofNat s < 0) := Int.not_lt.mpr (Int.ofNat_nonneg s)
+  have hneg : ¬ (Int.ofNat s < 0) := Int.not_lt.mpr (Int.natCast_nonneg s)
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs,
     hdecS, hdecX, hneg, hto]
   by_cases hx0 : x = 0
@@ -1561,7 +1557,7 @@ theorem step1_inputBytecode (st : VmState) (k : Nat) (inp : TxInput) (r : List B
   unfold stepOne stepActive
   have hdec := decodeNum_okCfg_encode hcfg hk
   have hto : (Int.ofNat k).toNat = k := rfl
-  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.ofNat_nonneg k)
+  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.natCast_nonneg k)
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs, hdec, hneg, hto, hinp]
   exact pushChecked_okCfg hcfg hsz r
 
@@ -1575,7 +1571,7 @@ theorem step1_outputValue (st : VmState) (k : Nat) (out : TxOutput) (r : List By
   unfold stepOne stepActive
   have hdec := decodeNum_okCfg_encode hcfg hk
   have hto : (Int.ofNat k).toNat = k := rfl
-  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.ofNat_nonneg k)
+  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.natCast_nonneg k)
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs, hdec, hneg, hto, hout]
 
 theorem step1_outputTokenCategory (st : VmState) (k : Nat) (out : TxOutput) (r : List ByteArray)
@@ -1588,7 +1584,7 @@ theorem step1_outputTokenCategory (st : VmState) (k : Nat) (out : TxOutput) (r :
   unfold stepOne stepActive
   have hdec := decodeNum_okCfg_encode hcfg hk
   have hto : (Int.ofNat k).toNat = k := rfl
-  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.ofNat_nonneg k)
+  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.natCast_nonneg k)
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs, hdec, hneg, hto, hout]
 
 theorem step1_outputTokenCommitment (st : VmState) (k : Nat) (out : TxOutput) (r : List ByteArray)
@@ -1601,7 +1597,7 @@ theorem step1_outputTokenCommitment (st : VmState) (k : Nat) (out : TxOutput) (r
   unfold stepOne stepActive
   have hdec := decodeNum_okCfg_encode hcfg hk
   have hto : (Int.ofNat k).toNat = k := rfl
-  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.ofNat_nonneg k)
+  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.natCast_nonneg k)
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs, hdec, hneg, hto, hout]
   exact pushChecked_okCfg hcfg hsz r
 
@@ -1615,7 +1611,7 @@ theorem step1_outputTokenAmount (st : VmState) (k : Nat) (out : TxOutput) (r : L
   unfold stepOne stepActive
   have hdec := decodeNum_okCfg_encode hcfg hk
   have hto : (Int.ofNat k).toNat = k := rfl
-  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.ofNat_nonneg k)
+  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.natCast_nonneg k)
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs, hdec, hneg, hto, hout]
 
 theorem step1_outputBytecode (st : VmState) (k : Nat) (out : TxOutput) (r : List ByteArray)
@@ -1628,7 +1624,7 @@ theorem step1_outputBytecode (st : VmState) (k : Nat) (out : TxOutput) (r : List
   unfold stepOne stepActive
   have hdec := decodeNum_okCfg_encode hcfg hk
   have hto : (Int.ofNat k).toNat = k := rfl
-  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.ofNat_nonneg k)
+  have hneg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.natCast_nonneg k)
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs, hdec, hneg, hto, hout]
   exact pushChecked_okCfg hcfg hsz r
 

@@ -132,7 +132,7 @@ private theorem whirD13v2_R_loop_extract (tx : Tx) (inputIdx : Nat) (cfg : VmCon
       Array.getElem?_eq_getElem (by omega)
     change (runLoop f2 (stepOne _ .opUtxoBytecode)).error = none at hok
     have htoNatI : (Int.ofNat i).toNat = i := rfl
-    have hnotNegI : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+    have hnotNegI : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
     cases hchkU : checkItemLen cfg (tx.sourceOutputs[i]'(by omega)).lockingBytecode with
     | some errU =>
       have hs6 : stepOne
@@ -285,7 +285,7 @@ private theorem whirD13v2_R_loop_extract (tx : Tx) (inputIdx : Nat) (cfg : VmCon
               stack := encodeScriptNum (Int.ofNat (i + 1)) :: initStack, altStack := [],
               controlStack := [.loop 4 false], fnTable := [], tx := tx,
               inputIndex := inputIdx, cfg := cfg, error := none } := by
-          unfold stepOne; rw [hne4]; simp [executionIsActive, encodeBool, toBool, toBoolBytes]; rfl
+          unfold stepOne; rw [hne4]; simp [executionIsActive, encodeBool, toBool, toBoolBytes]
         have hok' : (runLoop f9 (stepOne
             { ops := whirD13v2_R_ops, ip := 13, codeSep := 0,
               stack := encodeBool (Int.ofNat (i + 1) == 4) :: encodeScriptNum (Int.ofNat (i + 1)) :: initStack,
@@ -1041,7 +1041,7 @@ private theorem whirD13v2_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmCon
       apply runsTo_step_eq _ _ .opUtxoBytecode rfl (by dsimp; decide) rfl
       unfold stepOne stepActive
       have hU : tx.sourceOutputs[i]? = some (tx.sourceOutputs[i]'(by omega)) := Array.getElem?_eq_getElem (by omega)
-      have hnotNeg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+      have hnotNeg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
       have htoN : (Int.ofNat i).toNat = i := rfl
       simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
                  decodeNum_okCfg_encode hcfg hfitI, hnotNeg, htoN, hU, hAllR i hi]
@@ -1099,8 +1099,7 @@ private theorem whirD13v2_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmCon
       by_cases h4eq : i + 1 = 4
       · simp [h4eq, executionIsActive, encodeBool, toBool, toBoolBytes]
       · have hne : (Int.ofNat (i + 1) == 4) = false := by simp; omega
-        have htb : toBoolBytes ByteArray.empty.data.toList = false := rfl
-        rw [hne]; simp [h4eq, executionIsActive, encodeBool, toBool, htb]
+        rw [hne]; simp [h4eq, executionIsActive, encodeBool, toBool, toBoolBytes]
     exact runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans hs5 hs6) hs7) hs8) hs9) hs10) hs11) hs12) hs13
   have r0 := stepIter 0 (by decide)
   have r1 := stepIter 1 (by decide)
@@ -1174,7 +1173,7 @@ private theorem whirD13v2_R_e2e_dispatch_aux (blob : ByteArray)
     apply ba_ext
     rw [ba_data_extract _ 0 3 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero, u1, ba_data_append, Array.toList_append]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero, u1, ba_data_append, Array.toList_append]
     rw [List.append_assoc, List.take_append_of_le_length (by decide)]; rfl
   have hSplit3R : u1.extract 3 u1.size = blob ++ u1Tail := by
     apply ba_ext
@@ -1183,7 +1182,7 @@ private theorem whirD13v2_R_e2e_dispatch_aux (blob : ByteArray)
     have hu1Sz : u1.size = 3 + blob.data.size + u1Tail.data.size := by
       change u1.data.size = _; simp only [u1, ba_data_append, Array.size_append]; rfl
     rw [hu1Sz]
-    simp only [Array.toList_extract, List.extract_eq_drop_take, u1, ba_data_append, Array.toList_append]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, u1, ba_data_append, Array.toList_append]
     rw [List.append_assoc, List.drop_append_of_le_length (by decide)]
     have hd3 : List.drop 3 ([77, 56, 37] : List UInt8) = [] := rfl
     change List.take (3 + blob.data.size + u1Tail.data.size - 3)
@@ -1215,7 +1214,7 @@ private theorem whirD13v2_R_e2e_dispatch_aux (blob : ByteArray)
     rw [ba_data_extract _ 0 9528 (by decide)]
     apply Array.toList_inj.mp
     have hb : blob.data.toList.length = 9528 := hblobSz
-    simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append, List.drop_zero, Nat.sub_zero]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   rw [hSplitBL] at h23
   have h24 := step1_drop { st0 with stack := (blob ++ u1Tail).extract 9528 (blob ++ u1Tail).size :: blob :: sk, ip := 24 }
@@ -1337,7 +1336,7 @@ def v2FnOps_7 : Array Opcode :=
   #[.push (.direct 1) (ByteArray.mk #[0x00]), .opCat, .opBin2Num]
 
 theorem decode_v2FnBody_7 : decodeBytecode v2FnBody_7 = some v2FnOps_7 :=
-  decode_of_list_eq v2FnBody_7 v2FnOps_7 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_7 v2FnOps_7 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem v2FnLookup_7 : fnLookup whirD13v2_fnTable (encodeScriptNum 7) = some v2FnBody_7 := by
   rw [show encodeScriptNum 7 = ByteArray.mk #[0x07] from encodeScriptNum_of_pos_bytes 7 [0x07] _ (by decide) (by decide) (by decide) (by decide) (by decide)]; rfl
@@ -1378,7 +1377,7 @@ def v2FnOps_96 : Array Opcode :=
   #[.opSmallInt 7, .opInvoke, .opDup, .push (.direct 1) (ByteArray.mk #[0x16]), .opInvoke, .opLessThan, .opVerify]
 
 theorem decode_v2FnBody_96 : decodeBytecode v2FnBody_96 = some v2FnOps_96 :=
-  decode_of_list_eq v2FnBody_96 v2FnOps_96 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_96 v2FnOps_96 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_v2_fn96_UNP_F :
     FnSpec v2FnOps_96 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -1469,7 +1468,7 @@ theorem cert_v2_fn96_UNP_F_iff
   · intro ⟨hok, _⟩
     rw [hfin6] at hok
     by_cases hlt : x < P
-    · exact ⟨Int.ofNat_nonneg _, hlt⟩
+    · exact ⟨Int.natCast_nonneg _, hlt⟩
     · have hfalse : decide (x < P) = false := decide_eq_false hlt
       rw [hfalse] at hok
       obtain ⟨f', _, hstep⟩ := runLoop_step_of_ok hok rfl (by decide : 6 < v2FnOps_96.size)
@@ -1494,7 +1493,7 @@ def v2FnOps_92 : Array Opcode :=
     .opSmallInt 4, .opSplit, .opDrop, .opSmallInt 7, .opInvoke, .opRot, .opLessThan, .opVerify]
 
 theorem decode_v2FnBody_92 : decodeBytecode v2FnBody_92 = some v2FnOps_92 :=
-  decode_of_list_eq v2FnBody_92 v2FnOps_92 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_92 v2FnOps_92 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_v2_fn92_CHK_POW :
     FnSpec v2FnOps_92 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -1659,7 +1658,7 @@ theorem cert_v2_fn92_CHK_POW_iff
 def v2FnOps_28 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0x88, 0x00]), .opLShiftNum]
 
 theorem decode_v2FnBody_28 : decodeBytecode v2FnBody_28 = some v2FnOps_28 :=
-  decode_of_list_eq v2FnBody_28 v2FnOps_28 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_28 v2FnOps_28 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem v2FnLookup_28 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x1c]) = some v2FnBody_28 := rfl
 
@@ -1686,7 +1685,7 @@ theorem cert_v2_fn28_SHL_136 :
 def v2FnOps_14 : Array Opcode := #[.push (.direct 2) (ByteArray.mk #[0xc0, 0x00]), .opSplit]
 
 theorem decode_v2FnBody_14 : decodeBytecode v2FnBody_14 = some v2FnOps_14 :=
-  decode_of_list_eq v2FnBody_14 v2FnOps_14 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_14 v2FnOps_14 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem v2FnLookup_14 : fnLookup whirD13v2_fnTable (encodeScriptNum 14) = some v2FnBody_14 := by
   rw [show encodeScriptNum 14 = ByteArray.mk #[0x0e] from encodeScriptNum_of_pos_bytes 14 [0x0e] _ (by decide) (by decide) (by decide) (by decide) (by decide)]; rfl
@@ -1715,8 +1714,9 @@ theorem cert_v2_fn14_SPLIT_192 :
 def v2FnOps_43 : Array Opcode := #[.opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll]
 
 theorem decode_v2FnBody_43 : decodeBytecode v2FnBody_43 = some v2FnOps_43 :=
-  decode_of_list_eq v2FnBody_43 v2FnOps_43 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_43 v2FnOps_43 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
+set_option maxRecDepth 2000 in
 theorem v2FnLookup_43 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x2b]) = some v2FnBody_43 := rfl
 
 theorem cert_v2_fn43_ROLL5_3 :
@@ -1745,8 +1745,9 @@ theorem cert_v2_fn43_ROLL5_3 :
 def v2FnOps_26 : Array Opcode := #[.opSmallInt 7, .opRoll, .opSmallInt 7, .opRoll, .opSmallInt 7, .opRoll]
 
 theorem decode_v2FnBody_26 : decodeBytecode v2FnBody_26 = some v2FnOps_26 :=
-  decode_of_list_eq v2FnBody_26 v2FnOps_26 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_26 v2FnOps_26 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
+set_option maxRecDepth 2000 in
 theorem v2FnLookup_26 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x1a]) = some v2FnBody_26 := rfl
 
 theorem cert_v2_fn26_ROLL7_3 :
@@ -1776,8 +1777,9 @@ def v2FnOps_44 : Array Opcode :=
   #[.opSize, .push (.direct 1) (ByteArray.mk #[0x18]), .opSub, .opSplit, .opSwap]
 
 theorem decode_v2FnBody_44 : decodeBytecode v2FnBody_44 = some v2FnOps_44 :=
-  decode_of_list_eq v2FnBody_44 v2FnOps_44 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_44 v2FnOps_44 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
+set_option maxRecDepth 2000 in
 theorem v2FnLookup_44 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x2c]) = some v2FnBody_44 := rfl
 
 theorem cert_v2_fn44_POP_TAIL_24 :
@@ -1793,7 +1795,7 @@ theorem cert_v2_fn44_POP_TAIL_24 :
     ops := v2FnOps_44, ip := 0, codeSep := cs, stack := bs :: rest, altStack := altOut,
     controlStack := ctrl, fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none }
   have hsubEq : Int.ofNat bs.size - Int.ofNat 24 = Int.ofNat (bs.size - 24) := by
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have s0 := step1_size st0 bs rest rfl hact (by dsimp [st0]; decide) rfl rfl
   have s1 := step1_push { st0 with stack := encodeScriptNum (Int.ofNat bs.size) :: bs :: rest, ip := 1 }
     (.direct 1) (ByteArray.mk #[0x18]) rfl hcfg hact (by dsimp [st0]; decide) rfl (by decide) (by decide)
@@ -1812,7 +1814,7 @@ def v2FnOps_58 : Array Opcode :=
   #[.opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop, .opDrop]
 
 theorem decode_v2FnBody_58 : decodeBytecode v2FnBody_58 = some v2FnOps_58 :=
-  decode_of_list_eq v2FnBody_58 v2FnOps_58 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_58 v2FnOps_58 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_v2_fn58_DROP_11 :
     FnSpec v2FnOps_58 (fun _ _ _ fn sin alt cost sout altOut fnOut =>
@@ -1844,8 +1846,9 @@ def v2FnOps_72 : Array Opcode :=
     .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack]
 
 theorem decode_v2FnBody_72 : decodeBytecode v2FnBody_72 = some v2FnOps_72 :=
-  decode_of_list_eq v2FnBody_72 v2FnOps_72 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_72 v2FnOps_72 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
+set_option maxRecDepth 2000 in
 theorem v2FnLookup_72 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x48]) = some v2FnBody_72 := rfl
 
 theorem cert_v2_fn72_ALT_SWAP_DROP8 :
@@ -1885,8 +1888,9 @@ def v2FnOps_75 : Array Opcode :=
   #[.opCat, .opSwap, .push (.direct 9) v2Zeros9, .opCat, .opSwap]
 
 theorem decode_v2FnBody_75 : decodeBytecode v2FnBody_75 = some v2FnOps_75 :=
-  decode_of_list_eq v2FnBody_75 v2FnOps_75 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_75 v2FnOps_75 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
+set_option maxRecDepth 2000 in
 theorem v2FnLookup_75 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x4b]) = some v2FnBody_75 := rfl
 
 theorem cert_v2_fn75_PAD9_CAT_SWAP :
@@ -1914,7 +1918,7 @@ def v2FnOps_63 : Array Opcode :=
     .opSmallInt 7, .opInvoke, .opFromAltStack, .opFromAltStack]
 
 theorem decode_v2FnBody_63 : decodeBytecode v2FnBody_63 = some v2FnOps_63 :=
-  decode_of_list_eq v2FnBody_63 v2FnOps_63 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_63 v2FnOps_63 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_v2_fn63_UNP_3X_U64_ALT :
     FnSpec v2FnOps_63 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -1977,7 +1981,7 @@ def v2FnOps_70 : Array Opcode :=
     .push (.direct 2) (ByteArray.mk #[0x00, 0x0c]), .opSplit, .opDrop]
 
 theorem decode_v2FnBody_70 : decodeBytecode v2FnBody_70 = some v2FnOps_70 :=
-  decode_of_list_eq v2FnBody_70 v2FnOps_70 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_70 v2FnOps_70 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_v2_fn70_READ_HEAD_EVAL_SLICE :
     FnSpec v2FnOps_70 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
@@ -2028,7 +2032,7 @@ def v2FnOps_85 : Array Opcode :=
     .push (.direct 1) (ByteArray.mk #[0x18]), .opSplit]
 
 theorem decode_v2FnBody_85 : decodeBytecode v2FnBody_85 = some v2FnOps_85 :=
-  decode_of_list_eq v2FnBody_85 v2FnOps_85 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_85 v2FnOps_85 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_v2_fn85_READ_IN1_AUX48 :
     FnSpec v2FnOps_85 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>
@@ -2108,7 +2112,7 @@ def v2FnOps_86 : Array Opcode :=
     .opOver, .opSize, .opNip, .opNumEqualVerify, .opDup]
 
 theorem decode_v2FnBody_86 : decodeBytecode v2FnBody_86 = some v2FnOps_86 :=
-  decode_of_list_eq v2FnBody_86 v2FnOps_86 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_86 v2FnOps_86 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_v2_fn86_READ_HEAD_SHARED :
     FnSpec v2FnOps_86 (fun tx _ cfg fn sin alt cost sout altOut fnOut =>

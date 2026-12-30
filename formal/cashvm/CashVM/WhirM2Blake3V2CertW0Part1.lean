@@ -44,7 +44,7 @@ open CashVM.WhirM2Blake3V2Spec
 theorem fn88_op_c16 (i : Nat) (hi : i < 28) :
     m2v2FnOps_88[640 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c16[i]'hi := by
   unfold m2v2FnOps_88; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_t3_0]; omega)]
-  simp only [m2v2Fn_88__sz_t3_0, show 640 + i - 640 = i by omega]
+  simp only [m2v2Fn_88__sz_t3_0, show 640 + i - 640 = i by omega]; rfl
 
 theorem fn88_op_c0 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[0 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c0[i]'hi := by
@@ -53,7 +53,7 @@ theorem fn88_op_c0 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t2_0; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t1_0]; omega)]
   unfold m2v2Fn_88__t1_0; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t0_0]; omega)]
   unfold m2v2Fn_88__t0_0; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_c0]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem fn88_op_c1 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[40 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c1[i]'hi := by
@@ -62,7 +62,7 @@ theorem fn88_op_c1 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t2_0; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t1_0]; omega)]
   unfold m2v2Fn_88__t1_0; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t0_0]; omega)]
   unfold m2v2Fn_88__t0_0; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_c0]; omega)]
-  simp only [m2v2Fn_88__sz_c0, show 40 + i - 40 = i by omega]
+  simp only [m2v2Fn_88__sz_c0, show 40 + i - 40 = i by omega]; rfl
 
 theorem fn88_op_c2 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[80 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c2[i]'hi := by
@@ -72,7 +72,7 @@ theorem fn88_op_c2 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t1_0; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_t0_0]; omega)]
   simp only [m2v2Fn_88__sz_t0_0, show 80 + i - 80 = 0 + i by omega]
   unfold m2v2Fn_88__t0_1; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_c2]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem fn88_op_c3 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[120 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c3[i]'hi := by
@@ -82,7 +82,7 @@ theorem fn88_op_c3 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t1_0; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_t0_0]; omega)]
   simp only [m2v2Fn_88__sz_t0_0, show 120 + i - 80 = 40 + i by omega]
   unfold m2v2Fn_88__t0_1; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_c2]; omega)]
-  simp only [m2v2Fn_88__sz_c2, show 40 + i - 40 = i by omega]
+  simp only [m2v2Fn_88__sz_c2, show 40 + i - 40 = i by omega]; rfl
 
 theorem fn88_op_c4 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[160 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c4[i]'hi := by
@@ -92,7 +92,7 @@ theorem fn88_op_c4 (i : Nat) (hi : i < 40) :
   simp only [m2v2Fn_88__sz_t1_0, show 160 + i - 160 = 0 + i by omega]
   unfold m2v2Fn_88__t1_1; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t0_2]; omega)]
   unfold m2v2Fn_88__t0_2; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_c4]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem fn88_op_c5 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[200 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c5[i]'hi := by
@@ -102,7 +102,7 @@ theorem fn88_op_c5 (i : Nat) (hi : i < 40) :
   simp only [m2v2Fn_88__sz_t1_0, show 200 + i - 160 = 40 + i by omega]
   unfold m2v2Fn_88__t1_1; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t0_2]; omega)]
   unfold m2v2Fn_88__t0_2; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_c4]; omega)]
-  simp only [m2v2Fn_88__sz_c4, show 40 + i - 40 = i by omega]
+  simp only [m2v2Fn_88__sz_c4, show 40 + i - 40 = i by omega]; rfl
 
 theorem fn88_op_c6 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[240 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c6[i]'hi := by
@@ -113,7 +113,7 @@ theorem fn88_op_c6 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t1_1; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_t0_2]; omega)]
   simp only [m2v2Fn_88__sz_t0_2, show 80 + i - 80 = 0 + i by omega]
   unfold m2v2Fn_88__t0_3; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_c6]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem fn88_op_c7 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[280 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c7[i]'hi := by
@@ -124,7 +124,7 @@ theorem fn88_op_c7 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t1_1; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_t0_2]; omega)]
   simp only [m2v2Fn_88__sz_t0_2, show 120 + i - 80 = 40 + i by omega]
   unfold m2v2Fn_88__t0_3; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_c6]; omega)]
-  simp only [m2v2Fn_88__sz_c6, show 40 + i - 40 = i by omega]
+  simp only [m2v2Fn_88__sz_c6, show 40 + i - 40 = i by omega]; rfl
 
 theorem fn88_op_c8 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[320 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c8[i]'hi := by
@@ -134,7 +134,7 @@ theorem fn88_op_c8 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t2_1; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t1_2]; omega)]
   unfold m2v2Fn_88__t1_2; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t0_4]; omega)]
   unfold m2v2Fn_88__t0_4; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_c8]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem fn88_op_c9 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[360 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c9[i]'hi := by
@@ -144,7 +144,7 @@ theorem fn88_op_c9 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t2_1; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t1_2]; omega)]
   unfold m2v2Fn_88__t1_2; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t0_4]; omega)]
   unfold m2v2Fn_88__t0_4; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_c8]; omega)]
-  simp only [m2v2Fn_88__sz_c8, show 40 + i - 40 = i by omega]
+  simp only [m2v2Fn_88__sz_c8, show 40 + i - 40 = i by omega]; rfl
 
 theorem fn88_op_c10 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[400 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c10[i]'hi := by
@@ -155,7 +155,7 @@ theorem fn88_op_c10 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t1_2; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_t0_4]; omega)]
   simp only [m2v2Fn_88__sz_t0_4, show 80 + i - 80 = 0 + i by omega]
   unfold m2v2Fn_88__t0_5; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_c10]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem fn88_op_c11 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[440 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c11[i]'hi := by
@@ -166,7 +166,7 @@ theorem fn88_op_c11 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t1_2; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_t0_4]; omega)]
   simp only [m2v2Fn_88__sz_t0_4, show 120 + i - 80 = 40 + i by omega]
   unfold m2v2Fn_88__t0_5; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_c10]; omega)]
-  simp only [m2v2Fn_88__sz_c10, show 40 + i - 40 = i by omega]
+  simp only [m2v2Fn_88__sz_c10, show 40 + i - 40 = i by omega]; rfl
 
 theorem fn88_op_c12 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[480 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c12[i]'hi := by
@@ -177,7 +177,7 @@ theorem fn88_op_c12 (i : Nat) (hi : i < 40) :
   simp only [m2v2Fn_88__sz_t1_2, show 160 + i - 160 = 0 + i by omega]
   unfold m2v2Fn_88__t1_3; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t0_6]; omega)]
   unfold m2v2Fn_88__t0_6; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_c12]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem fn88_op_c13 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[520 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c13[i]'hi := by
@@ -188,7 +188,7 @@ theorem fn88_op_c13 (i : Nat) (hi : i < 40) :
   simp only [m2v2Fn_88__sz_t1_2, show 200 + i - 160 = 40 + i by omega]
   unfold m2v2Fn_88__t1_3; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_t0_6]; omega)]
   unfold m2v2Fn_88__t0_6; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_c12]; omega)]
-  simp only [m2v2Fn_88__sz_c12, show 40 + i - 40 = i by omega]
+  simp only [m2v2Fn_88__sz_c12, show 40 + i - 40 = i by omega]; rfl
 
 theorem fn88_op_c14 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[560 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c14[i]'hi := by
@@ -200,7 +200,7 @@ theorem fn88_op_c14 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t1_3; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_t0_6]; omega)]
   simp only [m2v2Fn_88__sz_t0_6, show 80 + i - 80 = 0 + i by omega]
   unfold m2v2Fn_88__t0_7; rw [Array.getElem_append_left (by rw [m2v2Fn_88__sz_c14]; omega)]
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add]; rfl
 
 theorem fn88_op_c15 (i : Nat) (hi : i < 40) :
     m2v2FnOps_88[600 + i]'(by rw [m2v2FnOps_88_size]; omega) = m2v2Fn_88__c15[i]'hi := by
@@ -212,7 +212,7 @@ theorem fn88_op_c15 (i : Nat) (hi : i < 40) :
   unfold m2v2Fn_88__t1_3; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_t0_6]; omega)]
   simp only [m2v2Fn_88__sz_t0_6, show 120 + i - 80 = 40 + i by omega]
   unfold m2v2Fn_88__t0_7; rw [Array.getElem_append_right (by rw [m2v2Fn_88__sz_c14]; omega)]
-  simp only [m2v2Fn_88__sz_c14, show 40 + i - 40 = i by omega]
+  simp only [m2v2Fn_88__sz_c14, show 40 + i - 40 = i by omega]; rfl
 
 /-! ## Section 2: Constant Encodings & Packed 51B Vector Algebra -/
 
@@ -335,12 +335,12 @@ theorem m2v2_mulCol17Pk_packedBound (a b : EF3) (ha : a.canonical) (hb : b.canon
       generalize B * (B * (b0 * a2)) = C0; generalize B * (B * (b1 * a1)) = C1; generalize B * (B * (b2 * a0)) = C2
       omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast
     dsimp only [a0, a1, a2, u1, u2, b0, b1, b2] at hcast
     conv at hcast => lhs; rw [Int.toNat_of_nonneg ha.1.1, Int.toNat_of_nonneg ha.2.1.1, Int.toNat_of_nonneg ha.2.2.1,
         Int.toNat_of_nonneg hw1.1, Int.toNat_of_nonneg hw2.1,
         Int.toNat_of_nonneg hb.1.1, Int.toNat_of_nonneg hb.2.1.1, Int.toNat_of_nonneg hb.2.2.1]
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using hcast
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] using hcast
 
 theorem m2v2Pack51_padScriptNum {v : Int} (hv : PackedBound (8 * PNat) v) :
     padScriptNum (encodeScriptNum v) 51 = some (m2v2Pack51 v) := by
@@ -370,7 +370,8 @@ theorem m2v2Pack51_decode {v : Int} (hv : PackedBound (8 * PNat) v) :
       rw [Nat.mul_add, Nat.mul_one] at hm; omega
     have h4 : 256 ^ 17 * (256 ^ 17 * (8 * PNat)) ≤ 128 * 256 ^ 50 := by unfold PNat; decide
     omega
-  simpa [m2v2Pack51, decodeScriptNum] using decodeScriptNumBytes_encodeNatFixed 50 _ hlt50
+  unfold m2v2Pack51 decodeScriptNum
+  exact decodeScriptNumBytes_encodeNatFixed 50 _ hlt50
 
 /-- Concatenates `m2v2Pack51` over an ascending list of packed integers. -/
 def m2v2Pack51Asc : List Int → ByteArray
@@ -454,7 +455,7 @@ theorem m2v2ExpandEqRounds_bounds (rs : List EF3) (ws : List Int) (M : Nat)
     (hws : ∀ w ∈ ws, PackedBound (M * PNat) w) :
     ∀ v ∈ m2v2ExpandEqRounds rs ws, PackedBound ((M + rs.length) * PNat) v := by
   induction rs generalizing ws M with
-  | nil => simpa using hws
+  | nil => simpa [m2v2ExpandEqRounds] using hws
   | cons r tl ih =>
     simp only [m2v2ExpandEqRounds, List.length_cons]
     have hstep : ∀ v ∈ m2v2ExpandEqStep r ws, PackedBound ((M + 1) * PNat) v := by
@@ -486,12 +487,12 @@ theorem m2v2ExpandEqRounds_bounds (rs : List EF3) (ws : List Int) (M : Nat)
               256 ^ 17 * (256 ^ 17 * r2) + 256 ^ 17 * (256 ^ 17 * p2) := by
             rw [← Nat.mul_add, ← Nat.mul_add, ← Nat.mul_add, ← Nat.mul_add, e2]
           omega
-        have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi
+        have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi
         refine ⟨r0, r1, r2, ?_, ?_, ?_, ?_⟩
         · dsimp [r0]; rw [Nat.add_mul, Nat.one_mul]; omega
         · dsimp [r1]; rw [Nat.add_mul, Nat.one_mul]; omega
         · dsimp [r2]; rw [Nat.add_mul, Nat.one_mul]; omega
-        · simp only [Int.ofNat_eq_coe]; omega
+        · simp only [Int.ofNat_eq_natCast]; omega
     have hrec := ih (m2v2ExpandEqStep r ws) (M + 1) hstep
     simpa [Nat.add_assoc, Nat.add_comm 1] using hrec
 
@@ -650,7 +651,7 @@ theorem fn88_pack51_loop_core {ops : Array Opcode} {ip0 : Nat}
     have hvFit : FitsNum v := packedBound_fitsNum (M := 8 * PNat) (by unfold PNat; decide) hvB
     have hpad := m2v2Pack51_padScriptNum hvB
     have hcatSz : (m2v2Pack51 v).size + acc.size ≤ 10000 := by rw [m2v2Pack51_size]; omega
-    have hsub1 : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_coe]; omega
+    have hsub1 : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_natCast]; omega
     have hrevEq : (init ++ [v]).reverse.map encodeScriptNum ++ rest =
         encodeScriptNum v :: (init.reverse.map encodeScriptNum ++ rest) := by
       simp [List.reverse_append]
@@ -928,7 +929,7 @@ theorem fn88_shift_loop {ops : Array Opcode} {ip0 : Nat}
               PackedBound M0 s → (∀ w ∈ ls, PackedBound (8 * PNat) w) →
               PackedBound (M0 + ls.length * (8 * PNat)) (m2v2ShiftHornerAcc (decodeEF3_24 r0) ls h s).2 := by
             intro ls; induction ls with
-            | nil => intro _ _ _ hs _; simpa using hs
+            | nil => intro _ _ _ hs _; simpa [m2v2ShiftHornerAcc] using hs
             | cons x xt ihx =>
               intro h s M0 hs hls
               simp only [m2v2ShiftHornerAcc, List.length_cons]

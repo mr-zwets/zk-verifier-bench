@@ -58,7 +58,7 @@ theorem liftFp_canon (x : Air.Fp) : (liftFp x).canonical := by
   have hP0 : (0 : Int) < CashVM.WhirD13Spec.P := by decide
   have hlt : Int.ofNat x.val < CashVM.WhirD13Spec.P := by
     rw [← airP_int_eq_P]; exact Int.ofNat_lt.mpr x.lt
-  exact ⟨⟨Int.ofNat_nonneg x.val, hlt⟩, ⟨Int.le_refl 0, hP0⟩, ⟨Int.le_refl 0, hP0⟩⟩
+  exact ⟨⟨Int.natCast_nonneg x.val, hlt⟩, ⟨Int.le_refl 0, hP0⟩, ⟨Int.le_refl 0, hP0⟩⟩
 
 theorem liftFp_inj {x y : Air.Fp} (h : liftFp x = liftFp y) : x = y := by
   apply Air.Fp.ext
@@ -72,13 +72,13 @@ theorem liftFp_ofNat (n : Nat) :
     liftFp (Air.Fp.ofNat n) = ⟨Int.ofNat n % CashVM.WhirD13Spec.P, 0, 0⟩ := by
   unfold liftFp Air.Fp.ofNat
   rw [← airP_int_eq_P]
-  simp only [Int.ofNat_eq_coe, Int.natCast_emod]
+  simp only [Int.ofNat_eq_natCast, Int.natCast_emod]
 
 theorem liftFp_add (x y : Air.Fp) : liftFp (x + y) = EF3.add (liftFp x) (liftFp y) := by
   have h0 : ((0 + 0 : Int) % CashVM.WhirD13Spec.P) = 0 := by decide
   have hc0 : Int.ofNat ((x.val + y.val) % Air.P) = (Int.ofNat x.val + Int.ofNat y.val) % CashVM.WhirD13Spec.P := by
     rw [← airP_int_eq_P]
-    simp only [Int.ofNat_eq_coe, Int.natCast_emod, Int.natCast_add]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_emod, Int.natCast_add]
   change EF3.mk (Int.ofNat ((x.val + y.val) % Air.P)) 0 0 =
          EF3.mk ((Int.ofNat x.val + Int.ofNat y.val) % CashVM.WhirD13Spec.P)
                 ((0 + 0) % CashVM.WhirD13Spec.P) ((0 + 0) % CashVM.WhirD13Spec.P)
@@ -91,9 +91,9 @@ theorem liftFp_sub (x y : Air.Fp) : liftFp (x - y) = EF3.sub (liftFp x) (liftFp 
     rw [← airP_int_eq_P]
     have hy : y.val < Air.P := y.lt
     have h1 : Int.ofNat (x.val + (Air.P - y.val)) = Int.ofNat x.val - Int.ofNat y.val + Int.ofNat Air.P := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     rw [← h1]
-    simp only [Int.ofNat_eq_coe, Int.natCast_emod]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_emod]
   change EF3.mk (Int.ofNat ((x.val + (Air.P - y.val)) % Air.P)) 0 0 =
          EF3.mk ((Int.ofNat x.val - Int.ofNat y.val + CashVM.WhirD13Spec.P) % CashVM.WhirD13Spec.P)
                 ((0 - 0 + CashVM.WhirD13Spec.P) % CashVM.WhirD13Spec.P)
@@ -104,12 +104,12 @@ theorem liftFp_mul (x y : Air.Fp) : liftFp (x * y) = EF3.mul (liftFp x) (liftFp 
   have hc0 : Int.ofNat ((x.val * y.val) % Air.P) =
       (Int.ofNat x.val * Int.ofNat y.val) % CashVM.WhirD13Spec.P := by
     rw [← airP_int_eq_P]
-    simp only [Int.ofNat_eq_coe, Int.natCast_emod, Int.natCast_mul]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_emod, Int.natCast_mul]
   change EF3.mk (Int.ofNat ((x.val * y.val) % Air.P)) 0 0 =
          EF3.mk ((Int.ofNat x.val * Int.ofNat y.val + 7 * (0 * 0 + 0 * 0)) % CashVM.WhirD13Spec.P)
                 ((Int.ofNat x.val * 0 + 0 * Int.ofNat y.val + 7 * (0 * 0)) % CashVM.WhirD13Spec.P)
                 ((Int.ofNat x.val * 0 + 0 * 0 + 0 * Int.ofNat y.val) % CashVM.WhirD13Spec.P)
-  simp only [Int.mul_zero, Int.zero_mul, Int.add_zero, Int.zero_add, Int.zero_emod, hc0]
+  simp only [Int.mul_zero, Int.zero_mul, Int.add_zero, Int.zero_emod, hc0]
 
 theorem liftFp_sq (x : Air.Fp) : liftFp (x * x) = EF3.sq (liftFp x) := by
   rw [liftFp_mul]; rfl
@@ -118,10 +118,10 @@ theorem liftFp_scale (x : Air.Fp) (k : Nat) :
     liftFp (x * Air.Fp.ofNat k) = ef3Scale (liftFp x) (Int.ofNat k) := by
   rw [liftFp_mul]
   unfold ef3Scale liftFp EF3.mul Air.Fp.ofNat
-  simp only [Int.mul_zero, Int.zero_mul, Int.add_zero, Int.zero_add, Int.zero_emod]
+  simp only [Int.mul_zero, Int.zero_mul, Int.add_zero, Int.zero_emod]
   congr 1
   rw [← airP_int_eq_P]
-  simp only [Int.ofNat_eq_coe, Int.natCast_emod, Int.mul_emod, Int.emod_emod]
+  simp only [Int.ofNat_eq_natCast, Int.natCast_emod, Int.mul_emod, Int.emod_emod]
 
 theorem liftFp_scale_left (k : Nat) (x : Air.Fp) :
     liftFp (Air.Fp.ofNat k * x) = ef3Scale (liftFp x) (Int.ofNat k) := by
@@ -292,9 +292,9 @@ private theorem readU16LE_eq_bytes (bs : ByteArray) (off : Nat) (h : off + 2 ≤
     rw [ba_size_extract bs off (off + 2) (by omega)]; omega
   have hlist : (bs.extract off (off + 2)).data.toList = [bs.get! off, bs.get! (off + 1)] := by
     apply List.ext_getElem
-    · simp [hsz]
+    · rw [Array.length_toList, hsz]; rfl
     · intro i h1 _
-      have hi : i < 2 := by simpa [hsz] using h1
+      have hi : i < 2 := by rw [Array.length_toList, hsz] at h1; exact h1
       have hget : (bs.extract off (off + 2)).data.toList[i]'h1 = (bs.extract off (off + 2)).get! i := by
         change (bs.extract off (off + 2)).data[i]'(by rw [hsz]; exact hi) = (bs.extract off (off + 2)).data.getD i 0
         simp only [Array.getD, hsz, hi, ↓reduceDIte]; rfl
@@ -356,7 +356,7 @@ private theorem ba_extract_append_left_ge (a b : ByteArray) (s e : Nat) (hle : s
   rw [ba_data_extract _ s e hle, ba_data_extract _ s e hle]
   apply Array.toList_inj.mp
   rw [ba_data_append, Array.toList_extract, Array.toList_extract, Array.toList_append,
-      List.extract_eq_drop_take, List.extract_eq_drop_take,
+      List.extract_eq_take_drop, List.extract_eq_take_drop,
       List.drop_append_of_le_length (by change s ≤ a.size; omega),
       List.take_append_of_le_length (by simp only [List.length_drop]; change e - s ≤ a.size - s; omega)]
 
@@ -366,8 +366,8 @@ private theorem ba_extract_append_right_ge (a b : ByteArray) (s e : Nat) (hle : 
   rw [ba_data_extract _ s e hle, ba_data_extract _ (s - a.size) (e - a.size) (by omega)]
   apply Array.toList_inj.mp
   rw [ba_data_append, Array.toList_extract, Array.toList_extract, Array.toList_append,
-      List.extract_eq_drop_take, List.extract_eq_drop_take]
-  rw [List.drop_append_eq_append_drop, List.drop_eq_nil_of_le (by change a.size ≤ s; omega), List.nil_append]
+      List.extract_eq_take_drop, List.extract_eq_take_drop]
+  rw [List.drop_append, List.drop_eq_nil_of_le (by change a.size ≤ s; omega), List.nil_append]
   have hlenA : a.data.toList.length = a.size := rfl
   rw [hlenA, show e - a.size - (s - a.size) = e - s by omega]
 
@@ -625,7 +625,7 @@ private theorem liftFp_grpB (col : Fin 32 → Air.Fp) (prog320 : ByteArray) :
       | cons k ks ih =>
         intro hl init; simp only [List.foldl_cons]
         have hk : k < 32 := hl k (List.mem_cons_self ..)
-        rw [dif_pos hk, ← liftFp_getD, ← liftFp_scale]
+        rw [dite_eq_left hk, ← liftFp_getD, ← liftFp_scale]
         exact ih (fun j hj => hl j (List.mem_cons_of_mem _ hj)) _
     exact hgen (List.range 32) (fun k hk => List.mem_range.mp hk) EF3.zero
   have himmSum :
@@ -646,7 +646,7 @@ private theorem liftFp_grpB (col : Fin 32 → Air.Fp) (prog320 : ByteArray) :
       | cons k ks ih =>
         intro hl init; simp only [List.foldl_cons]
         have hk : k < 32 := hl k (List.mem_cons_self ..)
-        rw [dif_pos hk, ← liftFp_getD]
+        rw [dite_eq_left hk, ← liftFp_getD]
         unfold decodeG1Prog readU64LEInt
         dsimp only
         rw [← liftFp_scale_int]
@@ -1110,6 +1110,7 @@ theorem evalPoints84_pairwiseNe : PairwiseNe evalPoints84 := by
         rw [hmap]
         exact ih (start + 1) (by omega)
   have h := hgen 0 84 (by decide)
+  unfold evalPoints84
   simpa only [Nat.zero_add] using h
 
 private theorem pack17_liftFp_eq_zero_iff (x : Air.Fp) :
@@ -1135,7 +1136,7 @@ private theorem runsTo_det_end {c : Nat} {st : VmState} {ops : Array Opcode}
                         controlStack := [], fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }) :
     sk1 = sk2 := by
   have h := (h1 0).symm.trans (h2 0)
-  simp only [runLoop, unwindFrames, Nat.le_refl, Nat.lt_irrefl, List.isEmpty_nil, ite_self, ↓reduceDIte, ↓reduceIte] at h
+  simp only [runLoop, unwindFrames, Nat.le_refl, Nat.lt_irrefl, List.isEmpty_nil, ↓reduceDIte, ↓reduceIte] at h
   exact congrArg VmState.stack h
 
 /-! ## Section 5: End-to-End Master Theorem (`Deployed Bytecode → G1Run`) -/

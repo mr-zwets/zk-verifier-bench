@@ -169,12 +169,12 @@ theorem p3_ba_split_fixed (w m lo hi : Nat) (hlo : lo < 256 ^ w) :
   have hexL : bs.extract 0 w = ByteArray.mk (encodeNatFixed w lo).toArray := by
     apply ba_ext; rw [ba_data_extract _ 0 w (by omega)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray, bs, hsplit, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray, bs, hsplit, List.drop_zero, Nat.sub_zero]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   have hexR : bs.extract w (w + m) = ByteArray.mk (encodeNatFixed m hi).toArray := by
     apply ba_ext; rw [ba_data_extract _ w (w + m) (by omega)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray, bs, hsplit]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray, bs, hsplit]
     rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append, List.take_of_length_le (by omega)]
   exact ⟨hsz, hexL, hexR⟩
 
@@ -784,46 +784,44 @@ theorem cert_p3_fn12 :
   let nu5 := nu4 * 256 ^ 17
   let nu6 := nb0 * nA
   let nZ := nu5 + nu6
+  have hpowMul : ∀ a b : Nat, 256 ^ a * 256 ^ b = 256 ^ (a + b) := fun a b => (Nat.pow_add 256 a b).symm
+  have hpowAddLt : ∀ a b : Nat, b ≤ a → 256 ^ a + 256 ^ b < 256 ^ (a + 1) := by
+    intro a b hba
+    have h1 : 256 ^ b ≤ 256 ^ a := Nat.pow_le_pow_right (by decide : 0 < 256) hba
+    have h2 : 0 < 256 ^ a := Nat.pow_pos (by decide : 0 < 256)
+    have h3 : 256 ^ (a + 1) = 256 ^ a * 256 := Nat.pow_succ 256 a
+    omega
+  have hpowLt100 : ∀ k : Nat, k < 100 → 256 ^ k < 256 ^ 100 := fun k hk =>
+    Nat.pow_lt_pow_right (by decide : 1 < 256) hk
   have hnt1 : nt1 < 256 ^ 26 := by
-    have : nt1 < 256 ^ 9 * 256 ^ 17 := Nat.mul_lt_mul_of_pos_right hA2le (by decide)
-    have h2 : 256 ^ 9 * 256 ^ 17 = 256 ^ 26 := by decide
-    omega
-  have hnt2 : nt2 < 256 ^ 27 := by
-    have : 256 ^ 26 + 256 ^ 9 < 256 ^ 27 := by decide
-    omega
+    have h1 : nt1 < 256 ^ 9 * 256 ^ 17 := Nat.mul_lt_mul_of_pos_right hA2le (Nat.pow_pos (by decide : 0 < 256))
+    simpa only [hpowMul] using h1
+  have hnt2 : nt2 < 256 ^ 27 :=
+    Nat.lt_trans (Nat.add_lt_add hnt1 hA1le) (hpowAddLt 26 9 (by decide))
   have hnt3 : nt3 < 256 ^ 44 := by
-    have : nt3 < 256 ^ 27 * 256 ^ 17 := Nat.mul_lt_mul_of_pos_right hnt2 (by decide)
-    have h2 : 256 ^ 27 * 256 ^ 17 = 256 ^ 44 := by decide
-    omega
-  have hnA : nA < 256 ^ 45 := by
-    have : 256 ^ 44 + 256 ^ 9 < 256 ^ 45 := by decide
-    omega
+    have h1 : nt3 < 256 ^ 27 * 256 ^ 17 := Nat.mul_lt_mul_of_pos_right hnt2 (Nat.pow_pos (by decide : 0 < 256))
+    simpa only [hpowMul] using h1
+  have hnA : nA < 256 ^ 45 :=
+    Nat.lt_trans (Nat.add_lt_add hnt3 hA0le) (hpowAddLt 44 9 (by decide))
   have hnu1 : nu1 < 256 ^ 54 := by
-    have : nu1 < 256 ^ 9 * 256 ^ 45 := Nat.lt_of_le_of_lt (Nat.mul_le_mul_right _ (Nat.le_of_lt hB2le)) (Nat.mul_lt_mul_of_pos_left hnA (by decide))
-    have h2 : 256 ^ 9 * 256 ^ 45 = 256 ^ 54 := by decide
-    omega
+    have h1 : nu1 < 256 ^ 9 * 256 ^ 45 := Nat.lt_of_le_of_lt (Nat.mul_le_mul_right _ (Nat.le_of_lt hB2le)) (Nat.mul_lt_mul_of_pos_left hnA (Nat.pow_pos (by decide : 0 < 256)))
+    simpa only [hpowMul] using h1
   have hnu2 : nu2 < 256 ^ 71 := by
-    have : nu2 < 256 ^ 54 * 256 ^ 17 := Nat.mul_lt_mul_of_pos_right hnu1 (by decide)
-    have h2 : 256 ^ 54 * 256 ^ 17 = 256 ^ 71 := by decide
-    omega
+    have h1 : nu2 < 256 ^ 54 * 256 ^ 17 := Nat.mul_lt_mul_of_pos_right hnu1 (Nat.pow_pos (by decide : 0 < 256))
+    simpa only [hpowMul] using h1
   have hnu3 : nu3 < 256 ^ 54 := by
-    have : nu3 < 256 ^ 45 * 256 ^ 9 := Nat.lt_of_le_of_lt (Nat.mul_le_mul_right _ (Nat.le_of_lt hnA)) (Nat.mul_lt_mul_of_pos_left hB1le (by decide))
-    have h2 : 256 ^ 45 * 256 ^ 9 = 256 ^ 54 := by decide
-    omega
-  have hnu4 : nu4 < 256 ^ 72 := by
-    have : 256 ^ 71 + 256 ^ 54 < 256 ^ 72 := by decide
-    omega
+    have h1 : nu3 < 256 ^ 45 * 256 ^ 9 := Nat.lt_of_le_of_lt (Nat.mul_le_mul_right _ (Nat.le_of_lt hnA)) (Nat.mul_lt_mul_of_pos_left hB1le (Nat.pow_pos (by decide : 0 < 256)))
+    simpa only [hpowMul] using h1
+  have hnu4 : nu4 < 256 ^ 72 :=
+    Nat.lt_trans (Nat.add_lt_add hnu2 hnu3) (hpowAddLt 71 54 (by decide))
   have hnu5 : nu5 < 256 ^ 89 := by
-    have : nu5 < 256 ^ 72 * 256 ^ 17 := Nat.mul_lt_mul_of_pos_right hnu4 (by decide)
-    have h2 : 256 ^ 72 * 256 ^ 17 = 256 ^ 89 := by decide
-    omega
+    have h1 : nu5 < 256 ^ 72 * 256 ^ 17 := Nat.mul_lt_mul_of_pos_right hnu4 (Nat.pow_pos (by decide : 0 < 256))
+    simpa only [hpowMul] using h1
   have hnu6 : nu6 < 256 ^ 54 := by
-    have : nu6 < 256 ^ 9 * 256 ^ 45 := Nat.lt_of_le_of_lt (Nat.mul_le_mul_right _ (Nat.le_of_lt hB0le)) (Nat.mul_lt_mul_of_pos_left hnA (by decide))
-    have h2 : 256 ^ 9 * 256 ^ 45 = 256 ^ 54 := by decide
-    omega
-  have hnZ : nZ < 256 ^ 90 := by
-    have : 256 ^ 89 + 256 ^ 54 < 256 ^ 90 := by decide
-    omega
+    have h1 : nu6 < 256 ^ 9 * 256 ^ 45 := Nat.lt_of_le_of_lt (Nat.mul_le_mul_right _ (Nat.le_of_lt hB0le)) (Nat.mul_lt_mul_of_pos_left hnA (Nat.pow_pos (by decide : 0 < 256)))
+    simpa only [hpowMul] using h1
+  have hnZ : nZ < 256 ^ 90 :=
+    Nat.lt_trans (Nat.add_lt_add hnu5 hnu6) (hpowAddLt 89 54 (by decide))
   have et1 : t1 = Int.ofNat nt1 := by simp [t1, nt1, eA2, h2pow136]
   have et2 : t2 = Int.ofNat nt2 := by simp [t2, nt2, et1, eA1]
   have et3 : t3 = Int.ofNat nt3 := by simp [t3, nt3, et2, h2pow136]
@@ -835,42 +833,40 @@ theorem cert_p3_fn12 :
   have eu5 : u5 = Int.ofNat nu5 := by simp [u5, nu5, eu4, h2pow136]
   have eu6 : u6 = Int.ofNat nu6 := by simp [u6, nu6, eB0, eA]
   have eZ  : Z  = Int.ofNat nZ  := by simp [Z, nZ, eu5, eu6]
-  have hfit_t1 : FitsNum t1 := by rw [et1]; exact fitsNum_of_nat _ (Nat.lt_trans hnt1 (by decide))
-  have hfit_t2 : FitsNum t2 := by rw [et2]; exact fitsNum_of_nat _ (Nat.lt_trans hnt2 (by decide))
-  have hfit_t3 : FitsNum t3 := by rw [et3]; exact fitsNum_of_nat _ (Nat.lt_trans hnt3 (by decide))
-  have hfit_A  : FitsNum A  := by rw [eA];  exact fitsNum_of_nat _ (Nat.lt_trans hnA  (by decide))
-  have hfit_u1 : FitsNum u1 := by rw [eu1]; exact fitsNum_of_nat _ (Nat.lt_trans hnu1 (by decide))
-  have hfit_u2 : FitsNum u2 := by rw [eu2]; exact fitsNum_of_nat _ (Nat.lt_trans hnu2 (by decide))
-  have hfit_u3 : FitsNum u3 := by rw [eu3]; exact fitsNum_of_nat _ (Nat.lt_trans hnu3 (by decide))
-  have hfit_u4 : FitsNum u4 := by rw [eu4]; exact fitsNum_of_nat _ (Nat.lt_trans hnu4 (by decide))
-  have hfit_u5 : FitsNum u5 := by rw [eu5]; exact fitsNum_of_nat _ (Nat.lt_trans hnu5 (by decide))
-  have hfit_u6 : FitsNum u6 := by rw [eu6]; exact fitsNum_of_nat _ (Nat.lt_trans hnu6 (by decide))
-  have hfit_Z  : FitsNum Z  := by rw [eZ];  exact fitsNum_of_nat _ (Nat.lt_trans hnZ  (by decide))
-  have hfit_s0 : FitsNum (Int.ofNat s0n) := fitsNum_of_nat s0n (Nat.lt_trans hs0lt (by decide))
-  have hfit_s1 : FitsNum (Int.ofNat s1n) := fitsNum_of_nat s1n (Nat.lt_trans hs1lt (by decide))
-  have hfit_s2 : FitsNum (Int.ofNat s2n) := fitsNum_of_nat s2n (Nat.lt_trans hs2lt (by decide))
-  have hfit_s3 : FitsNum (Int.ofNat s3n) := fitsNum_of_nat s3n (Nat.lt_trans hs3lt (by decide))
-  have hfit_s4 : FitsNum (Int.ofNat s4n) := fitsNum_of_nat s4n (Nat.lt_trans hs4lt (by decide))
+  have hfit_t1 : FitsNum t1 := by rw [et1]; exact fitsNum_of_nat _ (Nat.lt_trans hnt1 (hpowLt100 26 (by decide)))
+  have hfit_t2 : FitsNum t2 := by rw [et2]; exact fitsNum_of_nat _ (Nat.lt_trans hnt2 (hpowLt100 27 (by decide)))
+  have hfit_t3 : FitsNum t3 := by rw [et3]; exact fitsNum_of_nat _ (Nat.lt_trans hnt3 (hpowLt100 44 (by decide)))
+  have hfit_A  : FitsNum A  := by rw [eA];  exact fitsNum_of_nat _ (Nat.lt_trans hnA  (hpowLt100 45 (by decide)))
+  have hfit_u1 : FitsNum u1 := by rw [eu1]; exact fitsNum_of_nat _ (Nat.lt_trans hnu1 (hpowLt100 54 (by decide)))
+  have hfit_u2 : FitsNum u2 := by rw [eu2]; exact fitsNum_of_nat _ (Nat.lt_trans hnu2 (hpowLt100 71 (by decide)))
+  have hfit_u3 : FitsNum u3 := by rw [eu3]; exact fitsNum_of_nat _ (Nat.lt_trans hnu3 (hpowLt100 54 (by decide)))
+  have hfit_u4 : FitsNum u4 := by rw [eu4]; exact fitsNum_of_nat _ (Nat.lt_trans hnu4 (hpowLt100 72 (by decide)))
+  have hfit_u5 : FitsNum u5 := by rw [eu5]; exact fitsNum_of_nat _ (Nat.lt_trans hnu5 (hpowLt100 89 (by decide)))
+  have hfit_u6 : FitsNum u6 := by rw [eu6]; exact fitsNum_of_nat _ (Nat.lt_trans hnu6 (hpowLt100 54 (by decide)))
+  have hfit_Z  : FitsNum Z  := by rw [eZ];  exact fitsNum_of_nat _ (Nat.lt_trans hnZ  (hpowLt100 90 (by decide)))
+  have h128lt17 : 128 * 256 ^ 16 < 256 ^ 17 := by decide
+  have hfit_s0 : FitsNum (Int.ofNat s0n) := fitsNum_of_nat s0n (Nat.lt_trans hs0lt (Nat.lt_trans h128lt17 (hpowLt100 17 (by decide))))
+  have hfit_s1 : FitsNum (Int.ofNat s1n) := fitsNum_of_nat s1n (Nat.lt_trans hs1lt (Nat.lt_trans h128lt17 (hpowLt100 17 (by decide))))
+  have hfit_s2 : FitsNum (Int.ofNat s2n) := fitsNum_of_nat s2n (Nat.lt_trans hs2lt (Nat.lt_trans h128lt17 (hpowLt100 17 (by decide))))
+  have hfit_s3 : FitsNum (Int.ofNat s3n) := fitsNum_of_nat s3n (Nat.lt_trans hs3lt (Nat.lt_trans h128lt17 (hpowLt100 17 (by decide))))
+  have hfit_s4 : FitsNum (Int.ofNat s4n) := fitsNum_of_nat s4n (Nat.lt_trans hs4lt (Nat.lt_trans h128lt17 (hpowLt100 17 (by decide))))
   have hfit_s43 : FitsNum (Int.ofNat s4n + Int.ofNat s3n) := by
     rw [show Int.ofNat s4n + Int.ofNat s3n = Int.ofNat (s4n + s3n) from rfl]
     apply fitsNum_of_nat
-    have : 2 * (128 * 256 ^ 16) < 256 ^ 100 := by decide
-    omega
+    exact Nat.lt_trans (Nat.lt_trans (Nat.add_lt_add (Nat.lt_trans hs4lt h128lt17) (Nat.lt_trans hs3lt h128lt17)) (hpowAddLt 17 17 (Nat.le_refl 17))) (hpowLt100 18 (by decide))
   have hfit_s431 : FitsNum (Int.ofNat s4n + Int.ofNat s3n + Int.ofNat s1n) := by
     rw [show Int.ofNat s4n + Int.ofNat s3n + Int.ofNat s1n = Int.ofNat (s4n + s3n + s1n) from rfl]
     apply fitsNum_of_nat
-    have : 3 * (128 * 256 ^ 16) < 256 ^ 100 := by decide
-    omega
+    have h43 : s4n + s3n < 256 ^ 18 := Nat.lt_trans (Nat.add_lt_add (Nat.lt_trans hs4lt h128lt17) (Nat.lt_trans hs3lt h128lt17)) (hpowAddLt 17 17 (Nat.le_refl 17))
+    exact Nat.lt_trans (Nat.lt_trans (Nat.add_lt_add h43 (Nat.lt_trans hs1lt h128lt17)) (hpowAddLt 18 17 (by decide))) (hpowLt100 19 (by decide))
   have hfit_s30 : FitsNum (Int.ofNat s3n + Int.ofNat s0n) := by
     rw [show Int.ofNat s3n + Int.ofNat s0n = Int.ofNat (s3n + s0n) from rfl]
     apply fitsNum_of_nat
-    have : 2 * (128 * 256 ^ 16) < 256 ^ 100 := by decide
-    omega
+    exact Nat.lt_trans (Nat.lt_trans (Nat.add_lt_add (Nat.lt_trans hs3lt h128lt17) (Nat.lt_trans hs0lt h128lt17)) (hpowAddLt 17 17 (Nat.le_refl 17))) (hpowLt100 18 (by decide))
   have hfit_s24 : FitsNum (Int.ofNat s2n + Int.ofNat s4n) := by
     rw [show Int.ofNat s2n + Int.ofNat s4n = Int.ofNat (s2n + s4n) from rfl]
     apply fitsNum_of_nat
-    have : 2 * (128 * 256 ^ 16) < 256 ^ 100 := by decide
-    omega
+    exact Nat.lt_trans (Nat.lt_trans (Nat.add_lt_add (Nat.lt_trans hs2lt h128lt17) (Nat.lt_trans hs4lt h128lt17)) (hpowAddLt 17 17 (Nat.le_refl 17))) (hpowLt100 18 (by decide))
   have hsz_bs : bs.size = 85 := hsz85
   have hsz_17_0 : (ByteArray.mk (encodeNatFixed 17 s0n).toArray).size = 17 := by
     change (encodeNatFixed 17 s0n).toArray.size = 17; rw [List.size_toArray, encodeNatFixed_length]
@@ -961,7 +957,7 @@ theorem cert_p3_fn12 :
   apply rt_add hcfg hact (by rw [hszOps]; decide) (op1 5 (by decide)) hfit_s43 hfit_s1 hfit_s431
   apply rt_push (.direct 9) _ hcfg hact (by rw [hszOps]; decide) (op1 6 (by decide)) (by decide) (by decide)
   rw [p3_enc_P]
-  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op1 7 (by decide)) hfit_s431 (Int.ofNat_nonneg (s4n + s3n + s1n))
+  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op1 7 (by decide)) hfit_s431 (Int.natCast_nonneg (s4n + s3n + s1n))
   apply rt_toAlt hact (by rw [hszOps]; decide) (op1 8 (by decide))
   apply rt_smallInt 3 hact (by rw [hszOps]; decide) (op1 9 (by decide))
   apply rt_roll hcfg hact (by rw [hszOps]; decide) (op1 10 (by decide)) (fitsNum_small 3 (by decide))
@@ -972,7 +968,7 @@ theorem cert_p3_fn12 :
   apply rt_add hcfg hact (by rw [hszOps]; decide) (op1 12 (by decide)) hfit_s3 hfit_s0 hfit_s30
   apply rt_push (.direct 9) _ hcfg hact (by rw [hszOps]; decide) (op1 13 (by decide)) (by decide) (by decide)
   rw [p3_enc_P]
-  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op1 14 (by decide)) hfit_s30 (Int.ofNat_nonneg (s3n + s0n))
+  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op1 14 (by decide)) hfit_s30 (Int.natCast_nonneg (s3n + s0n))
   apply rt_rot hact (by rw [hszOps]; decide) (op1 15 (by decide))
   apply rt_bin2num hcfg hact (by rw [hszOps]; decide) (op1 16 (by decide)) (by change (ByteArray.mk (encodeNatFixed 17 s2n).toArray).size ≤ 10000; rw [hsz_17_2]; decide) (by rw [hd2]; exact hfit_s2)
   rw [hd2]
@@ -980,7 +976,7 @@ theorem cert_p3_fn12 :
   apply rt_add hcfg hact (by rw [hszOps]; decide) (op1 18 (by decide)) hfit_s2 hfit_s4 hfit_s24
   apply rt_push (.direct 9) _ hcfg hact (by rw [hszOps]; decide) (op1 19 (by decide)) (by decide) (by decide)
   rw [p3_enc_P]
-  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op1 20 (by decide)) hfit_s24 (Int.ofNat_nonneg (s2n + s4n))
+  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op1 20 (by decide)) hfit_s24 (Int.natCast_nonneg (s2n + s4n))
   apply rt_fromAlt hact (by rw [hszOps]; decide) (op1 21 (by decide))
   apply rt_swap hact (by rw [hszOps]; decide) (op1 22 (by decide))
   have hc0 : Int.ofNat s3n + Int.ofNat s0n = a.c0 * b.c0 + (a.c1 * b.c2 + a.c2 * b.c1) := by
@@ -1238,7 +1234,7 @@ private theorem p3_fn79_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
   | succ m ih =>
     intro a _ hlt ha
     have hfitM1 : FitsNum (Int.ofNat (m + 1)) := fitsNum_small (m + 1) hlt
-    have hsubEq : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_coe]; omega
+    have hsubEq : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_natCast]; omega
     have hfitM : FitsNum (Int.ofNat (m + 1) - 1) := by rw [hsubEq]; exact fitsNum_small m (by omega)
     cases m with
     | zero =>
@@ -1257,7 +1253,7 @@ private theorem p3_fn79_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       have h1enc : encodeScriptNum (if (Int.ofNat 0 == 0) = true then 1 else 0) = ByteArray.mk #[1] :=
         encodeScriptNum_of_pos_bytes 1 [1] _ (by decide) (by decide) (by decide) (by decide) (by decide)
       rw [h1enc]
-      simpa only [] using runsTo_until_exit
+      exact runsTo_until_exit
         { ops := p3FnOps_79, ip := 8, codeSep := cs,
           stack := ByteArray.mk #[1] :: encodeScriptNum 0 :: pushP3EF3 (P3EF3.sq a) r,
           altStack := alt, controlStack := .loop 0 false :: ctrl,
@@ -1576,7 +1572,7 @@ theorem cert_p3_fn13 :
   rw [hd0]
   apply rt_push (.direct 9) _ hcfg hact (by rw [hszOps]; decide) (op0 25 (by decide)) (by decide) (by decide)
   rw [p3_enc_P]
-  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op0 26 (by decide)) hfitD0 (Int.ofNat_nonneg d0)
+  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op0 26 (by decide)) hfitD0 (Int.natCast_nonneg d0)
   apply rt_smallInt 2 hact (by rw [hszOps]; decide) (op0 27 (by decide))
   apply rt_roll hcfg hact (by rw [hszOps]; decide) (op0 28 (by decide)) (fitsNum_small 2 (by decide))
     (item := ByteArray.mk (encodeNatFixed 26 d1).toArray)
@@ -1585,7 +1581,7 @@ theorem cert_p3_fn13 :
   rw [hd1]
   apply rt_push (.direct 9) _ hcfg hact (by rw [hszOps]; decide) (op0 30 (by decide)) (by decide) (by decide)
   rw [p3_enc_P]
-  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op0 31 (by decide)) hfitD1 (Int.ofNat_nonneg d1)
+  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op0 31 (by decide)) hfitD1 (Int.natCast_nonneg d1)
   apply rt_smallInt 2 hact (by rw [hszOps]; decide) (op0 32 (by decide))
   apply rt_roll hcfg hact (by rw [hszOps]; decide) (op0 33 (by decide)) (fitsNum_small 2 (by decide))
     (item := ByteArray.mk (encodeNatFixed 26 d2).toArray)
@@ -1594,7 +1590,7 @@ theorem cert_p3_fn13 :
   rw [hd2]
   apply rt_push (.direct 9) _ hcfg hact (by rw [hszOps]; decide) (op0 35 (by decide)) (by decide) (by decide)
   rw [p3_enc_P]
-  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op0 36 (by decide)) hfitD2 (Int.ofNat_nonneg d2)
+  apply rt_modP hcfg hact (by rw [hszOps]; decide) (op0 36 (by decide)) hfitD2 (Int.natCast_nonneg d2)
   apply rt_smallInt 5 hact (by rw [hszOps]; decide) (op0 37 (by decide))
   apply rt_roll hcfg hact (by rw [hszOps]; decide) (op0 38 (by decide)) (fitsNum_small 5 (by decide))
     (item := encodeScriptNum r2)

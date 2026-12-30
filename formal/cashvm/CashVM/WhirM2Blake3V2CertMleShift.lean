@@ -177,20 +177,20 @@ private theorem ms_mule_8x1_alg (a0 a1 a2 b0 b1 b2 : Nat)
       (EF3.mul ⟨Int.ofNat a0 % P, Int.ofNat a1 % P, Int.ofNat a2 % P⟩
                ⟨Int.ofNat b0 % P, Int.ofNat b1 % P, Int.ofNat b2 % P⟩).c0 := by
     unfold EF3.mul; dsimp only; have h7 : ((7 : Nat) : Int) = 7 := rfl
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
   have hc1 : Int.ofNat (a0 * b1 + a1 * b0 + 7 * (a2 * b2)) % P =
       (EF3.mul ⟨Int.ofNat a0 % P, Int.ofNat a1 % P, Int.ofNat a2 % P⟩
                ⟨Int.ofNat b0 % P, Int.ofNat b1 % P, Int.ofNat b2 % P⟩).c1 := by
     unfold EF3.mul; dsimp only; have h7 : ((7 : Nat) : Int) = 7 := rfl
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
   have hc2 : Int.ofNat (a0 * b2 + a1 * b1 + a2 * b0) % P =
       (EF3.mul ⟨Int.ofNat a0 % P, Int.ofNat a1 % P, Int.ofNat a2 % P⟩
                ⟨Int.ofNat b0 % P, Int.ofNat b1 % P, Int.ofNat b2 % P⟩).c2 := by
     unfold EF3.mul; dsimp only
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, Int.add_emod, Int.mul_emod, Int.emod_emod]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, Int.add_emod, Int.mul_emod, Int.emod_emod]
   exact ⟨hlo, hhi, hr0, hr1, hs2,
-    by simpa only [Int.ofNat_eq_coe, Int.natCast_mul] using congrArg Int.ofNat hprodNat,
-    by simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hfoldNat,
+    by simpa only [Int.ofNat_eq_natCast, Int.natCast_mul] using congrArg Int.ofNat hprodNat,
+    by simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, show ((7 : Nat) : Int) = 7 from rfl] using congrArg Int.ofNat hfoldNat,
     hc0, hc1, hc2⟩
 
 /-- Generalized unreduced `MULE_PK` (`fn46`) for `PackedBound (8 * PNat) wa × PackedBound PNat wb`. -/
@@ -347,13 +347,13 @@ private theorem ms_pack_add_P_sub {M : Nat} {v : Int} {p : EF3}
           256 ^ 17 * (256 ^ 17 * r2) + 256 ^ 17 * (256 ^ 17 * p2) := by
         rw [← Nat.mul_add, ← Nat.mul_add, h2, Nat.mul_add, Nat.mul_add]
       omega
-    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi; simp only [Int.ofNat_eq_coe]; omega
+    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi; simp only [Int.ofNat_eq_natCast]; omega
   refine ⟨⟨r0, r1, r2, by dsimp [r0]; omega, by dsimp [r1]; omega, by dsimp [r2]; omega, hW⟩, ?_⟩
   rw [hW, unpack17_of_packed (by dsimp [r0]; omega) (by dsimp [r1]; omega) (by dsimp [r2]; omega),
       unpack17_of_packed (by omega) (by omega) (by omega)]
   unfold EF3.sub fSub; simp only [EF3.mk.injEq]
   have hCast : ∀ (a b : Nat), b < PNat → Int.ofNat (a + PNat - b) = Int.ofNat a - Int.ofNat b + P := fun a b hb => by
-    rw [hhp]; simp only [Int.ofNat_eq_coe]; omega
+    rw [hhp]; simp only [Int.ofNat_eq_natCast]; omega
   rw [hCast x0 p0 hp0, hCast x1 p1 hp1, hCast x2 p2 hp2, hP'.1, hP'.2.1, hP'.2.2]
   refine ⟨?_, ?_, ?_⟩ <;> simp only [Int.add_emod, Int.sub_emod, Int.emod_emod, Int.emod_self, Int.add_zero]
 
@@ -869,9 +869,9 @@ private theorem fn86_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg 
       dsimp [rRem]; rw [ba_size_extract remBuf 0 (24 * k) (by omega)]; omega
     have hremSzD : remBuf.data.size = 24 * (k + 1) := hsz
     have hSub24 : Int.ofNat (24 * (k + 1)) - Int.ofNat 24 = Int.ofNat (24 * k) := by
-      simp only [Int.ofNat_eq_coe, Int.natCast_mul, Int.natCast_add]; omega
+      simp only [Int.ofNat_eq_natCast, Int.natCast_mul, Int.natCast_add]; omega
     have hAddCnt : Int.ofNat cnt + Int.ofNat cnt = Int.ofNat (2 * cnt) := by
-      simp only [Int.ofNat_eq_coe, Int.natCast_mul]; omega
+      simp only [Int.ofNat_eq_natCast, Int.natCast_mul]; omega
     have hM8 : M ≤ 8 * PNat := by
       have : 0 ≤ k * PNat := Nat.zero_le _
       omega
@@ -1180,7 +1180,7 @@ private theorem ms_mulCol17Pk_packedBound (a b : EF3) (ha : a.canonical) (hb : b
       generalize B * (B * (b0 * a2)) = C0; generalize B * (B * (b1 * a1)) = C1; generalize B * (B * (b2 * a0)) = C2
       omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast
     dsimp only [a0, a1, a2, u1, u2, b0, b1, b2] at hcast
     conv at hcast => lhs; rw [
       Int.toNat_of_nonneg hw1.1, Int.toNat_of_nonneg hw2.1,
@@ -1237,7 +1237,7 @@ private theorem fn87_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg c
       dsimp [remNext]; rw [ba_size_extract rem 0 (51 * k) (by omega)]; omega
     have hremSzD : rem.data.size = 51 * (k + 1) := hsz
     have hSub51 : Int.ofNat (51 * (k + 1)) - Int.ofNat 51 = Int.ofNat (51 * k) := by
-      simp only [Int.ofNat_eq_coe, Int.natCast_mul, Int.natCast_add]; omega
+      simp only [Int.ofNat_eq_natCast, Int.natCast_mul, Int.natCast_add]; omega
     have hSumNextB : PackedBound (Ms + 8 * PNat) (sumCur + c) := sc_packedBound_add hsum hcB
     have hMs1 : Ms + 8 * PNat ≤ 128 * 256 ^ 16 := by
       have : 1 * (8 * PNat) ≤ (k + 1) * (8 * PNat) := Nat.mul_le_mul_right (8 * PNat) (by omega)
@@ -1421,7 +1421,7 @@ theorem cert_m2v2_fn87_EVAL_SHIFT :
     have hSum1B : PackedBound (Ms + 8 * PNat) (sumAcc + cLast) := sc_packedBound_add hsumB hcLastB
     have hfsum1 : FitsNum (sumAcc + cLast) := packedBound_fitsNum hMs1 hSum1B
     have hSub51 : Int.ofNat (51 * (k' + 1)) - Int.ofNat 51 = Int.ofNat (51 * k') := by
-      simp only [Int.ofNat_eq_coe, Int.natCast_mul, Int.natCast_add]; omega
+      simp only [Int.ofNat_eq_natCast, Int.natCast_mul, Int.natCast_add]; omega
     have hPre : RunsTo 94
         { ops := m2v2FnOps_87, ip := 0, codeSep := cs,
           stack := encodeScriptNum (Int.ofNat (51 * (k' + 1))) :: gammaBytes ::

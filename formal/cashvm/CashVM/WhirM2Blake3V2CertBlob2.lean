@@ -55,12 +55,12 @@ private theorem fp_mod_add_r (a b : Int) : (a + (b % P)) % P = (a + b) % P := by
 
 private theorem fp_mod_sub_l (a b : Int) : ((a % P) - b + P) % P = (a - b + P) % P := by
   have h1 : (a % P) - b + P = (a - b + P) - (a / P) * P := by
-    have hdm := Int.ediv_add_emod a P; rw [Int.mul_comm] at hdm; omega
+    have hdm := Int.mul_ediv_add_emod a P; rw [Int.mul_comm] at hdm; omega
   rw [h1, Int.sub_mul_emod_self_right]
 
 private theorem fp_mod_sub_r (a b : Int) : (a - (b % P) + P) % P = (a - b + P) % P := by
   have h1 : a - (b % P) + P = (a - b + P) + (b / P) * P := by
-    have hdm := Int.ediv_add_emod b P; rw [Int.mul_comm] at hdm; omega
+    have hdm := Int.mul_ediv_add_emod b P; rw [Int.mul_comm] at hdm; omega
   rw [h1, Int.add_mul_emod_self_right]
 
 private theorem fp_mod_mul_l (a b : Int) : ((a % P) * b) % P = (a * b) % P := by
@@ -1051,7 +1051,7 @@ private theorem fn91_evalMleEF3_eq_spec (vals pt : List EF3)
     | succ m ih =>
       intro l hl
       cases l with
-      | nil => simp at hl; omega
+      | nil => simp at hl
       | cons a l1 =>
         cases l1 with
         | nil => simp at hl; omega
@@ -1124,7 +1124,7 @@ private theorem fn91_ba_extract_concat3 {a b c d : ByteArray}
     apply ba_ext; apply Array.toList_inj.mp
     rw [ba_data_extract x 0 r (Nat.zero_le _), ba_data_append, Array.toList_append,
         ba_data_extract x 0 q (Nat.zero_le _), ba_data_extract x q r hqr]
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
     have hsplit : (x.data.toList.take r).take q ++ (x.data.toList.take r).drop q = x.data.toList.take r :=
       List.take_append_drop q _
     rw [← hsplit, List.take_take, Nat.min_eq_left hqr, List.drop_take]

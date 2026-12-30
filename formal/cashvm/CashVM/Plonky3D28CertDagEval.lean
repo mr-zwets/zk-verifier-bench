@@ -116,7 +116,7 @@ private theorem dag_ba_extract_extract (bs : ByteArray) (a b c d : Nat)
   apply ba_ext
   rw [ba_data_extract _ c d hcd, ba_data_extract bs a b hab, ba_data_extract bs (a + c) (a + d) (by omega)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_take, List.drop_drop, List.take_take]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_take, List.drop_drop, List.take_take]
   congr 1
   omega
 
@@ -185,7 +185,7 @@ theorem p3BlocksCanon_drop (bs : ByteArray) (k m : Nat) (hsz : 24 * (k + m) ≤ 
     have hfull : bs.extract 0 bs.size = bs := by
       apply ba_ext; rw [ba_data_extract bs 0 bs.size (Nat.zero_le _)]
       apply Array.toList_inj.mp
-      simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+      simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
       exact List.take_of_length_le (Nat.le_refl _)
     simpa [hfull] using hc
   | succ k' ih =>
@@ -236,9 +236,9 @@ private theorem dag_ba_cons {bs : ByteArray} {b : UInt8} {tl : List UInt8}
   · apply ba_ext
     rw [ba_data_extract bs 0 1 (by decide)]
     apply Array.toList_inj.mp
-    simp [Array.toList_extract, List.extract_eq_drop_take, hl]
+    simp [Array.toList_extract, List.extract_eq_take_drop, hl]
   · rw [ba_data_extract bs 1 bs.size (by omega)]
-    simp [Array.toList_extract, List.extract_eq_drop_take, hl, hsz]
+    simp [Array.toList_extract, List.extract_eq_take_drop, hl, hsz]
 
 private theorem dag_ba_cons8 {bs : ByteArray} {b0 b1 b2 b3 b4 b5 b6 b7 : UInt8} {tl : List UInt8}
     (hl : bs.data.toList = b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: tl) :
@@ -250,9 +250,9 @@ private theorem dag_ba_cons8 {bs : ByteArray} {b0 b1 b2 b3 b4 b5 b6 b7 : UInt8} 
     rw [hl]; simp
   refine ⟨by omega, ?_, ?_⟩
   · rw [ba_data_extract bs 0 8 (by decide)]
-    simp [Array.toList_extract, List.extract_eq_drop_take, hl]
+    simp [Array.toList_extract, List.extract_eq_take_drop, hl]
   · rw [ba_data_extract bs 8 bs.size (by omega)]
-    simp [Array.toList_extract, List.extract_eq_drop_take, hl, hsz]
+    simp [Array.toList_extract, List.extract_eq_take_drop, hl, hsz]
 
 private theorem dag_decode_u8_lt128 (b : UInt8) (hb : b.toNat < 128) :
     decodeScriptNum (ByteArray.mk #[b]) = Int.ofNat b.toNat := by
@@ -680,8 +680,8 @@ theorem p3DagStep_sound
                 hRem2, ?_, by simp, ?_, h1, p3FnBody_89, p3FnOps_89, _, cert_p3_fn89, ?_, decode_p3FnBody_89, ?_⟩
               · simp only [p3DagEvalStepList, hop64, hop65, ↓reduceIte]; simp only [hop66, ↓reduceIte, List.cons_append]
               · intro e he; rcases List.mem_cons.mp he with rfl | he'
-                · refine ⟨⟨Int.ofNat_zero_le _, ?_⟩, p3ef3_zero_canon.2.1, p3ef3_zero_canon.2.2⟩
-                  dsimp only; unfold P pGoldilocks; simp only [Int.ofNat_eq_coe]; omega
+                · refine ⟨⟨Int.natCast_nonneg _, ?_⟩, p3ef3_zero_canon.2.1, p3ef3_zero_canon.2.2⟩
+                  dsimp only; unfold P pGoldilocks; simp only [Int.ofNat_eq_natCast]; omega
                 · exact hInv e he'
               · rw [hOp0, hop66]; exact p3FnLookup_of_hasTable htbl p3FnLookup_89
               · refine ⟨hcfg, rfl, rfl, rfl, stream.extract 1 stream.size, pushP3EF3List (added ++ initEf) baseRaw, h2, rfl, ?_⟩
@@ -708,7 +708,7 @@ theorem p3DagStep_sound
                   hRem8, ?_, by simp, ?_, h1, p3FnBody_80, p3FnOps_80, _, cert_p3_fn80, ?_, decode_p3FnBody_80, ?_⟩
                 · simp only [p3DagEvalStepList, hop64, hop65, hop66, ↓reduceIte]; simp only [hop67, ↓reduceIte, List.cons_append, v]
                 · intro e he; rcases List.mem_cons.mp he with rfl | he'
-                  · exact ⟨⟨Int.ofNat_zero_le _, hvP⟩, p3ef3_zero_canon.2.1, p3ef3_zero_canon.2.2⟩
+                  · exact ⟨⟨Int.natCast_nonneg _, hvP⟩, p3ef3_zero_canon.2.1, p3ef3_zero_canon.2.2⟩
                   · exact hInv e he'
                 · rw [hOp0, hop67]; exact p3FnLookup_of_hasTable htbl p3FnLookup_80
                 · refine ⟨hcfg, rfl, rfl, rfl, stream.extract 1 stream.size, pushP3EF3List (added ++ initEf) baseRaw, h8, rfl, ?_⟩
@@ -862,10 +862,10 @@ theorem p3DagStep_sound
                             have ha : a.canonical := hInv a List.mem_cons_self
                             have hdec : decodeScriptNum ((stream.extract 1 stream.size).extract 0 1) = Int.ofNat vb.toNat := by
                               rw [hArg0]; exact dag_decode_u8_lt128 vb hv128
-                            have hvLt64 : Int.ofNat vb.toNat < (2 ^ 64 : Int) := by simp only [Int.ofNat_eq_coe]; omega
-                            have hm0 := dag_fp_u64_mul_fits ha.1 (Int.ofNat_zero_le _) hvLt64
-                            have hm1 := dag_fp_u64_mul_fits ha.2.1 (Int.ofNat_zero_le _) hvLt64
-                            have hm2 := dag_fp_u64_mul_fits ha.2.2 (Int.ofNat_zero_le _) hvLt64
+                            have hvLt64 : Int.ofNat vb.toNat < (2 ^ 64 : Int) := by simp only [Int.ofNat_eq_natCast]; omega
+                            have hm0 := dag_fp_u64_mul_fits ha.1 (Int.natCast_nonneg _) hvLt64
+                            have hm1 := dag_fp_u64_mul_fits ha.2.1 (Int.natCast_nonneg _) hvLt64
+                            have hm2 := dag_fp_u64_mul_fits ha.2.2 (Int.natCast_nonneg _) hvLt64
                             refine ⟨(stream.extract 1 stream.size).extract 1 (stream.extract 1 stream.size).size, P3EF3.scale a (Int.ofNat vb.toNat) :: tl,
                               hRem2, ?_, by simp, ?_, h1, p3FnBody_87, p3FnOps_87, _, cert_p3_fn87, ?_, decode_p3FnBody_87, ?_⟩
                             · simp only [p3DagEvalStepList, hop64, hop65, hop66, hop67, hop68, hop69, hop6a, hop6b, ↓reduceIte]; simp only [hop6c, ↓reduceIte, List.cons_append]
@@ -903,9 +903,9 @@ theorem p3DagStep_sound
                               have ha : a.canonical := hInv a List.mem_cons_self
                               have hdec : decodeScriptNum ((stream.extract 1 stream.size).extract 0 8 ++ ByteArray.mk #[0]) = v :=
                                 dag_decode_u64_append0 _ _ hArg8
-                              have hm0 := dag_fp_u64_mul_fits ha.1 (Int.ofNat_zero_le _) hvLt
-                              have hm1 := dag_fp_u64_mul_fits ha.2.1 (Int.ofNat_zero_le _) hvLt
-                              have hm2 := dag_fp_u64_mul_fits ha.2.2 (Int.ofNat_zero_le _) hvLt
+                              have hm0 := dag_fp_u64_mul_fits ha.1 (Int.natCast_nonneg _) hvLt
+                              have hm1 := dag_fp_u64_mul_fits ha.2.1 (Int.natCast_nonneg _) hvLt
+                              have hm2 := dag_fp_u64_mul_fits ha.2.2 (Int.natCast_nonneg _) hvLt
                               refine ⟨(stream.extract 1 stream.size).extract 8 (stream.extract 1 stream.size).size, P3EF3.scale a v :: tl,
                                 hRem8, ?_, by simp, ?_, h1, p3FnBody_76, p3FnOps_76, _, cert_p3_fn76, ?_, decode_p3FnBody_76, ?_⟩
                               · simp only [p3DagEvalStepList, hop64, hop65, hop66, hop67, hop68, hop69, hop6a, hop6b, hop6c, ↓reduceIte]; simp only [hop6d, ↓reduceIte, List.cons_append, v]

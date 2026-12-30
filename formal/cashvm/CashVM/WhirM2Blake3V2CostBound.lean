@@ -57,6 +57,8 @@ of the shipped zero-Poseidon STARK board leader **`whir-m2-blake3-v2`**
 
 namespace CashVM.WhirM2Blake3V2CostBound
 
+set_option maxRecDepth 2000
+
 open CashVM
 open CashVM.AbsCost
 open CashVM.Hoare
@@ -256,8 +258,10 @@ theorem whirM2V2_in0_head_withinBch2026Budget (os : List TxOutput) (ks : List Na
     unfold withinBch2026Budget m2v2In0WorstMetrics m2v2In0BaseWorstMetrics v2CtxMetricsBound
       scaleMetrics v2SqzEfRejectMetrics v2SqzQExtraMetrics m2v2In0UnlLen
       opCostStd maxOpCost maxHashItersStd
-    dsimp only [HAdd.hAdd, Add.add]
-    simp only [show ∀ a b : Nat, Nat.add a b = a + b from fun _ _ => rfl]
+    simp only [VmMetrics.add_evalOps, VmMetrics.add_pushBytes, VmMetrics.add_arithCost,
+               VmMetrics.add_hashIters, VmMetrics.add_sigChecks,
+               Nat.mul_zero, Nat.zero_mul, Nat.add_zero, Nat.zero_add, Nat.mul_one,
+               Nat.add_mul]
     exact ⟨by omega, by omega⟩
   exact ⟨hStd, withinBch2026Cons_of_std hStd⟩
 
@@ -307,8 +311,10 @@ theorem whirM2V2_in3_gkr4_withinBch2026Budget (r_gkr_ef : Nat) (hr : r_gkr_ef �
   have hStd : withinBch2026Budget (m2v2In3Gkr4WorstMetrics r_gkr_ef) m2v2In3UnlLen := by
     unfold withinBch2026Budget m2v2In3Gkr4WorstMetrics m2v2In3BaseWorstMetrics
       scaleMetrics v2SqzEfRejectMetrics m2v2In3UnlLen opCostStd maxOpCost maxHashItersStd
-    dsimp only [HAdd.hAdd, Add.add]
-    simp only [show ∀ a b : Nat, Nat.add a b = a + b from fun _ _ => rfl]
+    simp only [VmMetrics.add_evalOps, VmMetrics.add_pushBytes, VmMetrics.add_arithCost,
+               VmMetrics.add_hashIters, VmMetrics.add_sigChecks,
+               Nat.mul_zero, Nat.zero_mul, Nat.add_zero, Nat.zero_add, Nat.mul_one,
+               Nat.add_mul]
     exact ⟨by omega, by omega⟩
   exact ⟨by decide, by decide, by decide, hStd, withinBch2026Cons_of_std hStd⟩
 

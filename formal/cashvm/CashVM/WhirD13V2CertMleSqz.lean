@@ -101,7 +101,7 @@ private theorem mulCol17Pk_packedBound (a b : EF3) (ha : a.canonical) (hb : b.ca
     have hB2 : B272 = Int.ofNat (256 ^ 17 * 256 ^ 17) := by decide
     rw [hB1, hB2]
     have hcast := congrArg Int.ofNat (hnat_colsk_ms (256 ^ 17) a0 a1 a2 u1 u2 b0 b1 b2)
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast
     dsimp only [a0, a1, a2, u1, u2, b0, b1, b2] at hcast
     conv at hcast => lhs; rw [
       Int.toNat_of_nonneg hw1.1, Int.toNat_of_nonneg hw2.1,
@@ -120,7 +120,7 @@ private theorem packedBound_add {M1 M2 : Nat} {u v : Int}
       (x0 + y0) + B * ((x1 + y1) + B * (x2 + y2)) := by
     intro B; simp only [Nat.mul_add, Nat.add_mul]; omega
   have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-  simpa only [Int.ofNat_eq_coe, Int.natCast_add] using hcast
+  simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using hcast
 
 private theorem unpack17_canonical (v : Int) : (unpack17 v).canonical := by
   unfold unpack17 EF3.canonical FpCanon
@@ -148,20 +148,20 @@ private theorem unpack17_pack17_canon (a : EF3) (ha : a.canonical) : unpack17 (p
     omega
   have ha0 := fpCanon_toNat_lt ha.1; have ha1 := fpCanon_toNat_lt ha.2.1; have ha2 := fpCanon_toNat_lt ha.2.2
   have hmod0 : a.c0.toNat = x0 := by
-    have h := congrArg (· % 256 ^ 17) heq'; dsimp only at h
+    have h := congrArg (· % 256 ^ 17) heq'
     rw [Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h
     exact h
   have hdiv1 : a.c1.toNat + 256 ^ 17 * a.c2.toNat = x1 + 256 ^ 17 * x2 := by
-    have h := congrArg (· / 256 ^ 17) heq'; dsimp only at h
+    have h := congrArg (· / 256 ^ 17) heq'
     rw [Nat.add_mul_div_left _ _ (by decide), Nat.add_mul_div_left _ _ (by decide),
         Nat.div_eq_of_lt (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.zero_add] at h
     exact h
   have hmod1 : a.c1.toNat = x1 := by
-    have h := congrArg (· % 256 ^ 17) hdiv1; dsimp only at h
+    have h := congrArg (· % 256 ^ 17) hdiv1
     rw [Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h
     exact h
   have hmod2 : a.c2.toNat = x2 := by
-    have h := congrArg (· / 256 ^ 17) hdiv1; dsimp only at h
+    have h := congrArg (· / 256 ^ 17) hdiv1
     rw [Nat.add_mul_div_left _ _ (by decide), Nat.add_mul_div_left _ _ (by decide),
         Nat.div_eq_of_lt (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.zero_add] at h
     exact h
@@ -179,7 +179,7 @@ private theorem unpack17_add {M1 M2 : Nat} {u v : Int}
         (x0 + B * (x1 + B * x2)) + (y0 + B * (y1 + B * y2)) =
         (x0 + y0) + B * ((x1 + y1) + B * (x2 + y2)) := fun B => by simp only [Nat.mul_add, Nat.add_mul]; omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add] using hcast
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using hcast
   rw [hadd,
       unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega),
@@ -218,7 +218,7 @@ def v2FnOps_115 : Array Opcode :=
 
 set_option maxRecDepth 4000 in
 theorem decode_v2FnBody_115 : decodeBytecode v2FnBody_115 = some v2FnOps_115 :=
-  decode_of_list_eq v2FnBody_115 v2FnOps_115 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_115 v2FnOps_115 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem v2FnLookup_115 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x73]) = some v2FnBody_115 := rfl
 
@@ -561,7 +561,7 @@ private theorem fn115_r0_pair_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut
                    encodeScriptNum R2 :: encodeScriptNum R1 :: encodeScriptNum R0 :: rest,
           altStack := altStk, controlStack := ctrl, fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
       have hsub : Int.ofNat chunk.size - Int.ofNat 48 = Int.ofNat (chunk.size - 48) := by
-        simp only [Int.ofNat_eq_coe]; omega
+        simp only [Int.ofNat_eq_natCast]; omega
       apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 24 + 0)))))))) (by decide)
       apply rt_size hact (by decide) rfl
       apply rt_push (.direct 1) (ByteArray.mk #[0x30]) hcfg hact (by decide) rfl (by decide) (by decide)
@@ -701,7 +701,7 @@ private theorem fn115_r0_inner (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : L
       refine rt_cast_cost (c1 := 82 + 1) (by decide) (runsTo_trans hStep ?_)
       exact runsTo_until_exit _ 16 (.loop 11 false :: ctrl) (encodeBool true) _ rfl hact1 (by dsimp; decide) rfl rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (chRem.size == 0) = false := by rw [hchRemSz]; simp [BEq.beq]; omega
+      have hbeq : (chRem.size == 0) = false := by rw [hchRemSz]; simp [BEq.beq]
       dsimp only at hStep
       rw [hbeq] at hStep
       have hcanRem : ∀ i < 2 * (m' + 1), (decodeEF3_24 (chRem.extract (24 * i) (24 * (i + 1)))).canonical := by
@@ -748,7 +748,7 @@ private theorem fn115_r0_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : L
           altStack := altStk, controlStack := .loop 16 false :: .loop 11 false :: ctrl,
           fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
       have hsub : Int.ofNat buf.size - Int.ofNat 192 = Int.ofNat (buf.size - 192) := by
-        simp only [Int.ofNat_eq_coe]; omega
+        simp only [Int.ofNat_eq_natCast]; omega
       apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + 1)))) (by decide)
       apply rt_size hact1 (by decide) rfl
       apply rt_push (.direct 2) (ByteArray.mk #[0xc0, 0x00]) hcfg hact1 (by decide) rfl (by decide) (by decide)
@@ -803,7 +803,7 @@ private theorem fn115_r0_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : L
       refine rt_cast_cost (c1 := 5 + 83 * 4 + 3 + 1) (by decide) (runsTo_trans hstep ?_)
       exact runsTo_until_exit _ 11 ctrl (encodeBool true) _ rfl hact (by dsimp; decide) rfl rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (bRem.size == 0) = false := by rw [hbRemSz]; simp [BEq.beq]; omega
+      have hbeq : (bRem.size == 0) = false := by rw [hbRemSz]; simp [BEq.beq]
       rw [hbeq] at hTail
       have hbRemCan : ∀ i < 8 * (m' + 1), (decodeEF3_24 (bRem.extract (24 * i) (24 * (i + 1)))).canonical := by
         intro i hi
@@ -1007,7 +1007,7 @@ private theorem fn115_r2_inner (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : L
       exact runsTo_refl _
     cases tl with
     | nil =>
-      have hlt : decide (nextTop < 0) = true := by dsimp [nextTop]; decide
+      have hlt : decide (nextTop < 0) = true := by simp [nextTop]
       rw [hlt] at hStep
       simp only [mleFoldPairsRev, List.length_cons, List.length_nil, List.map_cons, List.map_nil, List.cons_append, List.nil_append] at hStep ⊢
       refine rt_cast_cost (c1 := 45 + 1) (by decide) (runsTo_trans hStep ?_)
@@ -1133,7 +1133,7 @@ private theorem fn115_r2_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : L
       refine rt_cast_cost (c1 := 98 + 46 * 2 ^ 0 + (11 + 5 * (2 ^ 0 + 1)) + 1) (by decide) (runsTo_trans htot ?_)
       exact runsTo_until_exit _ 66 ctrl (encodeBool true) _ rfl hact (by dsimp; decide) rfl rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (rRem.size == 0) = false := by rw [hrRemSz]; simp [BEq.beq]; omega
+      have hbeq : (rRem.size == 0) = false := by rw [hrRemSz]; simp [BEq.beq]
       rw [hbeq] at hO3
       have hrRemC : ∀ i < m' + 1, (decodeEF3_24 (rRem.extract (24 * i) (24 * (i + 1)))).canonical := by
         intro i hi
@@ -1341,7 +1341,7 @@ def v2FnOps_105 : Array Opcode :=
 
 set_option maxRecDepth 4000 in
 theorem decode_v2FnBody_105 : decodeBytecode v2FnBody_105 = some v2FnOps_105 :=
-  decode_of_list_eq v2FnBody_105 v2FnOps_105 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_105 v2FnOps_105 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem v2FnLookup_105 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x69]) = some v2FnBody_105 := rfl
 
@@ -1383,7 +1383,7 @@ private theorem zipBytes_4 (f : UInt8 → UInt8 → UInt8) (a0 a1 a2 a3 b0 b1 b2
       some (ByteArray.mk #[f a0 b0, f a1 b1, f a2 b2, f a3 b3]) := by
   unfold zipBytes
   simp only [ByteArray.size, Array.size, List.length_cons, List.length_nil, bne_self_eq_false,
-             Bool.false_eq_true, ↓reduceIte, Id.run, Std.Range.forIn_eq_forIn_range',
+             Bool.false_eq_true, ↓reduceIte, Id.run, Std.Legacy.Range.forIn_eq_forIn_range',
              Nat.add_zero, Nat.sub_zero, Nat.div_one, List.range', List.forIn_cons, List.forIn_nil,
              ByteArray.emptyWithCapacity, ByteArray.push, ByteArray.get!, Array.getD, Array.push,
              bind, pure]
@@ -1456,9 +1456,9 @@ private theorem sqzQBitmask_append (xs ys : List UInt8) :
 private theorem ba_extract_toList_cons (bs : ByteArray) (j n : Nat) (hjn : j < n) (hn : n ≤ bs.size) :
     (bs.extract j n).data.toList = bs.data.getD j 0 :: (bs.extract (j + 1) n).data.toList := by
   have hj : j < bs.data.size := by change j < bs.size; omega
-  have hget : bs.data.getD j 0 = bs.data[j]'hj := by simp [Array.getD, hj]
+  have hget : bs.data.getD j 0 = bs.data[j]'hj := by simp [Array.getD, show j < bs.size by omega]
   rw [hget, ba_data_extract bs j n (by omega), ba_data_extract bs (j + 1) n (by omega)]
-  simp only [Array.toList_extract, List.extract_eq_drop_take]
+  simp only [Array.toList_extract, List.extract_eq_take_drop]
   have hlen : bs.data.toList.length = bs.data.size := rfl
   have h1 : j < bs.data.toList.length := by omega
   have hdrop : List.drop j bs.data.toList = bs.data.toList[j]'h1 :: List.drop (j + 1) bs.data.toList :=
@@ -1481,7 +1481,7 @@ private theorem ba_extract1_decode (bs : ByteArray) (j : Nat) (hj : j < bs.size)
 private theorem ba_extract_toList_append (bs : ByteArray) (a b c : Nat) (hab : a ≤ b) (hbc : b ≤ c) (_hc : c ≤ bs.size) :
     (bs.extract a c).data.toList = (bs.extract a b).data.toList ++ (bs.extract b c).data.toList := by
   rw [ba_data_extract bs a c (by omega), ba_data_extract bs a b (by omega), ba_data_extract bs b c (by omega)]
-  simp only [Array.toList_extract, List.extract_eq_drop_take]
+  simp only [Array.toList_extract, List.extract_eq_take_drop]
   have h1 : c - a = (b - a) + (c - b) := by omega
   rw [h1, List.take_add, List.drop_drop, show a + (b - a) = b by omega]
 
@@ -1547,7 +1547,7 @@ private theorem fn105_phase1 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Lis
     rw [encodeNotInt_nat_ms 0]
     apply rt_verify hact (by decide) rfl (by decide)
     apply rt_smallInt 2 hact (by decide) rfl
-    apply rt_rshift hcfg hact (by decide) rfl hfq (fitsNum_small 2 (by decide)) (Int.ofNat_nonneg _) (by rw [hrsh]; exact hfm)
+    apply rt_rshift hcfg hact (by decide) rfl hfq (fitsNum_small 2 (by decide)) (Int.natCast_nonneg _) (by rw [hrsh]; exact hfm)
     rw [hrsh]
     exact runsTo_refl _
   have hB : RunsTo 13
@@ -1657,7 +1657,7 @@ private theorem fn105_sort_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : 
       refine rt_cast_cost (c1 := 14 + 1) (by decide) (runsTo_trans hStep ?_)
       exact runsTo_until_exit _ 25 ctrl (encodeBool true) _ rfl hact (by dsimp; decide) rfl rfl rfl (by decide)
     | succ k' =>
-      have hbeq : (qTail.size == 0) = false := by rw [hqTailSz]; simp [BEq.beq]; omega
+      have hbeq : (qTail.size == 0) = false := by rw [hqTailSz]; simp [BEq.beq]
       rw [hbeq, hqTailEq] at hStep
       have hltNext : Int.ofNat val < Int.ofNat (readU32LE qBlob (4 * (m - (k' + 1)))) := by
         apply Int.ofNat_lt.mpr
@@ -2133,7 +2133,7 @@ private theorem fn105_inner_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut :
         have hhRem'Sz : ((sqzQBlockHash st blk).extract (4 * (8 - (s' + 1))) 32).size = 4 * (s' + 1) := by
           rw [ba_size_extract _ _ 32 (by omega), hh32Sz]; omega
         have hbeq : (((sqzQBlockHash st blk).extract (4 * (8 - (s' + 1))) 32).size == 0) = false := by
-          rw [hhRem'Sz]; simp [BEq.beq]; omega
+          rw [hhRem'Sz]; simp [BEq.beq]
         dsimp only at hStep
         rw [hnextOff, hbeq] at hStep
         have hrec := ih (by omega) (by omega) (j + 1) ((1 <<< p) ||| mask) (by omega) (by omega)
@@ -2158,7 +2158,7 @@ private theorem fn105_inner_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut :
       have hconsEq : min (count - count) (s + 1) = 0 := by omega
       have hitEq : (if count - count ≥ s + 1 then s + 1 else count - count + 1) = 1 := by split <;> omega
       have hmaskEq : mask ||| sqzQBitmask (posBlob.extract count (count + 0)).data.toList = mask := by
-        rw [Nat.add_zero, hposEmpty]; simp [sqzQBitmask, ByteArray.empty, ByteArray.emptyWithCapacity]
+        rw [Nat.add_zero, hposEmpty]; simp [sqzQBitmask, show ByteArray.empty.data.toList = [] from rfl]
       dsimp only
       rw [hjEq, hconsEq, hitEq, hmaskEq]
       simp only [Nat.add_zero, hposEmpty]
@@ -2241,7 +2241,7 @@ private theorem fn105_outer_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut :
       have hsz : (sqzQBlockHash st blk).size = 32 := sha256_size _
       apply ba_ext; rw [ba_data_extract _ 0 32 (by decide)]
       apply Array.toList_inj.mp
-      simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+      simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
       exact List.take_of_length_le (by change (sqzQBlockHash st blk).size ≤ 32; omega)
     dsimp only at hIn
     rw [hh32Eq] at hIn
@@ -2339,7 +2339,7 @@ private theorem fn105_epilogue (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : L
   have hf2m : FitsNum (Int.ofNat (2 ^ m)) :=
     fitsNum_of_natAbs_lt _ 5 (by decide) (by change 2 ^ m < 256 ^ 5; omega)
   have h1mul : Int.ofNat 1 * Int.ofNat (2 ^ m) = Int.ofNat (2 ^ m) := Int.one_mul _
-  have h1sub : Int.ofNat (2 ^ m) - 1 = Int.ofNat (2 ^ m - 1) := by simp only [Int.ofNat_eq_coe]; omega
+  have h1sub : Int.ofNat (2 ^ m) - 1 = Int.ofNat (2 ^ m - 1) := by simp only [Int.ofNat_eq_natCast]; omega
   apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 0))))))))))))) (by decide)
   apply rt_fromAlt hact (by decide) rfl
   apply rt_drop hact (by decide) rfl
@@ -2385,7 +2385,7 @@ theorem cert_v2_fn105_SQZ_Q_VERIFY :
     rw [Nat.sub_self, Nat.mul_zero, ← hqSz]
     apply ba_ext; rw [ba_data_extract qBlob 0 qBlob.size (Nat.zero_le _)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
     exact List.take_of_length_le (Nat.le_refl _)
   have hP2 := fn105_sort_loop tx idx cfg fnOut hcfg cs ctrl hact qBlob m
     (encodeScriptNum (Int.ofNat m) :: qBlob :: encodeScriptNum (Int.ofNat domSize) ::
@@ -2399,7 +2399,7 @@ theorem cert_v2_fn105_SQZ_Q_VERIFY :
     rw [Nat.mul_zero, ← hposSz]
     apply ba_ext; rw [ba_data_extract posBlob 0 posBlob.size (Nat.zero_le _)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
     exact List.take_of_length_le (Nat.le_refl _)
   have hP4 := fn105_outer_loop tx idx cfg fnOut hcfg cs ctrl hact st qBlob posBlob count domSize m sout altOut
     hstSz hdomPos hdomLt hqSz hmLe30 hposSz hcountLe hmatch ((count + 7) / 8) 0 0

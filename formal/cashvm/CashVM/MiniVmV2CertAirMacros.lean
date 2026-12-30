@@ -83,7 +83,7 @@ def mv2FnOps_22 : Array Opcode :=
     .push (.direct 1) (ByteArray.mk #[0x1b]), .opPick]
 
 theorem decode_mv2FnBody_22 : decodeBytecode mv2FnBody_22 = some mv2FnOps_22 :=
-  decode_of_list_eq mv2FnBody_22 mv2FnOps_22 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_22 mv2FnOps_22 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn22_AIR_GET_RES_PICK :
     FnSpec mv2FnOps_22 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -138,7 +138,7 @@ def mv2FnOps_28 : Array Opcode :=
     .opSmallInt 2, .opInvoke]
 
 theorem decode_mv2FnBody_28 : decodeBytecode mv2FnBody_28 = some mv2FnOps_28 :=
-  decode_of_list_eq mv2FnBody_28 mv2FnOps_28 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_28 mv2FnOps_28 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn28_AIR_ACC_ISZOP :
     FnSpec mv2FnOps_28 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -200,7 +200,7 @@ def mv2FnOps_32 : Array Opcode :=
     .opSmallInt 5, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x1b]), .opPick]
 
 theorem decode_mv2FnBody_32 : decodeBytecode mv2FnBody_32 = some mv2FnOps_32 :=
-  decode_of_list_eq mv2FnBody_32 mv2FnOps_32 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_32 mv2FnOps_32 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn32_AIR_GET_RES_SUB_VALDST :
     FnSpec mv2FnOps_32 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -254,7 +254,7 @@ def mv2FnOps_42 : Array Opcode :=
     .opSmallInt 10, .opPick]
 
 theorem decode_mv2FnBody_42 : decodeBytecode mv2FnBody_42 = some mv2FnOps_42 :=
-  decode_of_list_eq mv2FnBody_42 mv2FnOps_42 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_42 mv2FnOps_42 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn42_AIR_SUB_IMM_MUL_ADD :
     FnSpec mv2FnOps_42 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -308,7 +308,7 @@ def mv2FnOps_43 : Array Opcode :=
     .opSmallInt 10, .opPick]
 
 theorem decode_mv2FnBody_43 : decodeBytecode mv2FnBody_43 = some mv2FnOps_43 :=
-  decode_of_list_eq mv2FnBody_43 mv2FnOps_43 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_43 mv2FnOps_43 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn43_AIR_SUB_VALSRC_MUL_ADD :
     FnSpec mv2FnOps_43 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -365,7 +365,7 @@ def mv2FnOps_50 : Array Opcode :=
     .push (.direct 2) (ByteArray.mk #[0xd0, 0x02]), .push .op0 ByteArray.empty, .opInvoke]
 
 theorem decode_mv2FnBody_50 : decodeBytecode mv2FnBody_50 = some mv2FnOps_50 :=
-  decode_of_list_eq mv2FnBody_50 mv2FnOps_50 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_50 mv2FnOps_50 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn50_AIR_MUL_ACC_ISOP11_AUX :
     FnSpec mv2FnOps_50 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -450,7 +450,7 @@ def mv2FnOps_53 : Array Opcode :=
     .opSmallInt 1, .opInvoke, .push (.direct 1) (ByteArray.mk #[0x15]), .opPick]
 
 theorem decode_mv2FnBody_53 : decodeBytecode mv2FnBody_53 = some mv2FnOps_53 :=
-  decode_of_list_eq mv2FnBody_53 mv2FnOps_53 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_53 mv2FnOps_53 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn53_AIR_ACC_OP32 :
     FnSpec mv2FnOps_53 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -540,7 +540,7 @@ def mv2FnOps_56 : Array Opcode :=
     .opFromAltStack, .opDrop]
 
 theorem decode_mv2FnBody_56 : decodeBytecode mv2FnBody_56 = some mv2FnOps_56 :=
-  decode_of_list_eq mv2FnBody_56 mv2FnOps_56 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_56 mv2FnOps_56 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- Reverse Horner base-2 evaluation matching `fn56` (`AIR_HORNER_BIT`):
     `hornerBit2 [b_0, ..., b_{n-1}] acc` folds from MSB `b_{n-1}` down to `b_0` via `acc := 2*acc + b_k`. -/
@@ -588,7 +588,7 @@ private theorem fn56_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List (
     have hacc2C : acc2.canonical := mv2_ef3_scale_canon _ _
     have hacc'C : acc'.canonical := mv2_ef3_add_canon _ _
     have hsubEq : Int.ofNat buf.size - Int.ofNat 24 = Int.ofNat (24 * m) := by
-      rw [hbufSz]; simp only [Int.ofNat_eq_coe]; omega
+      rw [hbufSz]; simp only [Int.ofNat_eq_natCast]; omega
     have hBody : RunsTo 72
         { ops := mv2FnOps_56, ip := 7, codeSep := cs,
           stack := encodeScriptNum acc.c2 :: encodeScriptNum acc.c1 :: encodeScriptNum acc.c0 :: rest,
@@ -740,7 +740,7 @@ def mv2FnOps_57 : Array Opcode :=
 
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_57 : decodeBytecode mv2FnBody_57 = some mv2FnOps_57 :=
-  decode_of_list_eq mv2FnBody_57 mv2FnOps_57 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_57 mv2FnOps_57 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- One packed-17B Horner accumulation step of `fn57` (`AIR_STATE_LOOP`). -/
 noncomputable def airStateStep (alpha : EF3) (colSlice stSlice : ByteArray) (acc : Int) : Int :=

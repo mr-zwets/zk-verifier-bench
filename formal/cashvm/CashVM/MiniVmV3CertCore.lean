@@ -72,7 +72,7 @@ def mv3ProgCtlCheck_ops : Array Opcode := #[
 set_option maxRecDepth 80000 in
 theorem decode_mv3ProgCtlCheck :
     decodeBytecode mv3ProgCtlCheck_bytes = some mv3ProgCtlCheck_ops :=
-  decode_of_list_eq mv3ProgCtlCheck_bytes mv3ProgCtlCheck_ops (by decide) (by decide)
+  decode_of_list_eq mv3ProgCtlCheck_bytes mv3ProgCtlCheck_ops (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- Semantic validity of the `k`-th 16-bit LE program control word (`w_k < 1024 ∧ w_k % 16 ≤ 12`). -/
 def mv3ProgCtlWordValid (ctl : ByteArray) (k : Nat) : Prop :=
@@ -224,10 +224,10 @@ private theorem mv3_zipBytes_eq (f : UInt8 → UInt8 → UInt8) (a b : ByteArray
       rw [List.getElem_zipWith]
       have hga : a.get! k = a.data.toList[k]'hka := by
         change a.data.getD k 0 = a.data[k]'(by omega)
-        simp [Array.getD, show k < a.data.size by omega]
+        simp [Array.getD, show k < a.size by omega]
       have hgb : b.get! k = b.data.toList[k]'hkb := by
         change b.data.getD k 0 = b.data[k]'(by omega)
-        simp [Array.getD, show k < b.data.size by omega]
+        simp [Array.getD, show k < b.size by omega]
       rw [hga, hgb]
   have h := hfold a.size (Nat.le_refl _) (ByteArray.emptyWithCapacity a.size)
   have hemp : (ByteArray.emptyWithCapacity a.size).data.toList = [] := rfl
@@ -239,7 +239,7 @@ private theorem mv3_zipBytes_eq (f : UInt8 → UInt8 → UInt8) (a b : ByteArray
         out := out.push (f (a.get! i) (b.get! i))
       return out) =
     List.foldl (fun out i => out.push (f (a.get! i) (b.get! i))) (ByteArray.emptyWithCapacity a.size) (List.range' 0 a.size) := by
-    simp [Id.run]
+    simp [Id.run]; rfl
   rw [hId, h, hemp, List.nil_append, ← hlenZ, List.take_length]
 
 private theorem mv3_decodeNatLE_add_noCarry :
@@ -418,14 +418,14 @@ private theorem mv3_padScriptNum_encode_of_list (l : List UInt8) :
       by_cases heq : m.length = l.length
       · have heqb : ((m ++ [0x00]).length == l.length + 1) = true := by simp [hlen1, heq]
         have hml : m = l := by rw [heq, Nat.sub_self] at hmpad; simpa using hmpad
-        rw [if_neg hnotgt, if_pos heqb, hml]; rfl
+        rw [ite_eq_right hnotgt, ite_eq_left heqb, hml]; rfl
       · have hne : ((m ++ [0x00]).length == l.length + 1) = false := by simp [hlen1]; omega
         have hsub : l.length + 1 - (m.length + 1) - 1 = l.length - m.length - 1 := by omega
         have hrep1 : [0x00] ++ List.replicate (l.length - m.length - 1) (0x00 : UInt8) =
             List.replicate (l.length - m.length) (0x00 : UInt8) := by
           have hpos : l.length - m.length = (l.length - m.length - 1) + 1 := by omega
           rw [hpos, List.replicate_succ]; rfl
-        rw [if_neg hnotgt, hne, hsp]
+        rw [ite_eq_right hnotgt, hne, hsp]
         simp only [Bool.false_eq_true, ↓reduceIte, hlen1, hsub, Option.map_some]
         congr 1; congr 1
         rw [List.append_assoc m [0x00] _, hrep1, hmpad]
@@ -644,8 +644,7 @@ theorem cert_mv3_progCtlCheck_iff
       by_cases h64 : 2 * n = 64
       · simp [st0, h64, executionIsActive, encodeBool, toBool, toBoolBytes]
       · have hne : (Int.ofNat (2 * n) == 64) = false := by simp; omega
-        have htb : toBoolBytes ByteArray.empty.data.toList = false := rfl
-        rw [hne]; simp [st0, h64, executionIsActive, encodeBool, toBool, htb]
+        rw [hne]; simp [st0, h64, executionIsActive, encodeBool, toBool, toBoolBytes]
     exact runsTo_trans hPre9 hUntil
   have hl1 := hLoopStep mv3SwarM2 2 (by decide) (by decide)
   have hl2 := hLoopStep mv3SwarM4 4 (by decide) (by decide)
@@ -740,7 +739,7 @@ theorem cert_mv3_progCtlCheck_iff
   have hget_eq : ∀ j (hj : j < ctl.size), ctl.get! j = ctl.data[j]'hj := by
     intro j hj
     change ctl.data.getD j 0 = ctl.data[j]'hj
-    simp [Array.getD, show j < ctl.data.size from hj]
+    simp [Array.getD, hj]
   have hc64_iff_valid : decodeNatLE c64 = 0 ↔ mv3ProgCtlValid ctl := by
     rw [mv3_decodeNatLE_eq_zero_iff c64]
     constructor

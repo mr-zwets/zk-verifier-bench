@@ -97,7 +97,7 @@ private theorem rh89_pack17_unpk (e : EF3) (he : e.canonical) :
         e.c0.toNat + 256 ^ 17 * (e.c1.toNat + 256 ^ 17 * e.c2.toNat) := by
       rw [Nat.mul_add, Nat.mul_comm (256 ^ 17) e.c1.toNat,
           Nat.mul_comm e.c2.toNat (256 ^ 17 * 256 ^ 17), Nat.mul_assoc]; omega
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hn
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, Int.toNat_natCast] using congrArg Int.ofNat hn
   · rw [hEq0, Int.emod_eq_of_lt he.1.1 he.1.2]
   · rw [hEq1, Int.emod_eq_of_lt he.2.1.1 he.2.1.2]
   · rw [hEq2, Int.emod_eq_of_lt he.2.2.1 he.2.2.2]
@@ -382,6 +382,65 @@ theorem fn89_phase6 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray
 
 /-! ## Section 2: Phase 7 (`ip = 331..404`) — WHIR Round 0 (`BATCH_EVAL_24` + `SC_DEG2_WRAP`) -/
 
+private theorem rh89_cost_ph7 (kGamCol kEta c0 : Nat) :
+    1+(1+((1+(4+(1+39*(kGamCol+1))+20))+
+    (1+(1+(1+(1+(1+(1+((1+5)+
+    (1+(1+(1+((1+(4+(1+39*(kEta+1))+20))+
+    (1+(1+(1+(1+(1+(1+((1+5)+
+    (1+(1+(1+(1+(1+(1+((1+16)+
+    (1+((1+43)+
+    (1+((1+(59+343*16))+
+    (1+(1+(1+((1+24)+
+    (1+((1+77)+
+    (1+(1+(1+((1+44)+
+    (1+((1+77)+
+    (1+(1+(1+((1+44)+
+    (1+((1+77)+
+    (1+(1+(1+((1+44)+
+    (1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+(50+c0))+
+    (1+(1+(1+(1+(1+(1+(1+0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) =
+    6176 + 39 * (kGamCol + 1) + 39 * (kEta + 1) + c0 := by
+  simp only [Nat.add_zero, Nat.add_assoc]; omega
+
+private theorem rh89_cost_ph8 (kOodZ kGam1 m0 : Nat) :
+    1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+5)+
+    (1+(1+(1+(1+(1+((1+6)+
+    (1+((1+(4+(1+39*(kOodZ+1))+20))+
+    (1+(1+(1+(1+((1+5)+
+    (1+(1+(1+(1+(1+(1+(1+(1+((1+6)+
+    (1+(1+(1+(1+(1+(1+(1+((1+16)+
+    (1+(1+(1+(1+(1+((1+42)+
+    (1+(1+((1+(53+15*m0+22*3+62*(19+1)))+
+    (1+((1+(4+(1+39*(kGam1+1))+20))+
+    (1+(1+(1+(1+(1+(1+((1+5)+
+    (1+0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) =
+    1554 + 39 * (kOodZ + 1) + 39 * (kGam1 + 1) + 15 * m0 := by
+  simp only [Nat.add_zero, Nat.add_assoc]; omega
+
+private theorem rh89_cost_ph9 (c1 : Nat) :
+    1+(1+(1+(1+(1+(1+(1+(1+(1+((1+24)+
+    (1+(1+(1+((1+16)+
+    (1+((1+52)+
+    (1+((1+16)+
+    (1+((1+10)+
+    (1+(1+(1+(1+((1+44)+
+    (1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+44)+
+    (1+(1+(1+(1+(1+(1+(1+(1+((1+(50+c1))+
+    (1+(1+(1+(1+(1+(1+(1+0)))))))))))))))))))))))))))))))))))))))))))))))))))) =
+    309 + c1 := by
+  simp only [Nat.add_zero, Nat.add_assoc]; omega
+
+private theorem rh89_cost_ph10 (cF m1 : Nat) :
+    1+(1+(1+(1+((1+10)+
+    (1+(1+(1+(1+(1+(1+(1+((1+6)+
+    (1+(1+(1+(1+(1+(1+(1+(1+((1+(50+cF))+
+    (1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+16)+
+    (1+(1+(1+(1+(1+((1+40)+
+    (1+((1+(53+15*m1+22*2+62*(14+1)))+
+    (1+0))))))))))))))))))))))))))))))))))))))))))))))))))) =
+    1201 + cF + 15 * m1 := by
+  simp only [Nat.add_zero, Nat.add_assoc]; omega
+
 theorem fn89_phase7 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray × ByteArray))
     (hcfg : OkCfg cfg) (htbl : HasWhirM2V2Table fn) (cs : Nat) (ctrl : List ControlEntry)
     (hact : executionIsActive ctrl = true)
@@ -454,25 +513,7 @@ theorem fn89_phase7 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray
   have hSplitSh : (shared.extract 144 shared.size).extract 0 144 = shared.extract 144 288 := by
     have := ba_extract_extract shared 144 shared.size 0 144 (by omega) (by omega)
     simpa only [Nat.add_zero] using this
-  apply rt_cast_cost (c1 :=
-    1+(1+((1+(4+(1+39*(kGamCol+1))+20))+
-    (1+(1+(1+(1+(1+(1+((1+5)+
-    (1+(1+(1+((1+(4+(1+39*(kEta+1))+20))+
-    (1+(1+(1+(1+(1+(1+((1+5)+
-    (1+(1+(1+(1+(1+(1+((1+16)+
-    (1+((1+43)+
-    (1+((1+(59+343*16))+
-    (1+(1+(1+((1+24)+
-    (1+((1+77)+
-    (1+(1+(1+((1+44)+
-    (1+((1+77)+
-    (1+(1+(1+((1+44)+
-    (1+((1+77)+
-    (1+(1+(1+((1+44)+
-    (1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+(50+(m2v2ScDeg2Spec 64 wsW0 st11 clW0 ByteArray.empty).2.2))+
-    (1+(1+(1+(1+(1+(1+(1+0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (by
-      change _ = 6176 + 39 * (kGamCol + 1) + 39 * (kEta + 1) + (m2v2ScDeg2Spec 64 wsW0 st11 clW0 ByteArray.empty).2.2
-      generalize (m2v2ScDeg2Spec 64 wsW0 st11 clW0 ByteArray.empty).2.2 = c0; omega)
+  apply rt_cast_cost (rh89_cost_ph7 kGamCol kEta (m2v2ScDeg2Spec 64 wsW0 st11 clW0 ByteArray.empty).2.2)
   -- 331..341: ROT 0xa1 (gamCol) 0 PICK 10 PICK 888 0xb5 EQUALVERIFY
   apply rt_rot hact (ip89 331 (by decide)) (by rw [fn89_op_c8 11 (by decide)]; rfl)
   apply rt_push (.direct 1) _ hcfg hact (ip89 332 (by decide)) (by rw [fn89_op_c8 12 (by decide)]; rfl) (by decide) (by decide)
@@ -646,7 +687,8 @@ theorem fn89_phase8 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray
     (1+((1+(4+(1+39*(kGam1+1))+20))+
     (1+(1+(1+(1+(1+(1+((1+5)+
     (1+0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (by
-      rw [hQ0BlobDiv, show (19 + 7) / 8 = 3 by decide, show (if 19 % 8 = 0 then 0 else 1) = 1 by decide]; omega)
+      rw [hQ0BlobDiv, show (19 + 7) / 8 = 3 by decide, show (if 19 % 8 = 0 then 0 else 1) = 1 by decide]
+      exact rh89_cost_ph8 kOodZ kGam1 m0)
   -- 404..415: 4 ROLL 32 SPLIT 1 PICK 9 PICK 32 0x95 EQUALVERIFY
   apply rt_smallInt 4 hact (ip89 404 (by decide)) (by rw [fn89_op_c10 4 (by decide)]; rfl)
   apply rt_roll hcfg hact (ip89 405 (by decide)) (by rw [fn89_op_c10 5 (by decide)]; rfl) (fitsNum_small 4 (by decide)) rfl
@@ -795,18 +837,7 @@ theorem fn89_phase9 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray
   have hSplitSh : (shared.extract 288 shared.size).extract 0 96 = shared.extract 288 384 := by
     have := ba_extract_extract shared 288 shared.size 0 96 (by omega) (by omega)
     simpa only [Nat.add_zero] using this
-  apply rt_cast_cost (c1 :=
-    1+(1+(1+(1+(1+(1+(1+(1+(1+((1+24)+
-    (1+(1+(1+((1+16)+
-    (1+((1+52)+
-    (1+((1+16)+
-    (1+((1+10)+
-    (1+(1+(1+(1+((1+44)+
-    (1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+((1+44)+
-    (1+(1+(1+(1+(1+(1+(1+(1+((1+(50+(m2v2ScDeg2Spec 64 wsW1 st18 clW1 ByteArray.empty).2.2))+
-    (1+(1+(1+(1+(1+(1+(1+0))))))))))))))))))))))))))))))))))))))))))))))))))))) (by
-      change _ = 309 + (m2v2ScDeg2Spec 64 wsW1 st18 clW1 ByteArray.empty).2.2
-      generalize (m2v2ScDeg2Spec 64 wsW1 st18 clW1 ByteArray.empty).2.2 = c1; omega)
+  apply rt_cast_cost (rh89_cost_ph9 (m2v2ScDeg2Spec 64 wsW1 st18 clW1 ByteArray.empty).2.2)
   -- 464..481: 6 ROLL ×4, 0x16 (oodY), 6 ROLL, 0x23 (gam1), 0x11 (MULE), 0x12 (ADDE)
   apply rt_smallInt 6 hact (ip89 464 (by decide)) (by rw [fn89_op_c11 24 (by decide)]; rfl)
   apply rt_roll hcfg hact (ip89 465 (by decide)) (by rw [fn89_op_c11 25 (by decide)]; rfl) (fitsNum_small 6 (by decide)) rfl
@@ -940,7 +971,7 @@ theorem fn89_phase10 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArra
   have hQ1Head : q1Nonce8.extract 0 8 = q1Nonce8 := by
     apply ba_ext; rw [ba_data_extract _ 0 8 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
     exact List.take_of_length_le (by change q1Nonce8.size ≤ 8; omega)
   have hQ1BlobDiv : (shared.extract 1081 (1081 + 4 * m1)).size / 4 = m1 := by
     rw [ba_size_extract shared 1081 (1081 + 4 * m1) (by omega)]; omega
@@ -953,9 +984,8 @@ theorem fn89_phase10 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArra
     (1+(1+(1+(1+(1+((1+40)+
     (1+((1+(53+15*((shared.extract 1081 (1081+4*m1)).size/4)+22*((14+7)/8)+62*(14+if 14%8=0 then 0 else 1)))+
     (1+0)))))))))))))))))))))))))))))))))))))))))))))))))))) (by
-      change _ = 1201 + (m2v2ScDeg2Spec 0 wsWFin st20 cl2_2 ByteArray.empty).2.2 + 15 * m1
       rw [hQ1BlobDiv, show (14 + 7) / 8 = 2 by decide, show (if 14 % 8 = 0 then 0 else 1) = 1 by decide]
-      generalize (m2v2ScDeg2Spec 0 wsWFin st20 cl2_2 ByteArray.empty).2.2 = cF; omega)
+      exact rh89_cost_ph10 (m2v2ScDeg2Spec 0 wsWFin st20 cl2_2 ByteArray.empty).2.2 m1)
   -- 517..529: 2 INPUTBC 5529 0xa7 (READ_FP_3072) 9 PICK CAT 4 ROLL SWAP 9 (OBS)
   apply rt_smallInt 2 hact (ip89 517 (by decide)) (by rw [fn89_op_c12 37 (by decide)]; rfl)
   apply rt_inputBytecode hcfg hact (ip89 518 (by decide)) (by rw [fn89_op_c12 38 (by decide)]; rfl) (fitsNum_small 2 (by decide)) hIn2 hIn2Sz.2

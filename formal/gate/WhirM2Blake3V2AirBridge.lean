@@ -71,7 +71,7 @@ private theorem liftFp_ef3Neg (x : Air.Fp) :
   have hxlt : Int.ofNat x.val < CashVM.WhirD13Spec.P := by
     rw [← airP_int_eq_P]; exact Int.ofNat_lt.mpr x.lt
   have hxmod : Int.ofNat x.val % CashVM.WhirD13Spec.P = Int.ofNat x.val :=
-    Int.emod_eq_of_lt (Int.ofNat_nonneg _) hxlt
+    Int.emod_eq_of_lt (Int.natCast_nonneg _) hxlt
   unfold ef3Neg liftFp
   dsimp only
   rw [h0, hxmod]
@@ -85,9 +85,9 @@ private theorem liftFp_ef3Neg (x : Air.Fp) :
     rw [hneg, ← airP_int_eq_P]
     have hx : x.val < Air.P := x.lt
     have hsub : Int.ofNat Air.P - Int.ofNat x.val = Int.ofNat (Air.P - x.val) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     rw [hsub]
-    exact (Int.emod_eq_of_lt (Int.ofNat_nonneg _) (Int.ofNat_lt.mpr (by omega))).symm
+    exact (Int.emod_eq_of_lt (Int.natCast_nonneg _) (Int.ofNat_lt.mpr (by omega))).symm
 
 private theorem liftFp_m2v2OneMinus (x : Air.Fp) :
     liftFp (1 - x) = CashVM.WhirM2Blake3V2Spec.ef3OneMinus (liftFp x) := by
@@ -519,7 +519,7 @@ private theorem dblList_spec (k : Nat) (del : Nat → Air.Fp) (base : Air.Fp) :
           rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega), hlen,
               List.getElem?_map, List.getElem?_eq_getElem (by omega), Option.map_some, Option.getD_some,
               List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
-        rw [hgetR, hbit1, if_pos rfl]
+        rw [hgetR, hbit1, ite_eq_left rfl]
         have hSameBits : ∀ (b : Nat), b < m → ((idx - 2 ^ m) / 2 ^ b) % 2 = (idx / 2 ^ b) % 2 := by
           intro b hb
           have hpowM : 2 ^ m = 2 ^ b * 2 ^ (m - b) := by
@@ -681,7 +681,7 @@ theorem liftFp_m2v2ExpandTTbl_eq (x : Fin 11 → Air.Fp) (gamma beta : Air.Fp) (
               (EF3.sub EF3.one (EF3.scale ((((List.finRange 11).map x).map liftFp).getD (bit + 2) EF3.zero) 2)))) (Int.ofNat (2 ^ bit)))) =
       liftFp (delFp bit) := by
     intro bit hbit
-    dsimp only [delFp]; rw [dif_pos hbit]
+    dsimp only [delFp]; rw [dite_eq_left hbit]
     simp only [liftFp_finRange_getD x (bit + 1) (by omega), liftFp_finRange_getD x (bit + 2) (by omega),
       liftFp_finRange_getD x 7 (by decide), liftFp_finRange_getD x 8 (by decide),
       liftFp_finRange_getD x 9 (by decide), liftFp_finRange_getD x 10 (by decide),
@@ -763,7 +763,7 @@ theorem liftFp_m2v2AirConstraints_eq (x : Fin 11 → Air.Fp) (col : Fin 64 → A
     (fun i => Air.Blake3.ROOT_T0 ⟨2 * i.val + 1, by omega⟩) 2 1
     (fun i => m2v2_root_t0_eq ⟨2 * i.val + 1, by omega⟩)
   congr 1
-  simp only [List.reverse_cons, List.reverse_nil, List.append_assoc, List.cons_append, List.nil_append,
+  simp only [List.reverse_cons, List.reverse_nil, List.cons_append, List.nil_append,
     List.map_cons, List.map_nil]
   simp only [
     liftFp_finRange_getD x 0 (by decide), liftFp_finRange_getD x 1 (by decide),
@@ -791,7 +791,6 @@ theorem liftFp_m2v2AirConstraints_eq (x : Fin 11 → Air.Fp) (col : Fin 64 → A
     liftFp_m2v2ReconA col 20 (by decide), liftFp_m2v2ReconA col 25 (by decide),
     liftFp_m2v2ReconB col 30 (by decide), liftFp_m2v2ReconB col 35 (by decide),
     liftFp_m2v2ReconB col 45 (by decide),
-    liftFp_m2v2EvalEq2_getD (x ⟨0, by decide⟩) (x ⟨1, by decide⟩) ⟨0, by decide⟩,
     liftFp_m2v2EvalEq2_getD (x ⟨0, by decide⟩) (x ⟨1, by decide⟩) ⟨2, by decide⟩,
     liftFp_m2v2EvalEq2_getD (x ⟨0, by decide⟩) (x ⟨1, by decide⟩) ⟨3, by decide⟩,
     liftFp_m2v2Eq3Tab_getD (x ⟨3, by decide⟩) (x ⟨4, by decide⟩) (x ⟨5, by decide⟩) ⟨0, by decide⟩,
@@ -1438,6 +1437,7 @@ theorem evalPoints29_pairwiseNe : PairwiseNe evalPoints29 := by
         rw [hmap]
         exact ih (start + 1) (by omega)
   have h := hgen 0 29 (by decide)
+  unfold evalPoints29
   simpa only [Nat.zero_add] using h
 
 private theorem runsTo_det_end_blob2 {c : Nat} {st : VmState} {ops : Array Opcode}
@@ -1449,7 +1449,7 @@ private theorem runsTo_det_end_blob2 {c : Nat} {st : VmState} {ops : Array Opcod
                         controlStack := [], fnTable := fn2, tx := tx, inputIndex := idx, cfg := cfg, error := none }) :
     sk1 = sk2 := by
   have h := (h1 0).symm.trans (h2 0)
-  simp only [runLoop, unwindFrames, Nat.le_refl, Nat.lt_irrefl, List.isEmpty_nil, ite_self, ↓reduceDIte, ↓reduceIte] at h
+  simp only [runLoop, unwindFrames, Nat.le_refl, Nat.lt_irrefl, List.isEmpty_nil, ↓reduceDIte, ↓reduceIte] at h
   exact congrArg VmState.stack h
 
 /-- **End-to-End Capstone Theorem (`whirM2Blake3V2_deployed_bytecode_implies_m2_valid`):**

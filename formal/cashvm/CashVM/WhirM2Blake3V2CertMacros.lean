@@ -76,7 +76,7 @@ theorem m2v2_unpack17_add {M1 M2 : Nat} {u v : Int}
     have hnat : ∀ (B : Nat),
         (x0 + B * (x1 + B * x2)) + (y0 + B * (y1 + B * y2)) =
         (x0 + y0) + B * ((x1 + y1) + B * (x2 + y2)) := fun B => by simp only [Nat.mul_add, Nat.add_mul]; omega
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat (hnat (256 ^ 17))
   rw [hadd,
       unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega),
@@ -179,20 +179,20 @@ theorem m2v2_mule_gen_alg (ma mb a0 a1 a2 b0 b1 b2 : Nat)
       (EF3.mul ⟨Int.ofNat a0 % P, Int.ofNat a1 % P, Int.ofNat a2 % P⟩
                ⟨Int.ofNat b0 % P, Int.ofNat b1 % P, Int.ofNat b2 % P⟩).c0 := by
     unfold EF3.mul; dsimp only; have h7 : ((7 : Nat) : Int) = 7 := rfl
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
   have hc1 : Int.ofNat (a0 * b1 + a1 * b0 + 7 * (a2 * b2)) % P =
       (EF3.mul ⟨Int.ofNat a0 % P, Int.ofNat a1 % P, Int.ofNat a2 % P⟩
                ⟨Int.ofNat b0 % P, Int.ofNat b1 % P, Int.ofNat b2 % P⟩).c1 := by
     unfold EF3.mul; dsimp only; have h7 : ((7 : Nat) : Int) = 7 := rfl
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, h7, Int.add_emod, Int.mul_emod, Int.emod_emod]
   have hc2 : Int.ofNat (a0 * b2 + a1 * b1 + a2 * b0) % P =
       (EF3.mul ⟨Int.ofNat a0 % P, Int.ofNat a1 % P, Int.ofNat a2 % P⟩
                ⟨Int.ofNat b0 % P, Int.ofNat b1 % P, Int.ofNat b2 % P⟩).c2 := by
     unfold EF3.mul; dsimp only
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, Int.add_emod, Int.mul_emod, Int.emod_emod]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, Int.add_emod, Int.mul_emod, Int.emod_emod]
   exact ⟨hlo, hhi, by omega, by omega, by omega,
-    by simpa only [Int.ofNat_eq_coe, Int.natCast_mul] using congrArg Int.ofNat hprodNat,
-    by simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hfoldNat,
+    by simpa only [Int.ofNat_eq_natCast, Int.natCast_mul] using congrArg Int.ofNat hprodNat,
+    by simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, show ((7 : Nat) : Int) = 7 from rfl] using congrArg Int.ofNat hfoldNat,
     hc0, hc1, hc2⟩
 
 theorem m2v2MulUnredPk_props {ma mb : Nat} {wa wb : Int} (hmab : ma * mb ≤ 8)
@@ -442,7 +442,7 @@ theorem m2v2_pb_lshift {M s : Nat} {v : Int} (hv : PackedBound M v) :
   have hnat : (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2)) * 2 ^ s =
       x0 * 2 ^ s + 256 ^ 17 * (x1 * 2 ^ s + 256 ^ 17 * (x2 * 2 ^ s)) := by
     simp only [Nat.add_mul, Nat.mul_assoc]
-  simpa only [Int.ofNat_eq_coe, Int.natCast_mul] using congrArg Int.ofNat hnat
+  simpa only [Int.ofNat_eq_natCast, Int.natCast_mul] using congrArg Int.ofNat hnat
 
 theorem m2v2_unpack17_lshift {M s : Nat} {v : Int} (hv : PackedBound M v) (hM : M * 2 ^ s ≤ 256 ^ 17) :
     unpack17 (v * Int.ofNat (2 ^ s)) = EF3.scale (unpack17 v) (Int.ofNat (2 ^ s)) := by
@@ -453,13 +453,13 @@ theorem m2v2_unpack17_lshift {M s : Nat} {v : Int} (hv : PackedBound M v) (hM : 
       Int.ofNat (x0 * 2 ^ s + 256 ^ 17 * (x1 * 2 ^ s + 256 ^ 17 * (x2 * 2 ^ s))) := by
     have : (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2)) * 2 ^ s =
         x0 * 2 ^ s + 256 ^ 17 * (x1 * 2 ^ s + 256 ^ 17 * (x2 * 2 ^ s)) := by simp only [Nat.add_mul, Nat.mul_assoc]
-    simpa only [Int.ofNat_eq_coe, Int.natCast_mul] using congrArg Int.ofNat this
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_mul] using congrArg Int.ofNat this
   rw [hnat,
       unpack17_of_packed (Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hx0 hp) hM)
                          (Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hx1 hp) hM)
                          (Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hx2 hp) hM),
       unpack17_of_packed (by omega) (by omega) (by omega)]
-  unfold EF3.scale fMul; simp only [EF3.mk.injEq, Int.ofNat_eq_coe, Int.natCast_mul]
+  unfold EF3.scale fMul; simp only [EF3.mk.injEq, Int.ofNat_eq_natCast, Int.natCast_mul]
   refine ⟨?_, ?_, ?_⟩ <;> simp only [Int.mul_emod, Int.emod_emod]
 
 theorem m2v2_pb_oneMinus_unred (e : EF3) (he : e.canonical) :
@@ -492,11 +492,11 @@ theorem m2v2_pb_oneMinus_unred (e : EF3) (he : e.canonical) :
       have c2 : 256 ^ 17 * (256 ^ 17 * PNat) = 256 ^ 17 * (256 ^ 17 * r2) + 256 ^ 17 * (256 ^ 17 * p2) := by
         rw [← Nat.mul_add, ← Nat.mul_add, ← h2]
       omega
-    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi
+    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi
     change Int.ofNat (PNat + 256 ^ 17 * (PNat + 256 ^ 17 * PNat)) + 1 -
            Int.ofNat (p0 + 256 ^ 17 * (p1 + 256 ^ 17 * p2)) =
            Int.ofNat (r0 + 256 ^ 17 * (r1 + 256 ^ 17 * r2))
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have h2P : 2 * PNat < 256 ^ 17 := by unfold PNat; decide
   have hPN2 : 2 ≤ PNat := by unfold PNat; decide
   refine ⟨⟨r0, r1, r2, by dsimp [r0]; omega, by dsimp [r1]; omega, by dsimp [r2]; omega, hW⟩, ?_⟩
@@ -504,13 +504,13 @@ theorem m2v2_pb_oneMinus_unred (e : EF3) (he : e.canonical) :
   unfold EF3.oneMinus EF3.sub EF3.one fSub; simp only [EF3.mk.injEq]
   have hCast0 : Int.ofNat r0 = 1 - e.c0 + P := by
     dsimp [r0]; rw [← hP'.1, hhp, Int.ofNat_sub (by omega)]
-    simp only [Int.ofNat_eq_coe, Int.natCast_add]; omega
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add]; omega
   have hCast1 : Int.ofNat r1 = 0 - e.c1 + P := by
     have : p1 ≤ PNat := by omega
-    dsimp [r1]; rw [← hP'.2.1, hhp]; simp only [Int.ofNat_eq_coe]; omega
+    dsimp [r1]; rw [← hP'.2.1, hhp]; simp only [Int.ofNat_eq_natCast]; omega
   have hCast2 : Int.ofNat r2 = 0 - e.c2 + P := by
     have : p2 ≤ PNat := by omega
-    dsimp [r2]; rw [← hP'.2.2, hhp]; simp only [Int.ofNat_eq_coe]; omega
+    dsimp [r2]; rw [← hP'.2.2, hhp]; simp only [Int.ofNat_eq_natCast]; omega
   rw [hCast0, hCast1, hCast2]; exact ⟨rfl, rfl, rfl⟩
 
 theorem m2v2_pb_neg_unred (e : EF3) (he : e.canonical) :
@@ -541,15 +541,15 @@ theorem m2v2_pb_neg_unred (e : EF3) (he : e.canonical) :
       have c2 : 256 ^ 17 * (256 ^ 17 * PNat) = 256 ^ 17 * (256 ^ 17 * r2) + 256 ^ 17 * (256 ^ 17 * p2) := by
         rw [← Nat.mul_add, ← Nat.mul_add, ← h2]
       omega
-    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_coe, Int.natCast_add] at hi
-    simp only [Int.ofNat_eq_coe]; omega
+    have hi := congrArg Int.ofNat hnat; simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hi
+    simp only [Int.ofNat_eq_natCast]; omega
   have h2P : 2 * PNat < 256 ^ 17 := by unfold PNat; decide
   refine ⟨⟨r0, r1, r2, by dsimp [r0]; omega, by dsimp [r1]; omega, by dsimp [r2]; omega, hW⟩, ?_⟩
   rw [hW, unpack17_of_packed (by dsimp [r0]; omega) (by dsimp [r1]; omega) (by dsimp [r2]; omega)]
   unfold EF3.sub EF3.zero fSub; simp only [EF3.mk.injEq]
-  have hCast0 : Int.ofNat r0 = 0 - e.c0 + P := by dsimp [r0]; rw [← hP'.1, hhp]; simp only [Int.ofNat_eq_coe]; omega
-  have hCast1 : Int.ofNat r1 = 0 - e.c1 + P := by dsimp [r1]; rw [← hP'.2.1, hhp]; simp only [Int.ofNat_eq_coe]; omega
-  have hCast2 : Int.ofNat r2 = 0 - e.c2 + P := by dsimp [r2]; rw [← hP'.2.2, hhp]; simp only [Int.ofNat_eq_coe]; omega
+  have hCast0 : Int.ofNat r0 = 0 - e.c0 + P := by dsimp [r0]; rw [← hP'.1, hhp]; simp only [Int.ofNat_eq_natCast]; omega
+  have hCast1 : Int.ofNat r1 = 0 - e.c1 + P := by dsimp [r1]; rw [← hP'.2.1, hhp]; simp only [Int.ofNat_eq_natCast]; omega
+  have hCast2 : Int.ofNat r2 = 0 - e.c2 + P := by dsimp [r2]; rw [← hP'.2.2, hhp]; simp only [Int.ofNat_eq_natCast]; omega
   rw [hCast0, hCast1, hCast2]; exact ⟨rfl, rfl, rfl⟩
 
 theorem m2v2_pb_sub_add_P_add1 (a b : EF3) (ha : a.canonical) (hb : b.canonical) :
@@ -776,7 +776,7 @@ theorem cert_m2v2_fn9_LOAD_SHARED_960_PK :
   have hlk50 := m2v2_lk_n htbl 4 (by decide) (by decide) m2v2FnBody_50 m2v2FnLookup_50
   have h960 : ByteArray.mk #[0xc0, 0x03] = encodeScriptNum (Int.ofNat 960) :=
     (encodeScriptNum_of_pos_bytes 960 [0xc0, 0x03] _ (by decide) (by decide) (by decide) (by decide) (by decide)).symm
-  have hsub : Int.ofNat d - Int.ofNat k = Int.ofNat (d - k) := by simp only [Int.ofNat_eq_coe]; omega
+  have hsub : Int.ofNat d - Int.ofNat k = Int.ofNat (d - k) := by simp only [Int.ofNat_eq_natCast]; omega
   have h24sz : (shared.extract 960 984).size = 24 := by rw [ba_size_extract shared 960 984 (by decide)]; omega
   rw [show m2v2FnOps_9.size = 8 by decide]
   apply rt_cast_cost (rfl : 1+(1+(1+(1+((1+5)+(1+((1+30)+(1+0))))))) = 43)
@@ -818,7 +818,7 @@ theorem cert_m2v2_fn31_LOAD_T0_PAIR_PK :
   have h144 : ByteArray.mk #[0x90, 0x00] = encodeScriptNum (Int.ofNat 144) :=
     (encodeScriptNum_of_pos_bytes 144 [0x90] _ (by decide) (by decide) (by decide) (by decide) (by decide)).symm
   have hsub2 : Int.ofNat rest.length - Int.ofNat 2 = Int.ofNat (rest.length - 2) := by
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   let s144 := shared.extract 144 288
   have h144RemSz : (shared.extract 144 shared.size).size = shared.size - 144 := by
     rw [ba_size_extract shared 144 shared.size (by omega)]; omega

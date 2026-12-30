@@ -20,6 +20,8 @@ Direct zero-`sorry` pure-kernel Lean 4 bytecode certification of shipped `mv3FnB
 
 namespace CashVM.MiniVmV3Cert
 
+set_option maxRecDepth 8000
+
 open CashVM CashVM.Hoare CashVM.HoareStep CashVM.WhirLayer2 CashVM.WhirD13Spec CashVM.WhirD13Cert
 open CashVM.WhirD13V2Spec CashVM.WhirD13V2Cert CashVM.MiniVmV2Bytes CashVM.MiniVmV2Spec CashVM.MiniVmV2Cert
 open CashVM.MiniVmV3Bytes CashVM.MiniVmV3Decode
@@ -497,7 +499,7 @@ private theorem mv3_air_packed_mul_scalar {M : Nat} {w : Int} {s : Nat}
   rw [hmul, unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega)]
   unfold ef3Scale
-  congr 1 <;> (simp only [Int.ofNat_eq_coe, Int.natCast_mul]; rw [mv3_air_int_mul_mod_l, mv3_air_int_mul_mod_r])
+  congr 1 <;> (simp only [Int.ofNat_eq_natCast, Int.natCast_mul]; rw [mv3_air_int_mul_mod_l, mv3_air_int_mul_mod_r])
 
 private theorem mv3_air_packed_add_unp {M1 M2 : Nat} {u v : Int}
     (hu : PackedBound M1 u) (hv : PackedBound M2 v) (hM : M1 + M2 < 256 ^ 17) :
@@ -507,13 +509,13 @@ private theorem mv3_air_packed_add_unp {M1 M2 : Nat} {u v : Int}
   have hsum : Int.ofNat (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2)) +
               Int.ofNat (y0 + 256 ^ 17 * (y1 + 256 ^ 17 * y2)) =
               Int.ofNat ((x0 + y0) + 256 ^ 17 * ((x1 + y1) + 256 ^ 17 * (x2 + y2))) := by
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]; omega
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]; omega
   refine ⟨⟨x0 + y0, x1 + y1, x2 + y2, by omega, by omega, by omega, hsum⟩, ?_⟩
   rw [hsum, unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega),
       unpack17_of_packed (by omega) (by omega) (by omega)]
   unfold EF3.add fAdd
-  congr 1 <;> simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.add_emod_emod, Int.emod_add_emod]
+  congr 1 <;> simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.add_emod_emod, Int.emod_add_emod]
 
 private theorem mv3_air_decodeNatLE_lt : ∀ (l : List UInt8), decodeNatLE l < 256 ^ l.length
   | [] => by decide
@@ -528,7 +530,7 @@ private theorem mv3_air_bin2num_u16 (bs : ByteArray) (hsz : bs.size = 2) :
     (bs ++ ByteArray.mk #[0x00]).data.size ≤ 10000 := by
   have hle : decodeNatLE bs.data.toList < 256 ^ 2 := by
     have := mv3_air_decodeNatLE_lt bs.data.toList
-    have hlen : bs.data.toList.length = 2 := by simpa [ByteArray.size] using hsz
+    have hlen : bs.data.toList.length = 2 := hsz
     rw [hlen] at this; exact this
   have hsz3 : (bs ++ ByteArray.mk #[0x00]).data.size = 3 := by
     change (bs ++ ByteArray.mk #[0x00]).size = 3; rw [mv2_ba_size_append, hsz]; decide
@@ -540,7 +542,7 @@ private theorem mv3_air_bin2num_u64 (bs : ByteArray) (hsz : bs.size = 8) :
     (bs ++ ByteArray.mk #[0x00]).data.size ≤ 10000 := by
   have hle : decodeNatLE bs.data.toList < 256 ^ 8 := by
     have := mv3_air_decodeNatLE_lt bs.data.toList
-    have hlen : bs.data.toList.length = 8 := by simpa [ByteArray.size] using hsz
+    have hlen : bs.data.toList.length = 8 := hsz
     rw [hlen] at this; exact this
   have hsz9 : (bs ++ ByteArray.mk #[0x00]).data.size = 9 := by
     change (bs ++ ByteArray.mk #[0x00]).size = 9; rw [mv2_ba_size_append, hsz]; decide
@@ -683,7 +685,7 @@ private theorem fn83_phase2a (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Lis
         simp only [w, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidxW, Option.getD_some]
       have hsumStep : (bs.take (32 - k)).sum = (bs.take idxW).sum + bw := by
         have htk : bs.take (32 - k) = bs.take idxW ++ [bw] := by
-          rw [show 32 - k = idxW + 1 by omega, List.take_succ, List.getElem?_eq_getElem hidxB]
+          rw [show 32 - k = idxW + 1 by omega, List.take_add_one, List.getElem?_eq_getElem hidxB]
           simp only [Option.toList, bw, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidxB, Option.getD_some]
         rw [htk, mv3_air_list_sum_append, List.sum_cons, List.sum_nil, Nat.add_zero]
       have hsumLe : (bs.take (32 - k)).sum ≤ bs.sum := by
@@ -716,7 +718,7 @@ private theorem fn83_phase2a (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Lis
         have h := ba_extract_extract prog320 64 (64 + 8 * (k + 1)) 0 (8 * k) (by omega) (by omega); simpa using h
       have himmTail : immCur.extract (8 * k) immCur.size = prog320.extract (64 + 8 * k) (64 + 8 * k + 8) := by
         rw [himmCurSz]; have h := ba_extract_extract prog320 64 (64 + 8 * (k + 1)) (8 * k) 8 (by omega) (by omega)
-        simpa [show 64 + 8 * k + 8 = 64 + 8 * (k + 1) by omega] using h
+        simpa [show 8 * k + 8 = 8 * (k + 1) by omega, show 64 + 8 * k + 8 = 64 + 8 * (k + 1) by omega] using h
       let ctlVal := readU16LE prog320 (2 * k)
       let immValN := decodeNatLE (prog320.extract (64 + 8 * k) (64 + 8 * k + 8)).data.toList
       have hctlTailSz : (prog320.extract (2 * k) (2 * k + 2)).size = 2 := by rw [ba_size_extract prog320 _ _ (by omega), hprogSz]; omega
@@ -765,15 +767,15 @@ private theorem fn83_phase2a (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Lis
         have h1 : bw * ctlVal ≤ bw * 65536 := Nat.mul_le_mul_left bw hctl65
         rw [hsumStep, Nat.add_mul]; omega
       have hCtlModEq : Int.ofNat ctlVal % P = Int.ofNat ctlVal :=
-        Int.emod_eq_of_lt (Int.ofNat_nonneg _) (by have : (P : Int) = Int.ofNat PNat := rfl; rw [this]; exact Int.ofNat_lt.mpr hctlLtP)
+        Int.emod_eq_of_lt (Int.natCast_nonneg _) (by have : (P : Int) = Int.ofNat PNat := rfl; rw [this]; exact Int.ofNat_lt.mpr hctlLtP)
       have hImmU' : unpack17 (w * Int.ofNat immValN + accImm) = EF3.add (unpack17 accImm) (immTerm k) := by
         rw [hImmAddU, mv3_air_ef3_add_comm, hImmMulU, hwUnp]; rfl
       have hCtlU' : unpack17 (w * Int.ofNat ctlVal + accCtl) = EF3.add (unpack17 accCtl) (ctlTerm k) := by
         rw [hCtlAddU, mv3_air_ef3_add_comm, hCtlMulU, hwUnp, hCtlModEq]
       have hsubCtl : Int.ofNat ctlCur.data.size - Int.ofNat 2 = Int.ofNat (2 * k) := by
-        change Int.ofNat ctlCur.size - Int.ofNat 2 = Int.ofNat (2 * k); rw [hctlCurSz]; simp only [Int.ofNat_eq_coe]; omega
+        change Int.ofNat ctlCur.size - Int.ofNat 2 = Int.ofNat (2 * k); rw [hctlCurSz]; simp only [Int.ofNat_eq_natCast]; omega
       have hsubImm : Int.ofNat immCur.data.size - Int.ofNat 8 = Int.ofNat (8 * k) := by
-        change Int.ofNat immCur.size - Int.ofNat 8 = Int.ofNat (8 * k); rw [himmCurSz]; simp only [Int.ofNat_eq_coe]; omega
+        change Int.ofNat immCur.size - Int.ofNat 8 = Int.ofNat (8 * k); rw [himmCurSz]; simp only [Int.ofNat_eq_natCast]; omega
       have hctlPreSz : (prog320.extract 0 (2 * k)).data.size = 2 * k := by
         change (prog320.extract 0 (2 * k)).size = 2 * k; rw [ba_size_extract prog320 0 _ (by omega), hprogSz]; omega
       have hfitW : FitsNum w := packedBound_fitsNum (by
@@ -799,7 +801,7 @@ private theorem fn83_phase2a (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Lis
           have : 65536 ≤ PNat := by decide
           calc (bs.take idxW).sum * 65536 ≤ (62 * PNat + 2) * 65536 := Nat.mul_le_mul_right 65536 (by omega)
             _ ≤ (62 * PNat + 2) * PNat := Nat.mul_le_mul_left _ this
-        dsimp only [idxW] at h2 ⊢; omega) hCtlB
+        dsimp only [idxW] at h2 ⊢; rw [Nat.add_assoc]; exact Nat.lt_of_le_of_lt (Nat.add_le_add h2 (by omega)) hBig) hCtlB
       have hfitImmNew : FitsNum (w * Int.ofNat immValN + accImm) := packedBound_fitsNum (by
         have h2 : (bs.take (32 - k)).sum * PNat ≤ (62 * PNat + 2) * PNat := Nat.mul_le_mul_right PNat (by omega)
         omega) hImmAddB
@@ -808,7 +810,7 @@ private theorem fn83_phase2a (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Lis
         have h2 : (bs.take (32 - k)).sum * 65536 ≤ (62 * PNat + 2) * PNat :=
           calc (bs.take (32 - k)).sum * 65536 ≤ (62 * PNat + 2) * 65536 := Nat.mul_le_mul_right 65536 (by omega)
             _ ≤ (62 * PNat + 2) * PNat := Nat.mul_le_mul_left _ this
-        omega) hCtlAddB
+        rw [Nat.add_assoc]; exact Nat.lt_of_le_of_lt (Nat.add_le_add h2 (by omega)) hBig) hCtlAddB
       have himmPreSz : (prog320.extract 64 (64 + 8 * k)).data.size = 8 * k := by
         change (prog320.extract 64 (64 + 8 * k)).size = 8 * k; rw [ba_size_extract prog320 64 _ (by omega), hprogSz]; omega
       have hfitImmVal : FitsNum (Int.ofNat immValN) :=
@@ -920,7 +922,7 @@ private theorem fn83_phase2a (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Lis
   have hIFB' : PackedBound ((62 * PNat + 2) * PNat + 33) accImmF :=
     packedBound_mono (by have := Nat.mul_le_mul_right PNat hbsSum; omega) hIFB
   have hCFB' : PackedBound ((62 * PNat + 2) * 65536 + 33) accCtlF :=
-    packedBound_mono (by have := Nat.mul_le_mul_right 65536 hbsSum; omega) hCFB
+    packedBound_mono (Nat.add_le_add_right (Nat.mul_le_mul_right 65536 hbsSum) 33) hCFB
   have hIFU' : unpack17 accImmF = (List.range 32).foldl (fun a j => EF3.add a (immTerm j)) EF3.zero := by
     rw [hIFU, mv3_air_unpack17_zero]; exact mv3_air_foldl_ef3_add_rev immTerm (fun _ => mv3_air_ef3_scale_canon _ _) (List.range 32)
   have hCFU' : unpack17 accCtlF = (List.range 32).foldl (fun a j => EF3.add a (ctlTerm j)) EF3.zero := by
@@ -993,11 +995,11 @@ private theorem mv3_concatBytes_extract (buf : ByteArray) :
     apply ba_ext
     rw [ba_data_append, ba_data_extract buf 0 24 (by omega), ba_data_extract buf 24 buf.size (by omega)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_append, Array.toList_extract, List.extract_eq_drop_take, List.drop_zero]
+    simp only [Array.toList_append, Array.toList_extract, List.extract_eq_take_drop, List.drop_zero]
     rw [Nat.sub_zero]
     have hdrop : buf.data.toList.drop 24 = (buf.data.toList.drop 0).drop 24 := rfl
     have htake : (buf.data.toList.drop 24).take (buf.size - 24) = buf.data.toList.drop 24 :=
-      List.take_of_length_le (by simp [ByteArray.size])
+      List.take_of_length_le (by rw [List.length_drop]; exact Nat.le_refl _)
     rw [htake, List.take_append_drop]
 
 private theorem mv3_s7_horner_bound : ∀ k : Nat, k ≤ 22 →
@@ -1039,7 +1041,7 @@ private theorem mv3_pack17_add_const0 {M : Nat} {w : Int} {C : Nat}
       unpack17_of_packed (by omega) (by omega) (by omega)]
   unfold ef3AddBase
   congr 1
-  · simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.add_emod, Int.emod_emod]
+  · simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.add_emod, Int.emod_emod]
   · simp only [Int.emod_emod]
   · simp only [Int.emod_emod]
 
@@ -1062,7 +1064,7 @@ private theorem mv3_pack17_mul7 {M : Nat} {w : Int}
       unpack17_of_packed (by omega) (by omega) (by omega)]
   unfold EF3.scale fMul
   have h7c : ((7 : Nat) : Int) = 7 := rfl
-  congr 1 <;> simp only [Int.ofNat_eq_coe, Int.natCast_mul, Int.mul_emod, Int.emod_emod, h7c]
+  congr 1 <;> simp only [Int.ofNat_eq_natCast, Int.natCast_mul, Int.mul_emod, Int.emod_emod, h7c]
 
 set_option maxHeartbeats 800000 in
 private theorem fn83_phase2a5_s7 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List (ByteArray × ByteArray))
@@ -1201,7 +1203,7 @@ private theorem fn83_phase2a5_s7 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut :
       have hpkF : FitsNum (pack17 x) := packedBound_fitsNum (by decide) hpkB
       have hacc'F : FitsNum (acc * 7 + pack17 x) := packedBound_fitsNum (by
         have := mv3_s7_horner_bound (k + 1) (by simp at hk; omega); omega) hacc'B
-      have hsub1 : Int.ofNat (tail.length + 1) - 1 = Int.ofNat tail.length := by simp only [Int.ofNat_eq_coe]; omega
+      have hsub1 : Int.ofNat (tail.length + 1) - 1 = Int.ofNat tail.length := by simp only [Int.ofNat_eq_natCast]; omega
       have hBody : RunsTo 9
           { ops := mv3FnOps_83, ip := 150, codeSep := cs,
             stack := encodeScriptNum (Int.ofNat (tail.length + 1)) :: encodeScriptNum acc ::

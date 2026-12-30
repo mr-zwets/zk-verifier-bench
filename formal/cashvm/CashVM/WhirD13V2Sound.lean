@@ -118,7 +118,7 @@ private theorem v2s_decode_neg1_le1 {cfg : VmConfig} (hcfg : OkCfg cfg) {bs : By
       · have hmag := v2s_isMinimalBytes_ge2_mag bs.data.toList hm hge2
         unfold decodeScriptNumBytes at hdec
         cases hneg : (splitSign bs.data.toList).1 <;> simp [hneg] at hdec <;> omega
-      · have hsz : bs.size = bs.data.toList.length := by simp [ByteArray.size]
+      · have hsz : bs.size = bs.data.toList.length := rfl
         omega
 
 private theorem v2s_fitsNum_canon {x : Int} (hx : FpCanon x) : FitsNum x :=
@@ -735,7 +735,7 @@ theorem cert_v2_fn62_zeroPad_sound
         true ctrl rfl (by dsimp only; rw [v2FnOps_62_size']; omega) (by dsimp only; rw [v2Fn62_pad_op 11 (by decide)]; rfl) rfl
       exact rt_cast_cost (by decide) (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans h7 h8) h9) h10) h11)
   have hSubFit : FitsNum (Int.ofNat target - Int.ofNat sibs.size) :=
-    fitsNum_of_bounds _ (by simp only [Int.ofNat_eq_coe]; omega) (by simp only [Int.ofNat_eq_coe]; omega)
+    fitsNum_of_bounds _ (by simp only [Int.ofNat_eq_natCast]; omega) (by simp only [Int.ofNat_eq_natCast]; omega)
   have hMid : RunsTo 5
       { ops := v2FnOps_62, ip := 12, codeSep := cs,
         stack := encodeScriptNum (Int.ofNat target) :: ByteArray.empty :: pad :: sibs :: leaves :: [],
@@ -759,7 +759,7 @@ theorem cert_v2_fn62_zeroPad_sound
   rw [hop17] at hok18
   by_cases hle : sibs.size ≤ target
   · have hsubEq : Int.ofNat target - Int.ofNat sibs.size = Int.ofNat (target - sibs.size) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     have hstep17 : stepOne
         { ops := v2FnOps_62, ip := 17, codeSep := cs,
           stack := encodeScriptNum (Int.ofNat target - Int.ofNat sibs.size) :: ByteArray.empty :: pad :: sibs :: leaves :: [],
@@ -786,10 +786,10 @@ theorem cert_v2_fn62_zeroPad_sound
     rw [hstep17] at hok18
     have hpadEq := (check_equalVerify_sound rfl hact (by dsimp only; rw [v2FnOps_62_size']; omega) (by dsimp only; rw [v2Fn62_pad_op 18 (by decide)]; rfl) rfl hok18).1
     refine ⟨hle, ?_, ?_⟩
-    · rw [hpadEq]; simp [ByteArray.size]; rfl
+    · rw [hpadEq]; change (List.replicate (target - sibs.size) (0 : UInt8)).toArray.size = _; simp; rfl
     · intro i hi; subst hpadEq; simp
   · exfalso
-    have hlt : Int.ofNat target - Int.ofNat sibs.size < 0 := by simp only [Int.ofNat_eq_coe]; omega
+    have hlt : Int.ofNat target - Int.ofNat sibs.size < 0 := by simp only [Int.ofNat_eq_natCast]; omega
     have hfail : stepOne
         { ops := v2FnOps_62, ip := 17, codeSep := cs,
           stack := encodeScriptNum (Int.ofNat target - Int.ofNat sibs.size) :: ByteArray.empty :: pad :: sibs :: leaves :: [],

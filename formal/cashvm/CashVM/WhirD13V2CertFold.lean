@@ -226,7 +226,7 @@ private theorem encodeScriptNum_u8_hi (n : Nat) (h1 : 128 ≤ n) (h2 : n ≤ 255
     simp [hge]
 
 private theorem tmod_eq_emod_nonneg {a : Int} (ha : 0 ≤ a) : Int.tmod a P = a % P := by
-  rw [Int.tmod_eq_emod, if_pos (Or.inl ha)]; omega
+  rw [Int.tmod_eq_emod, ite_eq_left (Or.inl ha)]; omega
 
 private theorem mod_add_l (a b : Int) : (a % P + b) % P = (a + b) % P := by
   rw [Int.add_emod, Int.emod_emod, ← Int.add_emod]
@@ -287,7 +287,7 @@ private theorem hcast_colsk_linear (B a0 a1 a2 u1 u2 y0 y1 y2 : Nat) :
     Int.ofNat y0 * (Int.ofNat a0 + Int.ofNat a1 * Int.ofNat B + Int.ofNat a2 * Int.ofNat (B * B)) =
     Int.ofNat ((y0 * a0 + y1 * u2 + y2 * u1) + B * ((y0 * a1 + y1 * a0 + y2 * u2) + B * (y0 * a2 + y1 * a1 + y2 * a0))) := by
   rw [← hnat_colsk_linear B a0 a1 a2 u1 u2 y0 y1 y2]
-  simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
 
 private theorem mulCol17Pk_packed (r e : EF3) (hr : r.canonical) (he : e.canonical) :
     let w1n := ((7 * r.c1) % P).toNat
@@ -333,7 +333,7 @@ private theorem mulCol17Pk_packed (r e : EF3) (hr : r.canonical) (he : e.canonic
       ofNat_toNat_eq hr.1.1, ofNat_toNat_eq hr.2.1.1, ofNat_toNat_eq hr.2.2.1]
     exact h
   · unfold EF3.mul; dsimp only
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     rw [Int.toNat_of_nonneg he.1.1, Int.toNat_of_nonneg he.2.1.1, Int.toNat_of_nonneg he.2.2.1,
         Int.toNat_of_nonneg hr.1.1, Int.toNat_of_nonneg hw1.1, Int.toNat_of_nonneg hw2.1]
     have hm : ∀ u v : Int, (u * ((7 * v) % P)) % P = (7 * (v * u)) % P := fun u v => by
@@ -351,7 +351,7 @@ private theorem mulCol17Pk_packed (r e : EF3) (hr : r.canonical) (he : e.canonic
       exact emod_add_congr (Int.emod_emod _ P) (by rw [Int.emod_emod, h1])
     rw [h3, hrhs]; congr 1; rw [Int.mul_comm e.c0 r.c0]
   · unfold EF3.mul; dsimp only
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     rw [Int.toNat_of_nonneg he.1.1, Int.toNat_of_nonneg he.2.1.1, Int.toNat_of_nonneg he.2.2.1,
         Int.toNat_of_nonneg hr.1.1, Int.toNat_of_nonneg hr.2.1.1, Int.toNat_of_nonneg hw2.1]
     have hm : (e.c2 * ((7 * r.c2) % P)) % P = (7 * (r.c2 * e.c2)) % P := by
@@ -359,7 +359,7 @@ private theorem mulCol17Pk_packed (r e : EF3) (hr : r.canonical) (he : e.canonic
     rw [Int.add_emod, hm, ← Int.add_emod]; congr 1
     rw [Int.mul_comm e.c0 r.c1, Int.mul_comm e.c1 r.c0]; omega
   · unfold EF3.mul; dsimp only
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     rw [Int.toNat_of_nonneg he.1.1, Int.toNat_of_nonneg he.2.1.1, Int.toNat_of_nonneg he.2.2.1,
         Int.toNat_of_nonneg hr.1.1, Int.toNat_of_nonneg hr.2.1.1, Int.toNat_of_nonneg hr.2.2.1]
     congr 1; rw [Int.mul_comm e.c0 r.c2, Int.mul_comm e.c1 r.c1, Int.mul_comm e.c2 r.c0]; omega
@@ -374,7 +374,7 @@ private theorem packedBound_add {M1 M2 : Nat} {v1 v2 : Int}
       (a0 + b0) + B * ((a1 + b1) + B * (a2 + b2)) := fun B => by
     simp only [Nat.mul_add]; omega
   have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-  simp only [Int.ofNat_eq_coe, Int.natCast_add] at hcast ⊢; exact hcast
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hcast ⊢; exact hcast
 
 theorem pairkSpec_packedBound {M : Nat} {r : EF3} {xi v0 v1 : Int}
     (hr : r.canonical) (hv0 : PackedBound M v0) (hv1 : PackedBound M v1) :
@@ -416,7 +416,7 @@ theorem unpack17_pairkSpec {M : Nat} {r : EF3} {xi v0 v1 : Int}
         (t0 + (x0 + y0)) + B * ((t1 + (x1 + y1)) + B * (t2 + (x2 + y2))) := fun B => by
       simp only [Nat.mul_add]; omega
     have hc := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add] at hc ⊢; exact hc
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hc ⊢; exact hc
   rw [hsum, unpack17_of_packed (by omega) (by omega) (by omega)]
   unfold WhirD13Spec.pairkSpec EF3.add fAdd
   rw [hu0, hu1]; dsimp only
@@ -427,7 +427,7 @@ theorem unpack17_pairkSpec {M : Nat} {r : EF3} {xi v0 v1 : Int}
     have hxy := emod_add_congr (Int.emod_emod (Int.ofNat x) P) (Int.emod_emod (Int.ofNat y) P)
     have hall := emod_add_congr (by rw [Int.emod_emod, hxy] : (Int.ofNat x % P + Int.ofNat y % P) % P % P = (Int.ofNat x + Int.ofNat y) % P) (Int.emod_emod (Int.ofNat t) P)
     rw [hall]
-    simp only [Int.ofNat_eq_coe, Int.natCast_add]; congr 1; omega
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add]; congr 1; omega
   have hc0 := hlane t0 x0 y0 (EF3.mul r e).c0 hm0
   have hc1 := hlane t1 x1 y1 (EF3.mul r e).c1 hm1
   have hc2 := hlane t2 x2 y2 (EF3.mul r e).c2 hm2
@@ -473,7 +473,7 @@ theorem quadStepSpec_packedBound (c0 c1 c01 : EF3) (s1 s2 s0 : Nat) (q : ByteArr
     have h3 := fpCanon_toNat_lt hc; have h4 := fpCanon_toNat_lt hd
     have heq : Int.ofNat (s01 + s23).toNat = Int.ofNat (b.toNat + a.toNat + (d.toNat + c.toNat)) := by
       rw [ofNat_toNat_eq hs_nn]
-      simp only [Int.ofNat_eq_coe, Int.natCast_add]
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add]
       rw [Int.toNat_of_nonneg ha.1, Int.toNat_of_nonneg hb.1, Int.toNat_of_nonneg hc.1, Int.toNat_of_nonneg hd.1]
     have hnatEq := Int.ofNat.inj heq
     omega
@@ -481,7 +481,7 @@ theorem quadStepSpec_packedBound (c0 c1 c01 : EF3) (s1 s2 s0 : Nat) (q : ByteArr
     have h1 := fpCanon_toNat_lt hd23; have h2 := fpCanon_toNat_lt hd01
     have heq : Int.ofNat sd.toNat = Int.ofNat (d23r2.toNat + d01r0.toNat) := by
       rw [ofNat_toNat_eq hsd_nn]
-      simp only [Int.ofNat_eq_coe, Int.natCast_add]
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add]
       rw [Int.toNat_of_nonneg hd23.1, Int.toNat_of_nonneg hd01.1]
     have hnatEq := Int.ofNat.inj heq
     omega
@@ -519,7 +519,7 @@ theorem quadStepSpec_packedBound (c0 c1 c01 : EF3) (s1 s2 s0 : Nat) (q : ByteArr
   have hc := congrArg Int.ofNat (hnat (s01 + s23).toNat ds.toNat dd.toNat sd.toNat
     c1.c0.toNat c1.c1.toNat c1.c2.toNat c01.c0.toNat c01.c1.toNat c01.c2.toNat
     c0.c0.toNat c0.c1.toNat c0.c2.toNat)
-  simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hc ⊢
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hc ⊢
   exact hc
 
 private theorem neg_shift_diff_mod (x y : Int) (s : Nat) (k : Int) :
@@ -533,7 +533,7 @@ private theorem neg_shift_diff_mod (x y : Int) (s : Nat) (k : Int) :
     have hneg : (P - Int.ofNat (2 ^ s) % P) % P = (-Int.ofNat (2 ^ s)) % P := by
       have : P - Int.ofNat (2 ^ s) % P = -(Int.ofNat (2 ^ s) % P) + P := by omega
       rw [this, Int.add_emod_right]
-      have hdiv := Int.ediv_add_emod (Int.ofNat (2 ^ s)) P
+      have hdiv := Int.mul_ediv_add_emod (Int.ofNat (2 ^ s)) P
       have hsub : -Int.ofNat (2 ^ s) = -(Int.ofNat (2 ^ s) % P) + (-(Int.ofNat (2 ^ s) / P)) * P := by
         rw [Int.neg_mul, Int.mul_comm P] at *; omega
       rw [hsub, Int.add_mul_emod_self_right]
@@ -769,20 +769,16 @@ theorem unpack17_quadStepSpec (c0 c1 : EF3) (s1 s2 s0 : Nat) (q : ByteArray)
     intro u0 u1 u2 v0 v1 v2 hu0n hu0l hu1n hu1l hv0n hv0l hv1n hv1l heq
     have hBne : B136 ≠ 0 := by decide
     have hm0 := congrArg (· % B136) heq
-    dsimp only at hm0
     rw [Int.add_mul_emod_self_left, Int.add_mul_emod_self_left,
         Int.emod_eq_of_lt hu0n hu0l, Int.emod_eq_of_lt hv0n hv0l] at hm0
     have hd1 := congrArg (· / B136) heq
-    dsimp only at hd1
     rw [Int.add_mul_ediv_left _ _ hBne, Int.add_mul_ediv_left _ _ hBne,
         Int.ediv_eq_zero_of_lt hu0n hu0l, Int.ediv_eq_zero_of_lt hv0n hv0l,
         Int.zero_add, Int.zero_add] at hd1
     have hm1 := congrArg (· % B136) hd1
-    dsimp only at hm1
     rw [Int.add_mul_emod_self_left, Int.add_mul_emod_self_left,
         Int.emod_eq_of_lt hu1n hu1l, Int.emod_eq_of_lt hv1n hv1l] at hm1
     have hd2 := congrArg (· / B136) hd1
-    dsimp only at hd2
     rw [Int.add_mul_ediv_left _ _ hBne, Int.add_mul_ediv_left _ _ hBne,
         Int.ediv_eq_zero_of_lt hu1n hu1l, Int.ediv_eq_zero_of_lt hv1n hv1l,
         Int.zero_add, Int.zero_add] at hd2
@@ -792,10 +788,10 @@ theorem unpack17_quadStepSpec (c0 c1 : EF3) (s1 s2 s0 : Nat) (q : ByteArray)
     rw [Int.mul_add, Int.mul_comm R1 B, Int.mul_comm R2 (B * B), Int.mul_assoc]; omega
   have hLHSform : Int.ofNat (l0 + 256 ^ 17 * (l1 + 256 ^ 17 * l2)) =
       Int.ofNat l0 + B136 * (Int.ofNat l1 + B136 * Int.ofNat l2) := by
-    rw [hB1]; simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+    rw [hB1]; simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
   have ⟨hL0, hL1, hL2⟩ := hUniq (Int.ofNat l0) (Int.ofNat l1) (Int.ofNat l2) R0 R1 R2
-    (Int.ofNat_nonneg _) (by rw [hB1]; exact Int.ofNat_lt.mpr (by omega))
-    (Int.ofNat_nonneg _) (by rw [hB1]; exact Int.ofNat_lt.mpr (by omega))
+    (Int.natCast_nonneg _) (by rw [hB1]; exact Int.ofNat_lt.mpr (by omega))
+    (Int.natCast_nonneg _) (by rw [hB1]; exact Int.ofNat_lt.mpr (by omega))
     hR0b.1 hR0b.2 hR1b.1 hR1b.2 (by rw [← hLHSform, hEqVal, hRHSform])
   rw [hL0, hL1, hL2]
   exact quadStep_lanes_mod c0 c1 a b c d d0 d2 rot1
@@ -836,7 +832,7 @@ theorem decode_v2FnBody_10 : decodeBytecode v2FnBody_10 = some v2FnOps_10 := by
     rcases hc with rfl | rfl <;> (simp only [v2FnBody_10_bChunks, List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl <;> decide
+    rcases ho with rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 theorem v2FnLookup_10 : fnLookup whirD13v2_fnTable (encodeScriptNum 10) = some v2FnBody_10 := by
   rw [show encodeScriptNum 10 = ByteArray.mk #[0x0a] from
@@ -887,7 +883,7 @@ private theorem bias_diff_eq (x0 x1 x2 y0 y1 y2 : Nat)
       rw [← Nat.mul_add, ← Nat.mul_add, e2, Nat.mul_add, Nat.mul_add]
     omega
   have hc := congrArg Int.ofNat (hnat (256 ^ 17) (54 * PNat ^ 2) x0 x1 x2 y0 y1 y2 hy0 hy1 hy2)
-  simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hc ⊢
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hc ⊢
   omega
 
 /-- **Certified `v2FnBody_10` (`PAIRK`, 125 B, 44 ops):** exact 17B-slot Kronecker butterfly
@@ -952,12 +948,12 @@ theorem cert_v2_fn10_PAIRK :
   have he1C : FpCanon e1 := ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
   have he2C : FpCanon e2 := ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
   have hmulFits : ∀ d : Nat, d < 128 * 256 ^ 16 → FitsNum (Int.ofNat d * xi) := fun d hd => by
-    have hnn : 0 ≤ Int.ofNat d * xi := Int.mul_nonneg (Int.ofNat_nonneg d) hxi.1
+    have hnn : 0 ≤ Int.ofNat d * xi := Int.mul_nonneg (Int.natCast_nonneg d) hxi.1
     have h1 : Int.ofNat d * xi ≤ Int.ofNat (128 * 256 ^ 16) * P :=
-      Int.mul_le_mul (Int.ofNat_le.mpr (by omega)) (by have := hxi.2; omega) hxi.1 (Int.ofNat_nonneg _)
+      Int.mul_le_mul (Int.ofNat_le.mpr (by omega)) (by have := hxi.2; omega) hxi.1 (Int.natCast_nonneg _)
     exact fitsNum_of_nonneg_lt (bound := Int.ofNat (128 * 256 ^ 16) * P + 1) hnn (by omega) (by decide)
   have htm : ∀ d : Nat, Int.tmod (Int.ofNat d * xi) P = (Int.ofNat d * xi) % P := fun d =>
-    tmod_eq_emod_nonneg (Int.mul_nonneg (Int.ofNat_nonneg d) hxi.1)
+    tmod_eq_emod_nonneg (Int.mul_nonneg (Int.natCast_nonneg d) hxi.1)
   have ⟨hR0b, hR1b, hR2b⟩ := colsk_elem_bound r hr
   have hR0f : FitsNum R0 := fitsNum_of_nonneg_lt (bound := B136 * B272) hR0b.1 hR0b.2 (by decide)
   have hR1f : FitsNum R1 := fitsNum_of_nonneg_lt (bound := B136 * B272) hR1b.1 hR1b.2 (by decide)
@@ -991,7 +987,7 @@ theorem cert_v2_fn10_PAIRK :
           have hPeq : Int.ofNat (54 * PNat ^ 2) = 54 * P * P := by decide
           have hle : b ≤ a + 54 * PNat ^ 2 := by omega
           have h1 : Int.ofNat (a + 54 * PNat ^ 2 - b) + Int.ofNat b = Int.ofNat a + Int.ofNat (54 * PNat ^ 2) := by
-            simp only [Int.ofNat_eq_coe, ← Int.natCast_add]; exact congrArg Int.ofNat (by omega)
+            simp only [Int.ofNat_eq_natCast, ← Int.natCast_add]; exact congrArg Int.ofNat (by omega)
           omega
         rw [hsub]
         apply emod_mul_congr _ rfl
@@ -1171,7 +1167,7 @@ theorem decode_v2FnBody_9 : decodeBytecode v2FnBody_9 = some v2FnOps_9 := by
     rcases hc with rfl | rfl | rfl <;> (simp only [v2FnBody_9_bChunks, List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl | rfl <;> decide
+    rcases ho with rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 private theorem ops9_size : v2FnOps_9.size = 97 := by
   simp only [v2FnOps_9, Array.size_append]; decide
@@ -1180,8 +1176,8 @@ private theorem ops9_c0 (i : Nat) (hi : i < 30) :
     v2FnOps_9[i]'(by rw [ops9_size]; omega) = v2FnOps_9_c0[i]'hi := by
   have h1 : (v2FnOps_9_c0 ++ v2FnOps_9_c1).size = 57 := by simp [Array.size_append]; decide
   have h0 : v2FnOps_9_c0.size = 30 := by decide
-  change ((v2FnOps_9_c0 ++ v2FnOps_9_c1) ++ v2FnOps_9_c2)[i]'_ = _
-  rw [Array.getElem_append_left (by omega), Array.getElem_append_left (by omega)]
+  unfold v2FnOps_9
+  rw [Array.getElem_append_left (by rw [h1]; omega), Array.getElem_append_left (by rw [h0]; omega)]; rfl
 
 private theorem ops9_c1 (i : Nat) (hi : i < 27) :
     v2FnOps_9[30 + i]'(by rw [ops9_size]; omega) = v2FnOps_9_c1[i]'hi := by
@@ -1197,9 +1193,9 @@ private theorem fitsNum_shift_mul {x : Int} {s : Nat} (hx0 : 0 ≤ x) (hx : x < 
     FitsNum (x * Int.ofNat (2 ^ s)) := by
   have hpow : 2 ^ s ≤ 2 ^ 192 := Nat.pow_le_pow_right (by decide) hs
   have h1 : x * Int.ofNat (2 ^ s) ≤ (4 * P) * Int.ofNat (2 ^ 192) :=
-    Int.mul_le_mul (by omega) (Int.ofNat_le.mpr hpow) (Int.ofNat_nonneg _) (by decide)
+    Int.mul_le_mul (by omega) (Int.ofNat_le.mpr hpow) (Int.natCast_nonneg _) (by decide)
   exact fitsNum_of_nonneg_lt (bound := (4 * P) * Int.ofNat (2 ^ 192) + 1)
-    (Int.mul_nonneg hx0 (Int.ofNat_nonneg _)) (by omega) (by decide)
+    (Int.mul_nonneg hx0 (Int.natCast_nonneg _)) (by omega) (by decide)
 
 private def quadHalfOps : Array Opcode :=
   #[
@@ -1269,7 +1265,7 @@ private theorem fn9_half_pair (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Li
   have hfsh : FitsNum ((b - a + P) * Int.ofNat (2 ^ s)) :=
     fitsNum_shift_mul (by have := ha.2; have := hb.1; omega) (by have := hb.2; have := ha.1; omega) hs
   have htm : Int.tmod ((b - a + P) * Int.ofNat (2 ^ s)) P = ((b - a + P) * Int.ofNat (2 ^ s)) % P :=
-    tmod_eq_emod_nonneg (Int.mul_nonneg (by have := ha.2; have := hb.1; omega) (Int.ofNat_nonneg _))
+    tmod_eq_emod_nonneg (Int.mul_nonneg (by have := ha.2; have := hb.1; omega) (Int.natCast_nonneg _))
   have hfmod : FitsNum (((b - a + P) * Int.ofNat (2 ^ s)) % P) :=
     fitsNum_canon ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
   have hA : RunsTo 14
@@ -1431,7 +1427,7 @@ theorem cert_v2_fn9_QUAD_STEP :
   have hfddsh : FitsNum ((d23r2 - d01r0 + P) * Int.ofNat (2 ^ s1)) :=
     fitsNum_shift_mul (by have := hd01C.2; have := hd23C.1; omega) (by have := hd23C.2; have := hd01C.1; have : (0 : Int) < P := pGoldilocks_pos; omega) hs1
   have htmdd : Int.tmod ((d23r2 - d01r0 + P) * Int.ofNat (2 ^ s1)) P = dd :=
-    tmod_eq_emod_nonneg (Int.mul_nonneg (by have := hd01C.2; have := hd23C.1; omega) (Int.ofNat_nonneg _))
+    tmod_eq_emod_nonneg (Int.mul_nonneg (by have := hd01C.2; have := hd23C.1; omega) (Int.natCast_nonneg _))
   have hpackBd : ∀ e : EF3, e.canonical → 0 ≤ pack17 e ∧ pack17 e < B136 * B272 := fun e he => by
     unfold pack17; exact (colsk_elem_bound e he).1
   have hC0b := hpackBd c0 hc0; have hC1b := hpackBd c1 hc1; have hC01b := hpackBd c01 hc01
@@ -1465,7 +1461,7 @@ theorem cert_v2_fn9_QUAD_STEP :
       (by dsimp [s01, s23]; have := ha.2; have := hb.2; have := hc.1; have := hd.1; omega)
       (by dsimp [s01, s23]; have := ha.1; have := hb.1; have := hc.2; have := hd.2; omega) hs1
   have htmds : Int.tmod ((s23 - s01 + 2 * P) * Int.ofNat (2 ^ s1)) P = ds :=
-    tmod_eq_emod_nonneg (Int.mul_nonneg (by dsimp [s01, s23]; have := ha.2; have := hb.2; have := hc.1; have := hd.1; omega) (Int.ofNat_nonneg _))
+    tmod_eq_emod_nonneg (Int.mul_nonneg (by dsimp [s01, s23]; have := ha.2; have := hb.2; have := hc.1; have := hd.1; omega) (Int.natCast_nonneg _))
   have hfsadd : FitsNum ((s01 + s23) + ds * C1) :=
     fitsNum_of_nonneg_lt (bound := 4 * P + (2 * P) * (B136 * B272))
       (Int.add_nonneg (by dsimp [s01, s23]; have := ha.1; have := hb.1; have := hc.1; have := hd.1; omega) hmds.1)
@@ -1602,7 +1598,7 @@ private theorem unpack17_pairkSigned {M : Nat} {r : EF3} {ybi lo hi : Int} {s : 
           rw [Int.emod_emod]
           have hsub : P - Int.ofNat (2 ^ s) % P = -(Int.ofNat (2 ^ s) % P) + P := by omega
           rw [hsub, emod_add_P]
-          have hdiv := Int.ediv_add_emod (Int.ofNat (2 ^ s)) P
+          have hdiv := Int.mul_ediv_add_emod (Int.ofNat (2 ^ s)) P
           have heq : -Int.ofNat (2 ^ s) = -(Int.ofNat (2 ^ s) % P) + (-(Int.ofNat (2 ^ s) / P)) * P := by
             rw [Int.neg_mul, Int.mul_comm P] at *; omega
           rw [heq, Int.add_mul_emod_self_right]
@@ -1628,7 +1624,7 @@ private theorem foldLevelPacked_props (r : EF3) (ybi : Int) (M : Nat) (sched : L
   | cons p ps ih =>
     rcases p with ⟨s, neg⟩
     cases ws with
-    | nil => simp at hlen; omega
+    | nil => simp at hlen
     | cons hi rest1 =>
       cases rest1 with
       | nil => simp at hlen; omega
@@ -1782,7 +1778,7 @@ theorem decode_v2FnBody_101 : decodeBytecode v2FnBody_101 = some v2FnOps_101 := 
       (simp only [v2FnBody_101_bChunks, List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 theorem v2FnLookup_101 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x65]) = some v2FnBody_101 := rfl
 
@@ -1799,7 +1795,7 @@ private theorem ops101_c0 (i : Nat) (hi : i < 46) :
   unfold v2FnOps_101
   rw [Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
       Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
-      Array.getElem_append_left (by omega)]
+      Array.getElem_append_left (by omega)]; rfl
 
 private theorem ops101_c1 (i : Nat) (hi : i < 39) :
     v2FnOps_101[46 + i]'(by rw [ops101_size]; omega) = v2FnOps_101_c1[i]'hi := by
@@ -1812,7 +1808,7 @@ private theorem ops101_c1 (i : Nat) (hi : i < 39) :
   rw [Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
       Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
       Array.getElem_append_right (by omega)]
-  simp only [s0, Nat.add_sub_cancel_left]
+  simp only [s0, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops101_c2 (i : Nat) (hi : i < 32) :
     v2FnOps_101[85 + i]'(by rw [ops101_size]; omega) = v2FnOps_101_c2[i]'hi := by
@@ -1823,7 +1819,7 @@ private theorem ops101_c2 (i : Nat) (hi : i < 32) :
   unfold v2FnOps_101
   rw [Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
       Array.getElem_append_left (by omega), Array.getElem_append_right (by omega)]
-  simp only [s1, Nat.add_sub_cancel_left]
+  simp only [s1, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops101_c3 (i : Nat) (hi : i < 33) :
     v2FnOps_101[117 + i]'(by rw [ops101_size]; omega) = v2FnOps_101_c3[i]'hi := by
@@ -1833,7 +1829,7 @@ private theorem ops101_c3 (i : Nat) (hi : i < 33) :
   unfold v2FnOps_101
   rw [Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
       Array.getElem_append_right (by omega)]
-  simp only [s2, Nat.add_sub_cancel_left]
+  simp only [s2, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops101_c4 (i : Nat) (hi : i < 28) :
     v2FnOps_101[150 + i]'(by rw [ops101_size]; omega) = v2FnOps_101_c4[i]'hi := by
@@ -1841,14 +1837,14 @@ private theorem ops101_c4 (i : Nat) (hi : i < 28) :
   have s4 : (v2FnOps_101_c0 ++ v2FnOps_101_c1 ++ v2FnOps_101_c2 ++ v2FnOps_101_c3 ++ v2FnOps_101_c4).size = 178 := by simp [Array.size_append]; decide
   unfold v2FnOps_101
   rw [Array.getElem_append_left (by omega), Array.getElem_append_right (by omega)]
-  simp only [s3, Nat.add_sub_cancel_left]
+  simp only [s3, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops101_c5 (i : Nat) (hi : i < 52) :
     v2FnOps_101[178 + i]'(by rw [ops101_size]; omega) = v2FnOps_101_c5[i]'hi := by
   have s4 : (v2FnOps_101_c0 ++ v2FnOps_101_c1 ++ v2FnOps_101_c2 ++ v2FnOps_101_c3 ++ v2FnOps_101_c4).size = 178 := by simp [Array.size_append]; decide
   unfold v2FnOps_101
   rw [Array.getElem_append_right (by omega)]
-  simp only [s4, Nat.add_sub_cancel_left]
+  simp only [s4, Nat.add_sub_cancel_left]; rfl
 
 private theorem rt_cast_cost' {c1 c2 : Nat} {s1 s2 : VmState}
     (h : RunsTo c1 s1 s2) (heq : c1 = c2) : RunsTo c2 s1 s2 :=
@@ -1926,7 +1922,7 @@ private theorem fn101_pair_shift (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut :
   have hfsh : FitsNum (ybi * Int.ofNat (2 ^ s)) :=
     fitsNum_shift_mul hybi.1 (by have := hybi.2; omega) (by omega)
   have htm : Int.tmod (ybi * Int.ofNat (2 ^ s)) P = (ybi * Int.ofNat (2 ^ s)) % P :=
-    tmod_eq_emod_nonneg (Int.mul_nonneg hybi.1 (Int.ofNat_nonneg _))
+    tmod_eq_emod_nonneg (Int.mul_nonneg hybi.1 (Int.natCast_nonneg _))
   let xi := (ybi * Int.ofNat (2 ^ s)) % P
   have hxiC : FpCanon xi := ⟨Int.emod_nonneg _ pGoldilocks_ne_zero, Int.emod_lt_of_pos _ pGoldilocks_pos⟩
   have hsne : (s == 0) = false := by cases s with | zero => omega | succ _ => rfl
@@ -2634,7 +2630,7 @@ theorem decode_v2FnBody_102 : decodeBytecode v2FnBody_102 = some v2FnOps_102 := 
       (simp only [v2FnBody_102_bChunks, List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 theorem v2FnLookup_102 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x66]) = some v2FnBody_102 := rfl
 
@@ -2651,7 +2647,7 @@ private theorem ops102_c0 (i : Nat) (hi : i < 35) :
   unfold v2FnOps_102
   rw [Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
       Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
-      Array.getElem_append_left (by omega)]
+      Array.getElem_append_left (by omega)]; rfl
 
 private theorem ops102_c1 (i : Nat) (hi : i < 18) :
     v2FnOps_102[35 + i]'(by rw [ops102_size]; omega) = v2FnOps_102_c1[i]'hi := by
@@ -2664,7 +2660,7 @@ private theorem ops102_c1 (i : Nat) (hi : i < 18) :
   rw [Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
       Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
       Array.getElem_append_right (by omega)]
-  simp only [s0, Nat.add_sub_cancel_left]
+  simp only [s0, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops102_c2 (i : Nat) (hi : i < 41) :
     v2FnOps_102[53 + i]'(by rw [ops102_size]; omega) = v2FnOps_102_c2[i]'hi := by
@@ -2675,7 +2671,7 @@ private theorem ops102_c2 (i : Nat) (hi : i < 41) :
   unfold v2FnOps_102
   rw [Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
       Array.getElem_append_left (by omega), Array.getElem_append_right (by omega)]
-  simp only [s1, Nat.add_sub_cancel_left]
+  simp only [s1, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops102_c3 (i : Nat) (hi : i < 48) :
     v2FnOps_102[94 + i]'(by rw [ops102_size]; omega) = v2FnOps_102_c3[i]'hi := by
@@ -2685,7 +2681,7 @@ private theorem ops102_c3 (i : Nat) (hi : i < 48) :
   unfold v2FnOps_102
   rw [Array.getElem_append_left (by omega), Array.getElem_append_left (by omega),
       Array.getElem_append_right (by omega)]
-  simp only [s2, Nat.add_sub_cancel_left]
+  simp only [s2, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops102_c4 (i : Nat) (hi : i < 48) :
     v2FnOps_102[142 + i]'(by rw [ops102_size]; omega) = v2FnOps_102_c4[i]'hi := by
@@ -2693,14 +2689,14 @@ private theorem ops102_c4 (i : Nat) (hi : i < 48) :
   have s4 : (v2FnOps_102_c0 ++ v2FnOps_102_c1 ++ v2FnOps_102_c2 ++ v2FnOps_102_c3 ++ v2FnOps_102_c4).size = 190 := by simp [Array.size_append]; decide
   unfold v2FnOps_102
   rw [Array.getElem_append_left (by omega), Array.getElem_append_right (by omega)]
-  simp only [s3, Nat.add_sub_cancel_left]
+  simp only [s3, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops102_c5 (i : Nat) (hi : i < 53) :
     v2FnOps_102[190 + i]'(by rw [ops102_size]; omega) = v2FnOps_102_c5[i]'hi := by
   have s4 : (v2FnOps_102_c0 ++ v2FnOps_102_c1 ++ v2FnOps_102_c2 ++ v2FnOps_102_c3 ++ v2FnOps_102_c4).size = 190 := by simp [Array.size_append]; decide
   unfold v2FnOps_102
   rw [Array.getElem_append_right (by omega)]
-  simp only [s4, Nat.add_sub_cancel_left]
+  simp only [s4, Nat.add_sub_cancel_left]; rfl
 
 private theorem fn102_sq_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List (ByteArray × ByteArray))
     (hcfg : OkCfg cfg) (cs ip : Nat) (ctrl : List ControlEntry) (hact : executionIsActive ctrl = true)
@@ -2816,10 +2812,10 @@ private theorem scale_pack17_eq (a : EF3) (s : Int) (ha : a.canonical) (hs : FpC
       have e2 : sn * (c2 * (B * B)) = B * (B * (sn * c2)) := by rw [← Nat.mul_assoc, Nat.mul_comm _ (B * B), Nat.mul_assoc]
       rw [e1, e2]
     have hc := congrArg Int.ofNat (hnat s.toNat a.c0.toNat a.c1.toNat a.c2.toNat)
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hc ⊢; exact hc
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hc ⊢; exact hc
   · unfold EF3.scale fMul
     have hm : ∀ x : Int, 0 ≤ x → Int.ofNat (s.toNat * x.toNat) % P = (x * s) % P := fun x hx => by
-      simp only [Int.ofNat_eq_coe, Int.natCast_mul]
+      simp only [Int.ofNat_eq_natCast, Int.natCast_mul]
       rw [Int.toNat_of_nonneg hs.1, Int.toNat_of_nonneg hx, Int.mul_comm]
     rw [hm _ ha.1.1, hm _ ha.2.1.1, hm _ ha.2.2.1]
 
@@ -3041,9 +3037,8 @@ private theorem fn102_phaseC (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Lis
     have h22 := hEx 2 2 (by decide) (by decide); have h23 := hEx 2 3 (by decide) (by decide)
     have h30 := hEx 3 0 (by decide) (by decide); have h31 := hEx 3 1 (by decide) (by decide)
     have h32 := hEx 3 2 (by decide) (by decide); have h33 := hEx 3 3 (by decide) (by decide)
-    simpa only [Nat.mul_zero, Nat.zero_add, Nat.add_zero] using
-      congrArg (· ++ hoisted) (show [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] = [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] by
-        rw [h33, h32, h31, h30, h23, h22, h21, h20, h13, h12, h11, h10, h03, h02, h01, h00])
+    simp only [Nat.mul_zero, Nat.zero_add, Nat.add_zero] at h00 h01 h02 h03 h10 h11 h12 h13 h20 h21 h22 h23 h30 h31 h32 h33 ⊢
+    rw [h33, h32, h31, h30, h23, h22, h21, h20, h13, h12, h11, h10, h03, h02, h01, h00]
   rw [hListEq] at hQ3
   have hPop : RunsTo 3
       { ops := v2FnOps_102, ip := 91, codeSep := cs,

@@ -33,7 +33,7 @@ def PackedBound (M : Nat) (v : Int) : Prop :=
     v = Int.ofNat (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2))
 
 theorem ofNat_toNat_eq {x : Int} (hx : 0 ≤ x) : Int.ofNat x.toNat = x := by
-  simpa only [Int.ofNat_eq_coe] using Int.toNat_of_nonneg hx
+  simpa only [Int.ofNat_eq_natCast] using Int.toNat_of_nonneg hx
 
 theorem fpCanon_toNat_lt {x : Int} (hx : FpCanon x) : x.toNat < PNat := by
   have h := ofNat_toNat_eq hx.1
@@ -59,7 +59,7 @@ theorem packedBound_mono {M1 M2 : Nat} {v : Int} (hle : M1 ≤ M2) (h : PackedBo
   exact ⟨x0, x1, x2, by omega, by omega, by omega, hv⟩
 
 theorem packedBound_nonneg {M : Nat} {v : Int} (h : PackedBound M v) : 0 ≤ v := by
-  rcases h with ⟨_, _, _, _, _, _, rfl⟩; exact Int.ofNat_nonneg _
+  rcases h with ⟨_, _, _, _, _, _, rfl⟩; exact Int.natCast_nonneg _
 
 theorem packedBound_lt_256_51 {M : Nat} {v : Int} (hM : M ≤ 128 * 256 ^ 16) (h : PackedBound M v) :
     v < Int.ofNat (256 ^ 51) := by
@@ -131,7 +131,7 @@ private theorem pack17_sub_add_P_packed {M : Nat} {w : Int} {p : EF3}
     have g2 : b2 * (B * B) + (a2 + q - b2) * (B * B) = a2 * (B * B) + q * (B * B) := by rw [← Nat.add_mul, e2, Nat.add_mul]
     omega
   have hcast := congrArg Int.ofNat (hnat (256 ^ 17) x0 x1 x2 p.c0.toNat p.c1.toNat p.c2.toNat PNat (by omega) (by omega) (by omega))
-  simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast ⊢
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast ⊢
   omega
 
 private theorem one_sub_pack17_bound (r : EF3) (hr : r.canonical) :
@@ -161,7 +161,7 @@ private theorem hcast_colsk (B a0 a1 a2 u1 u2 y0 y1 y2 : Nat) :
     Int.ofNat y0 * (Int.ofNat a0 + Int.ofNat a1 * Int.ofNat B + Int.ofNat a2 * Int.ofNat (B * B)) =
     Int.ofNat ((y0 * a0 + y1 * u2 + y2 * u1) + B * ((y0 * a1 + y1 * a0 + y2 * u2) + B * (y0 * a2 + y1 * a1 + y2 * a0))) := by
   rw [← hnat_colsk B a0 a1 a2 u1 u2 y0 y1 y2]
-  simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
 
 /-- **Generalized `MUL_COL17_CANON` (`fn 100`):** works on ANY `PackedBound (42 * PNat) w`
     (not just canonical `< P`), producing `pack17 (EF3.mul a (unpack17 w))`! -/
@@ -208,7 +208,7 @@ theorem cert_v2_fn100_MUL_COL17_CANON_packed :
   have hR2f : FitsNum R2 := fitsNum_of_nonneg_lt (bound := B136 * B272) hR2b.1 hR2b.2 (by decide)
   have hprodBd : ∀ (c : Nat) (r : Int), c < 42 * PNat → (0 ≤ r ∧ r < B136 * B272) →
       0 ≤ Int.ofNat c * r ∧ Int.ofNat c * r < (42 * P) * (B136 * B272) := fun c r hc hr =>
-    ⟨Int.mul_nonneg (Int.ofNat_nonneg c) hr.1, by
+    ⟨Int.mul_nonneg (Int.natCast_nonneg c) hr.1, by
       have hcI : Int.ofNat c ≤ 42 * P := by change (c : Int) ≤ 42 * (PNat : Int); omega
       have h1 : Int.ofNat c * r ≤ (42 * P) * r := Int.mul_le_mul_of_nonneg_right hcI hr.1
       have h2 : (42 * P) * r < (42 * P) * (B136 * B272) := Int.mul_lt_mul_of_pos_left hr.2 (by decide)
@@ -261,7 +261,7 @@ theorem cert_v2_fn100_MUL_COL17_CANON_packed :
     unfold EF3.mul; dsimp only [t0, w1n, w2n]
     have heq : Int.ofNat (x0 * a.c0.toNat + x1 * ((7 * a.c2) % P).toNat + x2 * ((7 * a.c1) % P).toNat) =
         Int.ofNat x0 * a.c0 + Int.ofNat x1 * ((7 * a.c2) % P) + Int.ofNat x2 * ((7 * a.c1) % P) := by
-      simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
       rw [Int.toNat_of_nonneg ha.1.1, Int.toNat_of_nonneg hw1.1, Int.toNat_of_nonneg hw2.1]
     rw [heq]
     have hA : (Int.ofNat x0 * a.c0) % P = (a.c0 * (Int.ofNat x0 % P)) % P := by
@@ -276,7 +276,7 @@ theorem cert_v2_fn100_MUL_COL17_CANON_packed :
     unfold EF3.mul; dsimp only [t1, w2n]
     have heq : Int.ofNat (x0 * a.c1.toNat + x1 * a.c0.toNat + x2 * ((7 * a.c2) % P).toNat) =
         Int.ofNat x0 * a.c1 + Int.ofNat x1 * a.c0 + Int.ofNat x2 * ((7 * a.c2) % P) := by
-      simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
       rw [Int.toNat_of_nonneg ha.1.1, Int.toNat_of_nonneg ha.2.1.1, Int.toNat_of_nonneg hw2.1]
     rw [heq, Int.add_emod, Int.add_emod (Int.ofNat x0 * a.c1)]
     conv => rhs; rw [Int.add_emod, Int.add_emod (a.c0 * _)]
@@ -289,7 +289,7 @@ theorem cert_v2_fn100_MUL_COL17_CANON_packed :
     unfold EF3.mul; dsimp only [t2]
     have heq : Int.ofNat (x0 * a.c2.toNat + x1 * a.c1.toNat + x2 * a.c0.toNat) =
         Int.ofNat x0 * a.c2 + Int.ofNat x1 * a.c1 + Int.ofNat x2 * a.c0 := by
-      simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
       rw [Int.toNat_of_nonneg ha.1.1, Int.toNat_of_nonneg ha.2.1.1, Int.toNat_of_nonneg ha.2.2.1]
     rw [heq, Int.add_emod, Int.add_emod (Int.ofNat x0 * a.c2)]
     conv => rhs; rw [Int.add_emod, Int.add_emod (a.c0 * _)]
@@ -386,7 +386,7 @@ def v2FnOps_51 : Array Opcode :=
   ]
 
 theorem decode_v2FnBody_51 : decodeBytecode v2FnBody_51 = some v2FnOps_51 :=
-  decode_of_list_eq v2FnBody_51 v2FnOps_51 (by decide) (by decide)
+  decode_of_list_eq v2FnBody_51 v2FnOps_51 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 theorem v2FnLookup_51 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x33]) = some v2FnBody_51 := rfl
 
 private theorem encodeScriptNum_neg1 : encodeScriptNum (-1) = ByteArray.mk #[0x81] := by
@@ -785,7 +785,7 @@ private theorem fn51_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List 
       refine rt_cast_cost (c1 := 104 + 69 * ws.length + (11 + 5 * (ws'.length + 1)) + 1) (by rw [hws'LenEq]; simp; omega) (runsTo_trans htot ?_)
       exact runsTo_until_exit _ 29 ctrl (encodeBool true) _ rfl hact (by dsimp; decide) rfl rfl rfl (by decide)
     | succ m' =>
-      have hbeq : (rRem.size == 0) = false := by rw [hrRemSz]; simp [BEq.beq]; omega
+      have hbeq : (rRem.size == 0) = false := by rw [hrRemSz]; simp [BEq.beq]
       rw [hbeq] at hO3
       have hrRemC : ∀ i < m' + 1, (decodeEF3_24 (rRem.extract (24 * i) (24 * (i + 1)))).canonical := by
         intro i hi

@@ -45,8 +45,8 @@ export LAKE_JOBS="${LAKE_JOBS:-2}"
 echo "================================================================"
 echo "  Lean 4 Anti-Gaming Gate — verifier.cash (whir-m1-d13-v2 + minivm-v3 + d28-p2-1tx-cap5 + whir-m2-blake3-v2)"
 echo "================================================================"
-echo "Lean: $(lean --version)"
-echo "Lake: $(lake --version)"
+echo "Lean: $(cd "${FORMAL_DIR}/gate" && lean --version)"
+echo "Lake: $(cd "${FORMAL_DIR}/gate" && lake --version)"
 echo ""
 
 # ------------------------------------------------------------------------------
@@ -219,10 +219,10 @@ if [[ "${QUICK}" == 1 ]]; then
 fi
 
 echo "[2/4] Building Lean 4 packages (soundness, cashvm, air, gate)..."
-lake -d "${FORMAL_DIR}/soundness" build
-lake -d "${FORMAL_DIR}/cashvm" build
-lake -d "${FORMAL_DIR}/air" build
-lake -d "${FORMAL_DIR}/gate" build
+(cd "${FORMAL_DIR}/soundness" && lake build)
+(cd "${FORMAL_DIR}/cashvm" && lake build)
+(cd "${FORMAL_DIR}/air" && lake build)
+(cd "${FORMAL_DIR}/gate" && lake build)
 echo "  PASS: all 4 Lake packages built cleanly."
 
 # ------------------------------------------------------------------------------
@@ -236,7 +236,7 @@ audit_axioms() {
   local lean_file="$2"
   local label="$3"
   local out
-  out="$(lake -d "${pkg_dir}" env lean "${lean_file}" 2>&1)"
+  out="$(cd "${pkg_dir}" && lake env lean "${lean_file}" 2>&1)"
   printf '%s\n' "${out}" | node -e '
 const fs = require("fs");
 const label = process.argv[1];

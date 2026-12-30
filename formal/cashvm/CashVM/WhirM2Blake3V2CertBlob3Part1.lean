@@ -200,7 +200,7 @@ private theorem b3_pack17_eq_nat (e : EF3) (he : e.canonical) :
   have c1 := Int.toNat_of_nonneg he.2.1.1
   have c2 := Int.toNat_of_nonneg he.2.2.1
   conv => lhs; rw [← c0, ← c1, ← c2]
-  simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using
+  simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] using
     congrArg Int.ofNat (show e.c0.toNat + e.c1.toNat * 256 ^ 17 + e.c2.toNat * (256 ^ 17 * 256 ^ 17) =
       e.c0.toNat + 256 ^ 17 * (e.c1.toNat + 256 ^ 17 * e.c2.toNat) by
       simp only [Nat.mul_add, Nat.mul_comm, Nat.mul_left_comm, Nat.add_assoc])
@@ -263,12 +263,10 @@ theorem b3_pack17_fits51 (e : EF3) (he : e.canonical) :
     unfold m2v2Pack51; change (encodeNatFixed 51 _).toArray.size = 51; simp [encodeNatFixed_length]
   have hdec := m2v2Pack51_decode hpb
   have hle : (encodeScriptNum (pack17 e)).size ≤ 51 := by
-    have h1 : (encodeScriptNum (pack17 e)).data.toList.length ≤ 51 := by
-      unfold padScriptNum padScriptNumBytes at hpad
-      by_cases hgt : (encodeScriptNum (pack17 e)).data.toList.length > 51
-      · simp [hgt] at hpad
-      · omega
-    simpa [ByteArray.size] using h1
+    unfold padScriptNum padScriptNumBytes at hpad
+    by_cases hgt : (encodeScriptNum (pack17 e)).data.toList.length > 51
+    · simp only [hgt, ↓reduceIte, Option.map_none] at hpad; cases hpad
+    · change (encodeScriptNum (pack17 e)).data.toList.length ≤ 51; omega
   rw [hEq]; exact ⟨hle, hpad, hsz51, hdec⟩
 
 theorem m2v2Pack51EF3List_size (es : List EF3) (hC : ∀ e ∈ es, e.canonical) :
@@ -354,7 +352,7 @@ private theorem b3_pack_sub_add_P (a b : EF3) (ha : a.canonical) (hb : b.canonic
       have h2 := congrArg (B * B * ·) s2; simp only [Nat.mul_add, Nat.mul_assoc] at h2
       omega
     have hI := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add] at hI ⊢; omega
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hI ⊢; omega
   have hPB : PackedBound (2 * PNat) (pack17 b - pack17 a + P_PACKED) :=
     ⟨d0, d1, d2, by dsimp [d0]; omega, by dsimp [d1]; omega, by dsimp [d2]; omega, hdEq⟩
   have hfD : FitsNum (pack17 b - pack17 a + P_PACKED) :=
@@ -374,15 +372,15 @@ private theorem b3_pack_sub_add_P (a b : EF3) (ha : a.canonical) (hb : b.canonic
     have h0 : Int.ofNat d0 = b.c0 - a.c0 + P := by
       dsimp [d0]; rw [Int.ofNat_sub (by omega), hPdef]
       have ca := Int.toNat_of_nonneg ha.1.1; have cb := Int.toNat_of_nonneg hb.1.1
-      simp only [Int.ofNat_eq_coe, Int.natCast_add] at *; omega
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add] at *; omega
     have h1 : Int.ofNat d1 = b.c1 - a.c1 + P := by
       dsimp [d1]; rw [Int.ofNat_sub (by omega), hPdef]
       have ca := Int.toNat_of_nonneg ha.2.1.1; have cb := Int.toNat_of_nonneg hb.2.1.1
-      simp only [Int.ofNat_eq_coe, Int.natCast_add] at *; omega
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add] at *; omega
     have h2 : Int.ofNat d2 = b.c2 - a.c2 + P := by
       dsimp [d2]; rw [Int.ofNat_sub (by omega), hPdef]
       have ca := Int.toNat_of_nonneg ha.2.2.1; have cb := Int.toNat_of_nonneg hb.2.2.1
-      simp only [Int.ofNat_eq_coe, Int.natCast_add] at *; omega
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add] at *; omega
     rw [h0, h1, h2]; exact ⟨rfl, rfl, rfl⟩
   exact ⟨hfSub, hfD, hPB, hUnp⟩
 
@@ -997,7 +995,7 @@ private theorem b3_eqFactor_packed_alg (a b : EF3) (ha : a.canonical) (hb : b.ca
       have h2 := congrArg (B * B * ·) s2; simp only [Nat.mul_add, Nat.mul_assoc] at h2
       omega
     have hI := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add] at hI ⊢; omega
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hI ⊢; omega
   have hPB : PackedBound (4 * PNat) (pack17 m + pack17 m - pack17 b - pack17 a + (P_PACKED + P_PACKED) + 1) :=
     ⟨c0, c1, c2, hc0_4P, hc1_4P, hc2_4P, hxEq⟩
   have hPpb : PackedBound (2 * PNat) P_PACKED :=
@@ -1039,19 +1037,19 @@ private theorem b3_eqFactor_packed_alg (a b : EF3) (ha : a.canonical) (hb : b.ca
         Int.ofNat (2 * xm.toNat + 2 * PNat + k - xb.toNat - xa.toNat) = 2 * xm - xb - xa + 2 * P + Int.ofNat k :=
       fun xm xb xa k hxm hxb hxa hb' ha' => by
         clear hxEq hPB hPpb hfP hf2P hf2m h2mna hbna hana hfSub1 hfSub2 hfX hfPre h4P hc0lt hc1lt hc2lt hc0_4P hc1_4P hc2_4P
-        simp only [Int.ofNat_eq_coe]
+        simp only [Int.ofNat_eq_natCast]
         rw [Int.ofNat_sub (by omega), Int.ofNat_sub (by omega), hPdef]
         have ca := Int.toNat_of_nonneg hxa; have cb := Int.toNat_of_nonneg hxb; have cm := Int.toNat_of_nonneg hxm
-        simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at *; omega
+        simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at *; omega
     have hSub20 : ∀ (xm xb xa : Int), 0 ≤ xm → 0 ≤ xb → 0 ≤ xa →
         xb.toNat < PNat → xa.toNat < PNat →
         Int.ofNat (2 * xm.toNat + 2 * PNat - xb.toNat - xa.toNat) = 2 * xm - xb - xa + 2 * P :=
       fun xm xb xa hxm hxb hxa hb' ha' => by
         clear hxEq hPB hPpb hfP hf2P hf2m h2mna hbna hana hfSub1 hfSub2 hfX hfPre h4P hc0lt hc1lt hc2lt hc0_4P hc1_4P hc2_4P
-        simp only [Int.ofNat_eq_coe]
+        simp only [Int.ofNat_eq_natCast]
         rw [Int.ofNat_sub (by omega), Int.ofNat_sub (by omega), hPdef]
         have ca := Int.toNat_of_nonneg hxa; have cb := Int.toNat_of_nonneg hxb; have cm := Int.toNat_of_nonneg hxm
-        simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at *; omega
+        simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at *; omega
     have h0 : Int.ofNat c0 = 2 * m.c0 - b.c0 - a.c0 + 2 * P + 1 := hSub2 m.c0 b.c0 a.c0 1 hm.1.1 hb.1.1 ha.1.1 hb0 ha0
     have h1 : Int.ofNat c1 = 2 * m.c1 - b.c1 - a.c1 + 2 * P := hSub20 m.c1 b.c1 a.c1 hm.2.1.1 hb.2.1.1 ha.2.1.1 hb1 ha1
     have h2 : Int.ofNat c2 = 2 * m.c2 - b.c2 - a.c2 + 2 * P := hSub20 m.c2 b.c2 a.c2 hm.2.2.1 hb.2.2.1 ha.2.2.1 hb2 ha2
@@ -1493,7 +1491,7 @@ private theorem b3_scDeg9_p1_algebra (claim p0 : EF3) (sOther : Int)
       have h2 := congrArg (B * B * ·) hc'; simp only [Nat.mul_add, Nat.mul_assoc] at h2
       omega
     have hI := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add] at hI ⊢; omega
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hI ⊢; omega
   have h2p0B := sc_packedBound_add (pack17_packedBound p0 h0) (pack17_packedBound p0 h0)
   have hsumB := sc_packedBound_add ⟨s0, s1, s2, hs0, hs1, hs2, hsEq⟩ h2p0B
   have htB : PackedBound (11 * PNat) (pack17 claim - (sOther + (pack17 p0 + pack17 p0)) + 10 * P_PACKED) :=
@@ -1519,9 +1517,9 @@ private theorem b3_scDeg9_p1_algebra (claim p0 : EF3) (sOther : Int)
         Int.ofNat (a.toNat + 10 * PNat - (s + 2 * b.toNat)) % P =
         (a - (Int.ofNat s % P + (b + b) % P) % P + P) % P := fun a b s ha hb hs' hb' => by
       have heq : Int.ofNat (a.toNat + 10 * PNat - (s + 2 * b.toNat)) = a - (Int.ofNat s + (b + b)) + 10 * P := by
-        simp only [Int.ofNat_eq_coe]; rw [Int.ofNat_sub (by omega), hPdef]
+        simp only [Int.ofNat_eq_natCast]; rw [Int.ofNat_sub (by omega), hPdef]
         have ca := Int.toNat_of_nonneg ha; have cb := Int.toNat_of_nonneg hb
-        simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at *; omega
+        simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at *; omega
       rw [heq, Int.add_mul_emod_self_right]
       have h1 : (a - (Int.ofNat s % P + (b + b) % P) % P + P) % P =
                 (a - (Int.ofNat s % P + (b + b) % P) % P + 1 * P) % P := by apply congrArg (· % P); omega
@@ -1567,7 +1565,7 @@ private theorem b3Fn17_inner_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg :
     have hLastSz : (buf.extract (24 * m) (24 * (m + 1))).size = 24 := by
       rw [ba_size_extract _ (24 * m) (24 * (m + 1)) (by omega)]; omega
     have hSub24 : (Int.ofNat buf.size) - Int.ofNat 24 = Int.ofNat (24 * m) := by
-      rw [hbufSz]; simp only [Int.ofNat_eq_coe]; omega
+      rw [hbufSz]; simp only [Int.ofNat_eq_natCast]; omega
     have hfBufSz : FitsNum (Int.ofNat buf.size) := fitsNum_small buf.size (by omega)
     have hfPreSz : FitsNum (Int.ofNat (24 * m)) := fitsNum_small (24 * m) (by omega)
     have hfS : FitsNum s := packedBound_fitsNum (Nat.le_trans (Nat.le_add_right Ms ((m + 1) * PNat)) hMsLim) hsB
@@ -2013,7 +2011,7 @@ private theorem b3_deg5_c1_alg (claim c0 c2 c3 c4 c5 : EF3)
       have h2 := congrArg (B * B * ·) s2; simp only [Nat.mul_add, Nat.mul_assoc] at h2
       omega
     have hI := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add] at hI ⊢; omega
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hI ⊢; omega
   have htB : PackedBound (7 * PNat) (pack17 claim - (pack17 c4 + pack17 c5 + pack17 c3 + pack17 c2 + (pack17 c0 + pack17 c0)) + 6 * P_PACKED) :=
     ⟨t0, t1, t2, by dsimp [t0]; omega, by dsimp [t1]; omega, by dsimp [t2]; omega, htEq⟩
   have hf6P : FitsNum (6 * P_PACKED) := packedBound_fitsNum (M := 7 * PNat) (by unfold PNat; decide)
@@ -2044,13 +2042,13 @@ private theorem b3_deg5_c1_alg (claim c0 c2 c3 c4 c5 : EF3)
     unfold EF3.sub fSub; simp only [EF3.mk.injEq]
     have h0' : Int.ofNat t0 = claim.c0 - Int.ofNat u0 + 6 * P := by
       dsimp [t0]; rw [Int.ofNat_sub (by omega), hPdef]; have c := Int.toNat_of_nonneg hcl.1.1
-      simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at *; omega
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at *; omega
     have h1' : Int.ofNat t1 = claim.c1 - Int.ofNat u1 + 6 * P := by
       dsimp [t1]; rw [Int.ofNat_sub (by omega), hPdef]; have c := Int.toNat_of_nonneg hcl.2.1.1
-      simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at *; omega
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at *; omega
     have h2' : Int.ofNat t2 = claim.c2 - Int.ofNat u2 + 6 * P := by
       dsimp [t2]; rw [Int.ofNat_sub (by omega), hPdef]; have c := Int.toNat_of_nonneg hcl.2.2.1
-      simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at *; omega
+      simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at *; omega
     rw [h0', h1', h2']
     have hf : ∀ a u : Int, (a - u + 6 * P) % P = (a - u % P + P) % P := fun a u => by
       have h1 : (a - u % P + P) % P = (a - u % P + 1 * P) % P := by apply congrArg (· % P); omega

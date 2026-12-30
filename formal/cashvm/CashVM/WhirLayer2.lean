@@ -73,25 +73,12 @@ def oneByte : ByteArray := ByteArray.mk #[0x01]
 theorem ba_ext {a b : ByteArray} (h : a.data = b.data) : a = b := by
   cases a; cases b; cases h; rfl
 
-theorem ba_data_append (a b : ByteArray) : (a ++ b).data = a.data ++ b.data := by
-  change (b.copySlice 0 a a.size b.size false).data = a.data ++ b.data
-  unfold ByteArray.copySlice ByteArray.size
-  simp only [Nat.zero_add]
-  have h1 : a.data.extract 0 a.data.size = a.data := Array.extract_eq_self_iff.mpr (Or.inr ⟨rfl, Nat.le_refl _⟩)
-  have h2 : b.data.extract 0 b.data.size = b.data := Array.extract_eq_self_iff.mpr (Or.inr ⟨rfl, Nat.le_refl _⟩)
-  have h3 : a.data.extract (a.data.size + min b.data.size (b.data.size - 0)) a.data.size = #[] := by
-    apply Array.extract_eq_empty_iff.mpr; omega
-  rw [h1, h2, h3, Array.append_empty]
+theorem ba_data_append (a b : ByteArray) : (a ++ b).data = a.data ++ b.data :=
+  ByteArray.data_append
 
-theorem ba_data_extract (a : ByteArray) (b e : Nat) (hbe : b ≤ e) :
-    (a.extract b e).data = a.data.extract b e := by
-  change (a.copySlice b ByteArray.empty 0 (e - b) true).data = a.data.extract b e
-  unfold ByteArray.copySlice ByteArray.empty ByteArray.emptyWithCapacity
-  have h1 : (#[] : Array UInt8).extract 0 0 = #[] := rfl
-  have h2 : (#[] : Array UInt8).extract (0 + min (e - b) (a.data.size - b)) (#[] : Array UInt8).size = #[] := by
-    apply Array.extract_eq_empty_iff.mpr; simp
-  have hbe' : b + (e - b) = e := by omega
-  rw [h1, h2, hbe', Array.empty_append, Array.append_empty]
+theorem ba_data_extract (a : ByteArray) (b e : Nat) (_hbe : b ≤ e) :
+    (a.extract b e).data = a.data.extract b e :=
+  ByteArray.data_extract
 
 theorem ba_size_extract (a : ByteArray) (b e : Nat) (hbe : b ≤ e) :
     (a.extract b e).size = min e a.size - b := by
@@ -140,8 +127,7 @@ theorem decodeScriptNum_append_zero (bs : ByteArray) :
 
 theorem decodeNum_unbounded_nonminimal (bs : ByteArray) :
     decodeNum VmConfig.unbounded bs false 0 = .ok (decodeScriptNum bs) := by
-  unfold decodeNum VmConfig.unbounded
-  simp
+  simp [decodeNum, VmConfig.unbounded]
 
 /-- Little-endian fixed-width unsigned encoding of `n` in exactly `len` bytes. -/
 def encodeNatFixed : Nat → Nat → List UInt8
@@ -523,7 +509,7 @@ private theorem step_split (st : VmState) (k : Nat) (item : ByteArray) (r : List
   dsimp only at hcfg hc hs; subst hcfg hs
   unfold stepOne stepActive
   simp only [hc, Bool.not_true, Bool.false_eq_true, ↓reduceIte, decodeNum_unbounded_encode]
-  have h1 : decide (Int.ofNat k < 0) = false := decide_eq_false (Int.not_lt.mpr (Int.ofNat_nonneg k))
+  have h1 : decide (Int.ofNat k < 0) = false := decide_eq_false (Int.not_lt.mpr (Int.natCast_nonneg k))
   have h2 : decide (k > item.size) = false := decide_eq_false (Nat.not_lt.mpr hk)
   have hto : (Int.ofNat k).toNat = k := rfl
   simp only [h1, hto, h2, Bool.or_self, Bool.false_eq_true, ↓reduceIte]
@@ -546,7 +532,7 @@ private theorem step_pick (st : VmState) (n : Nat) (r : List ByteArray) (item : 
   dsimp only at hcfg hc hs; subst hcfg hs
   unfold stepOne stepActive
   simp only [hc, Bool.not_true, Bool.false_eq_true, ↓reduceIte, decodeNum_unbounded_encode]
-  have h1 : ¬ (Int.ofNat n < 0) := Int.not_lt.mpr (Int.ofNat_nonneg n)
+  have h1 : ¬ (Int.ofNat n < 0) := Int.not_lt.mpr (Int.natCast_nonneg n)
   have hto : (Int.ofNat n).toNat = n := rfl
   simp only [h1, ↓reduceIte, hto, hget]
 
@@ -558,7 +544,7 @@ private theorem step_roll (st : VmState) (n : Nat) (r r' : List ByteArray) (item
   dsimp only at hcfg hc hs; subst hcfg hs
   unfold stepOne stepActive
   simp only [hc, Bool.not_true, Bool.false_eq_true, ↓reduceIte, decodeNum_unbounded_encode]
-  have h1 : ¬ (Int.ofNat n < 0) := Int.not_lt.mpr (Int.ofNat_nonneg n)
+  have h1 : ¬ (Int.ofNat n < 0) := Int.not_lt.mpr (Int.natCast_nonneg n)
   have hto : (Int.ofNat n).toNat = n := rfl
   simp only [h1, ↓reduceIte, hto, hrem]
 
@@ -626,7 +612,7 @@ private theorem step_num2bin_ok (st : VmState) (len : Nat) (z : Int) (out : Byte
   dsimp only at hcfg hc hs; subst hcfg hs
   unfold stepOne stepActive
   simp only [hc, Bool.not_true, Bool.false_eq_true, ↓reduceIte, decodeNum_unbounded_encode]
-  have h1 : ¬ (Int.ofNat len < 0) := Int.not_lt.mpr (Int.ofNat_nonneg len)
+  have h1 : ¬ (Int.ofNat len < 0) := Int.not_lt.mpr (Int.natCast_nonneg len)
   have hto : (Int.ofNat len).toNat = len := rfl
   have hmax : (VmConfig.unbounded.maxStackItemLength != 0 && len > VmConfig.unbounded.maxStackItemLength) = false := rfl
   simp only [h1, ↓reduceIte, hto, hmax, Bool.false_eq_true]
@@ -650,7 +636,7 @@ theorem stepOne_lshiftnum_unbounded (st : VmState) (x : Int) (s : Nat) (rest : L
   dsimp only at hcfg hc hst; subst hcfg hst
   unfold stepOne stepActive
   simp only [hc, Bool.not_true, Bool.false_eq_true, ↓reduceIte, decodeNum_unbounded_encode]
-  have hs : ¬ (Int.ofNat s < 0) := Int.not_lt.mpr (Int.ofNat_nonneg s)
+  have hs : ¬ (Int.ofNat s < 0) := Int.not_lt.mpr (Int.natCast_nonneg s)
   have hto : (Int.ofNat s).toNat = s := rfl
   simp only [hs, ↓reduceIte, hto]
   by_cases hx : x = 0
@@ -1090,7 +1076,8 @@ private theorem kronecker5_pack_pad (c0 c1 c2 c3 c4 : Nat)
       rw [Nat.mul_add, Nat.mul_one] at hle; dsimp only [Pkr]; omega
     have hcomm : B * (B * (B * (B * 2 ^ 135))) = 2 ^ 135 * B * B * B * B := by
       ac_rfl
-    omega
+    rw [hcomm] at h0'
+    exact Nat.lt_of_lt_of_le h0' (by rw [hB]; decide)
   unfold padScriptNum
   rw [show (encodeScriptNum (Int.ofNat Pkr)).data.toList = encodeScriptNumBytes (Int.ofNat Pkr) from rfl]
   rw [padScriptNumBytes_ofNat_lt 84 Pkr hlt85]
@@ -1172,7 +1159,7 @@ theorem goldilocks_mule_correct (a0 a1 a2 b0 b1 b2 : Nat)
       have m9 : b0 * a0 = a0 * b0 := Nat.mul_comm b0 a0
       rw [m1, m2, m3, m4, m5, m6, m7, m8, m9]
       ac_rfl
-    simpa [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hNat
+    simpa [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hNat
   have hPad := kronecker5_pack_pad c0 c1 c2 c3 c4 hc0 hc1 hc2 hc3 hc4
   let e0 := encodeNatFixed 17 c0
   let e1 := encodeNatFixed 17 c1
@@ -1342,10 +1329,10 @@ theorem goldilocks_mule_correct (a0 a1 a2 b0 b1 b2 : Nat)
   rw [step_swap _ _ _ _ rfl rfl]
   rw [runLoop_done_empty (k + 1) _ rfl rfl (by simp)]
   have hnn1 : 0 ≤ Int.ofNat c4 * Int.ofNat 7 + Int.ofNat c1 :=
-    Int.add_nonneg (Int.mul_nonneg (Int.ofNat_nonneg _) (Int.ofNat_nonneg _)) (Int.ofNat_nonneg _)
+    Int.add_nonneg (Int.mul_nonneg (Int.natCast_nonneg _) (Int.natCast_nonneg _)) (Int.natCast_nonneg _)
   have hnn0 : 0 ≤ Int.ofNat c3 * Int.ofNat 7 + Int.ofNat c0 :=
-    Int.add_nonneg (Int.mul_nonneg (Int.ofNat_nonneg _) (Int.ofNat_nonneg _)) (Int.ofNat_nonneg _)
-  have hnn2 : 0 ≤ Int.ofNat c2 := Int.ofNat_nonneg c2
+    Int.add_nonneg (Int.mul_nonneg (Int.natCast_nonneg _) (Int.natCast_nonneg _)) (Int.natCast_nonneg _)
+  have hnn2 : 0 ≤ Int.ofNat c2 := Int.natCast_nonneg c2
   rw [Int.tmod_eq_emod_of_nonneg hnn1, Int.tmod_eq_emod_of_nonneg hnn0, Int.tmod_eq_emod_of_nonneg hnn2]
   have eq1 : Int.ofNat c4 * Int.ofNat 7 + Int.ofNat c1 = Int.ofNat c1 + 7 * Int.ofNat c4 := by
     rw [Int.add_comm, Int.mul_comm]; rfl
@@ -1390,7 +1377,7 @@ theorem goldilocks_signed_shift_rot_correct (x : Int) (hx : 0 ≤ x) (shift : Na
   rw [runLoop_step_empty k _ rfl rfl (by simp)]; simp only [List.getElem_toArray, List.getElem_cons_succ, List.getElem_cons_zero]
   rw [step_mod _ _ _ _ rfl rfl rfl pGoldilocks_ne_zero]
   rw [runLoop_done_empty k _ rfl rfl (by simp)]
-  have hnn : 0 ≤ x * Int.ofNat (2 ^ shift) := Int.mul_nonneg hx (Int.ofNat_nonneg _)
+  have hnn : 0 ≤ x * Int.ofNat (2 ^ shift) := Int.mul_nonneg hx (Int.natCast_nonneg _)
   rw [Int.tmod_eq_emod_of_nonneg hnn]
   refine ⟨rfl, rfl, ?_⟩
   intro s hs
@@ -1468,7 +1455,7 @@ theorem byteArray_eq_zeros_iff (bs : ByteArray) (n : Nat) :
   · rintro ⟨hsz, hall⟩
     apply ba_ext
     apply Array.ext
-    · simpa [ByteArray.size] using hsz
+    · exact hsz.trans (by simp)
     · intro i hi1 hi2
       simp only [List.getElem_toArray, List.getElem_replicate]
       exact hall i hi1
@@ -1645,7 +1632,7 @@ theorem whirR_loop_general (N : Nat) (p0 : ByteArray) (codeLen : Nat) (codeHash 
   rw [stepL f2 _ rfl rfl h6, ho6] at hok
   simp only [whirRAuthPrefix, List.getElem_toArray, List.getElem_cons_succ, List.getElem_cons_zero,
     stepOne, stepActive, hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, decodeNum_unbounded_encode] at hok
-  have hinneg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg i)
+  have hinneg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg i)
   have htoNat : (Int.ofNat i).toNat = i := rfl
   simp only [hinneg, ↓reduceIte, htoNat] at hok
   cases hutxo : tx.sourceOutputs[i]? with
@@ -1705,7 +1692,7 @@ theorem whirR_loop_general (N : Nat) (p0 : ByteArray) (codeLen : Nat) (codeHash 
       rw [stepL f9 _ rfl rfl h13, ho13] at hok
       simp only [whirRAuthPrefix, List.getElem_toArray, List.getElem_cons_succ, List.getElem_cons_zero,
         stepOne, stepActive, hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, toBool_encodeBool] at hok
-      have haddEq : Int.ofNat i + 1 = Int.ofNat (i + 1) := by simp [Int.ofNat_eq_coe]
+      have haddEq : Int.ofNat i + 1 = Int.ofNat (i + 1) := by simp [Int.ofNat_eq_natCast]
       rw [haddEq] at hok
       by_cases hlast : i + 1 = N
       · rw [hlast] at hok
@@ -1870,7 +1857,7 @@ theorem whir_N_input_covenant_pin_and_code_auth (N : Nat) (hN : 2 ≤ N)
           cases g4 with | zero => exact absurd hokA (needF0 _ rfl rfl h18) | succ g5 =>
           rw [runLoop_step_empty g5 _ rfl rfl h18, ho18] at hokA
           simp only [whirRAuthPrefix, List.getElem_toArray, List.getElem_cons_succ, List.getElem_cons_zero, stepOne, stepActive, executionIsActive, Bool.not_true, Bool.false_eq_true, ↓reduceIte, decodeNum_unbounded_encode] at hokA
-          have hp0neg : ¬ (Int.ofNat p0.size < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+          have hp0neg : ¬ (Int.ofNat p0.size < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
           have hp0toNat : (Int.ofNat p0.size).toNat = p0.size := rfl
           simp only [hp0neg, hp0toNat, decide_false, Bool.false_or] at hokA
           by_cases hp0gt : p0.size > (tx.inputs[1]'h1lt).unlockingBytecode.size
@@ -1905,7 +1892,7 @@ theorem whir_N_input_covenant_pin_and_code_auth (N : Nat) (hN : 2 ≤ N)
               cases g9 with | zero => exact absurd hokA (needF0 _ rfl rfl h23) | succ g10 =>
               rw [runLoop_step_empty g10 _ rfl rfl h23, ho23] at hokA
               simp only [whirRAuthPrefix, List.getElem_toArray, List.getElem_cons_succ, List.getElem_cons_zero, stepOne, stepActive, executionIsActive, Bool.not_true, Bool.false_eq_true, ↓reduceIte, decodeNum_unbounded_encode] at hokA
-              have hclneg : ¬ (Int.ofNat codeLen < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+              have hclneg : ¬ (Int.ofNat codeLen < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
               have hcltoNat : (Int.ofNat codeLen).toNat = codeLen := rfl
               simp only [hclneg, hcltoNat, decide_false, Bool.false_or] at hokA
               have hremSz : (u1.extract p0.size u1.size).size = u1.size - p0.size := by
@@ -2244,7 +2231,10 @@ private theorem merkle_chain_one_iter (idx : Nat) (node sibsBlob root : ByteArra
       rw [stepL f12 _ rfl rfl (by simp [merkleChainVerifyOps])] at hok
       simp only [merkleChainVerifyOps, List.getElem_toArray, List.getElem_cons_succ, List.getElem_cons_zero] at hok
       rw [step_sha256 _ _ _ hactL rfl] at hok
-      exact ⟨f12, by simpa [merkleParent, h0] using hok⟩
+      exact ⟨f12, by
+        have hmp : merkleParent idx node sib = Sha256.sha256 (node ++ sib) := by
+          unfold merkleParent; simp [h0]
+        rw [hmp]; exact hok⟩
     · rw [h1, show toBool (encodeScriptNum (Int.ofNat 1)) = true from toBool_one_true] at hok
       have hunwCT : ∀ st : VmState, st.controlStack = [.cond true, .loop 0 false] → unwindFrames st (st.controlStack.length + 1) = st := by
         intro st hc; rw [hc]; unfold unwindFrames; simp [hc]
@@ -2263,7 +2253,10 @@ private theorem merkle_chain_one_iter (idx : Nat) (node sibsBlob root : ByteArra
       rw [stepL f12 _ rfl rfl (by simp [merkleChainVerifyOps])] at hok
       simp only [merkleChainVerifyOps, List.getElem_toArray, List.getElem_cons_succ, List.getElem_cons_zero] at hok
       rw [step_sha256 _ _ _ hactL rfl] at hok
-      exact ⟨f12, by simpa [merkleParent, h1] using hok⟩
+      exact ⟨f12, by
+        have hmp : merkleParent idx node sib = Sha256.sha256 (sib ++ node) := by
+          unfold merkleParent; simp [h1]
+        rw [hmp]; exact hok⟩
   obtain ⟨g0, hok⟩ := hAfterIf
   -- 13..20: SWAP 1 RSHIFTNUM SWAP FROMALTSTACK SIZE NOT UNTIL
   cases g0 with | zero => exact absurd hok (needFL _ rfl rfl (by simp [merkleChainVerifyOps])) | succ g1 =>
@@ -2438,7 +2431,7 @@ theorem sqz_f_step_canonical (st : ByteArray) (rest : List ByteArray) (tx : Tx) 
   rw [runLoop_done_empty k _ rfl rfl (by simp)]
   refine ⟨rfl, rfl, ?_⟩
   rw [toBool_encodeBool, decide_eq_true_iff]
-  exact ⟨fun h => ⟨Int.ofNat_nonneg _, h⟩, fun h => h.2⟩
+  exact ⟨fun h => ⟨Int.natCast_nonneg _, h⟩, fun h => h.2⟩
 
 /-- Exact 3-lane `SQZ_EF` squeeze-and-check body (`onchain-v3/lib/kernels.mjs` lines 224–229):
     squeezes `(c0, c1, c2)` from `SHA256(st || 0x01)` and pushes `max(c0, c1, c2) < P`! -/

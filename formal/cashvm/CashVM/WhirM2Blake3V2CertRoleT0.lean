@@ -269,9 +269,9 @@ theorem cert_m2v2_fn15_SPLIT_MIN_ZEROPAD_wide :
   have hminEq : (if Int.ofNat total < Int.ofNat cap then Int.ofNat total else Int.ofNat cap) = Int.ofNat (min total cap) := by
     by_cases h : total < cap
     · have h1 : Int.ofNat total < Int.ofNat cap := Int.ofNat_lt.mpr h
-      rw [if_pos h1, Nat.min_eq_left (Nat.le_of_lt h)]
+      rw [ite_eq_left h1, Nat.min_eq_left (Nat.le_of_lt h)]
     · have h1 : ¬ (Int.ofNat total < Int.ofNat cap) := fun hc => h (Int.ofNat_lt.mp hc)
-      rw [if_neg h1, Nat.min_eq_right (by omega)]
+      rw [ite_eq_right h1, Nat.min_eq_right (by omega)]
   have hsubEq : Int.ofNat total - Int.ofNat (min total cap) = Int.ofNat (total - min total cap) :=
     (Int.ofNat_sub (Nat.min_le_left total cap)).symm
   apply rt_cast_cost (c1 := 1+(1+(1+(1+(1+(1+(1 + 26 + 0))))))) (by decide)
@@ -659,7 +659,7 @@ theorem fn93_t0b_phase1b (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (Byte
     apply rt_nip hact (ip93 543 (by decide)) (by rw [fn93_op_c13 23 (by decide)]; rfl)
     apply rt_smallInt 2 hact (ip93 544 (by decide)) (by rw [fn93_op_c13 24 (by decide)]; rfl)
     apply rt_rshift hcfg hact (ip93 545 (by decide)) (by rw [fn93_op_c13 25 (by decide)]; rfl)
-      (fitsNum_small (4 * m0) (by omega)) (fitsNum_small 2 (by decide)) (Int.ofNat_nonneg _)
+      (fitsNum_small (4 * m0) (by omega)) (fitsNum_small 2 (by decide)) (Int.natCast_nonneg _)
       (by rw [t0_ofNat_fdiv, show 4 * m0 / 2 ^ 2 = m0 by omega]; exact fitsNum_small m0 (by omega))
     rw [t0_ofNat_fdiv, show 4 * m0 / 2 ^ 2 = m0 by omega]
     apply rt_smallInt 11 hact (ip93 546 (by decide)) (by rw [fn93_op_c13 26 (by decide)]; rfl)
@@ -949,7 +949,7 @@ theorem fn93_t0b_phase1b (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (Byte
   apply rt_nip hact (ip93 587 (by decide)) (by rw [fn93_op_c14 27 (by decide)]; rfl)
   apply rt_smallInt 2 hact (ip93 588 (by decide)) (by rw [fn93_op_c14 28 (by decide)]; rfl)
   apply rt_rshift hcfg hact (ip93 589 (by decide)) (by rw [fn93_op_c14 29 (by decide)]; rfl)
-    (fitsNum_small (4 * m0) (by omega)) (fitsNum_small 2 (by decide)) (Int.ofNat_nonneg _)
+    (fitsNum_small (4 * m0) (by omega)) (fitsNum_small 2 (by decide)) (Int.natCast_nonneg _)
     (by rw [t0_ofNat_fdiv, show 4 * m0 / 2 ^ 2 = m0 by omega]; exact fitsNum_small m0 (by omega))
   rw [t0_ofNat_fdiv, show 4 * m0 / 2 ^ 2 = m0 by omega]
   apply rt_smallInt 11 hact (ip93 590 (by decide)) (by rw [fn93_op_c14 30 (by decide)]; rfl)
@@ -1596,7 +1596,7 @@ theorem fn93_t0b_phase2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
       have hGe0 := t0_pack17_nonneg e heC
       rw [show decide (pack17 e < Int.ofNat 0) = false from decide_eq_false (by change ¬ (pack17 e < 0); omega)]
       apply t0_rt_until_cont hact (ip93 748 (by decide)) (by rw [fn93_op_c18 28 (by decide)]; rfl) rfl
-      simpa only [List.reverse_cons, List.append_assoc, List.singleton_append] using h2
+      simp only [List.reverse_cons, List.append_assoc, List.singleton_append]; exact h2
   -- Stitch Phase 2 together!
   obtain ⟨cy, hy⟩ := hYbiStep nB 0 (ByteArray.mk #[0x81] :: alt) hnBLo (by omega)
   rw [Nat.mul_zero, ← hQBSz, t0_ba_extract_full] at hy; simp only [Nat.zero_add] at hy
@@ -1729,10 +1729,10 @@ theorem fn93_t0b_phase3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
           change (mults.extract off (off + 1)).size = 1
           rw [ba_size_extract _ off (off + 1) (by omega), hMultsSz]; omega
         cases hL : (mults.extract off (off + 1)).data.toList with
-        | nil => simp [hL] at h1
+        | nil => rw [hL] at h1; simp at h1
         | cons b bs =>
           cases bs with
-          | cons _ _ => simp [hL] at h1
+          | cons _ _ => rw [hL] at h1; simp at h1
           | nil => dsimp [u]; rw [hL]; simp [decodeNatLE]; exact b.toNat_lt
       have hHd : remM.extract 0 1 = mults.extract off (off + 1) := by
         have h := ba_extract_extract mults off 19 0 1 (by omega) (by omega)
@@ -1804,7 +1804,7 @@ theorem fn93_t0b_phase3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
         · have hcondT : cond = true := by
             dsimp [cond]
             rw [decide_eq_true hu.1, decide_eq_true hu.2]; rfl
-          have hacc1 : acc1 = EF3.add acc (EF3.mul (fsE.getD (u - 11) EF3.zero) gPow) := if_pos hu
+          have hacc1 : acc1 = EF3.add acc (EF3.mul (fsE.getD (u - 11) EF3.zero) gPow) := ite_eq_left hu
           rw [hcondT, hacc1]
           have hactT : executionIsActive (.cond true :: .loop 774 false :: ctrl) = true := by simp [executionIsActive, hact]
           let fu := fsE.getD (u - 11) EF3.zero
@@ -1860,7 +1860,7 @@ theorem fn93_t0b_phase3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
             · have h2 : ¬ (u < 11 + nB) := fun hc => hu ⟨h1, hc⟩
               rw [decide_eq_false h2]; simp
             · rw [decide_eq_false h1]; rfl
-          have hacc1 : acc1 = acc := if_neg hu
+          have hacc1 : acc1 = acc := ite_eq_right hu
           rw [hcondF, hacc1]
           have hSkip : RunsTo 13
               { ops := m2v2FnOps_93, ip := 792, codeSep := cs,
@@ -1930,7 +1930,7 @@ theorem fn93_t0b_phase3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
             show off + 1 = 19 by omega, t0_ba_extract_zero] at hStep
         apply Exists.intro; apply runsTo_trans hStep
         apply t0_rt_until_exit hact (ip93 821 (by decide)) (by rw [fn93_op_c20 21 (by decide)]; rfl) toBool_one_true
-        simpa [m2v2T0BGamAccum, acc1] using runsTo_refl _
+        exact runsTo_refl _
       | succ m' =>
         have hne : (Int.ofNat (m' + 1) == 0) = false := beq_false_of_ne (by simp; omega)
         rw [hne] at hStep; simp only [Bool.false_eq_true, ↓reduceIte] at hStep
@@ -2253,6 +2253,7 @@ private theorem fn93_skip_415_851 : t0SkipCtrlRun m2v2FnOps_93 415 437 [] = some
     (t0SkipCtrlRun_add _ 760 40 52 _ _ _ h19
     (t0SkipCtrlRun_add _ 800 40 12 _ _ _ h20 h21))))))))))
 
+set_option maxRecDepth 4000 in
 /-- **Complete IN 5 (`T0-B+MK0`, `ip = 415..852`) Certification:**
     composes Phases 1A, 1B, and either the `nB = 0` zero-sum check or Phases 2 & 3 (`1 ≤ nB ≤ 8`). -/
 theorem fn93_branch_T0B (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray × ByteArray))

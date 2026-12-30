@@ -526,8 +526,8 @@ private theorem rhEq8_sound {xs ys xs' ys' : List UInt8} (h : rhEq8 xs ys = some
       injection h with hp; injection hp with hx hy
       rw [eq_of_beq h0, eq_of_beq h1, eq_of_beq h2, eq_of_beq h3,
           eq_of_beq h4, eq_of_beq h5, eq_of_beq h6, eq_of_beq h7, hx, hy, ht]
-    · exact Option.noConfusion h
-  · exact Option.noConfusion h
+    · cases h
+  · cases h
 
 private def rhBeqU8Fast (fuel : Nat) (xs ys : List UInt8) : Bool :=
   match fuel with
@@ -604,7 +604,7 @@ theorem decode_v2FnBody_60 : decodeBytecode v2FnBody_60 = some v2FnOps_60 := by
     · exact (by decide : v2FnBytes_60_c14 = ((v2FnOps_60_c14.toList).map (fun o => (encodeOpcode o).data.toList)).flatten)
   · intro o ho
     simp only [v2Fn60_oChunks, List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 theorem v2FnLookup_60 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x3c]) = some v2FnBody_60 := rfl
 
@@ -801,16 +801,16 @@ private theorem rh_ba_append_assoc (a b c : ByteArray) : (a ++ b) ++ c = a ++ (b
   apply ba_ext; simp only [ba_data_append, Array.append_assoc]
 
 private theorem rh_ba_empty_append (a : ByteArray) : ByteArray.empty ++ a = a := by
-  apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]
+  apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
 
 private theorem rh_ba_append_empty (a : ByteArray) : a ++ ByteArray.empty = a := by
-  apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]
+  apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
 
 private theorem rh_ba_extract_append_left (a b : ByteArray) : (a ++ b).extract 0 a.size = a := by
   apply ba_ext
   rw [ba_data_extract (a ++ b) 0 a.size (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append,
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append,
              List.drop_zero, Nat.sub_zero]
   exact List.take_left' rfl
 
@@ -820,7 +820,7 @@ private theorem rh_ba_extract_append_right (a b : ByteArray) :
   have hle : a.size ≤ (a ++ b).size := by rw [rh_ba_size_append]; omega
   rw [ba_data_extract (a ++ b) a.size (a ++ b).size hle]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   have hdrop : List.drop a.size (a.data.toList ++ b.data.toList) = b.data.toList :=
     List.drop_left' rfl
   rw [hdrop, rh_ba_size_append, Nat.add_sub_cancel_left]
@@ -837,7 +837,7 @@ private theorem rh_ba_extract_right {a b : ByteArray} {n : Nat} (ha : a.size = n
 private theorem rh_ba_extract_full (a : ByteArray) : a.extract 0 a.size = a := by
   apply ba_ext; rw [ba_data_extract a 0 a.size (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
   exact List.take_of_length_le (Nat.le_refl _)
 
 private theorem rh_encodeNotInt_nat (n : Nat) :
@@ -852,7 +852,7 @@ private theorem rh_encodeNotInt_nat (n : Nat) :
     rw [h1, h2]; rfl
 
 private theorem rh_ofNat_succ_sub_one (n : Nat) : Int.ofNat (n + 1) - 1 = Int.ofNat n := by
-  simp only [Int.ofNat_eq_coe]; omega
+  simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem rh_padScriptNum_some_of_isSome (bs : ByteArray) (len : Nat)
     (h : (padScriptNum bs len).isSome = true) :
@@ -1047,7 +1047,7 @@ private theorem rh_scDeg2Run_props (thresh : Int) (ws : List ScDeg2RoundWitness)
     (∀ i, 24 * (i + 1) ≤ ch'.size → (decodeEF3_24 (ch'.extract (24 * i) (24 * (i + 1)))).canonical) := by
   induction ws generalizing st cl ch with
   | nil =>
-    refine ⟨fun h => absurd rfl h, by simp [scDeg2Stream, ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity], by simp [scDeg2Run], hchCan⟩
+    refine ⟨fun h => absurd rfl h, by simp [scDeg2Stream, show ByteArray.empty.size = 0 from rfl], by simp [scDeg2Run], hchCan⟩
   | cons w rem ih =>
     rcases hok with ⟨⟨hm48, _, _, hpow, hsqz, _⟩, hokRem⟩
     let stObs := obsSpec st w.msg48
@@ -1114,7 +1114,7 @@ private theorem rh_unpack17EF3_pack17 (a : EF3) (ha : a.canonical) : unpack17EF3
     have hn : a.c0.toNat + a.c1.toNat * 256 ^ 17 + a.c2.toNat * (256 ^ 17 * 256 ^ 17) =
         a.c0.toNat + 256 ^ 17 * (a.c1.toNat + 256 ^ 17 * a.c2.toNat) := by
       rw [Nat.mul_add, Nat.mul_comm (256 ^ 17) a.c1.toNat, Nat.mul_comm a.c2.toNat (256 ^ 17 * 256 ^ 17), Nat.mul_assoc]; omega
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hn
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, Int.toNat_natCast] using congrArg Int.ofNat hn
   rw [hpeq, unpack17_of_packed (by omega) (by omega) (by omega),
       ofNat_toNat_eq ha.1.1, ofNat_toNat_eq ha.2.1.1, ofNat_toNat_eq ha.2.2.1,
       Int.emod_eq_of_lt ha.1.1 ha.1.2, Int.emod_eq_of_lt ha.2.1.1 ha.2.1.2, Int.emod_eq_of_lt ha.2.2.1 ha.2.2.2]
@@ -1127,7 +1127,7 @@ private theorem rh_packedBound_add {M1 M2 : Nat} {u v : Int}
   have hnat : (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2)) + (y0 + 256 ^ 17 * (y1 + 256 ^ 17 * y2)) =
       (x0 + y0) + 256 ^ 17 * ((x1 + y1) + 256 ^ 17 * (x2 + y2)) := by
     simp only [Nat.mul_add]; omega
-  simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat hnat
+  simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat hnat
 
 private theorem rh_packedBound_add_unpack {M1 M2 : Nat} {u v : Int} (hM : M1 + M2 ≤ 128 * 256 ^ 16)
     (hu : PackedBound M1 u) (hv : PackedBound M2 v) :
@@ -1138,7 +1138,7 @@ private theorem rh_packedBound_add_unpack {M1 M2 : Nat} {u v : Int} (hM : M1 + M
       Int.ofNat ((x0 + y0) + 256 ^ 17 * ((x1 + y1) + 256 ^ 17 * (x2 + y2))) := by
     have hnat : (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2)) + (y0 + 256 ^ 17 * (y1 + 256 ^ 17 * y2)) =
         (x0 + y0) + 256 ^ 17 * ((x1 + y1) + 256 ^ 17 * (x2 + y2)) := by simp only [Nat.mul_add]; omega
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat hnat
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat hnat
   rw [hadd, rh_unpack17EF3_of_packed (by omega) (by omega) (by omega),
       rh_unpack17EF3_of_packed (by omega) (by omega) (by omega),
       rh_unpack17EF3_of_packed (by omega) (by omega) (by omega)]
@@ -1198,7 +1198,7 @@ private theorem rh_mulCol17Pk_packedBound (a b : EF3) (ha : a.canonical) (hb : b
       simp only [Nat.mul_add]
       rw [c1 y0 a1 B, c2 y0 a2 B, c1 y1 a0 B, c2 y1 a1 B, c1 y2 u2 B, c2 y2 a0 B]
       omega
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hnat
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, Int.toNat_natCast] using congrArg Int.ofNat hnat
 
 private theorem rh_unpack17EF3_mulCol17Pk (a b : EF3) (ha : a.canonical) (hb : b.canonical) :
     unpack17EF3 (mulCol17Pk (colsk a) b) = EF3.mul a b := by
@@ -1266,7 +1266,7 @@ private theorem rh_concatBytes_chunks24 (bs : ByteArray) (off k : Nat) (hsz : of
   | zero =>
     simp only [List.range_zero, List.map_nil, concatBytes, Nat.mul_zero, Nat.add_zero]
     apply ba_ext; rw [ba_data_extract bs off off (Nat.le_refl _)]
-    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]
+    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
   | succ m ih =>
     rw [List.range_succ_eq_map, List.map_cons, List.map_map]
     simp only [concatBytes, Nat.mul_zero, Nat.add_zero]
@@ -1285,7 +1285,7 @@ private theorem rh_concatBytes_chunks24 (bs : ByteArray) (off k : Nat) (hsz : of
         ba_data_extract bs (off + 24) (off + 24 * (m + 1)) (by omega),
         ba_data_extract bs off (off + 24 * (m + 1)) (by omega)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_append, Array.toList_extract, List.extract_eq_drop_take]
+    simp only [Array.toList_append, Array.toList_extract, List.extract_eq_take_drop]
     have hdrop : (bs.data.toList.drop off).take 24 ++ (bs.data.toList.drop (off + 24)).take (24 * m) =
         (bs.data.toList.drop off).take (24 + 24 * m) := by
       rw [← List.drop_drop]
@@ -1421,15 +1421,15 @@ private theorem fn60_pub_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List 
       rw [rh_encodeNotInt_nat]
       exact runsTo_refl _
     by_cases hlast : k + 1 = 4
-    · rw [if_pos hlast]
+    · rw [ite_eq_left hlast]
       have hnextEmpty : next = ByteArray.empty := by
         apply ba_ext; dsimp only [next]
         rw [show 8 * (k + 1) = 32 by omega, ba_data_extract pub 32 32 (Nat.le_refl _)]
-        apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]
+        apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
       have hsz0 : (next.size == 0) = true := by rw [hnextSz, hlast]; rfl
       rw [hsz0, hnextEmpty] at hPre
       exact runsTo_trans hPre (rh_until_true hactL (ip60 17 (by decide)) (by rw [ops60_c0 17 (by decide)]; rfl))
-    · rw [if_neg hlast]
+    · rw [ite_eq_right hlast]
       have hszNe : (next.size == 0) = false := by rw [hnextSz]; simp [BEq.beq]; omega
       rw [hszNe] at hPre
       exact runsTo_trans hPre (rh_until_false hactL (ip60 17 (by decide)) (by rw [ops60_c0 17 (by decide)]; rfl))
@@ -1440,25 +1440,25 @@ private theorem fn60_pub_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List 
         controlStack := .loop 8 false :: ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
       { ops := v2FnOps_60, ip := 18, codeSep := cs, stack := ByteArray.empty :: rest, altStack := alt,
         controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
-    simpa only [show 8 * 3 = 24 by rfl] using (step 3 (by decide))
+    simpa only [show 8 * 3 = 24 by rfl, ↓reduceIte] using (step 3 (by decide))
   have h2 : RunsTo 40
       { ops := v2FnOps_60, ip := 9, codeSep := cs, stack := pub.extract 16 32 :: rest, altStack := alt,
         controlStack := .loop 8 false :: ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
       { ops := v2FnOps_60, ip := 18, codeSep := cs, stack := ByteArray.empty :: rest, altStack := alt,
         controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } :=
-    runsTo_trans (by simpa only [show 8 * 2 = 16 by rfl, show 8 * (2 + 1) = 24 by rfl] using (step 2 (by decide))) h3
+    runsTo_trans (by simpa only [show 8 * 2 = 16 by rfl, show 8 * (2 + 1) = 24 by rfl, show (2 + 1 = 4) ↔ False by decide, ↓reduceIte] using (step 2 (by decide))) h3
   have h1 : RunsTo 60
       { ops := v2FnOps_60, ip := 9, codeSep := cs, stack := pub.extract 8 32 :: rest, altStack := alt,
         controlStack := .loop 8 false :: ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
       { ops := v2FnOps_60, ip := 18, codeSep := cs, stack := ByteArray.empty :: rest, altStack := alt,
         controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } :=
-    runsTo_trans (by simpa only [show 8 * 1 = 8 by rfl, show 8 * (1 + 1) = 16 by rfl] using (step 1 (by decide))) h2
+    runsTo_trans (by simpa only [show 8 * 1 = 8 by rfl, show 8 * (1 + 1) = 16 by rfl, show (1 + 1 = 4) ↔ False by decide, ↓reduceIte] using (step 1 (by decide))) h2
   have h0 : RunsTo 80
       { ops := v2FnOps_60, ip := 9, codeSep := cs, stack := pub.extract 0 32 :: rest, altStack := alt,
         controlStack := .loop 8 false :: ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none }
       { ops := v2FnOps_60, ip := 18, codeSep := cs, stack := ByteArray.empty :: rest, altStack := alt,
         controlStack := ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } :=
-    runsTo_trans (by simpa only [show 8 * 0 = 0 by rfl, show 8 * (0 + 1) = 8 by rfl] using (step 0 (by decide))) h1
+    runsTo_trans (by simpa only [show 8 * 0 = 0 by rfl, show 8 * (0 + 1) = 8 by rfl, show (0 + 1 = 4) ↔ False by decide, ↓reduceIte] using (step 0 (by decide))) h1
   rcases hc with rfl | rfl | rfl | rfl
   · exact h3
   · exact h2
@@ -1566,7 +1566,7 @@ private theorem fn60_ctx_body (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List 
   have hserDef : serializeOutputVm o = ((((v8 ++ (c1 ++ cat)) ++ (m2 ++ com)) ++ a8) ++ (l4 ++ lb)) := by
     unfold serializeOutputVm
     dsimp only [v8, c1, m2, a8, l4, cat, com, lb]
-    simp only [rh_ba_append_assoc, Int.ofNat_eq_coe]
+    simp only [rh_ba_append_assoc, Int.ofNat_eq_natCast]
   have hserSz : ((((v8 ++ (c1 ++ cat)) ++ (m2 ++ com)) ++ a8) ++ (l4 ++ lb)).size ≤ 10000 := by
     rw [← hserDef]
     have hle : (serializeOutputVm o).size ≤ (acc ++ serializeOutputVm o).size := by rw [rh_ba_size_append]; omega
@@ -1646,14 +1646,40 @@ private theorem fn60_ctx_body (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List 
     apply rt_numEq hcfg hactL (ip60 73 (by decide)) (by rw [ops60_c2 16 (by decide)]; rfl) hfn hfk1
     exact runsTo_refl _
   by_cases heq : k + 1 = n
-  · rw [if_pos heq]
-    have hbT : decide (Int.ofNat n = Int.ofNat (k + 1)) = true := decide_eq_true (by simp only [Int.ofNat_eq_coe]; omega)
+  · rw [ite_eq_left heq]
+    have hbT : decide (Int.ofNat n = Int.ofNat (k + 1)) = true := decide_eq_true (by simp only [Int.ofNat_eq_natCast]; omega)
     rw [hbT] at hBody
     exact runsTo_trans hBody (rh_until_true hactL (ip60 74 (by decide)) (by rw [ops60_c2 17 (by decide)]; rfl))
-  · rw [if_neg heq]
-    have hbF : decide (Int.ofNat n = Int.ofNat (k + 1)) = false := decide_eq_false (by simp only [Int.ofNat_eq_coe]; omega)
+  · rw [ite_eq_right heq]
+    have hbF : decide (Int.ofNat n = Int.ofNat (k + 1)) = false := decide_eq_false (by simp only [Int.ofNat_eq_natCast]; omega)
     rw [hbF] at hBody
     exact runsTo_trans hBody (rh_until_false hactL (ip60 74 (by decide)) (by rw [ops60_c2 17 (by decide)]; rfl))
+
+private theorem rh_cost_ph2 (k c : Nat) :
+    1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 6 + (1 + (1 + (42 + 39 * (k + 1)) + (1 + (1 + (1 + (c + (1 + (1 + 0)))))))))))))))) =
+    64 + 39 * (k + 1) + c := by simp only [Nat.add_zero, Nat.add_assoc]; omega
+
+private theorem rh_cost_ph3 (k c : Nat) :
+    1 + (1 + (1 + 39 * (k + 1)) + (1 + (1 + 31 + (1 + (1 + (1 + (1 + 24 + (1 + (1 + 46 + (1 + (1 + (1 + 6 + (1 + (1 + (1 + (1 + (1 + (1 + (7 + c) + (1 + (1 + (1 + (1 + (1 + 13 + 0))))))))))))))))))))))) =
+    152 + 39 * (k + 1) + c := by simp only [Nat.add_zero, Nat.add_assoc]; omega
+
+private theorem rh_cost_ph5 (k1 k2 c : Nat) :
+    1 + (1 + (42 + 39 * (k1 + 1)) + (1 + (1 + (26 + 39 * (k2 + 1)) + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (2 + 24 * 12) + (1 + (1 + (1 + (160 + 47 * 11) + (1 + (1 + 24 + (1 + (1 + 46 + (1 + (1 + 16 + (1 + (1 + (1 + (1 + (24 + c) + (1 + (1 + (1 + 13 + 0))))))))))))))))))))))))))))) =
+    1188 + 39 * (k1 + 1) + 39 * (k2 + 1) + c := by simp only [Nat.add_zero, Nat.add_assoc]; omega
+
+private theorem rh_cost_ph6 (k1 k2 : Nat) :
+    1 + (1 + (1 + (1 + (1 + (1 + 4814 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 24 + (1 + (1 + 46 + (1 + (1 + (1 + 24 + (1 + (1 + (1 + (1 + (1 + 147 + (1 + (1 + (26 + 39 * (k1 + 1)) + (1 + (1 + (26 + 39 * (k2 + 1)) + 0)))))))))))))))))))))))))) =
+    5134 + 39 * (k1 + 1) + 39 * (k2 + 1) := by simp only [Nat.add_zero, Nat.add_assoc]; omega
+
+private theorem rh_cost_ph9 (c1 c2 : Nat) :
+    1 + (1 + (1 + (1 + (24 + c1) + (1 + (1 + (1 + 13 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 6 + (1 + (1 + (10 + c2) + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 18 + (1 + (1 + (1 + (1 + (1 + 0)))))))))))))))))))))))))))))))))) =
+    106 + c1 + c2 := by simp only [Nat.add_zero, Nat.add_assoc]; omega
+
+private theorem rh_cost_ph11 (x : Nat) :
+    1 + (1 + (1 + (1 + (1 + (1 + 3 + (1 + (1 + (1 + (1 + (1 +
+    (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 +
+    (1 + (50 + 15 * x + 18 * 3 + 58 * (17 + 1)) + 0)))))))))))))))))))))))) =
+    1176 + 15 * x := by simp only [Nat.add_zero, Nat.add_assoc]; omega
 
 private theorem fn60_phase2_lanes (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteArray × ByteArray))
     (hcfg : OkCfg cfg) (cs : Nat) (ctrl : List ControlEntry) (hact : executionIsActive ctrl = true)
@@ -1815,11 +1841,11 @@ private theorem fn60_phase2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
       cases r with
       | zero =>
         have hkn : k + 1 = tx.outputs.size := by omega
-        rw [if_pos hkn, hpreEq, hkn] at h1
+        rw [ite_eq_left hkn, hpreEq, hkn] at h1
         simpa only [Nat.mul_one, serializeOutputsVm] using h1
       | succ r' =>
         have hkn : k + 1 ≠ tx.outputs.size := by omega
-        rw [if_neg hkn, hpreEq] at h1
+        rw [ite_eq_right hkn, hpreEq] at h1
         have hnext := ih (by omega) (by omega)
         have hkeq : k + 1 = n - (r' + 1) := by omega
         rw [hkeq] at h1
@@ -1976,7 +2002,7 @@ private theorem fn60_phase3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
   have hp1Sz : 32 ≤ (rt0 ++ g0 ++ pRem2).size := by rw [hp1Eq, rh_ba_size_append, hrt0Sz]; omega
   have hp2Sz : 24 ≤ (g0 ++ pRem2).size := by rw [rh_ba_size_append, hg0Sz]; omega
   have hksNe : ksZc ≠ [] := by intro h; rw [h] at hksLen; simp at hksLen
-  apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 6 + (1 + (1 + (42 + 39 * (kAlpha + 1)) + (1 + (1 + (1 + (cZc + (1 + (1 + 0))))))))))))))))) (by change _ = 64 + 39 * (kAlpha + 1) + cZc; omega)
+  apply rt_cast_cost (rh_cost_ph2 kAlpha cZc)
   apply rt_smallInt 2 hact (ip60 115 (by decide)) (by rw [ops60_c4 0 (by decide)]; rfl)
   apply rt_roll hcfg hact (ip60 116 (by decide)) (by rw [ops60_c4 1 (by decide)]; rfl) hf2 (by rfl)
   apply rt_push (.direct 1) (ByteArray.mk #[0x20]) hcfg hact (ip60 117 (by decide)) (by rw [ops60_c4 2 (by decide)]; rfl) (by decide) (by decide)
@@ -2039,8 +2065,8 @@ private theorem fn60_phase4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
   have hst4Sz : st4.size = 32 := rh_sqzEfIter_st_size kEtaZc st3
   have hcl0C : clZc0.canonical := rh_ef3_mul_canon etaZc g0Val
   have hDegProps := rh_scDeg8Spec_props wsDeg8 st4 clZc0 ByteArray.empty hokDeg8
-    (fun _ hi => by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity] at hi; omega)
-    (by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity])
+    (fun _ hi => by simp [show ByteArray.empty.size = 0 from rfl] at hi)
+    (by simp [show ByteArray.empty.size = 0 from rfl])
   have hwsNe : wsDeg8 ≠ [] := by intro h; rw [h] at hwsLen; simp at hwsLen
   have hst5Sz : st5.size = 32 := (hDegProps.1 hwsNe).1
   have hlk41 := v2FnLookup_of_hasTable htbl v2FnLookup_41
@@ -2052,7 +2078,7 @@ private theorem fn60_phase4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
   have hlk54 := v2FnLookup_of_hasTable htbl v2FnLookup_54
   have hf5 := fitsNum_small 5 (by decide)
   have hf1080 := fitsNum_small 1080 (by decide)
-  apply rt_cast_cost (c1 := 1 + (1 + (1 + 39 * (kEtaZc + 1)) + (1 + (1 + 31 + (1 + (1 + (1 + (1 + 24 + (1 + (1 + 46 + (1 + (1 + (1 + 6 + (1 + (1 + (1 + (1 + (1 + (1 + (7 + cDeg8) + (1 + (1 + (1 + (1 + (1 + 13 + 0)))))))))))))))))))))))) (by change _ = 152 + 39 * (kEtaZc + 1) + cDeg8; omega)
+  apply rt_cast_cost (rh_cost_ph3 kEtaZc cDeg8)
   apply rt_push (.direct 1) (ByteArray.mk #[0x29]) hcfg hact (ip60 145 (by decide)) (by rw [ops60_c5 0 (by decide)]; rfl) (by decide) (by decide)
   apply rt_invoke cert_v2_fn41_SQZ_EF hact (ip60 146 (by decide)) (by rw [ops60_c5 1 (by decide)]; rfl) hlk41 decode_v2FnBody_41
     ⟨hcfg, rfl, rfl, kEtaZc, st3, [scDeg8Stream wsDeg8 ++ (outerEvals ++ pRem4), g0, rt0, shared, pub], by omega, haccEta, rfl, rfl, rfl⟩
@@ -2159,7 +2185,7 @@ private theorem fn60_outer45_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : L
       have hnxtEmpty : nxt = ByteArray.empty := by
         apply ba_ext; dsimp only [nxt]
         rw [show 24 * (k + 1) = 1080 by omega, ba_data_extract outerEvals 1080 1080 (Nat.le_refl _)]
-        apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]
+        apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
       have hsz0 : (nxt.size == 0) = true := by rw [hnxtSz, show k + 1 = 45 by omega]; rfl
       rw [hsz0, hnxtEmpty] at hPre
       have hU : RunsTo 1
@@ -2423,8 +2449,8 @@ private theorem fn60_phase6 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
       dsimp only [nextEvals]; rw [List.map_map, List.map_map]; rfl
     rw [h1, hnextCons, List.map_cons, List.map_cons]
   have hshProps := rh_scDeg2Run_props 0 wsShift st8 clSh0 ByteArray.empty (by dsimp only [clSh0, hornerNext, gShVal]; rw [hnextEq]; exact hokShift)
-    (fun _ hi => by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity] at hi; omega)
-    (by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity])
+    (fun _ hi => by simp [show ByteArray.empty.size = 0 from rfl] at hi)
+    (by simp [show ByteArray.empty.size = 0 from rfl])
   have hwsNe : wsShift ≠ [] := by intro h; rw [h] at hwsLen; simp at hwsLen
   have hst9Sz : st9.size = 32 := (hshProps.1 hwsNe).1
   have hrem768Sz : (outerEvals.extract 768 outerEvals.size).size = 312 := by
@@ -2447,7 +2473,7 @@ private theorem fn60_phase6 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
   have hf768 := fitsNum_small 768 (by decide)
   have hf0 := fitsNum_small 0 (by decide)
   rw [← hnextEq]
-  apply rt_cast_cost (c1 := 1 + (1 + (42 + 39 * (kBetaSh + 1)) + (1 + (1 + (26 + 39 * (kEtaSh + 1)) + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (2 + 24 * 12) + (1 + (1 + (1 + (160 + 47 * 11) + (1 + (1 + 24 + (1 + (1 + 46 + (1 + (1 + 16 + (1 + (1 + (1 + (1 + (24 + cShift) + (1 + (1 + (1 + 13 + 0)))))))))))))))))))))))))))))) (by change _ = 1188 + 39 * (kBetaSh + 1) + 39 * (kEtaSh + 1) + cShift; omega)
+  apply rt_cast_cost (rh_cost_ph5 kBetaSh kEtaSh cShift)
   apply rt_push (.direct 1) (ByteArray.mk #[0x4f]) hcfg hact (ip60 208 (by decide)) (by rw [ops60_c7 0 (by decide)]; rfl) (by decide) (by decide)
   apply rt_invoke cert_v2_fn79_SWAP_SPLIT24_OBS_SQZ hact (ip60 209 (by decide)) (by rw [ops60_c7 1 (by decide)]; rfl) hlk79 decode_v2FnBody_79
     ⟨hcfg, htbl, rfl, kBetaSh, st6, gSh ++ (scDeg2Stream 0 wsShift ++ (shEvals ++ pRem7)), [outerEvals, rx1, g0, rt0, shared, pub],
@@ -2569,7 +2595,7 @@ private theorem fn60_phase7 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
   have hf8 := fitsNum_small 8 (by decide)
   have hf9 := fitsNum_small 9 (by decide)
   have hf24 := fitsNum_small 24 (by decide)
-  apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + 4814 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 24 + (1 + (1 + 46 + (1 + (1 + (1 + 24 + (1 + (1 + (1 + (1 + (1 + 147 + (1 + (1 + (26 + 39 * (kGamma + 1)) + (1 + (1 + (26 + 39 * (kEta + 1)) + 0))))))))))))))))))))))))))) (by omega)
+  apply rt_cast_cost (rh_cost_ph6 kGamma kEta)
   apply rt_smallInt 9 hact (ip60 238 (by decide)) (by rw [ops60_c8 0 (by decide)]; rfl)
   apply rt_pick hcfg hact (ip60 239 (by decide)) (by rw [ops60_c8 1 (by decide)]; rfl) hf9 (by rfl)
   apply rt_smallInt 4 hact (ip60 240 (by decide)) (by rw [ops60_c8 2 (by decide)]; rfl)
@@ -2883,19 +2909,19 @@ private theorem fn60_phase9 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
   have hw0Ne : wsWhir0 ≠ [] := by intro h; rw [h] at hw0Len; simp at hw0Len
   have hwFinNe : wsWhirFin ≠ [] := by intro h; rw [h] at hwFinLen; simp at hwFinLen
   have hpW0 := rh_scDeg2Run_props 32 wsWhir0 st12 clW0 ByteArray.empty hokW0
-    (fun _ hi => by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity] at hi; omega)
-    (by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity])
+    (fun _ hi => by simp [show ByteArray.empty.size = 0 from rfl] at hi)
+    (by simp [show ByteArray.empty.size = 0 from rfl])
   have hst13Sz : st13.size = 32 := (hpW0.1 hw0Ne).1
   have hclW1C : clW1.canonical := (hpW0.1 hw0Ne).2
   have hst14Sz : st14.size = 32 := sha256_size _
   have hpWFin := rh_scDeg2Run_props 0 wsWhirFin st14 clW1 ByteArray.empty hokWFin
-    (fun _ hi => by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity] at hi; omega)
-    (by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity])
+    (fun _ hi => by simp [show ByteArray.empty.size = 0 from rfl] at hi)
+    (by simp [show ByteArray.empty.size = 0 from rfl])
   have hst15Sz : st15.size = 32 := (hpWFin.1 hwFinNe).1
   have hqExt0 : qNonce8.extract 0 8 = qNonce8 := by rw [← hqNoSz, rh_ba_extract_full]
   have hqExt8 : qNonce8.extract 8 qNonce8.size = ByteArray.empty := by
     apply ba_ext; rw [hqNoSz, ba_data_extract qNonce8 8 8 (Nat.le_refl _)]
-    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]
+    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
   have hlk76 := v2FnLookup_of_hasTable htbl v2FnLookup_76
   have hlk54 := v2FnLookup_of_hasTable htbl v2FnLookup_54
   have hlk26 := v2FnLookup_of_hasTable htbl v2FnLookup_26
@@ -2909,7 +2935,7 @@ private theorem fn60_phase9 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
   have hf16 := fitsNum_small 16 (by decide)
   have hf32 := fitsNum_small 32 (by decide)
   have hf3072 := fitsNum_small 3072 (by decide)
-  apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (24 + cWhir0) + (1 + (1 + (1 + 13 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 6 + (1 + (1 + (10 + cWhirFin) + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 18 + (1 + (1 + (1 + (1 + (1 + 0))))))))))))))))))))))))))))))))))) (by change _ = 106 + cWhir0 + cWhirFin; omega)
+  apply rt_cast_cost (rh_cost_ph9 cWhir0 cWhirFin)
   apply rt_push (.direct 1) (ByteArray.mk #[0x20]) hcfg hact (ip60 334 (by decide)) (by rw [ops60_c11 0 (by decide)]; rfl) (by decide) (by decide)
   rw [← rh_enc_32]
   apply rt_smallInt 6 hact (ip60 335 (by decide)) (by rw [ops60_c11 1 (by decide)]; rfl)
@@ -3061,11 +3087,11 @@ private theorem fn60_phase11 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (
     have hu : (UInt8.ofNat m).toNat = m % 256 := rfl
     rw [hu, Nat.mul_zero, Nat.add_zero, Nat.mod_eq_of_lt hmLt]
   have hmul4 : Int.ofNat m * Int.ofNat (2 ^ 2) = Int.ofNat (4 * m) := by
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have hposExt0 : posBlob.extract 0 17 = posBlob := by rw [← hposSz, rh_ba_extract_full]
   have hposExt17 : posBlob.extract 17 posBlob.size = ByteArray.empty := by
     apply ba_ext; rw [hposSz, ba_data_extract posBlob 17 17 (Nat.le_refl _)]
-    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]
+    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
   have hlk7 := v2FnLookup_of_hasTable htbl v2FnLookup_7
   have hlk105 := v2FnLookup_of_hasTable htbl v2FnLookup_105
   have hf0 := fitsNum_small 0 (by decide); have hf1 := fitsNum_small 1 (by decide)
@@ -3081,7 +3107,8 @@ private theorem fn60_phase11 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (
     have hdiv : qBlob.size / 4 = m := by rw [hqSz]; omega
     have h1 : (17 + 7) / 8 = 3 := rfl
     have h2 : (if 17 % 8 = 0 then 0 else 1) = 1 := by decide
-    rw [hdiv, h1, h2]; omega
+    rw [hdiv, h1, h2]
+    exact rh_cost_ph11 m
   apply rt_cast_cost hcost11
   apply rt_fromAlt hact (ip60 405 (by decide)) (by rw [ops60_c13 0 (by decide)]; rfl)
   apply rt_smallInt 1 hact (ip60 406 (by decide)) (by rw [ops60_c13 1 (by decide)]; rfl)
@@ -3371,29 +3398,29 @@ theorem cert_v2_fn60_ROLE_HEAD :
   have hw0Ne : w.wsWhir0 ≠ [] := by intro h; rw [h] at hw0Len; simp at hw0Len
   have hwFinNe : w.wsWhirFin ≠ [] := by intro h; rw [h] at hwFinLen; simp at hwFinLen
   have hEmptyCan : ∀ i, 24 * (i + 1) ≤ ByteArray.empty.size → (decodeEF3_24 (ByteArray.empty.extract (24 * i) (24 * (i + 1)))).canonical :=
-    fun _ hi => by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity] at hi; omega
-  have hEmptyMod : ByteArray.empty.size % 24 = 0 := by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity]
+    fun _ hi => by simp [show ByteArray.empty.size = 0 from rfl] at hi
+  have hEmptyMod : ByteArray.empty.size % 24 = 0 := by simp [show ByteArray.empty.size = 0 from rfl]
   have hZcP := rh_sqzEfVec_props w.ksZc st2 ByteArray.empty hokZc hEmptyCan hEmptyMod
   have hst3Sz : st3.size = 32 := hZcP.1 hksNe
-  have hzcSz : zcR5.size = 120 := by have h := hZcP.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hksLen] at h; exact h
+  have hzcSz : zcR5.size = 120 := by have h := hZcP.2.1; simp [show ByteArray.empty.size = 0 from rfl, hksLen] at h; exact h
   have hzcCan : ∀ i < 5, (decodeEF3_24 (zcR5.extract (24 * i) (24 * (i + 1)))).canonical := fun i hi => hZcP.2.2 i (by rw [hzcSz]; omega)
   have hDeg8P := rh_scDeg8Spec_props w.wsDeg8 st4 clZc0 ByteArray.empty hokDeg8 hEmptyCan hEmptyMod
   have hclZc1C : clZc1.canonical := (hDeg8P.1 hdeg8Ne).2
   have hdeg8StrSz : (scDeg8Stream w.wsDeg8).size = 1344 := by rw [hDeg8P.2.1, hdeg8Len]
-  have hrxSz : rx1.size = 168 := by have h := hDeg8P.2.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hdeg8Len] at h; exact h
+  have hrxSz : rx1.size = 168 := by have h := hDeg8P.2.2.1; simp [show ByteArray.empty.size = 0 from rfl, hdeg8Len] at h; exact h
   have hrxCan : ∀ i < 7, (decodeEF3_24 (rx1.extract (24 * i) (24 * (i + 1)))).canonical := fun i hi => hDeg8P.2.2.2 i (by rw [hrxSz]; omega)
   have hShP := rh_scDeg2Run_props 0 w.wsShift st8 clSh0 ByteArray.empty hokShift hEmptyCan hEmptyMod
   have hclSh1C : clSh1.canonical := (hShP.1 hshNe).2
   have hshStrSz : (scDeg2Stream 0 w.wsShift).size = 336 := by rw [hShP.2.1, hshLen]; decide
-  have hrySz : ry1.size = 168 := by have h := hShP.2.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hshLen] at h; exact h
+  have hrySz : ry1.size = 168 := by have h := hShP.2.2.1; simp [show ByteArray.empty.size = 0 from rfl, hshLen] at h; exact h
   have hryCan : ∀ i < 7, (decodeEF3_24 (ry1.extract (24 * i) (24 * (i + 1)))).canonical := fun i hi => hShP.2.2.2 i (by rw [hrySz]; omega)
   have hW0P := rh_scDeg2Run_props 32 w.wsWhir0 st12 clW0 ByteArray.empty hokW0 hEmptyCan hEmptyMod
   have hw0StrSz : (scDeg2Stream 32 w.wsWhir0).size = 336 := by rw [hW0P.2.1, hw0Len]; decide
-  have hal0Sz : alphas0.size = 144 := by have h := hW0P.2.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hw0Len] at h; exact h
+  have hal0Sz : alphas0.size = 144 := by have h := hW0P.2.2.1; simp [show ByteArray.empty.size = 0 from rfl, hw0Len] at h; exact h
   have hWFinP := rh_scDeg2Run_props 0 w.wsWhirFin st14 clW1 ByteArray.empty hokWFin hEmptyCan hEmptyMod
   have hclFinC : clFin.canonical := (hWFinP.1 hwFinNe).2
   have hwFinStrSz : (scDeg2Stream 0 w.wsWhirFin).size = 336 := by rw [hWFinP.2.1, hwFinLen]; decide
-  have halFinSz : alphaFin.size = 168 := by have h := hWFinP.2.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hwFinLen] at h; exact h
+  have halFinSz : alphaFin.size = 168 := by have h := hWFinP.2.2.1; simp [show ByteArray.empty.size = 0 from rfl, hwFinLen] at h; exact h
   have halFinCan : ∀ i < 7, (decodeEF3_24 (alphaFin.extract (24 * i) (24 * (i + 1)))).canonical := fun i hi => hWFinP.2.2.2 i (by rw [halFinSz]; omega)
   -- Reassociate `phead` & `shared` for sequential consumption
   let pRem7 := scDeg2Stream 32 w.wsWhir0 ++ (w.aFinal ++ (scDeg2Stream 0 w.wsWhirFin ++ w.qNonce8))

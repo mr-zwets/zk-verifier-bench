@@ -52,7 +52,7 @@ private theorem mv3_w0_pack_sub_add (a0 a1 a2 b0 b1 b2 : Nat)
       rw [← Nat.mul_add, ← Nat.mul_add, ← Nat.mul_add, ← Nat.mul_add]; congr 2; omega
     omega
   have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-  simp only [Int.ofNat_eq_coe, Int.natCast_add] at hcast ⊢
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add] at hcast ⊢
   omega
 
 private theorem mv3_w0_pack_sub_add_ef (a0 a1 a2 : Nat) (b : EF3) (hb : b.canonical) :
@@ -141,7 +141,7 @@ theorem mv3_w0_expandEqSpec_eq6 (rs : List EF3) (hlen : rs.length = 6)
         have hsub : ∀ (a : Nat) (b : Int), FpCanon b → Int.ofNat (a + PNat - b.toNat) % P = (Int.ofNat a % P - b + P) % P := fun a b hb => by
           have hbt := fpCanon_toNat_lt hb; have hbe := ofNat_toNat_eq hb.1; have hP : (P : Int) = Int.ofNat PNat := rfl
           have heq : Int.ofNat (a + PNat - b.toNat) = Int.ofNat a - b + P := by
-            simp only [Int.ofNat_eq_coe] at hbe hP ⊢; rw [mv3_w0_int_sub (by omega), Int.natCast_add]; omega
+            simp only [Int.ofNat_eq_natCast] at hbe hP ⊢; rw [mv3_w0_int_sub (by omega), Int.natCast_add]; omega
           rw [heq]; simp only [Int.add_emod, Int.sub_emod, Int.emod_emod]
         rw [hce, unpack17_of_packed (by omega) (by omega) (by omega)]
         unfold EF3.sub fSub
@@ -499,8 +499,8 @@ theorem mv3Fn85_loop1_sumSh (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List
         rw [show 42 + (m + 1) + 1 = (42 + m) + 1 + 1 by omega, List.getElem?_cons_succ, List.getElem?_cons_succ,
             List.getElem?_append_left (by simp [hwsLen]; omega)]
         simpa only [show 7 + (42 + m) = 49 + m by omega] using mv3_w0_ws_drop_getElem? ws 7 (42 + m) (by omega)
-      have h1add : Int.ofNat (42 + (m + 1)) + 1 = Int.ofNat (42 + (m + 1) + 1) := by simp only [Int.ofNat_eq_coe]; omega
-      have h1sub : Int.ofNat (42 + (m + 1)) - 1 = Int.ofNat (42 + m) := by simp only [Int.ofNat_eq_coe]; omega
+      have h1add : Int.ofNat (42 + (m + 1)) + 1 = Int.ofNat (42 + (m + 1) + 1) := by simp only [Int.ofNat_eq_natCast]; omega
+      have h1sub : Int.ofNat (42 + (m + 1)) - 1 = Int.ofNat (42 + m) := by simp only [Int.ofNat_eq_natCast]; omega
       have hBody : RunsTo 10
           { ops := mv3FnOps_85, ip := 300, codeSep := cs,
             stack := encodeScriptNum (Int.ofNat (42 + (m + 1))) :: encodeScriptNum acc :: ((ws.drop 7).map encodeScriptNum ++ tailStk),
@@ -529,7 +529,7 @@ theorem mv3Fn85_loop1_sumSh (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List
         · simp only [mv3W0SumShRem, hsum.2, hwUnp, mv3_w0_ef3_add_comm]
         · exact runsTo_until_exit _ 299 ctrl (encodeBool true) _ rfl hact (by dsimp only; rw [mv3FnOps_85_size]; omega) (mv3Fn85_op_c7 30 (by decide)) rfl rfl (by decide)
       | succ m' =>
-        have hdec : decide (Int.ofNat (42 + (m' + 1)) = Int.ofNat 42) = false := decide_eq_false (by simp only [Int.ofNat_eq_coe]; omega)
+        have hdec : decide (Int.ofNat (42 + (m' + 1)) = Int.ofNat 42) = false := decide_eq_false (by simp only [Int.ofNat_eq_natCast]; omega)
         rw [hdec] at hBody
         have ⟨accFin, hFinBd, hFinUnp, hRec⟩ := ih (wCur + acc) (by omega) (by omega) hacc'Bd
         refine ⟨accFin, hFinBd, ?_, rt_cast_cost (c1 := 10 + 1 + 11 * (m' + 1)) (by omega) (runsTo_trans (runsTo_trans hBody ?_) hRec)⟩
@@ -598,7 +598,7 @@ theorem mv3Fn85_loop2_copy14 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : Lis
         rw [hcop]; have hd := mv3_w0_ws_drop_eq_cons ws (49 + m) (by omega)
         rw [show 49 + m + 1 = 49 + (m + 1) by omega] at hd
         rw [hd, show 14 - m = (14 - (m + 1)) + 1 by omega, List.take_succ_cons]
-      have h1sub : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_coe]; omega
+      have h1sub : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_natCast]; omega
       have hBody : RunsTo 6
           { ops := mv3FnOps_85, ip := 319, codeSep := cs,
             stack := encodeScriptNum (Int.ofNat (m + 1)) :: (copied.map encodeScriptNum ++ (ws.drop 7).map encodeScriptNum ++ frame7),
@@ -744,7 +744,7 @@ theorem mv3Fn85_loop3_dotSh (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List
         rw [mv3_w0_ws_getD_unpack ws eq6 hwsMap idx0 (by omega), mv3_w0_ws_getD_unpack ws eq6 hwsMap (idx0 + 1) (by omega),
             haEq, show idx0 + 1 = 63 - (2 * m + 1) by omega, show idx0 = 63 - (2 * m + 2) by omega]
       have hsub24 : Int.ofNat (rp.extract 0 (24 * (m + 1))).data.size - Int.ofNat 24 = Int.ofNat (24 * m) := by
-        change Int.ofNat rpCur.size - Int.ofNat 24 = Int.ofNat (24 * m); rw [hrpCurSz]; simp only [Int.ofNat_eq_coe]; omega
+        change Int.ofNat rpCur.size - Int.ofNat 24 = Int.ofNat (24 * m); rw [hrpCurSz]; simp only [Int.ofNat_eq_natCast]; omega
       have hremSz : (rp.extract 0 (24 * m)).data.size = 24 * m := by
         change (rp.extract 0 (24 * m)).size = 24 * m; rw [ba_size_extract rp 0 (24 * m) (by omega), hrpSz]; omega
       have hBody : RunsTo 157
@@ -935,7 +935,7 @@ theorem mv3Fn85_loop4_dotZc (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List
         omega
       have hunpAcc' : unpack17 (prodF + acc) = EF3.add (unpack17 acc) (mv3W0DotZcTerm rZc eq6 m) := by
         rw [hacc'P.2, mv3_w0_ef3_add_comm]; apply congrArg (EF3.add (unpack17 acc))
-        dsimp only [prodF]; rw [unpack17_mulCol17Pk a (unpack17 v7) haC (mv3_w0_unpack17_canon v7)]
+        rw [unpack17_mulCol17Pk a (unpack17 v7) haC (mv3_w0_unpack17_canon v7)]
         dsimp only [v7, v6, v5, v4, v3, v2, v1, step]
         rw [hP7.2, unpack17_mulCol17Pk a _ haC (mv3_w0_unpack17_canon _),
             hP6.2, unpack17_mulCol17Pk a _ haC (mv3_w0_unpack17_canon _),
@@ -956,7 +956,7 @@ theorem mv3Fn85_loop4_dotZc (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List
         have hm0 : EF3.mul (rZc.getD m EF3.zero) EF3.zero = EF3.zero := by unfold EF3.mul EF3.zero; simp
         rw [hm0, mv3_w0_ef3_zero_add _ (hcanEq _)]
       have hsub24 : Int.ofNat (r.extract 0 (24 * (m + 1))).data.size - Int.ofNat 24 = Int.ofNat (24 * m) := by
-        change Int.ofNat rCur.size - Int.ofNat 24 = Int.ofNat (24 * m); rw [hrCurSz]; simp only [Int.ofNat_eq_coe]; omega
+        change Int.ofNat rCur.size - Int.ofNat 24 = Int.ofNat (24 * m); rw [hrCurSz]; simp only [Int.ofNat_eq_natCast]; omega
       have hremSz : (r.extract 0 (24 * m)).data.size = 24 * m := by
         change (r.extract 0 (24 * m)).size = 24 * m; rw [ba_size_extract r 0 (24 * m) (by omega), hrSz]; omega
       have hBody : RunsTo 397

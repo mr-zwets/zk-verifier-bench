@@ -31,17 +31,7 @@ open CashVM.WhirD13Bytes
 private theorem ba_ext' {a b : ByteArray} (h : a.data = b.data) : a = b := by
   cases a; cases b; cases h; rfl
 
-private theorem ba_data_append' (a b : ByteArray) : (a ++ b).data = a.data ++ b.data := by
-  change (b.copySlice 0 a a.size b.size false).data = a.data ++ b.data
-  unfold ByteArray.copySlice ByteArray.size
-  simp only [Nat.zero_add]
-  have h1 : a.data.extract 0 a.data.size = a.data :=
-    Array.extract_eq_self_iff.mpr (Or.inr ⟨rfl, Nat.le_refl _⟩)
-  have h2 : b.data.extract 0 b.data.size = b.data :=
-    Array.extract_eq_self_iff.mpr (Or.inr ⟨rfl, Nat.le_refl _⟩)
-  have h3 : a.data.extract (a.data.size + min b.data.size (b.data.size - 0)) a.data.size = #[] := by
-    apply Array.extract_eq_empty_iff.mpr; omega
-  rw [h1, h2, h3, Array.append_empty]
+private theorem ba_data_append' (a b : ByteArray) : (a ++ b).data = a.data ++ b.data := ByteArray.data_append
 
 private theorem flattenChunks_append (a b : List (Array UInt8)) :
     flattenChunks (a ++ b) = flattenChunks a ++ flattenChunks b := by
@@ -194,7 +184,9 @@ private theorem encodeBytecode_toList_eq_flatMap (ops : Array Opcode) :
       intro init
       simp only [List.foldl_cons, List.map_cons, List.flatten_cons]
       rw [ih (init ++ encodeOpcode op), ba_data_append', Array.toList_append, List.append_assoc]
-  simpa [ByteArray.empty, ByteArray.emptyWithCapacity] using hgen ops.toList ByteArray.empty
+  have h := hgen ops.toList ByteArray.empty
+  rw [show ByteArray.empty.data.toList = [] from rfl, List.nil_append] at h
+  exact h
 
 private theorem encodePush_pd1 (body : ByteArray) (n : Nat) (hsz : body.data.size = n) :
     (encodeOpcode (.push .pushData1 body)).data.toList =
@@ -243,7 +235,7 @@ theorem miniVmV2_encode_R : encodeBytecode miniVmV2_R_ops = miniVmV2_R := by
 /-- Pure kernel-checked decoding of exact shipped `minivm-v2/code/R.hex` (70 B, 33 opcodes). -/
 theorem miniVmV2_decode_R : decodeBytecode miniVmV2_R = some miniVmV2_R_ops := by
   rw [← miniVmV2_encode_R]
-  exact decodeBytecode_encodeBytecode miniVmV2_R_ops (by decide)
+  exact decodeBytecode_encodeBytecode miniVmV2_R_ops (by unfold miniVmV2_R_ops; rw [List.all_toArray]; decide)
 
 /-! ## Section 3: All 83 Extracted `OP_DEFINE` Function Bodies from `minivm-v2/code/blob1.hex` -/
 
@@ -988,9 +980,13 @@ def miniVmV2_fnTable : List (ByteArray × ByteArray) := [
   (ByteArray.mk #[0x28], mv2FnBody_40)
 ]
 
+set_option maxRecDepth 2000 in
 theorem mv2FnLookup_40 : fnLookup miniVmV2_fnTable (ByteArray.mk #[0x28]) = some mv2FnBody_40 := rfl
+set_option maxRecDepth 2000 in
 theorem mv2FnLookup_41 : fnLookup miniVmV2_fnTable (ByteArray.mk #[0x29]) = some mv2FnBody_41 := rfl
+set_option maxRecDepth 2000 in
 theorem mv2FnLookup_30 : fnLookup miniVmV2_fnTable (ByteArray.mk #[0x1e]) = some mv2FnBody_30 := rfl
+set_option maxRecDepth 2000 in
 theorem mv2FnLookup_42 : fnLookup miniVmV2_fnTable (ByteArray.mk #[0x2a]) = some mv2FnBody_42 := rfl
 theorem mv2FnLookup_43 : fnLookup miniVmV2_fnTable (ByteArray.mk #[0x2b]) = some mv2FnBody_43 := rfl
 theorem mv2FnLookup_44 : fnLookup miniVmV2_fnTable (ByteArray.mk #[0x2c]) = some mv2FnBody_44 := rfl

@@ -433,7 +433,7 @@ private theorem extract8_encodeNatFixed17 (n : Nat) (hn : n < 256 ^ 8) :
   apply ba_ext
   rw [ba_data_extract _ 0 8 (by decide)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.toList_toArray, List.drop_zero, Nat.sub_zero, h17]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.toList_toArray, List.drop_zero, Nat.sub_zero, h17]
   rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
 
 /-- **Certified `m2v2FnOps_51` (`id=0x05`, `PK_EF17`, 21 ops):**

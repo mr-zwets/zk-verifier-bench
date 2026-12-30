@@ -34,6 +34,8 @@ shipped **`d28-p2-1tx-cap5`** (`stark/submission/private-spend.fixed-proof.bch-2
 
 namespace CashVM.Plonky3D28CostBound
 
+set_option maxRecDepth 2000
+
 open CashVM
 open CashVM.AbsCost
 open CashVM.Hoare
@@ -232,17 +234,16 @@ private theorem p3_R_cost_bound_gen
     rw [hU1]; apply ba_ext
     rw [ba_data_extract _ 0 8125 (by decide)]
     apply Array.toList_inj.mp
-    rw [ba_data_append, Array.toList_extract, Array.toList_append, List.extract_eq_drop_take,
+    rw [ba_data_append, Array.toList_extract, Array.toList_append, List.extract_eq_take_drop,
         List.drop_zero, Nat.sub_zero]
-    have hlen : (ByteArray.mk #[0x4d, 0xba, 0x1f] ++ blob).data.toList.length = 8125 := by
-      simpa [ByteArray.size] using hPrefSz
+    have hlen : (ByteArray.mk #[0x4d, 0xba, 0x1f] ++ blob).data.toList.length = 8125 := hPrefSz
     rw [← hlen, List.take_left' rfl]
   have hSplit3R : pref.extract 3 pref.size = blob := by
     apply ba_ext
     rw [ba_data_extract _ 3 pref.size (by omega)]
     apply Array.toList_inj.mp
     rw [show pref.data = (ByteArray.mk #[0x4d, 0xba, 0x1f]).data ++ blob.data from ba_data_append _ _]
-    rw [Array.toList_extract, Array.toList_append, List.extract_eq_drop_take]
+    rw [Array.toList_extract, Array.toList_append, List.extract_eq_take_drop]
     have h1 : (ByteArray.mk #[0x4d, 0xba, 0x1f]).data.toList.length = 3 := rfl
     rw [← h1, List.drop_left' rfl, h1]
     have h2 : pref.size - 3 = blob.data.toList.length := by
@@ -306,7 +307,7 @@ private theorem p3_R_cost_bound_gen
       (by simp only [stepOne, stepActive, hact0, Bool.not_true, Bool.false_eq_true, ↓reduceIte, mkSt])
       (by
         dsimp only [stepCost, stepActiveCost, mkSt]
-        rw [hact0, if_pos rfl, hPrefSz]
+        rw [hact0, ite_eq_left rfl, hPrefSz]
         exact ⟨by simp, by simp, by simp, by simp, by simp, by simp⟩)
   have s6 : RunsToCost 1 (mkSt 6 (pref :: pref :: sk) []) (mkSt 7 (Sha256.sha256 pref :: pref :: sk) [])
       { evalOps := 1, pushBytes := 32, hashIters := sha256Iters 8125 } :=
@@ -314,7 +315,7 @@ private theorem p3_R_cost_bound_gen
       (by simp only [stepOne, stepActive, hact0, Bool.not_true, Bool.false_eq_true, ↓reduceIte, mkSt])
       (by
         dsimp only [stepCost, stepActiveCost, mkSt]
-        rw [hact0, if_pos rfl, hPrefSz]
+        rw [hact0, ite_eq_left rfl, hPrefSz]
         exact ⟨by simp, by simp, by simp, by simp, by simp, by simp⟩)
   have s7 : RunsToCost 1 (mkSt 7 (Sha256.sha256 pref :: pref :: sk) [])
       (mkSt 8 (plonky3D28_prefHash :: Sha256.sha256 pref :: pref :: sk) []) { evalOps := 1, pushBytes := 32 } :=
@@ -334,7 +335,7 @@ private theorem p3_R_cost_bound_gen
         rw [hact0]; simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, heqH])
       (by
         dsimp only [stepCost, stepActiveCost, mkSt]
-        rw [hact0, if_pos rfl, heqH, if_pos rfl]
+        rw [hact0, ite_eq_left rfl, heqH, ite_eq_left rfl]
         exact ⟨by simp, by simp, by simp, by simp, by simp, by simp⟩)
   have s9 : RunsToCost 1 (mkSt 9 (pref :: sk) []) (mkSt 10 (encodeScriptNum 3 :: pref :: sk) []) { evalOps := 1, pushBytes := 1 } :=
     p3_mkStepCost (.opSmallInt 3) rfl (by dsimp [mkSt]; decide) rfl
@@ -352,8 +353,8 @@ private theorem p3_R_cost_bound_gen
         rw [hSplit3R])
       (by
         dsimp only [stepCost, stepActiveCost, mkSt]
-        rw [hact0, if_pos rfl, hd3]; dsimp only
-        rw [hnot, if_neg Bool.false_ne_true, hPrefSz]
+        rw [hact0, ite_eq_left rfl, hd3]; dsimp only
+        rw [hnot, ite_eq_right Bool.false_ne_true, hPrefSz]
         exact ⟨by simp, by simp, by simp, by simp, by simp, by simp⟩)
   have s11 : RunsToCost 1 (mkSt 11 (blob :: pref.extract 0 3 :: sk) [])
       (mkSt 12 (blob :: sk) []) { evalOps := 1 } :=
@@ -399,8 +400,12 @@ private theorem p3_R_cost_bound_gen
   refine runsToCost_mono hAll ?_
   unfold p3RWrapperMetrics
   have hszEq : u1.size = (tx.inputs[1]'hIn1).unlockingBytecode.size := rfl
-  refine ⟨by simp, ?_, by simp, by simp, by simp, by simp⟩
-  simp only [VmMetrics.add_pushBytes]; omega
+  refine ⟨by simp only [VmMetrics.add_evalOps]; decide,
+          by simp only [VmMetrics.add_pushBytes]; simp +arith,
+          by simp only [VmMetrics.add_arithCost]; decide,
+          by simp only [VmMetrics.add_hashIters]; decide,
+          by simp only [VmMetrics.add_sigChecks]; decide,
+          by simp only [VmMetrics.add_fnCount]; decide⟩
 
 /-- **Kernel-Verified `R.hex` Cost Theorem (`plonky3D28_R_cost_bound`):**
     Executing the exact shipped `50 B` `plonky3D28_R_ops` (`16` opcodes) from ANY stack `sk`

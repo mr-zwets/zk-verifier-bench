@@ -1,6 +1,6 @@
 # Lean 4 Kernel-Checked Cryptographic Soundness & Zero-Knowledge Proofs (`VerifierSoundness`)
 
-Zero-dependency Lean 4 (`v4.20.0`, Lake `5.0.0`) formalization of the exact round-by-round soundness bounds, total union bounds, assumption footprints, and `B1`–`B3` zero-knowledge structural proofs for:
+Zero-dependency Lean 4 (`v4.37.1`, Lake `5.0.0`) formalization of the exact round-by-round soundness bounds, total union bounds, assumption footprints, and `B1`–`B3` zero-knowledge structural proofs for:
 
 - **`whir-m1-v2`** (`private-spend.open-system.bch-2026.128`, WHIR + Multilinear Zerocheck over Goldilocks $\mathbb{F}_{p^3}$, SHA-256), and
 - **`d28-p2-1tx-cap5`** (`private-spend.fixed-proof.bch-2026.128`, Plonky3 `batch-stark` DEEP-ALI + batched FRI, `Z128+cap=5+lb=12+lf=7+arity=4+q=17+qpow=28+cpow=14+bpow=28`).

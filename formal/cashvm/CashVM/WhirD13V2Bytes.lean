@@ -30,17 +30,7 @@ open CashVM.WhirD13Bytes
 private theorem ba_ext' {a b : ByteArray} (h : a.data = b.data) : a = b := by
   cases a; cases b; cases h; rfl
 
-private theorem ba_data_append' (a b : ByteArray) : (a ++ b).data = a.data ++ b.data := by
-  change (b.copySlice 0 a a.size b.size false).data = a.data ++ b.data
-  unfold ByteArray.copySlice ByteArray.size
-  simp only [Nat.zero_add]
-  have h1 : a.data.extract 0 a.data.size = a.data :=
-    Array.extract_eq_self_iff.mpr (Or.inr ⟨rfl, Nat.le_refl _⟩)
-  have h2 : b.data.extract 0 b.data.size = b.data :=
-    Array.extract_eq_self_iff.mpr (Or.inr ⟨rfl, Nat.le_refl _⟩)
-  have h3 : a.data.extract (a.data.size + min b.data.size (b.data.size - 0)) a.data.size = #[] := by
-    apply Array.extract_eq_empty_iff.mpr; omega
-  rw [h1, h2, h3, Array.append_empty]
+private theorem ba_data_append' (a b : ByteArray) : (a ++ b).data = a.data ++ b.data := ByteArray.data_append
 
 private theorem flattenChunks_append (a b : List (Array UInt8)) :
     flattenChunks (a ++ b) = flattenChunks a ++ flattenChunks b := by
@@ -193,7 +183,9 @@ private theorem encodeBytecode_toList_eq_flatMap (ops : Array Opcode) :
       intro init
       simp only [List.foldl_cons, List.map_cons, List.flatten_cons]
       rw [ih (init ++ encodeOpcode op), ba_data_append', Array.toList_append, List.append_assoc]
-  simpa [ByteArray.empty, ByteArray.emptyWithCapacity] using hgen ops.toList ByteArray.empty
+  have h := hgen ops.toList ByteArray.empty
+  rw [show ByteArray.empty.data.toList = [] from rfl, List.nil_append] at h
+  exact h
 
 private theorem encodePush_pd1 (body : ByteArray) (n : Nat) (hsz : body.data.size = n) :
     (encodeOpcode (.push .pushData1 body)).data.toList =
@@ -242,7 +234,7 @@ theorem whirD13v2_encode_R : encodeBytecode whirD13v2_R_ops = whirD13v2_R := by
 /-- Pure kernel-checked decoding of exact shipped `whir-m1-d13-v2/code/R.hex` (70 B, 33 opcodes). -/
 theorem whirD13v2_decode_R : decodeBytecode whirD13v2_R = some whirD13v2_R_ops := by
   rw [← whirD13v2_encode_R]
-  exact decodeBytecode_encodeBytecode whirD13v2_R_ops (by decide)
+  exact decodeBytecode_encodeBytecode whirD13v2_R_ops (by unfold whirD13v2_R_ops; rw [List.all_toArray]; decide)
 
 /-! ## Section 3: All 116 Extracted `OP_DEFINE` Function Bodies from `whir-m1-d13-v2/code/blob1.hex` -/
 

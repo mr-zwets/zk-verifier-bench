@@ -55,7 +55,7 @@ def fnOps_69 : Array Opcode :=
     .opNip, .opNip, .opFromAltStack, .opFromAltStack, .opFromAltStack]
 
 theorem decode_fnBody_69 : decodeBytecode fnBody_69 = some fnOps_69 :=
-  decode_of_list_eq fnBody_69 fnOps_69 (by decide) (by decide)
+  decode_of_list_eq fnBody_69 fnOps_69 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- Uniform bound predicate ensuring 16× linear combinations of non-negative packed lanes fit `VmNumber`. -/
 def PackedLaneBound (B : Int) (x : Int) : Prop := 0 ≤ x ∧ x < B
@@ -249,7 +249,7 @@ def fnOps_45 : Array Opcode :=
     .opFromAltStack, .opFromAltStack, .opFromAltStack, .opFromAltStack]
 
 theorem decode_fnBody_45 : decodeBytecode fnBody_45 = some fnOps_45 :=
-  decode_of_list_eq fnBody_45 fnOps_45 (by decide) (by decide)
+  decode_of_list_eq fnBody_45 fnOps_45 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_45` (`ME_PK`, 89 B):** exact Poseidon2 width-8 external MDS `mePacked`
     via 2 compositional calls to `fnBody_69` (`M4_PK`)! -/
@@ -442,7 +442,7 @@ def fnOps_81 : Array Opcode :=
     .opFromAltStack, .opFromAltStack]
 
 theorem decode_fnBody_81 : decodeBytecode fnBody_81 = some fnOps_81 :=
-  decode_of_list_eq fnBody_81 fnOps_81 (by decide) (by decide)
+  decode_of_list_eq fnBody_81 fnOps_81 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- Algebraic identity: `(2·(a·b) - b - a + 1) mod P = EF3.eqFactor a b = a·b + (1 - a)·(1 - b)`. -/
 theorem eqFactor_algebra (a b : EF3) :
@@ -695,7 +695,7 @@ def fnOps_46 : Array Opcode :=
     .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll, .opSmallInt 5, .opRoll]
 
 theorem decode_fnBody_46 : decodeBytecode fnBody_46 = some fnOps_46 :=
-  decode_of_list_eq fnBody_46 fnOps_46 (by decide) (by decide)
+  decode_of_list_eq fnBody_46 fnOps_46 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_46` (`COLW_STEP`, 43 B):** computes `acc' = acc · (1 + z·(g - 1))`
     while keeping `g` on top for squaring, via compositional calls to `fnBody_5` (`SUBE`) and 2× `fnBody_0` (`MULE`)! -/
@@ -836,7 +836,7 @@ def fnOps_27 : Array Opcode :=
     .opSmallInt 2, .opPick, .opMul, .push (.direct 9) pGoldilocksBytes, .opMod]
 
 theorem decode_fnBody_27 : decodeBytecode fnBody_27 = some fnOps_27 :=
-  decode_of_list_eq fnBody_27 fnOps_27 (by decide) (by decide)
+  decode_of_list_eq fnBody_27 fnOps_27 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_27` (`MK_POW_ENTRY`, 21 B):** appends 9-byte canonical `encodeNatFixed 9 val`
     to power table `tbl` and advances `val ↦ (val * step) mod P`. -/
@@ -917,7 +917,7 @@ def fnOps_73 : Array Opcode :=
     .opMul, .push (.direct 9) pGoldilocksBytes, .opMod]
 
 theorem decode_fnBody_73 : decodeBytecode fnBody_73 = some fnOps_73 :=
-  decode_of_list_eq fnBody_73 fnOps_73 (by decide) (by decide)
+  decode_of_list_eq fnBody_73 fnOps_73 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- Helper: executing the 13-op 9-byte table lookup `DUP 3 LSHIFTNUM ADD pickIdx PICK SWAP SPLIT NIP 9 SPLIT DROP BIN2NUM`. -/
 private theorem run_pow_lookup (ops : Array Opcode) (base pickIdx : Nat) (hszOps : base + 13 ≤ ops.size)
@@ -1067,7 +1067,7 @@ theorem cert_fn73_POW5 :
   have h0 := step1_dup st0 (encodeScriptNum (Int.ofNat e)) tbls rfl hact (by dsimp [st0]; decide) rfl rfl
   have h1 := step1_smallInt { st0 with stack := encodeScriptNum (Int.ofNat e) :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 1 } 16 rfl hact (by dsimp [st0]; decide) rfl
   have h2 := step1_rshiftnum { st0 with stack := encodeScriptNum (Int.ofNat 16) :: encodeScriptNum (Int.ofNat e) :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 2 }
-    (Int.ofNat e) 16 (encodeScriptNum (Int.ofNat e) :: tbls) rfl hcfg hact (by dsimp [st0]; decide) rfl hfe (fitsNum_small 16 (by decide)) (Int.ofNat_nonneg _) (by rw [hfdiv]; exact fitsNum_small n4 (by omega)) rfl
+    (Int.ofNat e) 16 (encodeScriptNum (Int.ofNat e) :: tbls) rfl hcfg hact (by dsimp [st0]; decide) rfl hfe (fitsNum_small 16 (by decide)) (Int.natCast_nonneg _) (by rw [hfdiv]; exact fitsNum_small n4 (by omega)) rfl
   rw [hfdiv] at h2
   have hl4 := run_pow_lookup fnOps_73 3 2 (by decide) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
     { st0 with stack := encodeScriptNum (Int.ofNat n4) :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 3 }
@@ -1077,7 +1077,7 @@ theorem cert_fn73_POW5 :
     (encodeScriptNum v4) (encodeScriptNum (Int.ofNat e)) tbls rfl hact (by dsimp [st0]; decide) rfl rfl
   have h17 := step1_smallInt { st0 with stack := encodeScriptNum (Int.ofNat e) :: encodeScriptNum v4 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 17 } 12 rfl hact (by dsimp [st0]; decide) rfl
   have h18 := step1_rshiftnum { st0 with stack := encodeScriptNum (Int.ofNat 12) :: encodeScriptNum (Int.ofNat e) :: encodeScriptNum v4 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 18 }
-    (Int.ofNat e) 12 _ rfl hcfg hact (by dsimp [st0]; decide) rfl hfe (fitsNum_small 12 (by decide)) (Int.ofNat_nonneg _) (by rw [hfdiv]; exact fitsNum_small (e / 2 ^ 12) (by omega)) rfl
+    (Int.ofNat e) 12 _ rfl hcfg hact (by dsimp [st0]; decide) rfl hfe (fitsNum_small 12 (by decide)) (Int.natCast_nonneg _) (by rw [hfdiv]; exact fitsNum_small (e / 2 ^ 12) (by omega)) rfl
   rw [hfdiv] at h18
   have h19 := step1_smallInt { st0 with stack := encodeScriptNum (Int.ofNat (e / 2 ^ 12)) :: encodeScriptNum v4 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 19 } 16 rfl hact (by dsimp [st0]; decide) rfl
   have h20 := step1_mod { st0 with stack := encodeScriptNum (Int.ofNat 16) :: encodeScriptNum (Int.ofNat (e / 2 ^ 12)) :: encodeScriptNum v4 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 20 }
@@ -1092,7 +1092,7 @@ theorem cert_fn73_POW5 :
     (encodeScriptNum v3) (encodeScriptNum (Int.ofNat e)) tbls rfl hact (by dsimp [st0]; decide) rfl rfl
   have h38 := step1_smallInt { st0 with stack := encodeScriptNum (Int.ofNat e) :: encodeScriptNum v3 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 38 } 8 rfl hact (by dsimp [st0]; decide) rfl
   have h39 := step1_rshiftnum { st0 with stack := encodeScriptNum (Int.ofNat 8) :: encodeScriptNum (Int.ofNat e) :: encodeScriptNum v3 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 39 }
-    (Int.ofNat e) 8 _ rfl hcfg hact (by dsimp [st0]; decide) rfl hfe (fitsNum_small 8 (by decide)) (Int.ofNat_nonneg _) (by rw [hfdiv]; exact fitsNum_small (e / 2 ^ 8) (by omega)) rfl
+    (Int.ofNat e) 8 _ rfl hcfg hact (by dsimp [st0]; decide) rfl hfe (fitsNum_small 8 (by decide)) (Int.natCast_nonneg _) (by rw [hfdiv]; exact fitsNum_small (e / 2 ^ 8) (by omega)) rfl
   rw [hfdiv] at h39
   have h40 := step1_smallInt { st0 with stack := encodeScriptNum (Int.ofNat (e / 2 ^ 8)) :: encodeScriptNum v3 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 40 } 16 rfl hact (by dsimp [st0]; decide) rfl
   have h41 := step1_mod { st0 with stack := encodeScriptNum (Int.ofNat 16) :: encodeScriptNum (Int.ofNat (e / 2 ^ 8)) :: encodeScriptNum v3 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 41 }
@@ -1107,7 +1107,7 @@ theorem cert_fn73_POW5 :
     (encodeScriptNum v2) (encodeScriptNum (Int.ofNat e)) tbls rfl hact (by dsimp [st0]; decide) rfl rfl
   have h59 := step1_smallInt { st0 with stack := encodeScriptNum (Int.ofNat e) :: encodeScriptNum v2 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 59 } 4 rfl hact (by dsimp [st0]; decide) rfl
   have h60 := step1_rshiftnum { st0 with stack := encodeScriptNum (Int.ofNat 4) :: encodeScriptNum (Int.ofNat e) :: encodeScriptNum v2 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 60 }
-    (Int.ofNat e) 4 _ rfl hcfg hact (by dsimp [st0]; decide) rfl hfe (fitsNum_small 4 (by decide)) (Int.ofNat_nonneg _) (by rw [hfdiv]; exact fitsNum_small (e / 2 ^ 4) (by omega)) rfl
+    (Int.ofNat e) 4 _ rfl hcfg hact (by dsimp [st0]; decide) rfl hfe (fitsNum_small 4 (by decide)) (Int.natCast_nonneg _) (by rw [hfdiv]; exact fitsNum_small (e / 2 ^ 4) (by omega)) rfl
   rw [hfdiv] at h60
   have h61 := step1_smallInt { st0 with stack := encodeScriptNum (Int.ofNat (e / 2 ^ 4)) :: encodeScriptNum v2 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 61 } 16 rfl hact (by dsimp [st0]; decide) rfl
   have h62 := step1_mod { st0 with stack := encodeScriptNum (Int.ofNat 16) :: encodeScriptNum (Int.ofNat (e / 2 ^ 4)) :: encodeScriptNum v2 :: encodeScriptNum (Int.ofNat e) :: tbls, ip := 62 }
@@ -1174,7 +1174,7 @@ def fnOps_30 : Array Opcode :=
     .opDup, .opNot, .opIf, .op2Drop, .op2Drop, .push .op0 ByteArray.empty, .opEndIf, .opUntil]
 
 theorem decode_fnBody_30 : decodeBytecode fnBody_30 = some fnOps_30 :=
-  decode_of_list_eq fnBody_30 fnOps_30 (by decide) (by decide)
+  decode_of_list_eq fnBody_30 fnOps_30 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- Iterated `SQZ_EF` rejection-sampling trajectory: `sqzEfIter k st` applies `k + 1` hash steps. -/
 def sqzEfIter : Nat → ByteArray → ByteArray × EF3
@@ -1235,12 +1235,12 @@ private theorem sqzEf_body_step_aux (st hash : ByteArray) (rest altOut : List By
   let m012 := if m12 > a.c0 then m12 else a.c0
   have hfm12 : FitsNum m12 := by
     by_cases h : a.c1 > a.c2
-    · rw [show m12 = a.c1 from if_pos h]; exact hfc1'
-    · rw [show m12 = a.c2 from if_neg h]; exact hfc2'
+    · rw [show m12 = a.c1 from ite_eq_left h]; exact hfc1'
+    · rw [show m12 = a.c2 from ite_eq_right h]; exact hfc2'
   have hfm012 : FitsNum m012 := by
     by_cases h : m12 > a.c0
-    · rw [show m012 = m12 from if_pos h]; exact hfm12
-    · rw [show m012 = a.c0 from if_neg h]; exact hfc0'
+    · rw [show m012 = m12 from ite_eq_left h]; exact hfm12
+    · rw [show m012 = a.c0 from ite_eq_right h]; exact hfc0'
   -- Execute common prefix ip = 1..33 (33 steps) -> ends at ip = 34 (OP_IF)
   have h1 := step1_smallInt s1 1 rfl hactL (by dsimp [s1]; decide) rfl
   rw [h1b] at h1
@@ -1330,8 +1330,9 @@ private theorem sqzEf_body_step_aux (st hash : ByteArray) (rest altOut : List By
     have h34 : RunsTo 1 { s1 with stack := encodeBool false :: encodeBool true :: tri, ip := 34 }
         { s1 with stack := encodeBool true :: tri, controlStack := .cond false :: .loop 0 false :: ctrl, ip := 35 } := by
       apply runsTo_step_eq _ _ .opIf rfl (by dsimp [s1]; decide) rfl
-      unfold stepOne; have htb : toBoolBytes ByteArray.empty.data.toList = false := rfl
-      simp only [s1, hactL, encodeBool, toBool, htb, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+      unfold stepOne
+      simp only [s1, hactL, encodeBool, toBool, ByteArray.empty, ByteArray.emptyWithCapacity, Bool.false_eq_true, ↓reduceIte]
+      rfl
     have hInact : executionIsActive (.cond false :: .loop 0 false :: ctrl) = false := rfl
     have h35 : RunsTo 1 { s1 with stack := encodeBool true :: tri, controlStack := .cond false :: .loop 0 false :: ctrl, ip := 35 }
         { s1 with stack := encodeBool true :: tri, controlStack := .cond false :: .loop 0 false :: ctrl, ip := 36 } := by
@@ -1447,7 +1448,7 @@ def fnOps_33 : Array Opcode :=
   #[.push (.direct 1) (ByteArray.mk #[0x1e]), .opInvoke, .opSmallInt 3, .opInvoke, .opToAltStack]
 
 theorem decode_fnBody_33 : decodeBytecode fnBody_33 = some fnOps_33 :=
-  decode_of_list_eq fnBody_33 fnOps_33 (by decide) (by decide)
+  decode_of_list_eq fnBody_33 fnOps_33 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- **Certified `fnBody_33` (`SQZ_EF_PK_ALT`, 6 B):** compositional `SQZ_EF` (`30`) → `PK_EF` (`3`) → `OP_TOALTSTACK`! -/
 theorem cert_fn33_SQZ_EF_PK_ALT :

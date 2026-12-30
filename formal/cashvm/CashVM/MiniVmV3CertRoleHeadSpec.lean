@@ -205,46 +205,46 @@ private theorem mv3Fn87_op_t2_1 {i : Nat} (hi : i < 320) :
 theorem mv3Fn87_op_c0 (i : Nat) (hi : i < 40) : mv3FnOps_87[i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c0[i]'hi := by
   rw [mv3Fn87_op_t2_0 (by omega)]; unfold mv3Fn_87__t2_0; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t1_0]; omega)]
   unfold mv3Fn_87__t1_0; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t0_0]; omega)]
-  unfold mv3Fn_87__t0_0; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c0]; omega)]
+  unfold mv3Fn_87__t0_0; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c0]; omega)]; rfl
 
 theorem mv3Fn87_op_c1 (i : Nat) (hi : i < 40) : mv3FnOps_87[40 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c1[i]'hi := by
   rw [mv3Fn87_op_t2_0 (by omega)]; unfold mv3Fn_87__t2_0; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t1_0]; omega)]
   unfold mv3Fn_87__t1_0; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t0_0]; omega)]
   unfold mv3Fn_87__t0_0; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_c0]; omega)]
-  simp only [mv3Fn_87__sz_c0, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_87__sz_c0, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn87_op_c2 (i : Nat) (hi : i < 40) : mv3FnOps_87[80 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c2[i]'hi := by
   rw [mv3Fn87_op_t2_0 (by omega)]; unfold mv3Fn_87__t2_0; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t1_0]; omega)]
   unfold mv3Fn_87__t1_0; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t0_0]; omega)]
   simp only [mv3Fn_87__sz_t0_0, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_87__t0_1; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c2]; omega)]
+  unfold mv3Fn_87__t0_1; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c2]; omega)]; rfl
 
 theorem mv3Fn87_op_c3 (i : Nat) (hi : i < 40) : mv3FnOps_87[120 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c3[i]'hi := by
   rw [mv3Fn87_op_t2_0 (by omega)]; unfold mv3Fn_87__t2_0; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t1_0]; omega)]
   unfold mv3Fn_87__t1_0; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t0_0]; omega)]
   simp only [mv3Fn_87__sz_t0_0, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_87__t0_1; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_c2]; omega)]
-  simp only [mv3Fn_87__sz_c2, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_87__sz_c2, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn87_op_c4 (i : Nat) (hi : i < 40) : mv3FnOps_87[160 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c4[i]'hi := by
   rw [mv3Fn87_op_t2_0 (by omega)]; unfold mv3Fn_87__t2_0; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t1_0]; omega)]
   simp only [mv3Fn_87__sz_t1_0, show 160 + i - 160 = i by omega]
   unfold mv3Fn_87__t1_1; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t0_2]; omega)]
-  unfold mv3Fn_87__t0_2; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c4]; omega)]
+  unfold mv3Fn_87__t0_2; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c4]; omega)]; rfl
 
 theorem mv3Fn87_op_c5 (i : Nat) (hi : i < 40) : mv3FnOps_87[200 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c5[i]'hi := by
   rw [mv3Fn87_op_t2_0 (by omega)]; unfold mv3Fn_87__t2_0; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t1_0]; omega)]
   simp only [mv3Fn_87__sz_t1_0, show 200 + i - 160 = 40 + i by omega]
   unfold mv3Fn_87__t1_1; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t0_2]; omega)]
   unfold mv3Fn_87__t0_2; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_c4]; omega)]
-  simp only [mv3Fn_87__sz_c4, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_87__sz_c4, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn87_op_c6 (i : Nat) (hi : i < 40) : mv3FnOps_87[240 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c6[i]'hi := by
   rw [mv3Fn87_op_t2_0 (by omega)]; unfold mv3Fn_87__t2_0; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t1_0]; omega)]
   simp only [mv3Fn_87__sz_t1_0, show 240 + i - 160 = 80 + i by omega]
   unfold mv3Fn_87__t1_1; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t0_2]; omega)]
   simp only [mv3Fn_87__sz_t0_2, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_87__t0_3; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c6]; omega)]
+  unfold mv3Fn_87__t0_3; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c6]; omega)]; rfl
 
 theorem mv3Fn87_op_c7 (i : Nat) (hi : i < 40) : mv3FnOps_87[280 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c7[i]'hi := by
   rw [mv3Fn87_op_t2_0 (by omega)]; unfold mv3Fn_87__t2_0; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t1_0]; omega)]
@@ -252,12 +252,12 @@ theorem mv3Fn87_op_c7 (i : Nat) (hi : i < 40) : mv3FnOps_87[280 + i]'(by rw [mv3
   unfold mv3Fn_87__t1_1; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t0_2]; omega)]
   simp only [mv3Fn_87__sz_t0_2, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_87__t0_3; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_c6]; omega)]
-  simp only [mv3Fn_87__sz_c6, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_87__sz_c6, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn87_op_c8 (i : Nat) (hi : i < 40) : mv3FnOps_87[320 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c8[i]'hi := by
   rw [mv3Fn87_op_t2_1 (by omega)]; unfold mv3Fn_87__t2_1; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t1_2]; omega)]
   unfold mv3Fn_87__t1_2; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t0_4]; omega)]
-  unfold mv3Fn_87__t0_4; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c8]; omega)]
+  unfold mv3Fn_87__t0_4; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c8]; omega)]; rfl
 
 private theorem mrh3ArrIdxEq {α : Type} (a : Array α) {i j : Nat} (hij : i = j)
     (hi : i < a.size) (hj : j < a.size) : a[i]'hi = a[j]'hj := by subst hij; rfl
@@ -268,7 +268,7 @@ theorem mv3Fn87_op_c9 (i : Nat) (hi : i < 40) : mv3FnOps_87[360 + i]'(by rw [mv3
   unfold mv3Fn_87__t2_1; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t1_2]; omega)]
   unfold mv3Fn_87__t1_2; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t0_4]; omega)]
   unfold mv3Fn_87__t0_4; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_c8]; omega)]
-  simp only [mv3Fn_87__sz_c8, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_87__sz_c8, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn87_op_c10 (i : Nat) (hi : i < 40) : mv3FnOps_87[400 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c10[i]'hi := by
   rw [mrh3ArrIdxEq mv3FnOps_87 (show 400 + i = 320 + (80 + i) by omega) (by rw [mv3FnOps_87_size]; omega) (by rw [mv3FnOps_87_size]; omega),
@@ -276,7 +276,7 @@ theorem mv3Fn87_op_c10 (i : Nat) (hi : i < 40) : mv3FnOps_87[400 + i]'(by rw [mv
   unfold mv3Fn_87__t2_1; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t1_2]; omega)]
   unfold mv3Fn_87__t1_2; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t0_4]; omega)]
   simp only [mv3Fn_87__sz_t0_4, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_87__t0_5; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c10]; omega)]
+  unfold mv3Fn_87__t0_5; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c10]; omega)]; rfl
 
 theorem mv3Fn87_op_c11 (i : Nat) (hi : i < 40) : mv3FnOps_87[440 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c11[i]'hi := by
   rw [mrh3ArrIdxEq mv3FnOps_87 (show 440 + i = 320 + (120 + i) by omega) (by rw [mv3FnOps_87_size]; omega) (by rw [mv3FnOps_87_size]; omega),
@@ -285,7 +285,7 @@ theorem mv3Fn87_op_c11 (i : Nat) (hi : i < 40) : mv3FnOps_87[440 + i]'(by rw [mv
   unfold mv3Fn_87__t1_2; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t0_4]; omega)]
   simp only [mv3Fn_87__sz_t0_4, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_87__t0_5; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_c10]; omega)]
-  simp only [mv3Fn_87__sz_c10, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_87__sz_c10, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn87_op_c12 (i : Nat) (hi : i < 40) : mv3FnOps_87[480 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c12[i]'hi := by
   rw [mrh3ArrIdxEq mv3FnOps_87 (show 480 + i = 320 + (160 + i) by omega) (by rw [mv3FnOps_87_size]; omega) (by rw [mv3FnOps_87_size]; omega),
@@ -293,7 +293,7 @@ theorem mv3Fn87_op_c12 (i : Nat) (hi : i < 40) : mv3FnOps_87[480 + i]'(by rw [mv
   unfold mv3Fn_87__t2_1; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t1_2]; omega)]
   simp only [mv3Fn_87__sz_t1_2, show 160 + i - 160 = i by omega]
   unfold mv3Fn_87__t1_3; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t0_6]; omega)]
-  unfold mv3Fn_87__t0_6; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c12]; omega)]
+  unfold mv3Fn_87__t0_6; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c12]; omega)]; rfl
 
 theorem mv3Fn87_op_c13 (i : Nat) (hi : i < 40) : mv3FnOps_87[520 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c13[i]'hi := by
   rw [mrh3ArrIdxEq mv3FnOps_87 (show 520 + i = 320 + (200 + i) by omega) (by rw [mv3FnOps_87_size]; omega) (by rw [mv3FnOps_87_size]; omega),
@@ -302,7 +302,7 @@ theorem mv3Fn87_op_c13 (i : Nat) (hi : i < 40) : mv3FnOps_87[520 + i]'(by rw [mv
   simp only [mv3Fn_87__sz_t1_2, show 200 + i - 160 = 40 + i by omega]
   unfold mv3Fn_87__t1_3; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_t0_6]; omega)]
   unfold mv3Fn_87__t0_6; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_c12]; omega)]
-  simp only [mv3Fn_87__sz_c12, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_87__sz_c12, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn87_op_c14 (i : Nat) (hi : i < 40) : mv3FnOps_87[560 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c14[i]'hi := by
   rw [mrh3ArrIdxEq mv3FnOps_87 (show 560 + i = 320 + (240 + i) by omega) (by rw [mv3FnOps_87_size]; omega) (by rw [mv3FnOps_87_size]; omega),
@@ -311,7 +311,7 @@ theorem mv3Fn87_op_c14 (i : Nat) (hi : i < 40) : mv3FnOps_87[560 + i]'(by rw [mv
   simp only [mv3Fn_87__sz_t1_2, show 240 + i - 160 = 80 + i by omega]
   unfold mv3Fn_87__t1_3; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t0_6]; omega)]
   simp only [mv3Fn_87__sz_t0_6, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_87__t0_7; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c14]; omega)]
+  unfold mv3Fn_87__t0_7; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c14]; omega)]; rfl
 
 theorem mv3Fn87_op_c15 (i : Nat) (hi : i < 40) : mv3FnOps_87[600 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c15[i]'hi := by
   rw [mrh3ArrIdxEq mv3FnOps_87 (show 600 + i = 320 + (280 + i) by omega) (by rw [mv3FnOps_87_size]; omega) (by rw [mv3FnOps_87_size]; omega),
@@ -321,18 +321,18 @@ theorem mv3Fn87_op_c15 (i : Nat) (hi : i < 40) : mv3FnOps_87[600 + i]'(by rw [mv
   unfold mv3Fn_87__t1_3; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t0_6]; omega)]
   simp only [mv3Fn_87__sz_t0_6, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_87__t0_7; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_c14]; omega)]
-  simp only [mv3Fn_87__sz_c14, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_87__sz_c14, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn87_op_c16 (i : Nat) (hi : i < 40) : mv3FnOps_87[640 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c16[i]'hi := by
   unfold mv3FnOps_87; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t3_0]; omega)]
   simp only [mv3Fn_87__sz_t3_0, show 640 + i - 640 = i by omega]
-  unfold mv3Fn_87__t0_8; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c16]; omega)]
+  unfold mv3Fn_87__t0_8; rw [Array.getElem_append_left (by rw [mv3Fn_87__sz_c16]; omega)]; rfl
 
 theorem mv3Fn87_op_c17 (i : Nat) (hi : i < 4) : mv3FnOps_87[680 + i]'(by rw [mv3FnOps_87_size]; omega) = mv3Fn_87__c17[i]'hi := by
   unfold mv3FnOps_87; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_t3_0]; omega)]
   simp only [mv3Fn_87__sz_t3_0, show 680 + i - 640 = 40 + i by omega]
   unfold mv3Fn_87__t0_8; rw [Array.getElem_append_right (by rw [mv3Fn_87__sz_c16]; omega)]
-  simp only [mv3Fn_87__sz_c16, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_87__sz_c16, show 40 + i - 40 = i by omega]; rfl
 
 /-! ## Section 2: Generic Slice Embedding (`runsTo_embed_slice` & `runsTo_embed_pure_eval`) -/
 
@@ -896,9 +896,11 @@ theorem runsTo_embed_slice (base : Nat) (sub big : Array Opcode)
               | zero =>
                 conv => lhs; unfold runLoop; rw [hu2]; simp only [shiftCtrlInner]
                 conv => rhs; unfold runLoop; rw [unwind_inner_inBounds hltB]
+                rfl
               | succ e' =>
                 conv => lhs; unfold runLoop; rw [hu2]; simp only [shiftCtrlInner]
                 conv => rhs; unfold runLoop; rw [unwind_inner_inBounds hltB]
+                rfl
         · rw [hu1] at h0; dsimp only at h0
           by_cases hlt : ip'' < ops''.size
           · simp only [hlt, ↓reduceDIte, fail] at h0
@@ -1026,9 +1028,11 @@ theorem runsTo_embed_slice (base : Nat) (sub big : Array Opcode)
               | zero =>
                 conv => lhs; unfold runLoop; rw [hu2]; simp only [shiftCtrlInner]
                 conv => rhs; unfold runLoop; rw [unwind_inner_inBounds hltB]
+                rfl
               | succ e' =>
                 conv => lhs; unfold runLoop; rw [hu2]; simp only [shiftCtrlInner]
                 conv => rhs; unfold runLoop; rw [unwind_inner_inBounds hltB]
+                rfl
         · let s1u : VmState := { ops := ops'', ip := ip'', codeSep := cs'', stack := stk, altStack := alt,
                                  controlStack := top'' ++ .callFrame sub retIp cs :: cRest,
                                  fnTable := f, tx := tx, inputIndex := idx, cfg := cfg, error := none }
@@ -1278,12 +1282,11 @@ private theorem mv3Fn87_slice_progCtl (i : Nat) (hi : i < mv3ProgCtlCheck_ops.si
       intro j hj
       have hc : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 := by omega
       rcases hc with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
-    rw [this (i - 17) (by omega)]
-    exact mrh3ArrIdxEq mv3ProgCtlCheck_ops (by omega) _ _
+    exact (this (i - 17) (by omega)).trans (mrh3ArrIdxEq mv3ProgCtlCheck_ops (by omega) _ _)
 
 private theorem mv3ProgCtlCheck_pure (i : Nat) (hi : i < mv3ProgCtlCheck_ops.size) :
     isPureNoAltNoCall (mv3ProgCtlCheck_ops[i]'hi) = true := by
-  have hall : mv3ProgCtlCheck_ops.all isPureNoAltNoCall = true := by decide
+  have hall : mv3ProgCtlCheck_ops.all isPureNoAltNoCall = true := array_all_of_list_all (by decide)
   exact Array.all_eq_true.mp hall i hi
 
 private theorem mv3ProgCtlCheck_end_inv (tx : Tx) (idx : Nat) (cfg : VmConfig) :
@@ -1413,8 +1416,7 @@ private theorem mv3Fn87_slice_ctx (i : Nat) (hi : i < roleHead_ctx_ops.size) :
                 j = 20 ∨ j = 21 ∨ j = 22 ∨ j = 23 ∨ j = 24 ∨ j = 25 ∨ j = 26 ∨ j = 27 ∨ j = 28 ∨ j = 29 ∨
                 j = 30 ∨ j = 31 ∨ j = 32 ∨ j = 33 ∨ j = 34 ∨ j = 35 ∨ j = 36 ∨ j = 37 := by omega
       rcases hc with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
-    rw [this (i - 15) (by omega)]
-    exact mrh3ArrIdxEq roleHead_ctx_ops (by omega) _ _
+    exact (this (i - 15) (by omega)).trans (mrh3ArrIdxEq roleHead_ctx_ops (by omega) _ _)
 
 /-- Embedded 53-op `CTX` output-introspection loop (`ip = 65 → 118`) inside `mv3FnOps_87`! -/
 theorem mv3Fn87_ctxLoop_runsTo (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
@@ -1434,7 +1436,7 @@ theorem mv3Fn87_ctxLoop_runsTo (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : Ok
     ⟨hcfg, rfl, rfl, hNpos, hNlt, hOutOk, hSerLe, rfl, rfl⟩ cs [] rfl 0
   simp only [Nat.add_zero] at hctx
   have hncs : ∀ i (hi : i < roleHead_ctx_ops.size), noCodeSep (roleHead_ctx_ops[i]'hi) = true := fun i hi =>
-    Array.all_eq_true.mp (by decide : roleHead_ctx_ops.all noCodeSep = true) i hi
+    Array.all_eq_true.mp (array_all_of_list_all (by decide) : roleHead_ctx_ops.all noCodeSep = true) i hi
   let stEnd : VmState := {
     ops := roleHead_ctx_ops, ip := roleHead_ctx_ops.size, codeSep := cs,
     stack := Sha256.sha256 (serializeOutputsVm tx.outputs) :: rest, altStack := alt,
@@ -1466,8 +1468,7 @@ private theorem mv3Fn87_slice_digitLoop (i : Nat) (hi : i < mv3DigitLoop_ops.siz
       intro j hj
       have hc : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 := by omega
       rcases hc with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
-    rw [this (i - 40) (by omega)]
-    exact mrh3ArrIdxEq mv3DigitLoop_ops (by omega) _ _
+    exact (this (i - 40) (by omega)).trans (mrh3ArrIdxEq mv3DigitLoop_ops (by omega) _ _)
 
 /-- Embedded 47-op 22-digit Horner check loop (`ip = 280 → 327`) inside `mv3FnOps_87`! -/
 theorem mv3Fn87_digitLoop_runsTo (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
@@ -1497,7 +1498,7 @@ theorem mv3Fn87_digitLoop_runsTo (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
     ⟨hcfg, htbl, rfl, rfl, alpha, airV, dig, rest, halpha, hairV, hdigSz, hdigC, rfl, rfl, rfl⟩ cs [] rfl 0
   simp only [Nat.add_zero] at hdl
   have hncs : ∀ i (hi : i < mv3DigitLoop_ops.size), noCodeSep (mv3DigitLoop_ops[i]'hi) = true := fun i hi =>
-    Array.all_eq_true.mp (by decide : mv3DigitLoop_ops.all noCodeSep = true) i hi
+    Array.all_eq_true.mp (array_all_of_list_all (by decide) : mv3DigitLoop_ops.all noCodeSep = true) i hi
   let stEnd : VmState := {
     ops := mv3DigitLoop_ops, ip := mv3DigitLoop_ops.size, codeSep := cs,
     stack := encodeScriptNum (pack17 res) :: encodeScriptNum (colsk alpha).2.2 ::

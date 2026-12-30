@@ -513,7 +513,8 @@ def p3Pack26Push : ByteArray → Nat → List ByteArray → List ByteArray
 
 private theorem p3Pack26Push_succ (bs : ByteArray) (k : Nat) (acc : List ByteArray) :
     p3Pack26Push bs (k + 1) acc =
-      p3Pack26Push (bs.extract 24 bs.size) k (encodeScriptNum (p3Pack26Block (bs.extract 0 24)) :: acc) := rfl
+      p3Pack26Push (bs.extract 24 bs.size) k (encodeScriptNum (p3Pack26Block (bs.extract 0 24)) :: acc) := by
+  conv => lhs; unfold p3Pack26Push
 
 private theorem p3_fn29_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg cfg)
     (fn : List (ByteArray × ByteArray)) (alt : List ByteArray) (cs : Nat) (ctrl : List ControlEntry)
@@ -683,7 +684,8 @@ private theorem p3Unpack17x3Push_succ (b0 b1 b2 : ByteArray) (k : Nat) (acc : Li
       p3Unpack17x3Push (b0.extract 17 b0.size) (b1.extract 17 b1.size) (b2.extract 17 b2.size) k
         (encodeScriptNum (decodeScriptNum (b2.extract 0 17) % P) ::
          encodeScriptNum (decodeScriptNum (b1.extract 0 17) % P) ::
-         encodeScriptNum (decodeScriptNum (b0.extract 0 17) % P) :: acc) := rfl
+         encodeScriptNum (decodeScriptNum (b0.extract 0 17) % P) :: acc) := by
+  conv => lhs; unfold p3Unpack17x3Push
 
 /-- Nonnegativity predicate for all `n` 17-byte chunks of `(b0, b1, b2)`. -/
 def p3Unpack17x3Nonneg : Nat → ByteArray → ByteArray → ByteArray → Prop

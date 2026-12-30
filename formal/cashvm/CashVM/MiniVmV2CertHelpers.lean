@@ -59,8 +59,10 @@ theorem mv2_ba_extract_append_left (a b : ByteArray) {k : Nat} (hk : a.size = k)
   apply ba_ext
   rw [ba_data_extract _ 0 k (by omega)]
   apply Array.toList_inj.mp
-  rw [ba_data_append, Array.toList_extract, Array.toList_append, List.extract_eq_drop_take,
-      List.drop_zero, Nat.sub_zero, ← hk, List.take_left' (by simp [ByteArray.size])]
+  rw [ba_data_append, Array.toList_extract, Array.toList_append, List.extract_eq_take_drop,
+      List.drop_zero, Nat.sub_zero, ← hk]
+  have ha : a.size = a.data.toList.length := rfl
+  rw [ha, List.take_left]
 
 theorem mv2_ba_extract_append_right (a b : ByteArray) {k : Nat} (hk : a.size = k) :
     (a ++ b).extract k (a ++ b).size = b := by
@@ -68,9 +70,10 @@ theorem mv2_ba_extract_append_right (a b : ByteArray) {k : Nat} (hk : a.size = k
   rw [ba_data_extract _ k (a ++ b).size (by rw [mv2_ba_size_append]; omega)]
   apply Array.toList_inj.mp
   rw [mv2_ba_size_append, ba_data_append, Array.toList_extract, Array.toList_append,
-      List.extract_eq_drop_take, ← hk, List.drop_left' (by simp [ByteArray.size])]
-  have hlen : a.size + b.size - a.size = b.data.toList.length := by simp [ByteArray.size]
-  rw [hlen, List.take_length]
+      List.extract_eq_take_drop, ← hk]
+  have ha : a.size = a.data.toList.length := rfl
+  have hlen : a.size + b.size - a.size = b.data.toList.length := by change a.size + b.size - a.size = b.size; omega
+  rw [hlen, ha, List.drop_left, List.take_length]
 
 theorem mv2_decodeEF3List_length (bs : ByteArray) (n : Nat) :
     (decodeEF3List bs n).length = n := by
@@ -137,13 +140,13 @@ theorem mv2_mulCol17Pk_packedBound (a b : EF3) (ha : a.canonical) (hb : b.canoni
     have hB2 : B272 = Int.ofNat (256 ^ 17 * 256 ^ 17) := by decide
     rw [hB1, hB2]
     have hcast := congrArg Int.ofNat (hnat_colsk_mv2 (256 ^ 17) a0 a1 a2 u1 u2 b0 b1 b2)
-    conv at hcast => lhs; simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul]
+    conv at hcast => lhs; simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul]
     dsimp only [a0, a1, a2, u1, u2, b0, b1, b2] at hcast
     conv at hcast => lhs; rw [
       Int.toNat_of_nonneg hw1.1, Int.toNat_of_nonneg hw2.1,
       Int.toNat_of_nonneg ha.1.1, Int.toNat_of_nonneg ha.2.1.1, Int.toNat_of_nonneg ha.2.2.1,
       Int.toNat_of_nonneg hb.1.1, Int.toNat_of_nonneg hb.2.1.1, Int.toNat_of_nonneg hb.2.2.1]
-    simpa only [Int.ofNat_eq_coe, Int.natCast_mul] using hcast
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_mul] using hcast
 
 theorem mv2_packedBound_add {M1 M2 : Nat} {u v : Int}
     (hu : PackedBound M1 u) (hv : PackedBound M2 v) :
@@ -156,7 +159,7 @@ theorem mv2_packedBound_add {M1 M2 : Nat} {u v : Int}
       (x0 + y0) + B * ((x1 + y1) + B * (x2 + y2)) := by
     intro B; simp only [Nat.mul_add, Nat.add_mul]; omega
   have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-  simpa only [Int.ofNat_eq_coe, Int.natCast_add] using hcast
+  simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using hcast
 
 theorem mv2_toBool_one : toBool (encodeScriptNum 1) = true := by
   rw [show encodeScriptNum 1 = ByteArray.mk #[0x01] from
@@ -184,7 +187,7 @@ def mv2FnOps_16 : Array Opcode :=
 
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_16 : decodeBytecode mv2FnBody_16 = some mv2FnOps_16 :=
-  decode_of_list_eq mv2FnBody_16 mv2FnOps_16 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_16 mv2FnOps_16 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn16_COLSK :
     FnSpec mv2FnOps_16 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -303,7 +306,7 @@ def mv2FnOps_8 : Array Opcode :=
     .opSmallInt 3, .opRoll, .opSmallInt 11, .opInvoke, .opFromAltStack, .opAdd]
 
 theorem decode_mv2FnBody_8 : decodeBytecode mv2FnBody_8 = some mv2FnOps_8 :=
-  decode_of_list_eq mv2FnBody_8 mv2FnOps_8 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_8 mv2FnOps_8 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private theorem b136_bytes_eq : ByteArray.mk #[0x88, 0x00] = encodeScriptNum (Int.ofNat 136) := by
   symm; exact encodeScriptNum_of_pos_bytes 136 [0x88] _ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -389,7 +392,7 @@ def mv2FnOps_31 : Array Opcode :=
     .opSmallInt 1, .opInvoke]
 
 theorem decode_mv2FnBody_31 : decodeBytecode mv2FnBody_31 = some mv2FnOps_31 :=
-  decode_of_list_eq mv2FnBody_31 mv2FnOps_31 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_31 mv2FnOps_31 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn31_UNP_ADD_DUP3_MUL :
     FnSpec mv2FnOps_31 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -441,7 +444,7 @@ def mv2FnOps_37 : Array Opcode :=
     .opMod, .opRot, .opRot, .opSmallInt 1, .opInvoke]
 
 theorem decode_mv2FnBody_37 : decodeBytecode mv2FnBody_37 = some mv2FnOps_37 :=
-  decode_of_list_eq mv2FnBody_37 mv2FnOps_37 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_37 mv2FnOps_37 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private theorem pMinus1_bytes_eq :
     ByteArray.mk #[0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00] = encodeScriptNum (P - 1) := by
@@ -508,7 +511,7 @@ def mv2FnOps_46 : Array Opcode :=
     .push (.direct 1) (ByteArray.mk #[0x13]), .opInvoke, .opSmallInt 3, .opInvoke, .opToAltStack]
 
 theorem decode_mv2FnBody_46 : decodeBytecode mv2FnBody_46 = some mv2FnOps_46 :=
-  decode_of_list_eq mv2FnBody_46 mv2FnOps_46 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_46 mv2FnOps_46 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private theorem b24_eq : ByteArray.mk #[0x18] = encodeScriptNum (Int.ofNat 24) := by
   symm; exact encodeScriptNum_of_pos_bytes 24 [0x18] _ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -567,7 +570,7 @@ def mv2FnOps_49 : Array Opcode :=
     .opSmallInt 3, .opInvoke, .opEqualVerify]
 
 theorem decode_mv2FnBody_49 : decodeBytecode mv2FnBody_49 = some mv2FnOps_49 :=
-  decode_of_list_eq mv2FnBody_49 mv2FnOps_49 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_49 mv2FnOps_49 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn49_SPLIT_UNP_MUL_ADD_EQ :
     FnSpec mv2FnOps_49 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -639,7 +642,7 @@ def mv2FnOps_51 : Array Opcode :=
     .opFromAltStack, .opDup, .opToAltStack, .opSmallInt 4, .opInvoke, .opSmallInt 8, .opPick]
 
 theorem decode_mv2FnBody_51 : decodeBytecode mv2FnBody_51 = some mv2FnOps_51 :=
-  decode_of_list_eq mv2FnBody_51 mv2FnOps_51 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_51 mv2FnOps_51 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 theorem cert_mv2_fn51_ALT2_UNP_COLSK_ACCUM :
     FnSpec mv2FnOps_51 (fun _ _ cfg fn sin alt cost sout altOut fnOut =>
@@ -708,7 +711,7 @@ def mv2FnOps_64 : Array Opcode :=
 
 set_option maxRecDepth 20000 in
 theorem decode_mv2FnBody_64 : decodeBytecode mv2FnBody_64 = some mv2FnOps_64 :=
-  decode_of_list_eq mv2FnBody_64 mv2FnOps_64 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_64 mv2FnOps_64 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private def ef3DotAcc : List EF3 → List EF3 → EF3 → EF3
   | a :: as, b :: bs, acc => ef3DotAcc as bs (EF3.add acc (EF3.mul a b))

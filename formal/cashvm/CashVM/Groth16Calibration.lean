@@ -162,8 +162,8 @@ theorem stepOne_pushBytesOp_unbounded (st : VmState)
                 | cons b bs =>
                   cases bs with
                   | nil =>
-                    have hbn1 : b.toNat ≥ 1 := by simpa [Array.getD] using hsm.1
-                    have hbn16 : b.toNat ≤ 16 := by simpa [Array.getD] using hsm.2
+                    have hbn1 : b.toNat ≥ 1 := hsm.1
+                    have hbn16 : b.toNat ≤ 16 := hsm.2
                     have hget : ({ toList := [b] } : Array UInt8).getD 0 0 = b := rfl
                     rw [hget]
                     cases hk : b.toNat with
@@ -781,7 +781,7 @@ theorem pinInputsLoop_forces (targets : List ByteArray) (k : Nat)
         have hact : executionIsActive st.controlStack = true := by rw [hctrl]; rfl
         simp only [stepOne, stepActive] at hok
         rw [hact, hcfg, decodeNum_unbounded_encode] at hok
-        have hknneg : ¬ ((Int.ofNat k) < 0) := Int.not_lt.mpr (Int.ofNat_nonneg k)
+        have hknneg : ¬ ((Int.ofNat k) < 0) := Int.not_lt.mpr (Int.natCast_nonneg k)
         simp only [Bool.not_true, Bool.false_eq_true, hknneg, ↓reduceIte] at hok
         have htoNat : (Int.ofNat k).toNat = k := rfl
         rw [htoNat] at hok
@@ -1053,7 +1053,7 @@ theorem whirR_loop_iter (ops : Array Opcode) (i : Nat) (hi : i < 6)
   rw [stepL f2 _ rfl rfl h6, ho6] at hok
   simp only [whirRPinPrefix, List.getElem_toArray, List.getElem_cons_succ, List.getElem_cons_zero,
     stepOne, stepActive, hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, decodeNum_unbounded_encode] at hok
-  have hinneg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg i)
+  have hinneg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg i)
   simp only [hinneg, ↓reduceIte] at hok
   have htoNat : (Int.ofNat i).toNat = i := rfl
   rw [htoNat] at hok
@@ -1125,9 +1125,9 @@ theorem whirR_loop_iter (ops : Array Opcode) (i : Nat) (hi : i < 6)
         stepOne, stepActive, hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, toBool_encodeBool] at hok
       have hne6 : ((Int.ofNat i + 1) == Int.ofNat 6) = false := by
         apply beq_false_of_ne
-        intro h; simp only [Int.ofNat_eq_coe] at h; omega
+        intro h; simp only [Int.ofNat_eq_natCast] at h; omega
       simp only [hne6, Bool.false_eq_true, ↓reduceIte] at hok
-      have haddEq : Int.ofNat i + 1 = Int.ofNat (i + 1) := by simp [Int.ofNat_eq_coe]
+      have haddEq : Int.ofNat i + 1 = Int.ofNat (i + 1) := by simp [Int.ofNat_eq_natCast]
       rw [haddEq] at hok
       exact ⟨f9, hok⟩
 
@@ -1286,7 +1286,7 @@ theorem unpinned_filler_forgery_counterexample :
   have hNotP2SH0 : isP2SH32 unpinnedCoord = none := by decide
   have hNotP2SH1 : isP2SH32 op1Filler = none := by decide
   have hReq : VmConfig.unbounded.requirePushOnlyUnlocking = true := rfl
-  have hPushEmpty : allPushOnly #[] = true := rfl
+  have hPushEmpty : allPushOnly #[] = true := by simp [allPushOnly]
   have hEmptyRun : ∀ idx, evalOps #[] [] forgedTx idx VmConfig.unbounded 100 =
       { ops := #[], ip := 0, codeSep := 0, stack := [], altStack := [], controlStack := [],
         fnTable := [], tx := forgedTx, inputIndex := idx, cfg := VmConfig.unbounded, error := none } :=
@@ -1318,46 +1318,60 @@ theorem unpinned_filler_forgery_counterexample :
   refine ⟨⟨rfl, ?_⟩, by decide⟩
   intro i hi
   have hlt : i < 2 := hi
-  match i with
-  | 0 =>
-    unfold InputAccepts evalInput
+  have hEval0 : evalInput forgedTx 0 VmConfig.unbounded 100 =
+      { ops := #[.opTxInputCount, .opSmallInt 2, .opNumEqualVerify, .opSmallInt 1],
+        ip := 4, codeSep := 0, stack := [encodeScriptNum (Int.ofNat 1)], altStack := [],
+        controlStack := [], fnTable := [], tx := forgedTx, inputIndex := 0,
+        cfg := VmConfig.unbounded, error := none } := by
+    unfold evalInput
     have hIn0 : forgedTx.inputs[0]? = some { unlockingBytecode := ByteArray.empty } := rfl
     have hOut0 : forgedTx.sourceOutputs[0]? = some { valueSatoshis := 1000, lockingBytecode := unpinnedCoord } := rfl
-    rw [hIn0, hOut0]
-    dsimp only
-    rw [hDecEmpty]
-    dsimp only
-    rw [hReq, hPushEmpty]
-    simp only [Bool.not_true, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
-    rw [hEmptyRun 0]
-    dsimp only
-    rw [hNotP2SH0]
-    dsimp only
-    unfold evalScript
-    rw [hDecCoord]
-    dsimp only
-    rw [hRun0]
+    rw [hIn0, hOut0]; dsimp only
+    rw [hDecEmpty]; dsimp only
+    rw [hReq, hPushEmpty]; simp only [Bool.not_true, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+    rw [hEmptyRun 0]; dsimp only
+    rw [hNotP2SH0]; dsimp only
+    have hLock0 : evalScript unpinnedCoord [] forgedTx 0 VmConfig.unbounded 100 =
+        { ops := #[.opTxInputCount, .opSmallInt 2, .opNumEqualVerify, .opSmallInt 1],
+          ip := 4, codeSep := 0, stack := [encodeScriptNum (Int.ofNat 1)], altStack := [],
+          controlStack := [], fnTable := [], tx := forgedTx, inputIndex := 0,
+          cfg := VmConfig.unbounded, error := none } := by
+      unfold evalScript; rw [hDecCoord]; exact hRun0
+    rw [hLock0]
     have htb1 : toBool (encodeScriptNum (Int.ofNat 1)) = true := toBool_one_true
-    simp only [Option.isSome_none, Bool.false_eq_true, ↓reduceIte, isCleanAccept, htb1, and_self]
-  | 1 =>
-    unfold InputAccepts evalInput
+    simp only [Option.isSome_none, Bool.false_eq_true, ↓reduceIte, isCleanAccept, htb1]
+  have hEval1 : evalInput forgedTx 1 VmConfig.unbounded 100 =
+      { ops := #[.opSmallInt 1], ip := 1, codeSep := 0, stack := [encodeScriptNum (Int.ofNat 1)],
+        altStack := [], controlStack := [], fnTable := [], tx := forgedTx, inputIndex := 1,
+        cfg := VmConfig.unbounded, error := none } := by
+    unfold evalInput
     have hIn1 : forgedTx.inputs[1]? = some { unlockingBytecode := ByteArray.empty } := rfl
     have hOut1 : forgedTx.sourceOutputs[1]? = some { valueSatoshis := 1000, lockingBytecode := op1Filler } := rfl
-    rw [hIn1, hOut1]
-    dsimp only
-    rw [hDecEmpty]
-    dsimp only
-    rw [hReq, hPushEmpty]
-    simp only [Bool.not_true, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
-    rw [hEmptyRun 1]
-    dsimp only
-    rw [hNotP2SH1]
-    dsimp only
-    unfold evalScript
-    rw [hDecOp1]
-    dsimp only
-    rw [hRun1]
+    rw [hIn1, hOut1]; dsimp only
+    rw [hDecEmpty]; dsimp only
+    rw [hReq, hPushEmpty]; simp only [Bool.not_true, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+    rw [hEmptyRun 1]; dsimp only
+    rw [hNotP2SH1]; dsimp only
+    have hLock1 : evalScript op1Filler [] forgedTx 1 VmConfig.unbounded 100 =
+        { ops := #[.opSmallInt 1], ip := 1, codeSep := 0, stack := [encodeScriptNum (Int.ofNat 1)],
+          altStack := [], controlStack := [], fnTable := [], tx := forgedTx, inputIndex := 1,
+          cfg := VmConfig.unbounded, error := none } := by
+      unfold evalScript; rw [hDecOp1]; exact hRun1
+    rw [hLock1]
     have htb1 : toBool (encodeScriptNum (Int.ofNat 1)) = true := toBool_one_true
-    simp only [Option.isSome_none, Bool.false_eq_true, ↓reduceIte, isCleanAccept, htb1, and_self]
+    simp only [Option.isSome_none, Bool.false_eq_true, ↓reduceIte, isCleanAccept, htb1]
+  match i with
+  | 0 =>
+    unfold InputAccepts
+    change (evalInput forgedTx 0 VmConfig.unbounded 100).error = none ∧
+           isCleanAccept (evalInput forgedTx 0 VmConfig.unbounded 100) = true
+    rw [hEval0]
+    exact ⟨rfl, toBool_one_true⟩
+  | 1 =>
+    unfold InputAccepts
+    change (evalInput forgedTx 1 VmConfig.unbounded 100).error = none ∧
+           isCleanAccept (evalInput forgedTx 1 VmConfig.unbounded 100) = true
+    rw [hEval1]
+    exact ⟨rfl, toBool_one_true⟩
 
 end CashVM.Groth16Calibration

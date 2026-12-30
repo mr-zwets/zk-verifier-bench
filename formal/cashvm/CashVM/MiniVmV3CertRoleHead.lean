@@ -68,7 +68,7 @@ private theorem mrh3_packedBound_add_unpack {M1 M2 : Nat} {u v : Int} (hM : M1 +
       Int.ofNat ((x0 + y0) + 256 ^ 17 * ((x1 + y1) + 256 ^ 17 * (x2 + y2))) := by
     have hnat : (x0 + 256 ^ 17 * (x1 + 256 ^ 17 * x2)) + (y0 + 256 ^ 17 * (y1 + 256 ^ 17 * y2)) =
         (x0 + y0) + 256 ^ 17 * ((x1 + y1) + 256 ^ 17 * (x2 + y2)) := by simp only [Nat.mul_add]; omega
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add] using congrArg Int.ofNat hnat
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add] using congrArg Int.ofNat hnat
   rw [hadd, unpack17EF3_of_slots _ _ _ (by omega) (by omega) (by omega),
       unpack17EF3_of_slots _ _ _ (by omega) (by omega) (by omega),
       unpack17EF3_of_slots _ _ _ (by omega) (by omega) (by omega)]
@@ -127,7 +127,7 @@ private theorem mrh3_mulCol17Pk_packedBound (a b : EF3) (ha : a.canonical) (hb :
         rw [← Nat.mul_assoc, Nat.mul_comm _ (r * r), Nat.mul_assoc]
       simp only [Nat.mul_add]
       rw [c1 y0 a1 B, c2 y0 a2 B, c1 y1 a0 B, c2 y1 a1 B, c1 y2 u2 B, c2 y2 a0 B]; omega
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using congrArg Int.ofNat hnat
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, Int.toNat_natCast] using congrArg Int.ofNat hnat
 
 private theorem mrh3_unpack17EF3_mulCol17Pk (a b : EF3) (ha : a.canonical) (hb : b.canonical) :
     unpack17EF3 (mulCol17Pk (colsk a) b) = EF3.mul a b := by
@@ -192,7 +192,7 @@ private theorem mrh3_concatBytes_chunks24 (bs : ByteArray) (off k : Nat) (hsz : 
   | zero =>
     simp only [List.range_zero, List.map_nil, concatBytes, Nat.mul_zero, Nat.add_zero]
     apply ba_ext; rw [ba_data_extract bs off off (Nat.le_refl _)]
-    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]
+    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
   | succ k ih =>
     have hrange : ∀ n, List.range (n + 1) = 0 :: (List.range n).map (· + 1) := by
       intro n; induction n with
@@ -215,7 +215,7 @@ private theorem mrh3_concatBytes_chunks24 (bs : ByteArray) (off k : Nat) (hsz : 
         ba_data_extract bs off (off + 24) (by omega),
         ba_data_extract bs (off + 24) (off + 24 + 24 * k) (by omega),
         ba_data_extract bs off (off + 24 * (k + 1)) (by omega)]
-    simp only [Array.toList_extract, List.extract_eq_drop_take,
+    simp only [Array.toList_extract, List.extract_eq_take_drop,
                show off + 24 - off = 24 by omega,
                show off + 24 + 24 * k - (off + 24) = 24 * k by omega,
                show off + 24 * (k + 1) - off = 24 + 24 * k by omega]
@@ -296,12 +296,12 @@ theorem mv3_fn87_phase5 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
   have hclSh0C : clSh0.canonical := EF3.add_canonical _ _
   have hwsNe : wsShift ≠ [] := by intro h; rw [h] at hwsLen; simp at hwsLen
   have hEmptyCan : ∀ i, 24 * (i + 1) ≤ ByteArray.empty.size → (decodeEF3_24 (ByteArray.empty.extract (24 * i) (24 * (i + 1)))).canonical :=
-    fun _ hi => by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity] at hi; omega
-  have hEmptyMod : ByteArray.empty.size % 24 = 0 := by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity]
+    fun _ hi => absurd hi (by change ¬ (24 * (_ + 1) ≤ 0); omega)
+  have hEmptyMod : ByteArray.empty.size % 24 = 0 := rfl
   have hShP := mrh3_scDeg2Run_props 0 wsShift st8 clSh0 ByteArray.empty hokShift hEmptyCan hEmptyMod
   have hst9Sz : st9.size = 32 := (hShP.1 hwsNe).1
   have hclSh1C : clSh1.canonical := (hShP.1 hwsNe).2
-  have hrySz : ry1.size = 168 := by have h := hShP.2.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hwsLen] at h; exact h
+  have hrySz : ry1.size = 168 := by have h := hShP.2.2.1; change ry1.size = 0 + 24 * wsShift.length at h; rw [hwsLen] at h; exact h
   have hryCan : ∀ i < 7, (decodeEF3_24 (ry1.extract (24 * i) (24 * (i + 1)))).canonical := fun i hi => hShP.2.2.2 i (by rw [hrySz]; omega)
   have hsh0Sz : (shEvals.extract 0 24).size = 24 := by rw [ba_size_extract shEvals 0 24 (by decide), hshSz]; decide
   have hsh1Sz : (shEvals.extract 24 48).size = 24 := by rw [ba_size_extract shEvals 24 48 (by decide), hshSz]; decide
@@ -694,8 +694,8 @@ theorem mv3_fn87_phase6 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
   have hw0Ne : wsWhir0 ≠ [] := by intro h; rw [h] at hw0Len; simp at hw0Len
   have hwFinNe : wsWhirFin ≠ [] := by intro h; rw [h] at hwFinLen; simp at hwFinLen
   have hEmptyCan : ∀ i, 24 * (i + 1) ≤ ByteArray.empty.size → (decodeEF3_24 (ByteArray.empty.extract (24 * i) (24 * (i + 1)))).canonical :=
-    fun _ hi => by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity] at hi; omega
-  have hEmptyMod : ByteArray.empty.size % 24 = 0 := by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity]
+    fun _ hi => absurd hi (by change ¬ (24 * (_ + 1) ≤ 0); omega)
+  have hEmptyMod : ByteArray.empty.size % 24 = 0 := rfl
   have hpW0 := mrh3_scDeg2Run_props 32 wsWhir0 st12 clW0 ByteArray.empty hokW0 hEmptyCan hEmptyMod
   have hst13Sz : st13.size = 32 := (hpW0.1 hw0Ne).1
   have hclW1C : clW1.canonical := (hpW0.1 hw0Ne).2
@@ -705,7 +705,7 @@ theorem mv3_fn87_phase6 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
   have hqExt0 : qNonce8.extract 0 8 = qNonce8 := by rw [← hqNoSz, mrh3_ba_extract_full]
   have hqExt8 : qNonce8.extract 8 qNonce8.size = ByteArray.empty := by
     apply ba_ext; rw [hqNoSz, ba_data_extract qNonce8 8 8 (Nat.le_refl _)]
-    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]
+    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
   have h0Bd : PackedBound (3 * PNat * PNat + PNat) 0 := ⟨0, 0, 0, by decide, by decide, by decide, rfl⟩
   obtain ⟨acc54, hacc54Bd, hacc54U, hH54⟩ := mv3_fn87_horner54_loop tx idx cfg fn hcfg htbl cs ctrl hact gamma hgammaC
     [encodeEF3_24 betaSh, encodeEF3_24 gamma, st11, pRem7, shEvals, ry1, gSh, outerEvals, rx1, g0, rt0, shared, pub96]
@@ -1045,11 +1045,11 @@ theorem mv3_fn87_phase7 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
     change (UInt8.ofNat m).toNat + 256 * 0 = m
     have hu : (UInt8.ofNat m).toNat = m % 256 := rfl
     rw [hu, Nat.mul_zero, Nat.add_zero, Nat.mod_eq_of_lt hmLt]
-  have hmul4 : Int.ofNat m * Int.ofNat (2 ^ 2) = Int.ofNat (4 * m) := by simp only [Int.ofNat_eq_coe]; omega
+  have hmul4 : Int.ofNat m * Int.ofNat (2 ^ 2) = Int.ofNat (4 * m) := by simp only [Int.ofNat_eq_natCast]; omega
   have hposExt0 : posBlob.extract 0 17 = posBlob := by rw [← hposSz, mrh3_ba_extract_full]
   have hposExt17 : posBlob.extract 17 posBlob.size = ByteArray.empty := by
     apply ba_ext; rw [hposSz, ba_data_extract posBlob 17 17 (Nat.le_refl _)]
-    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]
+    apply Array.toList_inj.mp; simp [ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
   have haFinIn0Sz : aFinalIn0.size = 3072 := by dsimp only [aFinalIn0]; rw [ba_size_extract _ 4152 7224 (by decide)]; omega
   have hauxSz : aux48.size = 48 := by rw [← hin1Aux, ba_size_extract _ 8971 9019 (by decide)]; omega
   have haux24Sz : (aux48.extract 24 48).size = 24 := by rw [ba_size_extract aux48 24 48 (by decide), hauxSz]; decide
@@ -1308,26 +1308,26 @@ theorem cert_mv3_fn87_ROLE_HEAD
   have hw0Ne : w.wsWhir0 ≠ [] := by intro h; rw [h] at hw0Len; simp at hw0Len
   have hwFinNe : w.wsWhirFin ≠ [] := by intro h; rw [h] at hwFinLen; simp at hwFinLen
   have hEmptyCan : ∀ i, 24 * (i + 1) ≤ ByteArray.empty.size → (decodeEF3_24 (ByteArray.empty.extract (24 * i) (24 * (i + 1)))).canonical :=
-    fun _ hi => by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity] at hi; omega
-  have hEmptyMod : ByteArray.empty.size % 24 = 0 := by simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity]
+    fun _ hi => absurd hi (by change ¬ (24 * (_ + 1) ≤ 0); omega)
+  have hEmptyMod : ByteArray.empty.size % 24 = 0 := rfl
   have hZcP := mrh3_sqzEfVec_props w.ksZc st2 ByteArray.empty hokZc hEmptyCan hEmptyMod
-  have hzcSz : zcR6.size = 144 := by have h := hZcP.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hksLen] at h; exact h
+  have hzcSz : zcR6.size = 144 := by have h := hZcP.2.1; change zcR6.size = 0 + 24 * w.ksZc.length at h; rw [hksLen] at h; exact h
   have hzcCan : ∀ i < 6, (decodeEF3_24 (zcR6.extract (24 * i) (24 * (i + 1)))).canonical := fun i hi => hZcP.2.2 i (by rw [hzcSz]; omega)
   have hDeg8P := mrh3_scDeg8Spec_props w.wsDeg8 st4 clZc0 ByteArray.empty hokDeg8 hEmptyCan hEmptyMod
   have hclZc1C : clZc1.canonical := (hDeg8P.1 hdeg8Ne).2
   have hdeg8StrSz : (scDeg8Stream w.wsDeg8).size = 1344 := by rw [hDeg8P.2.1, hdeg8Len]
-  have hrxSz : rx1.size = 168 := by have h := hDeg8P.2.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hdeg8Len] at h; exact h
+  have hrxSz : rx1.size = 168 := by have h := hDeg8P.2.2.1; change rx1.size = 0 + 24 * w.wsDeg8.length at h; rw [hdeg8Len] at h; exact h
   have hrxCan : ∀ i < 7, (decodeEF3_24 (rx1.extract (24 * i) (24 * (i + 1)))).canonical := fun i hi => hDeg8P.2.2.2 i (by rw [hrxSz]; omega)
   have hShP := mrh3_scDeg2Run_props 0 w.wsShift st8 clSh0 ByteArray.empty hokShift hEmptyCan hEmptyMod
   have hshStrSz : (scDeg2Stream 0 w.wsShift).size = 336 := by rw [hShP.2.1, hshLen]; decide
-  have hrySz : ry1.size = 168 := by have h := hShP.2.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hshLen] at h; exact h
+  have hrySz : ry1.size = 168 := by have h := hShP.2.2.1; change ry1.size = 0 + 24 * w.wsShift.length at h; rw [hshLen] at h; exact h
   have hW0P := mrh3_scDeg2Run_props 32 w.wsWhir0 st12 clW0 ByteArray.empty hokW0 hEmptyCan hEmptyMod
   have hw0StrSz : (scDeg2Stream 32 w.wsWhir0).size = 336 := by rw [hW0P.2.1, hw0Len]; decide
-  have hal0Sz : alphas0.size = 144 := by have h := hW0P.2.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hw0Len] at h; exact h
+  have hal0Sz : alphas0.size = 144 := by have h := hW0P.2.2.1; change alphas0.size = 0 + 24 * w.wsWhir0.length at h; rw [hw0Len] at h; exact h
   have hWFinP := mrh3_scDeg2Run_props 0 w.wsWhirFin st14 clW1 ByteArray.empty hokWFin hEmptyCan hEmptyMod
   have hclFinC : clFin.canonical := (hWFinP.1 hwFinNe).2
   have hwFinStrSz : (scDeg2Stream 0 w.wsWhirFin).size = 336 := by rw [hWFinP.2.1, hwFinLen]; decide
-  have halFinSz : alphaFin.size = 168 := by have h := hWFinP.2.2.1; simp [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity, hwFinLen] at h; exact h
+  have halFinSz : alphaFin.size = 168 := by have h := hWFinP.2.2.1; change alphaFin.size = 0 + 24 * w.wsWhirFin.length at h; rw [hwFinLen] at h; exact h
   have halFinCan : ∀ i < 7, (decodeEF3_24 (alphaFin.extract (24 * i) (24 * (i + 1)))).canonical := fun i hi => hWFinP.2.2.2 i (by rw [halFinSz]; omega)
   let pRem7 := scDeg2Stream 32 w.wsWhir0 ++ (w.aFinal ++ (scDeg2Stream 0 w.wsWhirFin ++ w.qNonce8))
   let pRem4 := w.gSh ++ (scDeg2Stream 0 w.wsShift ++ (w.shEvals ++ pRem7))

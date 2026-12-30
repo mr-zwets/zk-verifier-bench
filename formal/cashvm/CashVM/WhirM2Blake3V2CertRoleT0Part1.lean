@@ -492,13 +492,13 @@ theorem t0_ofNat_1sub (m : Nat) : Int.ofNat (m + 1) - 1 = Int.ofNat m := by
 theorem t0_ba_extract_full (a : ByteArray) : a.extract 0 a.size = a := by
   apply ba_ext; rw [ba_data_extract a 0 a.size (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
   exact List.take_of_length_le (Nat.le_refl _)
 
 theorem t0_ba_extract_zero (a : ByteArray) (n : Nat) : a.extract n n = ByteArray.empty := by
   apply ba_ext; rw [ba_data_extract a n n (Nat.le_refl _)]
   apply Array.toList_inj.mp
-  simp [Array.toList_extract, List.extract_eq_drop_take]; rfl
+  simp [Array.toList_extract, List.extract_eq_take_drop]
 
 theorem t0_ba_append_empty (a : ByteArray) : a ++ ByteArray.empty = a := by
   apply ba_ext; rw [ba_data_append]; exact Array.append_empty
@@ -512,7 +512,7 @@ theorem t0_ba_append_assoc (a b c : ByteArray) : (a ++ b) ++ c = a ++ (b ++ c) :
 theorem t0_ba_extract_append_left (a b : ByteArray) : (a ++ b).extract 0 a.size = a := by
   apply ba_ext; rw [ba_data_extract _ 0 a.size (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append,
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append,
              List.drop_zero, Nat.sub_zero]
   have hlen : a.size = a.data.toList.length := rfl
   rw [hlen, List.take_left]
@@ -521,7 +521,7 @@ theorem t0_ba_extract_append_right (a b : ByteArray) : (a ++ b).extract a.size (
   have hle : a.size ≤ (a ++ b).size := by rw [t0_ba_size_append]; omega
   apply ba_ext; rw [ba_data_extract _ a.size (a ++ b).size hle]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   have hlen : a.size = a.data.toList.length := rfl
   rw [hlen, List.drop_left]
   exact List.take_of_length_le (by
@@ -979,7 +979,7 @@ theorem t0_pos_size_ne_zero (x : Int) (hx : 0 < x) : (encodeScriptNum x).data.si
     | nil => rfl
     | cons _ _ =>
       have : (encodeScriptNum x).data.size = (encodeScriptNum x).data.toList.length := rfl
-      rw [h] at this; simp at this; omega
+      rw [h] at this; simp at this; exact absurd (h0.symm.trans this) (Nat.zero_ne_add_one _)
   unfold toBool at htb; rw [hempty] at htb; simp [toBoolBytes] at htb
 
 theorem t0_pack17_nonneg (e : EF3) (he : e.canonical) : 0 ≤ pack17 e := by
@@ -1183,7 +1183,7 @@ theorem fn93_t0a_phase1 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
     apply rt_nip hact (ip93 30 (by decide)) (by rw [fn93_op_c0 30 (by decide)]; rfl)
     apply rt_smallInt 2 hact (ip93 31 (by decide)) (by rw [fn93_op_c0 31 (by decide)]; rfl)
     apply rt_rshift hcfg hact (ip93 32 (by decide)) (by rw [fn93_op_c0 32 (by decide)]; rfl)
-      (fitsNum_small (4 * m0) (by omega)) (fitsNum_small 2 (by decide)) (Int.ofNat_nonneg _)
+      (fitsNum_small (4 * m0) (by omega)) (fitsNum_small 2 (by decide)) (Int.natCast_nonneg _)
       (by rw [t0_ofNat_fdiv, show 4 * m0 / 2 ^ 2 = m0 by omega]; exact fitsNum_small m0 (by omega))
     rw [t0_ofNat_fdiv, show 4 * m0 / 2 ^ 2 = m0 by omega]
     apply rt_smallInt 11 hact (ip93 33 (by decide)) (by rw [fn93_op_c0 33 (by decide)]; rfl)
@@ -1719,8 +1719,8 @@ theorem fn93_t0a_phase2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
             controlStack := .loop 118 false :: ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
         have heiLt : ei < 2 ^ 24 := by
           dsimp [ei]; by_cases hq : qi = 0
-          · rw [if_pos hq]; decide
-          · rw [if_neg hq]; omega
+          · rw [ite_eq_left hq]; decide
+          · rw [ite_eq_right hq]; omega
         apply Exists.intro
         apply rt_push (.direct 1) _ hcfg hactL (ip93 131 (by decide)) (by rw [fn93_op_c3 11 (by decide)]; rfl) (by decide) (by decide)
         apply rt_invoke cert_m2v2_fn67_POW_LOOKUP_24 hactL (ip93 132 (by decide)) (by rw [fn93_op_c3 12 (by decide)]; rfl) hlk1B decode_m2v2FnBody_67
@@ -2755,10 +2755,10 @@ theorem fn93_t0a_phase4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
           change (mults.extract off (off + 1)).size = 1
           rw [ba_size_extract _ off (off + 1) (by omega), hMultsSz]; omega
         cases hL : (mults.extract off (off + 1)).data.toList with
-        | nil => simp [hL] at h1
+        | nil => rw [hL] at h1; simp at h1
         | cons b bs =>
           cases bs with
-          | cons _ _ => simp [hL] at h1
+          | cons _ _ => rw [hL] at h1; simp at h1
           | nil =>
             dsimp [u]; rw [hL]; simp [decodeNatLE]; exact b.toNat_lt
       have hHd : remM.extract 0 1 = mults.extract off (off + 1) := by
@@ -2821,7 +2821,7 @@ theorem fn93_t0a_phase4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
         · have hdec : decide (Int.ofNat u < Int.ofNat nA) = true :=
             decide_eq_true (Int.ofNat_lt.mpr hu)
           have hres1 : res1 = (EF3.add sumW (EF3.mul (wsE.getD u EF3.zero) gPow),
-                               EF3.add sumS (EF3.mul (fsE.getD u EF3.zero) gPow)) := if_pos hu
+                               EF3.add sumS (EF3.mul (fsE.getD u EF3.zero) gPow)) := ite_eq_left hu
           rw [hdec, hres1]
           have hactT : executionIsActive (.cond true :: .loop 311 false :: ctrl) = true := by simp [executionIsActive, hact]
           let wu := wsE.getD u EF3.zero
@@ -2922,7 +2922,7 @@ theorem fn93_t0a_phase4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
           exact runsTo_refl _
         · have hdec : decide (Int.ofNat u < Int.ofNat nA) = false :=
             decide_eq_false (fun h => hu (Int.ofNat_lt.mp h))
-          have hres1 : res1 = (sumW, sumS) := if_neg hu
+          have hres1 : res1 = (sumW, sumS) := ite_eq_right hu
           rw [hdec, hres1]
           have hinact : executionIsActive (.cond false :: .loop 311 false :: ctrl) = false := rfl
           have hSkip : RunsTo 28
@@ -3017,7 +3017,7 @@ theorem fn93_t0a_phase4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
         apply Exists.intro
         apply runsTo_trans hStep
         apply t0_rt_until_exit hact (ip93 369 (by decide)) (by rw [fn93_op_c9 9 (by decide)]; rfl) toBool_one_true
-        simpa [m2v2T0AGamAccum, res1] using runsTo_refl _
+        exact runsTo_refl _
       | succ m' =>
         have hne : (Int.ofNat (m' + 1) == 0) = false := beq_false_of_ne (by simp; omega)
         rw [hne] at hStep; simp only [Bool.false_eq_true, ↓reduceIte] at hStep
@@ -3218,6 +3218,7 @@ theorem fn93_t0a_phase4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (ByteA
   apply rt_smallInt 1 hact (ip93 413 (by decide)) (by rw [fn93_op_c10 13 (by decide)]; rfl)
   rw [t0_enc_small1]; exact runsTo_refl _
 
+set_option maxRecDepth 4000 in
 set_option maxHeartbeats 800000 in
 /-- **Complete IN 4 (`T0-A`, `ip = 4..414`) Certification:**
     composes Phases 1–4 under `WhirM2V2RoleT0AValid tx mk0Shard1 leavesA out4`. -/

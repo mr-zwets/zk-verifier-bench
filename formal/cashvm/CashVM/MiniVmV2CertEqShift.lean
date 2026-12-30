@@ -76,7 +76,7 @@ private theorem eqsh_pack17_sub_add_P {M : Nat} {w : Int} {p : EF3}
     have g2 : b2 * (B * B) + (a2 + q - b2) * (B * B) = a2 * (B * B) + q * (B * B) := by rw [← Nat.add_mul, e2, Nat.add_mul]
     omega
   have hcast := congrArg Int.ofNat (hnat (256 ^ 17) x0 x1 x2 p.c0.toNat p.c1.toNat p.c2.toNat PNat (by omega) (by omega) (by omega))
-  simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast ⊢
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast ⊢
   omega
 
 private theorem eqsh_one_sub_pack17_bound (r : EF3) (hr : r.canonical) :
@@ -213,7 +213,7 @@ theorem decode_mv2FnBody_35 : decodeBytecode mv2FnBody_35 = some mv2FnOps_35 := 
     have hc : i = 0 ∨ i = 1 := by dsimp at h1; omega
     rcases hc with rfl | rfl <;> (simp only [List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl <;> decide
+    rcases ho with rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 private theorem fn35_inner (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List (ByteArray × ByteArray))
     (hcfg : OkCfg cfg) (htbl : HasMiniVmV2Table fnOut) (cs : Nat) (ctrl : List ControlEntry)
@@ -373,7 +373,7 @@ private theorem fn35_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List 
     have hrCurSz : rCur.size = 24 := by rw [ba_size_extract remBuf (24 * m) (24 * (m + 1)) (by omega), hremSz]; omega
     have hrEFC : rEF.canonical := hremC m (by omega)
     have hsubEq : Int.ofNat remBuf.size - Int.ofNat 24 = Int.ofNat (24 * m) := by
-      rw [hremSz]; simp only [Int.ofNat_eq_coe]; omega
+      rw [hremSz]; simp only [Int.ofNat_eq_natCast]; omega
     have hO1 : RunsTo 98
         { ops := mv2FnOps_35, ip := 29, codeSep := cs,
           stack := ws.map encodeScriptNum ++ ByteArray.mk #[0x81] :: rest,
@@ -467,7 +467,7 @@ private theorem fn35_outer (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List 
         28 ctrl (encodeBool true) _ rfl hact (by dsimp; decide) rfl rfl rfl (by decide)
       exact rt_cast_cost (by rw [hws'Len2]; omega) (runsTo_trans hBody hExit)
     | succ m' =>
-      have hcond : (rRem.size == 0) = false := by rw [hrRemSz]; simp [BEq.beq]; omega
+      have hcond : (rRem.size == 0) = false := by rw [hrRemSz]; simp [BEq.beq]
       rw [hcond] at hBody
       have hCont := runsTo_until_continue
         { ops := mv2FnOps_35, ip := 69, codeSep := cs,
@@ -535,7 +535,7 @@ theorem cert_mv2_fn35_EXPAND_EQ :
     rw [ht, Nat.mul_div_right k (by decide)]
   have hshl : Int.ofNat 1 * Int.ofNat (2 ^ k) = Int.ofNat (2 ^ k) := Int.one_mul _
   have hsubInit : Int.ofNat rBuf.size - Int.ofNat 24 = Int.ofNat (24 * (k - 1)) := by
-    rw [hrSz]; simp only [Int.ofNat_eq_coe]; omega
+    rw [hrSz]; simp only [Int.ofNat_eq_natCast]; omega
   have hPre : RunsTo 62
       { ops := mv2FnOps_35, ip := 0, codeSep := cs, stack := rBuf :: rest,
         altStack := altOut, controlStack := ctrl, fnTable := fnOut, tx := tx, inputIndex := idx, cfg := cfg, error := none }
@@ -680,7 +680,7 @@ def mv2FnOps_38 : Array Opcode := #[
   .opFromAltStack, .op1Sub, .opDup, .opNot, .opUntil, .opDrop]
 
 theorem decode_mv2FnBody_38 : decodeBytecode mv2FnBody_38 = some mv2FnOps_38 :=
-  decode_of_list_eq mv2FnBody_38 mv2FnOps_38 (by decide) (by decide)
+  decode_of_list_eq mv2FnBody_38 mv2FnOps_38 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- Byte-buffer accumulation of `fn38` (`EXPAND_EQ_BYTES`): pops packed elements `[w_0, ..., w_{m-1}]`
     and prepends `encodeEF3_24 (unpack17 w_i)` to `accBuf`, producing the little-endian `24*2^k`-byte
@@ -732,7 +732,7 @@ private theorem fn38_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (fnOut : List (
     let acc' := encodeEF3_24 (unpack17 w) ++ accBuf
     have hpkSz : (encodeEF3_24 (unpack17 w)).size = 24 := encodeEF3_24_size _
     have hacc'Sz : acc'.size = 24 + accBuf.size := by rw [mv2_ba_size_append, hpkSz]
-    have hsub1 : Int.ofNat (tail.length + 1) - 1 = Int.ofNat tail.length := by simp only [Int.ofNat_eq_coe]; omega
+    have hsub1 : Int.ofNat (tail.length + 1) - 1 = Int.ofNat tail.length := by simp only [Int.ofNat_eq_natCast]; omega
     have hBody : RunsTo 51
         { ops := mv2FnOps_38, ip := 13, codeSep := cs,
           stack := encodeScriptNum (Int.ofNat (tail.length + 1)) :: accBuf :: encodeScriptNum w :: (tail.map encodeScriptNum ++ rest),
@@ -924,7 +924,7 @@ theorem decode_mv2FnBody_79 : decodeBytecode mv2FnBody_79 = some mv2FnOps_79 := 
     have hc : i = 0 ∨ i = 1 ∨ i = 2 := by dsimp at h1; omega
     rcases hc with rfl | rfl | rfl <;> (simp only [List.getElem_cons_zero, List.getElem_cons_succ]; decide)
   · intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl | rfl <;> decide
+    rcases ho with rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 private theorem ef3_eqFactor_eq_ef3EqBit (a b : EF3) : EF3.eqFactor a b = ef3EqBit a b := by
   unfold EF3.eqFactor ef3EqBit ef3OneMinus; rfl

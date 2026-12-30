@@ -83,6 +83,8 @@ end CashVM.WhirD13V2Spec
 
 namespace CashVM.WhirD13V2Cert
 
+set_option maxRecDepth 2000
+
 open CashVM
 open CashVM.Hoare
 open CashVM.HoareStep
@@ -163,7 +165,7 @@ theorem decode_v2FnBody_61 : decodeBytecode v2FnBody_61 = some v2FnOps_61 := by
     rcases hc with rfl | rfl <;> rfl
   · intro o ho
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl <;> decide
+    rcases ho with rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 theorem v2FnLookup_61 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x3d]) = some v2FnBody_61 := rfl
 
@@ -180,8 +182,9 @@ private theorem op61_c0 (i : Nat) (hi : i < 50) :
 private theorem op61_c1 (i : Nat) (hi : i < 48) :
     v2FnOps_61[50 + i]'(ip61 (50 + i) (by omega)) = v2FnOps_61_c1[i]'hi := by
   unfold v2FnOps_61
-  rw [Array.getElem_append_right (by change 50 ≤ 50 + i; omega)]
-  simp only [show v2FnOps_61_c0.size = 50 from rfl, Nat.add_sub_cancel_left]
+  exact Eq.trans
+    (Array.getElem_append_right (xs := v2FnOps_61_c0) (ys := v2FnOps_61_c1) (i := 50 + i) (by change 50 ≤ 50 + i; omega))
+    (by simp only [show v2FnOps_61_c0.size = 50 from rfl, Nat.add_sub_cancel_left]; rfl)
 
 /-! ## Section 2: Constant Encodings & Phase Lemmas -/
 

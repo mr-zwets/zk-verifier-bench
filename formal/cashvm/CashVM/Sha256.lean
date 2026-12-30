@@ -140,7 +140,7 @@ def hexDigit (n : UInt8) : Char :=
   else Char.ofNat (87 + n.toNat)
 
 def toHexList (bs : List UInt8) : String :=
-  String.mk (bs.flatMap fun (b : UInt8) => [hexDigit (b >>> 4), hexDigit (b &&& 0x0f)])
+  String.ofList (bs.flatMap fun (b : UInt8) => [hexDigit (b >>> 4), hexDigit (b &&& 0x0f)])
 
 def toHex (bs : ByteArray) : String :=
   toHexList bs.data.toList

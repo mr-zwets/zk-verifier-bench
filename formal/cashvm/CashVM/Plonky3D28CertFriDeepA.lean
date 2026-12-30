@@ -177,7 +177,7 @@ theorem cert_p3_fn86 :
   rcases hpre with ⟨hcfg, htbl, rfl, rfl, rfl, base, idx, acc, x, v, tail,
     hle, hbase, hacc, hpick, hx, hv, hvx, hnn, rfl, rfl⟩
   have hsub : Int.ofNat base - Int.ofNat idx = Int.ofNat (base - idx) := by
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have hlt10 : 256 ^ 9 < 256 ^ 10 := by decide
   have hfitBase : FitsNum (Int.ofNat base) := fitsNum_small base (by omega)
   have hfitIdx : FitsNum (Int.ofNat idx) := fitsNum_small idx (by omega)
@@ -198,7 +198,7 @@ theorem cert_p3_fn86 :
     ⟨hcfg, rfl, rfl, rfl, v, x, encodeScriptNum (Int.ofNat acc) :: tail, hv, hx, hvx, hnn, rfl, rfl⟩
   apply rt_swap hact (by decide) rfl
   apply rt_smallInt 4 hact (by decide) rfl
-  apply rt_rshift hcfg hact (by decide) rfl hfitAcc (fitsNum_small 4 (by decide)) (Int.ofNat_nonneg acc)
+  apply rt_rshift hcfg hact (by decide) rfl hfitAcc (fitsNum_small 4 (by decide)) (Int.natCast_nonneg acc)
     (by rw [hdivEq]; exact hfitDiv)
   rw [hdivEq]
   exact runsTo_refl _
@@ -687,24 +687,24 @@ private theorem p3_pow2_le_256_k (k : Nat) {s : Nat} (hs : s ≤ 8 * k) : 2 ^ s 
 private theorem p3_shift_bound {x : Int} (hx0 : 0 ≤ x) (hx : x < P) {s : Nat} (hs : s ≤ 8 * 90) :
     0 ≤ x * Int.ofNat (2 ^ s) ∧ x * Int.ofNat (2 ^ s) < Int.ofNat (256 ^ 98) := by
   have hP : P < Int.ofNat (256 ^ 8) := by unfold P pGoldilocks; decide
-  have h2sPos : (0 : Int) < Int.ofNat (2 ^ s) := Int.ofNat_pos.mpr (Nat.two_pow_pos s)
+  have h2sPos : (0 : Int) < Int.ofNat (2 ^ s) := Int.natCast_pos.mpr (Nat.two_pow_pos s)
   have h2sLe : Int.ofNat (2 ^ s) ≤ Int.ofNat (256 ^ 90) :=
     Int.ofNat_le.mpr (p3_pow2_le_256_k 90 hs)
   have h1 : x * Int.ofNat (2 ^ s) < Int.ofNat (256 ^ 8) * Int.ofNat (2 ^ s) :=
     Int.mul_lt_mul_of_pos_right (by omega) h2sPos
   have h2 : Int.ofNat (256 ^ 8) * Int.ofNat (2 ^ s) ≤ Int.ofNat (256 ^ 8) * Int.ofNat (256 ^ 90) :=
-    Int.mul_le_mul_of_nonneg_left h2sLe (Int.ofNat_nonneg _)
+    Int.mul_le_mul_of_nonneg_left h2sLe (Int.natCast_nonneg _)
   have h3 : Int.ofNat (256 ^ 8) * Int.ofNat (256 ^ 90) = Int.ofNat (256 ^ 98) :=
     congrArg Int.ofNat ((Nat.pow_add 256 8 90).symm)
-  exact ⟨Int.mul_nonneg hx0 (Int.ofNat_nonneg _), Int.lt_of_lt_of_le h1 (h3 ▸ h2)⟩
+  exact ⟨Int.mul_nonneg hx0 (Int.natCast_nonneg _), Int.lt_of_lt_of_le h1 (h3 ▸ h2)⟩
 
 private theorem p3_fits_of_lt_3_256_98 {z : Int} (h0 : 0 ≤ z) (hlt : z < 3 * Int.ofNat (256 ^ 98)) :
     FitsNum z := by
   have h3 : 3 * Int.ofNat (256 ^ 98) < Int.ofNat (256 ^ 100) := by
     have hsplit : (256 : Nat) ^ 100 = 256 ^ 98 * 256 ^ 2 := by rw [← Nat.pow_add]
     rw [hsplit]
-    simp only [Int.ofNat_eq_coe, Int.natCast_mul]
-    have hpos : (0 : Int) < (256 ^ 98 : Nat) := Int.ofNat_pos.mpr (Nat.pow_pos (by decide))
+    simp only [Int.ofNat_eq_natCast, Int.natCast_mul]
+    have hpos : (0 : Int) < (256 ^ 98 : Nat) := Int.natCast_pos.mpr (Nat.pow_pos (by decide))
     have h4 : (3 : Int) < (256 ^ 2 : Nat) := by decide
     have := Int.mul_lt_mul_of_pos_left h4 hpos
     omega
@@ -717,7 +717,7 @@ private theorem p3_fits_of_lt_3_256_98 {z : Int} (h0 : 0 ≤ z) (hlt : z < 3 * I
 
 private theorem p3_fits_of_lt_256_98 {z : Int} (h0 : 0 ≤ z) (hlt : z < Int.ofNat (256 ^ 98)) :
     FitsNum z := by
-  have hpos : (0 : Int) < Int.ofNat (256 ^ 98) := Int.ofNat_pos.mpr (Nat.pow_pos (by decide))
+  have hpos : (0 : Int) < Int.ofNat (256 ^ 98) := Int.natCast_pos.mpr (Nat.pow_pos (by decide))
   have h3 : Int.ofNat (256 ^ 98) < 3 * Int.ofNat (256 ^ 98) := by
     have := Int.mul_lt_mul_of_pos_right (by decide : (1 : Int) < 3) hpos
     rw [Int.one_mul] at this; exact this
@@ -725,7 +725,7 @@ private theorem p3_fits_of_lt_256_98 {z : Int} (h0 : 0 ≤ z) (hlt : z < Int.ofN
 
 private theorem p3_fits_add2 {a b : Int} (ha0 : 0 ≤ a) (ha : a < Int.ofNat (256 ^ 98))
     (hb0 : 0 ≤ b) (hb : b < Int.ofNat (256 ^ 98)) : FitsNum (a + b) := by
-  have hpos : (0 : Int) < Int.ofNat (256 ^ 98) := Int.ofNat_pos.mpr (Nat.pow_pos (by decide))
+  have hpos : (0 : Int) < Int.ofNat (256 ^ 98) := Int.natCast_pos.mpr (Nat.pow_pos (by decide))
   have hlt : a + b < 3 * Int.ofNat (256 ^ 98) := by
     have h1 := Int.add_lt_add ha hb
     have h2 : Int.ofNat (256 ^ 98) + Int.ofNat (256 ^ 98) < 3 * Int.ofNat (256 ^ 98) := by

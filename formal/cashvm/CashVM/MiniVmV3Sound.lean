@@ -762,7 +762,7 @@ theorem cert_mv3_fn89_zeroPad_sound
         true ctrl rfl (by dsimp only; exact ip89 11 (by decide)) (by dsimp only; exact mv3Fn89_op_c0 11 (by decide)) rfl
       exact rt_cast_cost (by decide) (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans h7 h8) h9) h10) h11)
   have hSubFit : FitsNum (Int.ofNat target - Int.ofNat sibs.size) :=
-    fitsNum_of_bounds _ (by simp only [Int.ofNat_eq_coe]; omega) (by simp only [Int.ofNat_eq_coe]; omega)
+    fitsNum_of_bounds _ (by simp only [Int.ofNat_eq_natCast]; omega) (by simp only [Int.ofNat_eq_natCast]; omega)
   have hMid : RunsTo 5
       { ops := mv3FnOps_89, ip := 12, codeSep := cs,
         stack := encodeScriptNum (Int.ofNat target) :: ByteArray.empty :: pad :: sibs :: leaves :: [],
@@ -783,7 +783,7 @@ theorem cert_mv3_fn89_zeroPad_sound
     (by dsimp only; rw [mv3Fn89_op_c0 17 (by decide)]; rfl) hok17 with ⟨f18, _, hok18, _⟩
   by_cases hle : sibs.size ≤ target
   · have hsubEq : Int.ofNat target - Int.ofNat sibs.size = Int.ofNat (target - sibs.size) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     have hstep17 : stepOne
         { ops := mv3FnOps_89, ip := 17, codeSep := cs,
           stack := encodeScriptNum (Int.ofNat target - Int.ofNat sibs.size) :: ByteArray.empty :: pad :: sibs :: leaves :: [],
@@ -811,10 +811,10 @@ theorem cert_mv3_fn89_zeroPad_sound
     have hpadEq := (check_equalVerify_sound rfl hact (by dsimp only; exact ip89 18 (by decide))
       (by dsimp only; exact mv3Fn89_op_c0 18 (by decide)) rfl hok18).1
     refine ⟨hle, ?_, ?_⟩
-    · rw [hpadEq]; simp [ByteArray.size]; rfl
+    · rw [hpadEq]; exact Array.size_replicate
     · intro i hi; subst hpadEq; simp
   · exfalso
-    have hlt : Int.ofNat target - Int.ofNat sibs.size < 0 := by simp only [Int.ofNat_eq_coe]; omega
+    have hlt : Int.ofNat target - Int.ofNat sibs.size < 0 := by simp only [Int.ofNat_eq_natCast]; omega
     have hfail : stepOne
         { ops := mv3FnOps_89, ip := 17, codeSep := cs,
           stack := encodeScriptNum (Int.ofNat target - Int.ofNat sibs.size) :: ByteArray.empty :: pad :: sibs :: leaves :: [],

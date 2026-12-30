@@ -1,6 +1,6 @@
 # `CashVM.lean` — Formal BCH 2026 Semantics & `whir-m1-d13` / `whir-m1-d13-v2` Bytecode Certification
 
-Zero-external-dependency Lean 4 (`v4.20.0`) formalization of Bitcoin Cash 2026 (`BCH_2026_05`) CashVM semantics, differentially verified bit-for-bit against patched `@bitauth/libauth` (including all 5 full production inputs of `whir-m1-d13` and all 4 full production inputs of `whir-m1-d13-v2`), together with machine-checked soundness calibration theorems and **direct bytecode certification on the exact shipped bytes of both `whir-m1-d13` and `whir-m1-d13-v2`** (**0 `sorry`**, **0 custom axioms**, **0 `native_decide`**).
+Zero-external-dependency Lean 4 (`v4.37.1`) formalization of Bitcoin Cash 2026 (`BCH_2026_05`) CashVM semantics, differentially verified bit-for-bit against patched `@bitauth/libauth` (including all 5 full production inputs of `whir-m1-d13` and all 4 full production inputs of `whir-m1-d13-v2`), together with machine-checked soundness calibration theorems and **direct bytecode certification on the exact shipped bytes of both `whir-m1-d13` and `whir-m1-d13-v2`** (**0 `sorry`**, **0 custom axioms**, **0 `native_decide`**).
 
 ## Project Structure
 

@@ -162,7 +162,7 @@ theorem cert_p3_fn15_cap_sound
   have hfitSub : FitsNum (Int.ofNat (rf.1 - 32)) := fitsNum_small (rf.1 - 32) (by omega)
   have hsub32 : Int.ofNat rf.1 - Int.ofNat 32 = Int.ofNat (rf.1 - 32) := by
     have hge : 32 ≤ rf.1 := hCapGe
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have hfitMul : FitsNum (Int.ofNat ((rf.1 - 32) * 32)) :=
     fitsNum_of_nat ((rf.1 - 32) * 32) (by
       have h1 : 256 ^ 9 * 32 < 256 ^ 100 := by decide

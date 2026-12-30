@@ -32,6 +32,8 @@ Direct zero-`sorry` Lean 4 bytecode certification of `v2FnBody_62` (`ROLE_T0`, 3
 
 /-! ## Section 0: Mathematical Specification (`CashVM.WhirD13V2Spec`) -/
 
+set_option maxRecDepth 2000
+
 namespace CashVM.WhirD13V2Spec
 
 open CashVM
@@ -287,7 +289,7 @@ theorem decode_v2FnBody_62 : decodeBytecode v2FnBody_62 = some v2FnOps_62 := by
     rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
   · intro o ho
     simp only [fn62_oChunks, List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact CashVM.WhirD13Cert.array_all_of_list_all (by decide)
 
 theorem v2FnLookup_62 : fnLookup whirD13v2_fnTable (ByteArray.mk #[0x3e]) = some v2FnBody_62 := rfl
 
@@ -548,7 +550,7 @@ private theorem ba_extract_append_left_exact (a b : ByteArray) (s e : Nat) (hse 
   apply ba_ext
   rw [ba_data_extract (a ++ b) s e hse, ba_data_extract a s e hse]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   rw [List.drop_append_of_le_length (by change s ≤ a.size; omega),
       List.take_append_of_le_length (by simp only [List.length_drop]; change e - s ≤ a.size - s; omega)]
 
@@ -558,17 +560,17 @@ private theorem ba_extract_append_right_exact (a b : ByteArray) (s e : Nat)
   apply ba_ext
   rw [ba_data_extract (a ++ b) s e hse, ba_data_extract b (s - a.size) (e - a.size) (by omega)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   have hs' : s = a.data.toList.length + (s - a.size) := by change s = a.size + (s - a.size); omega
   have hsub : e - s = (e - a.size) - (s - a.size) := by omega
-  rw [hsub]
-  conv => lhs; arg 2; rw [hs', List.drop_append]
+  rw [hsub, List.drop_append, List.drop_eq_nil_of_le (by change a.data.toList.length ≤ s; exact hs), List.nil_append]
+  rfl
 
 private theorem ba_extract_full (a : ByteArray) : a.extract 0 a.size = a := by
   apply ba_ext
   rw [ba_data_extract a 0 a.size (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
   exact List.take_of_length_le (Nat.le_refl _)
 
 private theorem mkPowIter_step_props (m : Nat) (base : Int) (stride start : Nat) (tbl : ByteArray)
@@ -616,7 +618,7 @@ private theorem mkPowIter_step_props (m : Nat) (base : Int) (stride start : Nat)
           apply ba_ext
           rw [ba_data_extract entry 0 9 (by decide)]
           apply Array.toList_inj.mp
-          simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero]
+          simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero]
           exact List.take_of_length_le (by change entry.size ≤ 9; omega)
         rw [hexFull]
         exact decodeScriptNum_encodeNatFixed_9 _ hvalC
@@ -689,7 +691,7 @@ private theorem encodeScriptNum_pos_size_ne_zero (x : Int) (hx : 0 < x) :
     | nil => rfl
     | cons _ _ =>
       have : (encodeScriptNum x).data.size = (encodeScriptNum x).data.toList.length := rfl
-      rw [h] at this; simp at this; omega
+      rw [h0, h] at this; cases this
   unfold toBool at htb
   rw [hempty] at htb
   simp [toBoolBytes] at htb
@@ -847,7 +849,7 @@ private theorem fn62_phase1 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
   have hsibLe' : sibs.size ≤ target := hsibLe
   have hsubEq : Int.ofNat target - Int.ofNat sibs.data.size = Int.ofNat (target - sibs.size) := by
     change Int.ofNat target - Int.ofNat sibs.size = Int.ofNat (target - sibs.size)
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have hPost : RunsTo 7
       { ops := v2FnOps_62, ip := 12, codeSep := cs,
         stack := encodeScriptNum (Int.ofNat target) :: ByteArray.empty :: pad :: sibs :: leaves :: [],
@@ -940,7 +942,7 @@ private theorem fn62_phase2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
     rw [ba_size_extract shared 777 (777 + 4 * qCount) (Nat.le_add_right 777 _), Nat.min_eq_left hqFit', Nat.add_sub_cancel_left]
   have hshl : Int.ofNat qCount * Int.ofNat (2 ^ 2) = Int.ofNat (4 * qCount) := by
     change Int.ofNat qCount * Int.ofNat 4 = Int.ofNat (4 * qCount)
-    simp only [Int.ofNat_eq_coe, ← Int.natCast_mul, Nat.mul_comm]
+    simp only [Int.ofNat_eq_natCast, ← Int.natCast_mul, Nat.mul_comm]
   have hPre : RunsTo 43
       { ops := v2FnOps_62, ip := 19, codeSep := cs,
         stack := [sibs, leaves], altStack := alt,
@@ -1086,7 +1088,7 @@ private theorem fn62_phase2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (B
       rw [hqS, ba_size_extract qAll 36 (4 * qCount) (Nat.mul_le_mul_left 4 hqGe'), Nat.min_eq_left (by rw [hqAllSz]; exact Nat.le_refl _), Nat.mul_sub_left_distrib]
   have hqsPos : (0 : Int) < Int.ofNat qShard.data.size := by
     have hpos : 0 < qShard.size := by rw [hqsSz]; exact Nat.mul_pos (by decide) hmPos'
-    exact Int.ofNat_pos.mpr hpos
+    exact Int.natCast_pos.mpr hpos
   have hqsLt : qShard.data.size < 2000 := by
     change qShard.size < 2000; rw [hqsSz]; split <;> omega
   have hPost : RunsTo 4
@@ -1234,7 +1236,7 @@ private theorem fn62_loop1 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (By
       rw [hEnc]
       exact rt_cast_cost (by omega) (runsTo_trans hBody hExit)
     | succ k'' =>
-      have hbf : ((4 * (k'' + 1)) == 0) = false := by simp [BEq.beq]; omega
+      have hbf : ((4 * (k'' + 1)) == 0) = false := by simp [BEq.beq]
       rw [hbf] at hBody
       have hCont := runsTo_until_continue
         { ops := v2FnOps_62, ip := 69, codeSep := cs,
@@ -1337,7 +1339,8 @@ private theorem roleT0Pairs_snoc (qShard leaves : ByteArray) (off k : Nat) :
     simp only [roleT0Pairs, List.cons_append]
     congr 1
     have h := ih (off + 1)
-    simpa [Nat.add_assoc, Nat.add_comm 1 k'] using h
+    rw [show off + 1 + k' = off + (k' + 1) by omega] at h
+    exact h
 
 private theorem roleT0MerkleLeaves_mem (qShard leaves : ByteArray) :
     ∀ (k off i : Nat), i < k →
@@ -1463,7 +1466,7 @@ private theorem fn62_loop2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (By
       rw [hAlt1]
       exact rt_cast_cost (by omega) (runsTo_trans hBody hExit)
     | succ k'' =>
-      have hbf : ((4 * (k'' + 1)) == 0) = false := by simp [BEq.beq]; omega
+      have hbf : ((4 * (k'' + 1)) == 0) = false := by simp [BEq.beq]
       rw [hbf] at hBody
       have hCont := runsTo_until_continue
         { ops := v2FnOps_62, ip := 116, codeSep := cs,
@@ -1607,7 +1610,7 @@ private theorem fn62_loop3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (By
       change lPref.size = 528 * (k' + 1)
       rw [ba_size_extract leaves 0 (528 * (k' + 1)) (by omega)]; omega
     have hsubEq : Int.ofNat (528 * (k' + 1)) - Int.ofNat 528 = Int.ofNat (528 * k') := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     have hsp0 : lPref.extract 0 (528 * k') = lInit := by
       have h := ba_extract_extract leaves 0 (528 * (k' + 1)) 0 (528 * k') (by omega) (by omega)
       simpa [lPref, lInit] using h
@@ -1685,7 +1688,7 @@ private theorem fn62_loop3 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (By
       rw [hStk1]
       exact rt_cast_cost (by decide) (runsTo_trans hBody hExit)
     | succ k'' =>
-      have hbf : ((528 * (k'' + 1)) == 0) = false := by simp [BEq.beq]; omega
+      have hbf : ((528 * (k'' + 1)) == 0) = false := by simp [BEq.beq]
       rw [hbf] at hBody
       have hCont := runsTo_until_continue
         { ops := v2FnOps_62, ip := 136, codeSep := cs,
@@ -2039,7 +2042,7 @@ private theorem fn62_loop5 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (By
       | nil => exact ⟨ByteArray.empty, rfl, rfl⟩
       | cons p2 tl2 =>
         have hp2 := hvalid p2 (List.mem_cons_of_mem _ (List.mem_cons_self))
-        exact ⟨encodeScriptNum p2.2, rfl, by simp [encodeScriptNum_pos_size_ne_zero p2.2 hp2.2.2.1]⟩
+        exact ⟨encodeScriptNum p2.2, rfl, encodeScriptNum_pos_size_ne_zero p2.2 hp2.2.2.1⟩
     rcases hNextHead with ⟨topNext, htailEq, htopProp⟩
     have hpick14 : (H ++ tailStk)[14]? = some topNext := by
       rw [htailEq]; exact list_getElem_append_right_exact H (topNext :: tailStk.tail) hHlen topNext tailStk.tail
@@ -2117,7 +2120,7 @@ private theorem fn62_loop5 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List (By
         rt_cast_cost (by omega) (runsTo_trans hBody hExit)
     | cons p2 tl2 =>
       simp only [List.cons_ne_nil, ↓reduceIte] at htopProp
-      have hbf : (topNext.data.size == 0) = false := by simp [BEq.beq, htopProp]
+      have hbf : (topNext.data.size == 0) = false := by rw [beq_eq_false_iff_ne]; exact htopProp
       rw [hbf] at hBody
       have hCont := runsTo_until_continue
         { ops := v2FnOps_62, ip := 197, codeSep := cs,

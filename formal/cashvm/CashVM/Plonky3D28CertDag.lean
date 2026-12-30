@@ -82,11 +82,11 @@ private theorem p3_dag_load_ef3_prefix
     omega)
   have hdEq : Int.ofNat (s.length + 1) - Int.ofNat k * Int.ofNat 3 = Int.ofNat d := by
     change Int.ofNat (s.length + 1) - Int.ofNat (k * 3) = Int.ofNat d
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   have hfitD : FitsNum (Int.ofNat d) := fitsNum_small d (by
     have : 256 ^ 9 + 1 < 256 ^ 10 := by decide
     omega)
-  have hd1Eq : Int.ofNat d - 1 = Int.ofNat (d - 1) := by simp only [Int.ofNat_eq_coe]; omega
+  have hd1Eq : Int.ofNat d - 1 = Int.ofNat (d - 1) := by simp only [Int.ofNat_eq_natCast]; omega
   have hfitD1 : FitsNum (Int.ofNat (d - 1)) := fitsNum_small (d - 1) (by
     have : 256 ^ 9 + 1 < 256 ^ 10 := by decide
     omega)
@@ -162,10 +162,10 @@ theorem cert_p3_fn66 :
                                                             omega)
   have hfitLen1 : FitsNum (Int.ofNat (s.length + 1)) := fitsNum_small _ (by have : 256 ^ 9 + 1 < 256 ^ 10 := by decide
                                                                             omega)
-  have hsub1 : Int.ofNat (s.length + 1) - Int.ofNat 2 = Int.ofNat (s.length - 1) := by simp only [Int.ofNat_eq_coe]; omega
+  have hsub1 : Int.ofNat (s.length + 1) - Int.ofNat 2 = Int.ofNat (s.length - 1) := by simp only [Int.ofNat_eq_natCast]; omega
   have hfitLenM1 : FitsNum (Int.ofNat (s.length - 1)) := fitsNum_small _ (by have : 256 ^ 9 < 256 ^ 10 := by decide
                                                                              omega)
-  have hsub2 : Int.ofNat (s.length - 1) - Int.ofNat k = Int.ofNat (s.length - 1 - k) := by simp only [Int.ofNat_eq_coe]; omega
+  have hsub2 : Int.ofNat (s.length - 1) - Int.ofNat k = Int.ofNat (s.length - 1 - k) := by simp only [Int.ofNat_eq_natCast]; omega
   have hfitIdx : FitsNum (Int.ofNat (s.length - 1 - k)) := fitsNum_small _ (by have : 256 ^ 9 < 256 ^ 10 := by decide
                                                                                omega)
   apply rt_cast_cost (by decide : 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 0)))))))))))) = 13)

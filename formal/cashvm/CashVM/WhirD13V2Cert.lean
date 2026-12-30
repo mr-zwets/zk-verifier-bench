@@ -71,7 +71,7 @@ def v2RoleT0_zeroPad_ops : Array Opcode :=
 
 set_option maxRecDepth 20000 in
 theorem decode_v2RoleT0_zeroPad : decodeBytecode v2RoleT0_zeroPad_bytes = some v2RoleT0_zeroPad_ops :=
-  decode_of_list_eq v2RoleT0_zeroPad_bytes v2RoleT0_zeroPad_ops (by decide) (by decide)
+  decode_of_list_eq v2RoleT0_zeroPad_bytes v2RoleT0_zeroPad_ops (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- Dual-shard T0 witness pad target for `whir-m1-d13-v2`: `4800 B` on Input 2, `4352 B` on Input 3. -/
 def v2RoleT0PadTarget (idx : Nat) : Nat := if idx = 2 then 4800 else 4352
@@ -88,8 +88,9 @@ private theorem v2_padScriptNum_empty (k : Nat) :
   | zero => rfl
   | succ m =>
     unfold padScriptNum padScriptNumBytes
-    simp only [ByteArray.empty, ByteArray.emptyWithCapacity, Array.toList_empty, List.length_nil,
-               Nat.zero_lt_succ, gt_iff_lt, Nat.not_lt_zero, ↓reduceIte, beq_iff_eq,
+    have h0 : ByteArray.empty.data.toList = [] := rfl
+    rw [h0]
+    simp only [List.length_nil, Nat.zero_lt_succ, gt_iff_lt, Nat.not_lt_zero, ↓reduceIte, beq_iff_eq,
                Nat.zero_ne_add_one, splitSign, Nat.sub_zero, Nat.add_sub_cancel, Option.map_some]
     congr 1; congr 1; simp [List.replicate_succ']
 
@@ -120,7 +121,7 @@ theorem cert_v2_roleT0_checked_zero_pad_iff
   have htgtFit : FitsNum (Int.ofNat target) := fitsNum_small target (by omega)
   have hsibsFit : FitsNum (Int.ofNat sibs.size) := fitsNum_small sibs.size (by omega)
   have hdiffFit : FitsNum (Int.ofNat target - Int.ofNat sibs.size) :=
-    fitsNum_of_natAbs_lt _ 4 (by decide) (by simp only [Int.ofNat_eq_coe]; omega)
+    fitsNum_of_natAbs_lt _ 4 (by decide) (by simp only [Int.ofNat_eq_natCast]; omega)
   let st0 : VmState := {
     ops := v2RoleT0_zeroPad_ops, ip := 0, codeSep := 0, stack := [pad, sibs, x],
     altStack := [], controlStack := [], fnTable := [], tx := tx, inputIndex := idx, cfg := cfg, error := none }
@@ -207,7 +208,7 @@ theorem cert_v2_roleT0_checked_zero_pad_iff
         .ok (Int.ofNat target - Int.ofNat sibs.size) := decodeNum_okCfg_encode hcfg hdiffFit
     by_cases hle : sibs.size ≤ target
     · have hsubEq : Int.ofNat target - Int.ofNat sibs.size = Int.ofNat (target - sibs.size) := by
-        simp only [Int.ofNat_eq_coe]; omega
+        simp only [Int.ofNat_eq_natCast]; omega
       let zpad := ByteArray.mk (List.replicate (target - sibs.size) (0x00 : UInt8)).toArray
       have h17 : RunsTo 1 st17 { st0 with stack := zpad :: [pad, sibs, x], ip := 18 } := by
         have h := step1_num2bin { st0 with stack := encodeScriptNum (Int.ofNat (target - sibs.size)) :: ByteArray.empty :: [pad, sibs, x], ip := 17 }
@@ -238,7 +239,7 @@ theorem cert_v2_roleT0_checked_zero_pad_iff
             cases (fuel - 19) with
             | zero => rfl
             | succ k => unfold runLoop; rfl
-          rw [herr] at hok; exact Option.noConfusion hok
+          rw [herr] at hok; cases hok
       have hpadEq : pad = zpad := eq_of_beq hbeq
       refine ⟨hle, ?_, ?_⟩
       · rw [hpadEq]; change (List.replicate (target - sibs.size) (0x00 : UInt8)).toArray.size = target - sibs.size
@@ -247,7 +248,7 @@ theorem cert_v2_roleT0_checked_zero_pad_iff
         subst hpadEq
         simp [zpad, List.getElem_replicate]
     · exfalso
-      have hneg : Int.ofNat target - Int.ofNat sibs.size < 0 := by simp only [Int.ofNat_eq_coe]; omega
+      have hneg : Int.ofNat target - Int.ofNat sibs.size < 0 := by simp only [Int.ofNat_eq_natCast]; omega
       have h17fail : stepOne st17 .opNum2Bin = fail st17 .insufficientLength := by
         unfold stepOne stepActive
         simp only [st17, st0, hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hdecDiff, hneg, fail]
@@ -260,10 +261,10 @@ theorem cert_v2_roleT0_checked_zero_pad_iff
         cases (fuel - 18) with
         | zero => rfl
         | succ k => unfold runLoop; rfl
-      rw [herr] at hok; exact Option.noConfusion hok
+      rw [herr] at hok; cases hok
   · intro ⟨hle, hpadSz, hpadZ⟩
     have hsubEq : Int.ofNat target - Int.ofNat sibs.size = Int.ofNat (target - sibs.size) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     let zpad := ByteArray.mk (List.replicate (target - sibs.size) (0x00 : UInt8)).toArray
     have hpadEq : pad = zpad := v2_zeroBytes_eq_of_spec (target - sibs.size) pad hpadSz hpadZ
     have h17 : RunsTo 1 st17 { st0 with stack := zpad :: [pad, sibs, x], ip := 18 } := by
@@ -341,7 +342,7 @@ def v2ScDeg2_round_ops : Array Opcode :=
 
 set_option maxRecDepth 20000 in
 theorem decode_v2ScDeg2_round : decodeBytecode v2ScDeg2_round_bytes = some v2ScDeg2_round_ops :=
-  decode_of_list_eq v2ScDeg2_round_bytes v2ScDeg2_round_ops (by decide) (by decide)
+  decode_of_list_eq v2ScDeg2_round_bytes v2ScDeg2_round_ops (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private theorem v2_ef3_mul_comm' (a b : EF3) : EF3.mul a b = EF3.mul b a := by
   unfold EF3.mul

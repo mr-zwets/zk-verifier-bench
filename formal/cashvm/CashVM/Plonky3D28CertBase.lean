@@ -98,7 +98,7 @@ theorem step1_utxoBytecode (st : VmState) (k : Nat) (u : TxOutput) (r : List Byt
     RunsTo 1 st { st with stack := u.lockingBytecode :: r, ip := st.ip + 1 } := by
   apply runsTo_step_eq st _ .opUtxoBytecode he hip hop
   unfold stepOne stepActive
-  have hnotNeg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+  have hnotNeg : ¬ (Int.ofNat k < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
   have htoNat : (Int.ofNat k).toNat = k := rfl
   simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hs,
              decodeNum_okCfg_encode hcfg hk, hnotNeg, htoNat, hu]
@@ -211,8 +211,8 @@ private theorem p3_ba_extract_append_left (a b : ByteArray) {k : Nat} (hk : a.si
   apply ba_ext
   rw [ba_data_extract _ 0 k (by omega)]
   apply Array.toList_inj.mp
-  rw [ba_data_append, Array.toList_extract, Array.toList_append, List.extract_eq_drop_take,
-      List.drop_zero, Nat.sub_zero, ← hk, List.take_left' (by simp [ByteArray.size])]
+  rw [ba_data_append, Array.toList_extract, Array.toList_append, List.extract_eq_take_drop,
+      List.drop_zero, Nat.sub_zero, ← hk, List.take_left' (by simp)]
 
 private theorem p3_ba_extract_append_right (a b : ByteArray) {k : Nat} (hk : a.size = k) :
     (a ++ b).extract k (a ++ b).size = b := by
@@ -220,8 +220,8 @@ private theorem p3_ba_extract_append_right (a b : ByteArray) {k : Nat} (hk : a.s
   rw [ba_data_extract _ k (a ++ b).size (by rw [p3_ba_size_append]; omega)]
   apply Array.toList_inj.mp
   rw [p3_ba_size_append, ba_data_append, Array.toList_extract, Array.toList_append,
-      List.extract_eq_drop_take, ← hk, List.drop_left' (by simp [ByteArray.size])]
-  have hlen : a.size + b.size - a.size = b.data.toList.length := by simp [ByteArray.size]
+      List.extract_eq_take_drop, ← hk, List.drop_left' (by simp)]
+  have hlen : a.size + b.size - a.size = b.data.toList.length := by simp
   rw [hlen, List.take_length]
 
 /-- Forward 16-step execution of shipped `R.hex` (`50 B`): reads `u1[0..8125)`, checks
@@ -315,10 +315,8 @@ theorem plonky3D28_R_run_to_blob1 (tx : Tx) (inputIdx : Nat) (cfg : VmConfig) (h
     (by unfold checkItemLen
         rcases hcfg.2.1 with h0 | h10k
         · simp [h0]
-        · have hng : ¬ ((tx.inputs[1]'hIn1).unlockingBytecode.data.size > cfg.maxStackItemLength) := by
-            change ¬ ((tx.inputs[1]'hIn1).unlockingBytecode.size > cfg.maxStackItemLength); omega
-          simp [ByteArray.size] at hU1Sz ⊢
-          intro h; omega)
+        · have hng : ¬ ((tx.inputs[1]'hIn1).unlockingBytecode.size > cfg.maxStackItemLength) := by omega
+          simp [hng])
 
 /-! ## Section 3: 100% Certified Shipped `blob1.hex` 102-Function Installer (306 steps) -/
 
@@ -853,7 +851,7 @@ private theorem p3_blob1_pin_loop_fwd (tx : Tx) (inputIdx : Nat) (cfg : VmConfig
     have hUm : tx.sourceOutputs[m + 1]? = some (tx.sourceOutputs[m + 1]'(by omega)) := Array.getElem?_eq_getElem (by omega)
     have hLm : (tx.sourceOutputs[m + 1]'(by omega)).lockingBytecode = plonky3D28_R := hAllR (m + 1) hlt
     have hfitM1' : FitsNum (Int.ofNat (m + 1)) := fitsNum_small (m + 1) (by omega)
-    have hsubEq : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_coe]; omega
+    have hsubEq : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_natCast]; omega
     have hfitM : FitsNum (Int.ofNat (m + 1) - 1) := by rw [hsubEq]; exact fitsNum_small m (by omega)
     apply rt_cast_cost (by omega : 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 10 * (m + 1)))))))))) = 10 * (m + 1 + 1))
     apply rt_dup hact1 (by rw [p3_blob1_ops_size]; decide) (p3_blob1_op_tail 7 (by decide))
@@ -963,7 +961,7 @@ theorem plonky3D28_blob1_dispatch (tx : Tx) (inputIdx : Nat) (cfg : VmConfig) (h
   apply rt_push (.direct 2) (ByteArray.mk #[0xe8, 0x03]) hcfg hact (by rw [p3_blob1_ops_size]; decide) (p3_blob1_op_tail 19 (by decide)) (by decide) (by decide)
   rw [p3_enc_1000]
   apply rt_add hcfg hact (by rw [p3_blob1_ops_size]; decide) (p3_blob1_op_tail 20 (by decide)) (fitsNum_small inputIdx (by omega)) (fitsNum_small 1000 (by decide))
-    (by have : Int.ofNat inputIdx + Int.ofNat 1000 = Int.ofNat (inputIdx + 1000) := by simp only [Int.ofNat_eq_coe]; omega
+    (by have : Int.ofNat inputIdx + Int.ofNat 1000 = Int.ofNat (inputIdx + 1000) := by simp only [Int.ofNat_eq_natCast]; omega
         rw [this]; exact fitsNum_small (inputIdx + 1000) (by omega))
   have hlk : fnLookup (plonky3D28_fnTable ++ fn0) (encodeScriptNum (Int.ofNat inputIdx + Int.ofNat 1000)) =
       some (p3ExpectedRoleBody inputIdx) :=
@@ -1351,7 +1349,7 @@ private theorem p3_blob1_pin_loop_extract (tx : Tx) (cfg : VmConfig) (hcfg : OkC
     have hfitM : FitsNum (Int.ofNat m) := fitsNum_small m (by omega)
     have hdM1 : decodeNum cfg (encodeScriptNum (Int.ofNat (m + 1))) = .ok (Int.ofNat (m + 1)) :=
       decodeNum_okCfg_encode hcfg hfitM1
-    have hnotNeg : ¬ (Int.ofNat (m + 1) < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+    have hnotNeg : ¬ (Int.ofNat (m + 1) < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
     have htoNat : (Int.ofNat (m + 1)).toNat = m + 1 := rfl
     obtain ⟨f1, _, h1⟩ := runLoop_step_of_ok hok rfl hsz313
     rw [h1, p3_blob1_op_tail 7 (by decide)] at hok; clear h1
@@ -1425,7 +1423,7 @@ private theorem p3_blob1_pin_loop_extract (tx : Tx) (cfg : VmConfig) (hcfg : OkC
       obtain ⟨hEqM1, f5, _, h5⟩ := equalVerify_extract hok rfl hact1 hsz317 (p3_blob1_op_tail 11 (by decide)) rfl
       rw [h5] at hok; clear h5
       -- Run steps 318..322 (5 steps) forward to ip = 313 with counter m!
-      have hsubEq : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_coe]; omega
+      have hsubEq : Int.ofNat (m + 1) - 1 = Int.ofNat m := by simp only [Int.ofNat_eq_natCast]; omega
       have h5steps : RunsTo 5
           { ops := plonky3D28_blob1_ops, ip := 318, codeSep := 0,
             stack := encodeScriptNum (Int.ofNat (m + 1)) :: plonky3D28_R :: sk, altStack := [],
@@ -1488,10 +1486,10 @@ theorem plonky3D28_R_e2e_pinning (tx : Tx) (cfg : VmConfig) (fuel : Nat) (hcfg :
         ba_data_extract _ 0 8125 (by omega),
         ba_data_extract _ 8125 inp1.unlockingBytecode.size (by omega),
         Array.toList_extract, Array.toList_extract,
-        List.extract_eq_drop_take, List.extract_eq_drop_take,
+        List.extract_eq_take_drop, List.extract_eq_take_drop,
         List.drop_zero, Nat.sub_zero]
     have hlen : inp1.unlockingBytecode.size - 8125 = (inp1.unlockingBytecode.data.toList.drop 8125).length := by
-      simp [ByteArray.size]
+      simp
     rw [hlen, List.take_length, List.take_append_drop]
   have hIn1Idx : 1 < tx.inputs.size := by
     apply Classical.byContradiction; intro hge
@@ -1545,7 +1543,7 @@ theorem plonky3D28_R_e2e_pinning (tx : Tx) (cfg : VmConfig) (fuel : Nat) (hcfg :
               controlStack := ctrl0, fnTable := fnAll, tx := tx, inputIndex := 0, cfg := cfg, error := none } := by
           apply rt_cast_cost (by decide : 1 + 1 = 2)
           apply rt_smallInt 8 hact0 (by rw [p3_blob1_ops_size]; decide) (p3_blob1_op_tail 0 (by decide))
-          simpa only [] using step1_txInputCount _ rfl hact0 (by dsimp; rw [p3_blob1_ops_size]; decide) (p3_blob1_op_tail 1 (by decide))
+          exact step1_txInputCount _ rfl hact0 (by dsimp; rw [p3_blob1_ops_size]; decide) (p3_blob1_op_tail 1 (by decide))
         obtain ⟨f308, hrun2⟩ := p3_runLoop_of_runsTo_ok h2s hok
         rw [hrun2] at hok
         have hN8 : tx.inputs.size = 8 := by
@@ -1577,7 +1575,7 @@ theorem plonky3D28_R_e2e_pinning (tx : Tx) (cfg : VmConfig) (fuel : Nat) (hcfg :
                 · rw [decode_encode_id] at hdecN; exact (Except.ok.inj hdecN).symm
             subst hbv
             have hneq : ((8 : Int) == Int.ofNat tx.inputs.size) = false := by
-              simp [Int.ofNat_eq_coe]; omega
+              simp [Int.ofNat_eq_natCast]; omega
             have hs : stepOne st308 .opNumEqualVerify = fail st308 .failedVerify := by
               unfold stepOne stepActive
               simp only [st308, hact0, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hd8, hdecN, hneq]

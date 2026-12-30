@@ -174,7 +174,7 @@ theorem m2v2_shiftLoop_eq_range_fold (ge7 : Nat → EF3) (eH eV : EF3) (sh : Int
             PackedBound M0 s0 → (∀ w ∈ ls, PackedBound (8 * PNat) w) →
             PackedBound (M0 + ls.length * (8 * PNat)) (m2v2ShiftHornerAcc r ls h0 s0).2 := by
           intro ls; induction ls with
-          | nil => intro _ _ _ h0 _; simpa using h0
+          | nil => intro _ _ _ h0 _; simpa [m2v2ShiftHornerAcc] using h0
           | cons x xt ihx =>
             intro h0 s0 M0 hs0 hls
             simp only [m2v2ShiftHornerAcc, List.length_cons]
@@ -1007,7 +1007,7 @@ theorem cert_m2v2_fn88_EVAL_W0_MASK :
       · apply List.ext_getElem (by unfold m2v2DecodeEF3Slice; simp [List.length_drop])
         intro i hi1 hi2
         have hin : i < n - 1 := by unfold m2v2DecodeEF3Slice at hi2; simp at hi2; exact hi2
-        unfold m2v2DecodeEF3Slice; simp only [List.getElem_drop, List.getElem_map, List.getElem_range, Nat.zero_add]
+        unfold m2v2DecodeEF3Slice at hi1 hi2 ⊢; simp only [List.getElem_drop, List.getElem_map, List.getElem_range, Nat.zero_add]
         have he := m2v2_ba_extract_shift rAll (start + 24) (24 * (n - 1)) (24 * i) (24 * (i + 1)) (by omega) (by omega) (by omega)
         rw [show start + 24 + 24 * (n - 1) = start + 24 * n by omega] at he
         rw [he, show start + 24 + 24 * i = start + 24 * (1 + i) by omega,
@@ -1054,7 +1054,7 @@ theorem cert_m2v2_fn88_EVAL_W0_MASK :
       apply List.ext_getElem (by unfold rLeaf m2v2DecodeEF3Slice; simp [List.length_drop])
       intro i hi1 hi2
       have hi12 : i < 12 := by unfold m2v2DecodeEF3Slice at hi2; simp at hi2; exact hi2
-      unfold rLeaf m2v2DecodeEF3Slice; simp only [List.getElem_drop, List.getElem_map, List.getElem_range]
+      unfold rLeaf m2v2DecodeEF3Slice at hi1 hi2 ⊢; simp only [List.getElem_drop, List.getElem_map, List.getElem_range]
       rw [hrAllExR (720 + 24 * i) (720 + 24 * (i + 1)) (by omega) (by omega) (by omega)]
       rw [show 80 + (720 + 24 * i - 720) = 32 + 24 * (2 + i) by omega,
           show 80 + (720 + 24 * (i + 1) - 720) = 32 + 24 * (2 + i + 1) by omega]

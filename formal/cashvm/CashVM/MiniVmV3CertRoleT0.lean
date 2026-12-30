@@ -323,7 +323,7 @@ private theorem mv3_fn89_loop5 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List
       | nil => exact ⟨ByteArray.empty, rfl, rfl⟩
       | cons p2 tl2 =>
         have hp2 := hvalid p2 (List.mem_cons_of_mem _ (List.mem_cons_self))
-        exact ⟨encodeScriptNum p2.2, rfl, by simp [encodeScriptNum_pos_size_ne_zero p2.2 hp2.2.2.1]⟩
+        exact ⟨encodeScriptNum p2.2, rfl, by simp only [List.cons_ne_nil, ↓reduceIte]; exact encodeScriptNum_pos_size_ne_zero p2.2 hp2.2.2.1⟩
     rcases hNextHead with ⟨topNext, htailEq, htopProp⟩
     have hpick14 : (H ++ tailStk)[14]? = some topNext := by
       rw [htailEq]; exact list_getElem_append_right_exact H (topNext :: tailStk.tail) hHlen topNext tailStk.tail
@@ -401,7 +401,7 @@ private theorem mv3_fn89_loop5 (tx : Tx) (idx : Nat) (cfg : VmConfig) (fn : List
         rt_cast_cost (by omega) (runsTo_trans hBody hExit)
     | cons p2 tl2 =>
       simp only [List.cons_ne_nil, ↓reduceIte] at htopProp
-      have hbf : (topNext.data.size == 0) = false := by simp [BEq.beq, htopProp]
+      have hbf : (topNext.data.size == 0) = false := beq_false_of_ne htopProp
       rw [hbf] at hBody
       have hCont := runsTo_until_continue
         { ops := mv3FnOps_89, ip := 197, codeSep := cs,

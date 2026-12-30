@@ -40,26 +40,26 @@ theorem mv3FnOps_88_size : mv3FnOps_88.size = 122 := by
 theorem mv3Fn88_op_c0 (i : Nat) (hi : i < 40) :
     mv3FnOps_88[i]'(by rw [mv3FnOps_88_size]; omega) = mv3Fn_88__c0[i]'hi := by
   unfold mv3FnOps_88; rw [Array.getElem_append_left (by rw [mv3Fn_88__sz_t0_0]; omega)]
-  unfold mv3Fn_88__t0_0; rw [Array.getElem_append_left (by rw [mv3Fn_88__sz_c0]; omega)]
+  unfold mv3Fn_88__t0_0; rw [Array.getElem_append_left (by rw [mv3Fn_88__sz_c0]; omega)]; rfl
 
 theorem mv3Fn88_op_c1 (i : Nat) (hi : i < 40) :
     mv3FnOps_88[40 + i]'(by rw [mv3FnOps_88_size]; omega) = mv3Fn_88__c1[i]'hi := by
   unfold mv3FnOps_88; rw [Array.getElem_append_left (by rw [mv3Fn_88__sz_t0_0]; omega)]
   unfold mv3Fn_88__t0_0; rw [Array.getElem_append_right (by rw [mv3Fn_88__sz_c0]; omega)]
-  simp only [mv3Fn_88__sz_c0, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_88__sz_c0, show 40 + i - 40 = i by omega]; rfl
 
 theorem mv3Fn88_op_c2 (i : Nat) (hi : i < 40) :
     mv3FnOps_88[80 + i]'(by rw [mv3FnOps_88_size]; omega) = mv3Fn_88__c2[i]'hi := by
   unfold mv3FnOps_88; rw [Array.getElem_append_right (by rw [mv3Fn_88__sz_t0_0]; omega)]
   simp only [mv3Fn_88__sz_t0_0, show 80 + i - 80 = i by omega]
-  unfold mv3Fn_88__t0_1; rw [Array.getElem_append_left (by rw [mv3Fn_88__sz_c2]; omega)]
+  unfold mv3Fn_88__t0_1; rw [Array.getElem_append_left (by rw [mv3Fn_88__sz_c2]; omega)]; rfl
 
 private theorem mv3Fn88_op_c3 (i : Nat) (hi : i < 2) :
     mv3FnOps_88[120 + i]'(by rw [mv3FnOps_88_size]; omega) = mv3Fn_88__c3[i]'hi := by
   unfold mv3FnOps_88; rw [Array.getElem_append_right (by rw [mv3Fn_88__sz_t0_0]; omega)]
   simp only [mv3Fn_88__sz_t0_0, show 120 + i - 80 = 40 + i by omega]
   unfold mv3Fn_88__t0_1; rw [Array.getElem_append_right (by rw [mv3Fn_88__sz_c2]; omega)]
-  simp only [mv3Fn_88__sz_c2, show 40 + i - 40 = i by omega]
+  simp only [mv3Fn_88__sz_c2, show 40 + i - 40 = i by omega]; rfl
 
 /-! ## Section 2: Constant Encodings & Drain Loop -/
 

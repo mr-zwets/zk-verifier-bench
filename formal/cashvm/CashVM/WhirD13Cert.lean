@@ -44,7 +44,7 @@ def fnOps_35 : Array Opcode :=
     .push (.direct 9) zeros9, .opCat, .opSwap, .opCat, .opBin2Num]
 
 theorem decode_fnBody_35 : decodeBytecode fnBody_35 = some fnOps_35 :=
-  decode_of_list_eq fnBody_35 fnOps_35 (by decide) (by decide)
+  decode_of_list_eq fnBody_35 fnOps_35 (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private theorem decodeNatLE_append : ∀ (l1 l2 : List UInt8),
     decodeNatLE (l1 ++ l2) = decodeNatLE l1 + decodeNatLE l2 * 256 ^ l1.length
@@ -121,10 +121,10 @@ private theorem decode_pk24_to_17 (b0 b1 b2 : ByteArray)
     rw [hc0, hc1, hc2]
     have h136 : ((256 ^ 17 : Nat) : Int) = B136 := by decide
     have h272 : ((256 ^ 34 : Nat) : Int) = B272 := by decide
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, h136, h272]
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, h136, h272]
   have hfit : FitsNum (pack17 a) := by
     rw [← hpkEq, hdec, hnat]
-    refine fitsNum_of_nonneg_lt (bound := Int.ofNat (256 ^ 45)) (Int.ofNat_nonneg _) ?_ (by decide)
+    refine fitsNum_of_nonneg_lt (bound := Int.ofNat (256 ^ 45)) (Int.natCast_nonneg _) ?_ (by decide)
     have h1 : decodeNatLE b0.data.toList + decodeNatLE b1.data.toList * 256 ^ 17 +
               decodeNatLE b2.data.toList * 256 ^ 34 < 256 ^ 45 := by
       have hpow : 256 ^ 8 + 256 ^ 8 * 256 ^ 17 + 256 ^ 8 * 256 ^ 34 ≤ 256 ^ 45 := by decide
@@ -212,7 +212,7 @@ def roleT0_zeroPad_ops : Array Opcode :=
 
 set_option maxRecDepth 20000 in
 theorem decode_roleT0_zeroPad : decodeBytecode roleT0_zeroPad_bytes = some roleT0_zeroPad_ops :=
-  decode_of_list_eq roleT0_zeroPad_bytes roleT0_zeroPad_ops (by decide) (by decide)
+  decode_of_list_eq roleT0_zeroPad_bytes roleT0_zeroPad_ops (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private theorem padScriptNum_empty (k : Nat) :
     padScriptNum ByteArray.empty k = some (ByteArray.mk (List.replicate k (0x00 : UInt8)).toArray) := by
@@ -220,8 +220,8 @@ private theorem padScriptNum_empty (k : Nat) :
   | zero => rfl
   | succ m =>
     unfold padScriptNum padScriptNumBytes
-    simp only [ByteArray.empty, ByteArray.emptyWithCapacity, Array.toList_empty, List.length_nil,
-               Nat.zero_lt_succ, gt_iff_lt, Nat.not_lt_zero, ↓reduceIte, beq_iff_eq,
+    rw [show ByteArray.empty.data.toList = [] from rfl]
+    simp only [List.length_nil, Nat.zero_lt_succ, gt_iff_lt, Nat.not_lt_zero, ↓reduceIte, beq_iff_eq,
                Nat.zero_ne_add_one, splitSign, Nat.sub_zero, Nat.add_sub_cancel, Option.map_some]
     congr 1; congr 1; simp [List.replicate_succ']
 
@@ -253,7 +253,7 @@ theorem cert_roleT0_checked_zero_pad_iff
   have h3600Fit : FitsNum (Int.ofNat 3600) := fitsNum_small 3600 (by decide)
   have hsibsFit : FitsNum (Int.ofNat sibs.size) := fitsNum_small sibs.size (by omega)
   have hdiffFit : FitsNum (Int.ofNat 3600 - Int.ofNat sibs.size) :=
-    fitsNum_of_natAbs_lt _ 4 (by decide) (by simp only [Int.ofNat_eq_coe]; omega)
+    fitsNum_of_natAbs_lt _ 4 (by decide) (by simp only [Int.ofNat_eq_natCast]; omega)
   let st0 : VmState := {
     ops := roleT0_zeroPad_ops, ip := 0, codeSep := 0, stack := [pad, sibs, x],
     altStack := [], controlStack := [], fnTable := [], tx := tx, inputIndex := idx, cfg := cfg, error := none }
@@ -289,7 +289,7 @@ theorem cert_roleT0_checked_zero_pad_iff
         .ok (Int.ofNat 3600 - Int.ofNat sibs.size) := decodeNum_okCfg_encode hcfg hdiffFit
     by_cases hle : sibs.size ≤ 3600
     · have hsubEq : Int.ofNat 3600 - Int.ofNat sibs.size = Int.ofNat (3600 - sibs.size) := by
-        simp only [Int.ofNat_eq_coe]; omega
+        simp only [Int.ofNat_eq_natCast]; omega
       let zpad := ByteArray.mk (List.replicate (3600 - sibs.size) (0x00 : UInt8)).toArray
       have h10 : RunsTo 1 st10 { st0 with stack := zpad :: [pad, sibs, x], ip := 11 } := by
         have h := step1_num2bin { st0 with stack := encodeScriptNum (Int.ofNat (3600 - sibs.size)) :: ByteArray.empty :: [pad, sibs, x], ip := 10 }
@@ -320,7 +320,7 @@ theorem cert_roleT0_checked_zero_pad_iff
             cases (fuel - 12) with
             | zero => rfl
             | succ k => unfold runLoop; rfl
-          rw [herr] at hok; exact Option.noConfusion hok
+          rw [herr] at hok; cases hok
       have hpadEq : pad = zpad := eq_of_beq hbeq
       refine ⟨hle, ?_, ?_⟩
       · rw [hpadEq]; dsimp [zpad]
@@ -329,7 +329,7 @@ theorem cert_roleT0_checked_zero_pad_iff
       · intro i hi; subst hpadEq; simp [zpad, List.getElem_replicate]
     · -- Case `sibs.size > 3600`: step 10 (`OP_NUM2BIN`) fails with `.insufficientLength`!
       exfalso
-      have hneg : Int.ofNat 3600 - Int.ofNat sibs.size < 0 := by simp only [Int.ofNat_eq_coe]; omega
+      have hneg : Int.ofNat 3600 - Int.ofNat sibs.size < 0 := by simp only [Int.ofNat_eq_natCast]; omega
       have h10fail : stepOne st10 .opNum2Bin = fail st10 .insufficientLength := by
         unfold stepOne stepActive
         simp only [st10, st0, hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hdecDiff, hneg, fail]
@@ -342,11 +342,11 @@ theorem cert_roleT0_checked_zero_pad_iff
         cases (fuel - 11) with
         | zero => rfl
         | succ k => unfold runLoop; rfl
-      rw [herr] at hok; exact Option.noConfusion hok
+      rw [herr] at hok; cases hok
   · -- Completeness: `checkedZeroPadSpec 3600 sibs pad` → succeeds cleanly with `[sibs, x]`!
     intro ⟨hle, hsz, hall0⟩
     have hsubEq : Int.ofNat 3600 - Int.ofNat sibs.size = Int.ofNat (3600 - sibs.size) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     let zpad := ByteArray.mk (List.replicate (3600 - sibs.size) (0x00 : UInt8)).toArray
     have hpadEq : pad = zpad := zeroBytes_eq_of_spec (3600 - sibs.size) pad hsz hall0
     have h10 : RunsTo 1 st10 { st0 with stack := zpad :: [pad, sibs, x], ip := 11 } := by
@@ -393,7 +393,7 @@ def roleHead_ctx_ops : Array Opcode :=
 
 set_option maxRecDepth 20000 in
 theorem decode_roleHead_ctx : decodeBytecode roleHead_ctx_bytes = some roleHead_ctx_ops :=
-  decode_of_list_eq roleHead_ctx_bytes roleHead_ctx_ops (by decide) (by decide)
+  decode_of_list_eq roleHead_ctx_bytes roleHead_ctx_ops (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- Exact BCH-2026 CashVM per-output serialization matching `OP_OUTPUT*` introspection opcodes. -/
 def serializeOutputVm (o : TxOutput) : ByteArray :=
@@ -504,7 +504,7 @@ private theorem ctx_loop_body_step (tx : Tx) (idx cs k n : Nat) (o : TxOutput) (
   have hserDef : serializeOutputVm o = ((((v8 ++ (c1 ++ cat)) ++ (m2 ++ com)) ++ a8) ++ (l4 ++ lb)) := by
     unfold serializeOutputVm
     dsimp only [v8, c1, m2, a8, l4, cat, com, lb]
-    simp only [ba_append_assoc, Int.ofNat_eq_coe]
+    simp only [ba_append_assoc, Int.ofNat_eq_natCast]
   have hserSz : ((((v8 ++ (c1 ++ cat)) ++ (m2 ++ com)) ++ a8) ++ (l4 ++ lb)).size ≤ 10000 := by
     rw [← hserDef]
     have hle : (serializeOutputVm o).size ≤ (acc ++ serializeOutputVm o).size := by
@@ -602,8 +602,8 @@ private theorem ctx_loop_body_step (tx : Tx) (idx cs k n : Nat) (o : TxOutput) (
       { s7 with stack := encodeBool (decide (Int.ofNat n = Int.ofNat (k + 1))) :: encodeScriptNum (Int.ofNat (k + 1)) :: encodeScriptNum (Int.ofNat n) :: acc' :: rest, ip := 49 } :=
     runsTo_trans (runsTo_trans hP1 hP2) hP3
   by_cases heq : k + 1 = n
-  · rw [if_pos heq]
-    have hbT : decide (Int.ofNat n = Int.ofNat (k + 1)) = true := decide_eq_true (by simp only [Int.ofNat_eq_coe]; omega)
+  · rw [ite_eq_left heq]
+    have hbT : decide (Int.ofNat n = Int.ofNat (k + 1)) = true := decide_eq_true (by simp only [Int.ofNat_eq_natCast]; omega)
     rw [hbT] at hBody
     have h49 : RunsTo 1
         { s7 with stack := encodeBool true :: encodeScriptNum (Int.ofNat (k + 1)) :: encodeScriptNum (Int.ofNat n) :: acc' :: rest, ip := 49 }
@@ -612,8 +612,8 @@ private theorem ctx_loop_body_step (tx : Tx) (idx cs k n : Nat) (o : TxOutput) (
       unfold stepOne; have htb : toBool (encodeBool true) = true := rfl
       simp only [s7, hactL, htb, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     exact runsTo_trans hBody h49
-  · rw [if_neg heq]
-    have hbF : decide (Int.ofNat n = Int.ofNat (k + 1)) = false := decide_eq_false (by simp only [Int.ofNat_eq_coe]; omega)
+  · rw [ite_eq_right heq]
+    have hbF : decide (Int.ofNat n = Int.ofNat (k + 1)) = false := decide_eq_false (by simp only [Int.ofNat_eq_natCast]; omega)
     rw [hbF] at hBody
     have h49 : RunsTo 1
         { s7 with stack := encodeBool false :: encodeScriptNum (Int.ofNat (k + 1)) :: encodeScriptNum (Int.ofNat n) :: acc' :: rest, ip := 49 }
@@ -712,12 +712,12 @@ theorem cert_roleHead_CTX_loop :
       cases r with
       | zero =>
         have hk1 : k + 1 = n := by omega
-        rw [if_pos hk1] at hstep
+        rw [ite_eq_left hk1] at hstep
         simp only [hk1] at hstep
         exact hstep
       | succ r' =>
         have hne : k + 1 ≠ n := by omega
-        rw [if_neg hne] at hstep
+        rw [ite_eq_right hne] at hstep
         have hk1 : k + 1 = n - (r' + 1) := by omega
         rw [hk1] at hstep
         have hrest := ih (by omega) (by omega)
@@ -755,7 +755,7 @@ def merklePruned_climb_ops : Array Opcode :=
 set_option maxRecDepth 20000 in
 theorem decode_merklePruned_climb :
     decodeBytecode merklePruned_climb_bytes = some merklePruned_climb_ops :=
-  decode_of_list_eq merklePruned_climb_bytes merklePruned_climb_ops (by decide) (by decide)
+  decode_of_list_eq merklePruned_climb_bytes merklePruned_climb_ops (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 /-- Mathematical specification of the 1-based binary-heap Merkle root climb:
     consumes `d` consecutive 32-byte siblings from `sibs`, combining `cur` with each sibling
@@ -879,13 +879,13 @@ private theorem merkle_climb_one_step (sibs cur : ByteArray) (nodeIdx : Nat)
     cur' sibRem (encodeScriptNum (Int.ofNat nodeIdx)) rest rfl hactL (by dsimp [s1]; decide) rfl rfl
   have h16 := step1_smallInt { s1 with stack := encodeScriptNum (Int.ofNat nodeIdx) :: cur' :: sibRem :: rest, ip := 16 } 1 rfl hactL (by dsimp [s1]; decide) rfl
   have h17 := step1_rshiftnum { s1 with stack := encodeScriptNum (Int.ofNat 1) :: encodeScriptNum (Int.ofNat nodeIdx) :: cur' :: sibRem :: rest, ip := 17 }
-    (Int.ofNat nodeIdx) 1 (cur' :: sibRem :: rest) rfl hcfg hactL (by dsimp [s1]; decide) rfl hfn (fitsNum_small 1 (by decide)) (Int.ofNat_nonneg _) (by rw [hfdiv]; exact hfn2) rfl
+    (Int.ofNat nodeIdx) 1 (cur' :: sibRem :: rest) rfl hcfg hactL (by dsimp [s1]; decide) rfl hfn (fitsNum_small 1 (by decide)) (Int.natCast_nonneg _) (by rw [hfdiv]; exact hfn2) rfl
   rw [hfdiv] at h17
   have h18 := step1_rot { s1 with stack := encodeScriptNum (Int.ofNat (nodeIdx / 2)) :: cur' :: sibRem :: rest, ip := 18 }
     (encodeScriptNum (Int.ofNat (nodeIdx / 2))) cur' sibRem rest rfl hactL (by dsimp [s1]; decide) rfl rfl
   have h19 := step1_over { s1 with stack := sibRem :: encodeScriptNum (Int.ofNat (nodeIdx / 2)) :: cur' :: rest, ip := 19 }
     sibRem (encodeScriptNum (Int.ofNat (nodeIdx / 2))) (cur' :: rest) rfl hactL (by dsimp [s1]; decide) rfl rfl
-  have hsubEq : Int.ofNat (nodeIdx / 2) - 1 = Int.ofNat (nodeIdx / 2 - 1) := by simp only [Int.ofNat_eq_coe]; omega
+  have hsubEq : Int.ofNat (nodeIdx / 2) - 1 = Int.ofNat (nodeIdx / 2 - 1) := by simp only [Int.ofNat_eq_natCast]; omega
   have h20 := step1_1sub { s1 with stack := encodeScriptNum (Int.ofNat (nodeIdx / 2)) :: sibRem :: encodeScriptNum (Int.ofNat (nodeIdx / 2)) :: cur' :: rest, ip := 20 }
     (Int.ofNat (nodeIdx / 2)) (sibRem :: encodeScriptNum (Int.ofNat (nodeIdx / 2)) :: cur' :: rest)
     rfl hcfg hactL (by dsimp [s1]; decide) rfl hfn2 (by rw [hsubEq]; exact hfsub) rfl
@@ -895,7 +895,7 @@ private theorem merkle_climb_one_step (sibs cur : ByteArray) (nodeIdx : Nat)
   have hMid := runsTo_trans (runsTo_trans hPre hHash)
     (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans h15 h16) h17) h18) h19) h20) h21)
   by_cases hdone : nodeIdx / 2 = 1
-  · rw [if_pos hdone]
+  · rw [ite_eq_left hdone]
     have hcond : ((Int.ofNat (nodeIdx / 2) - 1 == 0) = true) := by rw [hdone]; rfl
     have h1b : encodeScriptNum (1 : Int) = ByteArray.mk #[0x01] :=
       encodeScriptNum_of_pos_bytes 1 [0x01] _ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -907,9 +907,9 @@ private theorem merkle_climb_one_step (sibs cur : ByteArray) (nodeIdx : Nat)
       unfold stepOne; have htb : toBool (encodeScriptNum (1 : Int)) = true := by rw [h1b]; rfl
       simp only [s1, hactL, htb, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     exact runsTo_trans hMid h22
-  · rw [if_neg hdone]
+  · rw [ite_eq_right hdone]
     have hcond : ((Int.ofNat (nodeIdx / 2) - 1 == 0) = false) := by
-      have : Int.ofNat (nodeIdx / 2) - 1 ≠ 0 := by simp only [Int.ofNat_eq_coe]; omega
+      have : Int.ofNat (nodeIdx / 2) - 1 ≠ 0 := by simp only [Int.ofNat_eq_natCast]; omega
       exact beq_false_of_ne this
     rw [hcond] at hMid
     have h22 : RunsTo 1
@@ -966,7 +966,7 @@ theorem cert_merklePruned_climb_loop :
       | zero =>
         have hdiv1 : ni / 2 = 1 := by
           have : 2 ≤ ni ∧ ni < 4 := ⟨hlo', hhi'⟩; omega
-        rw [if_pos hdiv1] at hstep
+        rw [ite_eq_left hdiv1] at hstep
         simpa [merkleHeapClimb] using hstep
       | succ m' =>
         have hpowLo : 2 ^ (m' + 1) ≤ ni / 2 := by
@@ -978,7 +978,7 @@ theorem cert_merklePruned_climb_loop :
         have hne1 : ni / 2 ≠ 1 := by
           have h1 : 2 ^ 1 ≤ 2 ^ (m' + 1) := Nat.pow_le_pow_right (by decide) (by omega)
           omega
-        rw [if_neg hne1] at hstep
+        rw [ite_eq_right hne1] at hstep
         have hremSz : 32 * (m' + 1) ≤ (sb.extract 32 sb.size).size := by
           rw [ba_size_extract sb 32 sb.size (by omega)]; omega
         have hcu'Sz : (WhirD13Spec.merkleParent ni cu (sb.extract 0 32)).size = 32 := by
@@ -1015,7 +1015,7 @@ def scDeg2_round_ops : Array Opcode :=
 set_option maxRecDepth 20000 in
 theorem decode_scDeg2_round :
     decodeBytecode scDeg2_round_bytes = some scDeg2_round_ops :=
-  decode_of_list_eq scDeg2_round_bytes scDeg2_round_ops (by decide) (by decide)
+  decode_of_list_eq scDeg2_round_bytes scDeg2_round_ops (by decide) (CashVM.WhirD13Cert.array_all_of_list_all (by decide))
 
 private theorem ef3_mul_comm (a b : EF3) : EF3.mul a b = EF3.mul b a := by
   unfold EF3.mul; congr 1

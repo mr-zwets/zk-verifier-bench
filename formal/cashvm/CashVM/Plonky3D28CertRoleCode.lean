@@ -251,9 +251,9 @@ private theorem p3_fn0_kron_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
       hbl2Sz, hlen2, hm2Max, hfv2, hfv2', hfm22, hfm21, hfm20, hfc22, hfc21, hfc20⟩
     have hfitN : FitsNum (Int.ofNat (n' + 1)) := p3r0_fits_nat (n' + 1) (by omega)
     have hfitN1 : FitsNum (Int.ofNat (n' + 1) - 1) := by
-      rw [show (Int.ofNat (n' + 1) - 1 : Int) = Int.ofNat n' from by simp only [Int.ofNat_eq_coe]; omega]
+      rw [show (Int.ofNat (n' + 1) - 1 : Int) = Int.ofNat n' from by simp only [Int.ofNat_eq_natCast]; omega]
       exact p3r0_fits_nat n' (by omega)
-    have hsubEq : (Int.ofNat (n' + 1) - 1 : Int) = Int.ofNat n' := by simp only [Int.ofNat_eq_coe]; omega
+    have hsubEq : (Int.ofNat (n' + 1) - 1 : Int) = Int.ofNat n' := by simp only [Int.ofNat_eq_natCast]; omega
     cases n' with
     | zero =>
       cases hrest
@@ -317,7 +317,7 @@ private theorem p3_fn0_nip_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
   | cons x xs ih =>
     have hfitN : FitsNum (Int.ofNat (xs.length + 1)) := p3r0_fits_nat (xs.length + 1) (by simp at hmax; omega)
     have hfitN1 : FitsNum (Int.ofNat (xs.length + 1) - 1) := by
-      rw [show (Int.ofNat (xs.length + 1) - 1 : Int) = Int.ofNat xs.length from by simp only [Int.ofNat_eq_coe]; omega]
+      rw [show (Int.ofNat (xs.length + 1) - 1 : Int) = Int.ofNat xs.length from by simp only [Int.ofNat_eq_natCast]; omega]
       exact p3r0_fits_nat xs.length (by simp at hmax; omega)
     cases xs with
     | nil =>
@@ -336,7 +336,7 @@ private theorem p3_fn0_nip_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
       apply rt_cast_cost (by simp only [List.length_cons]; omega : 1 + (1 + (1 + (1 + (1 + 5 * (y :: ys).length)))) = 5 * (x :: y :: ys).length)
       apply rt_nip hact1 (p3_fn0_lt _ (by decide)) (p3Fn0_op_c14 11 (by decide))
       apply rt_1sub hcfg hact1 (p3_fn0_lt _ (by decide)) (p3Fn0_op_c14 12 (by decide)) hfitN hfitN1
-      rw [show (Int.ofNat ((y :: ys).length + 1) - 1 : Int) = Int.ofNat (ys.length + 1) from by simp only [List.length_cons, Int.ofNat_eq_coe]; omega]
+      rw [show (Int.ofNat ((y :: ys).length + 1) - 1 : Int) = Int.ofNat (ys.length + 1) from by simp only [List.length_cons, Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn0_lt _ (by decide)) (p3Fn0_op_c14 13 (by decide))
       apply rt_not hcfg hact1 (p3_fn0_lt _ (by decide)) (p3Fn0_op_c14 14 (by decide)) (p3r0_fits_nat (ys.length + 1) (by simp at hmax; omega))
       apply runsTo_trans (runsTo_until_continue
@@ -1426,7 +1426,7 @@ def P3RoleCodeValid (tx : Tx) (aux24 codeBlob : ByteArray) : Prop :=
     p3Encode24 (P3EF3.mul air0 m4) = aux24
 
 private theorem p3r0_wordBE_nonneg (bs : ByteArray) : 0 ≤ p3WordBE bs := by
-  unfold p3WordBE; exact Int.ofNat_zero_le _
+  unfold p3WordBE; exact Int.natCast_nonneg _
 
 private theorem p3r0_fsWord_nonneg (dig buf : ByteArray) : 0 ≤ (p3FsWord dig buf).2.2 := by
   unfold p3FsWord
@@ -1490,7 +1490,7 @@ private theorem p3r0_pad_fp9 {x : Int} (hx : FpCanon x) :
       | zero => simp [encodeScriptNumBytes]
       | succ k =>
         unfold encodeScriptNumBytes; dsimp only
-        rw [h] at hx2; simp only [Int.ofNat_eq_coe] at hx2
+        rw [h] at hx2; simp only [Int.ofNat_eq_natCast] at hx2
         have hnat : (encodeNatLE (k + 1)).length ≤ 8 := encodeNatLE_length_le 8 (k + 1) (by omega)
         have ha := attachSign_length_le false (encodeNatLE (k + 1)); omega
     | negSucc k => omega

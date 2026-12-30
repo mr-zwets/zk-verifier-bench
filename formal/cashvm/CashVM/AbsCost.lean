@@ -268,7 +268,7 @@ theorem maxAbsOfBytes_mono {a b : Nat} (h : a ≤ b) : maxAbsOfBytes a ≤ maxAb
   split
   · split
     · exact Int.le_refl 0
-    · exact Int.ofNat_nonneg _
+    · exact Int.natCast_nonneg _
   · next ha =>
     have hb : b ≠ 0 := by omega
     simp only [hb, ↓reduceIte]
@@ -305,7 +305,7 @@ theorem decodeScriptNum_abs_le (v : ByteArray) :
     -(maxAbsOfBytes v.size) ≤ decodeScriptNum v ∧ decodeScriptNum v ≤ maxAbsOfBytes v.size := by
   unfold decodeScriptNum decodeScriptNumBytes maxAbsOfBytes
   have h := splitSign_mag_bound v.data.toList
-  have hlen : v.data.toList.length = v.size := by simp [ByteArray.size]
+  have hlen : v.data.toList.length = v.size := by simp
   rw [hlen] at h
   dsimp only
   by_cases h0 : v.size = 0
@@ -342,13 +342,16 @@ private theorem splitSign_tail_zero :
 theorem decodeScriptNum_tail_zero {v : ByteArray} (hpos : 0 < v.size)
     (htail : byteAt v (v.size - 1) = 0x00) :
     0 ≤ decodeScriptNum v ∧ decodeScriptNum v ≤ maxUnsignedOfBytes v.size := by
-  have hlen : v.data.toList.length = v.size := by simp [ByteArray.size]
+  have hlen : v.data.toList.length = v.size := by simp
   have hlast : v.data.toList[v.data.toList.length - 1]'(by omega) = 0x00 := by
-    have hidx : v.size - 1 < v.data.size := by simp [ByteArray.size] at hpos ⊢; omega
+    have hidx : v.size - 1 < v.data.size := by simp only [ByteArray.size_data]; omega
+    have hidx' : v.size - 1 < v.size := by omega
     have h1 : byteAt v (v.size - 1) = v.data[v.size - 1]'hidx := by
-      unfold byteAt Array.getD; simp [hidx]
+      unfold byteAt Array.getD; simp [hidx']
     rw [h1] at htail
-    simpa [hlen] using htail
+    have hsub : v.data.toList.length - 1 = v.size - 1 := by omega
+    simp only [hsub]
+    exact htail
   have ⟨hneg, hlt⟩ := splitSign_tail_zero v.data.toList (by omega) hlast
   rw [hlen] at hlt
   unfold decodeScriptNum decodeScriptNumBytes maxUnsignedOfBytes
@@ -359,7 +362,7 @@ theorem decodeScriptNum_tail_zero {v : ByteArray} (hpos : 0 < v.size)
   · have h1 : v.size = 1 := by omega
     rw [h1] at hlt; simp at hlt; omega
   · have h2 : 1 ≤ 2 ^ (8 * (v.size - 1)) := Nat.two_pow_pos _
-    exact ⟨Int.ofNat_nonneg _, Int.ofNat_le.mpr (by omega)⟩
+    exact ⟨Int.natCast_nonneg _, Int.ofNat_le.mpr (by omega)⟩
 
 /-! ## Section 2: `slots17`, `SplitTag`, `AbsVal` & Sound Refinement (`absRefines`) -/
 
@@ -488,7 +491,7 @@ theorem slots17Shift_sound {z bits : Int} {sa out : List (Int × Int)}
             unfold S17_LIMIT
             have : ((2 : Nat) : Int) ^ 135 = (((2 ^ 135 : Nat)) : Int) := (Int.natCast_pow 2 135).symm
             rw [show (2 : Int) ^ 135 = (((2 ^ 135 : Nat)) : Int) from this]
-            exact Int.ofNat_pos.mpr (Nat.two_pow_pos 135)
+            exact Int.natCast_pos.mpr (Nat.two_pow_pos 135)
           have hlim0 : -S17_LIMIT < (0 : Int) := by omega
           exact ⟨Int.le_refl 0, Int.le_refl 0, hlim0, hlim1⟩
         · have h1R : (List.replicate k (0 : Int)).length ≤ i := by simp; omega
@@ -544,7 +547,7 @@ theorem slots17AddAux_sound (sub : Bool) :
       have hsubB : slots17RefinesInt (evalSlots17 csbt) sb := by
         refine ⟨csbt, by simpa using hlenb, rfl, ?_⟩
         intro i h1 h2
-        simpa using hbb (i + 1) (by simpa using Nat.succ_lt_succ h1) (by simpa using Nat.succ_lt_succ h2)
+        exact hbb (i + 1) (by simpa using Nat.succ_lt_succ h1) (by simpa using Nat.succ_lt_succ h2)
       have hsub0 : slots17RefinesInt 0 [] := ⟨[], rfl, rfl, fun _ h => by simp at h⟩
       cases sub
       · simp only [slots17AddAux, Bool.false_eq_true, ↓reduceIte] at hout ⊢
@@ -605,7 +608,7 @@ theorem slots17AddAux_sound (sub : Bool) :
           have hsubA : slots17RefinesInt (evalSlots17 csat) sa := by
             refine ⟨csat, by simpa using hlena, rfl, ?_⟩
             intro i h1 h2
-            simpa using hba (i + 1) (by simpa using Nat.succ_lt_succ h1) (by simpa using Nat.succ_lt_succ h2)
+            exact hba (i + 1) (by simpa using Nat.succ_lt_succ h1) (by simpa using Nat.succ_lt_succ h2)
           have hsub0 : slots17RefinesInt 0 [] := ⟨[], rfl, rfl, fun _ h => by simp at h⟩
           have ⟨csr, hlenr, hevr, hbr⟩ := iha [] restOut (evalSlots17 csat) 0 hsubA hsub0 hrec
           have ha0 := hba 0 (by simp) (by simp)
@@ -634,11 +637,11 @@ theorem slots17AddAux_sound (sub : Bool) :
       have hsubA : slots17RefinesInt (evalSlots17 csat) sa := by
         refine ⟨csat, by simpa using hlena, rfl, ?_⟩
         intro i h1 h2
-        simpa using hba (i + 1) (by simpa using Nat.succ_lt_succ h1) (by simpa using Nat.succ_lt_succ h2)
+        exact hba (i + 1) (by simpa using Nat.succ_lt_succ h1) (by simpa using Nat.succ_lt_succ h2)
       have hsubB : slots17RefinesInt (evalSlots17 csbt) sb := by
         refine ⟨csbt, by simpa using hlenb, rfl, ?_⟩
         intro i h1 h2
-        simpa using hbb (i + 1) (by simpa using Nat.succ_lt_succ h1) (by simpa using Nat.succ_lt_succ h2)
+        exact hbb (i + 1) (by simpa using Nat.succ_lt_succ h1) (by simpa using Nat.succ_lt_succ h2)
       cases sub
       · simp only [slots17AddAux, Bool.false_eq_true, ↓reduceIte] at hout ⊢
         split at hout
@@ -1073,7 +1076,7 @@ theorem absTruthy_sound {senv : SplitEnv} {v : ByteArray} {a : AbsVal} {b : Bool
         cases hl : v.data.toList with
         | nil => rfl
         | cons _ _ =>
-          have : v.data.toList.length = v.size := by simp [ByteArray.size]
+          have : v.data.toList.length = v.size := by simp
           rw [hl] at this; simp at this; omega
       unfold toBool
       rw [hnil, ← hb]
@@ -2391,9 +2394,9 @@ private theorem reverseBytes_size (bs : ByteArray) : (reverseBytes bs).size = bs
         out := out.push (bs.get! (n - 1 - i))
       return out) =
     (List.range' 0 bs.size).foldl (fun out i => out.push (bs.get! (bs.size - 1 - i))) (ByteArray.emptyWithCapacity bs.size) := by
-    simp [Id.run]
+    simp [Id.run]; rfl
   rw [hId, byteArray_size_foldl_push]
-  simp [ByteArray.emptyWithCapacity, ByteArray.size]
+  simp [ByteArray.emptyWithCapacity]; rfl
 
 private theorem invertBytes_size (bs : ByteArray) : (invertBytes bs).size = bs.size := by
   unfold invertBytes
@@ -2403,9 +2406,9 @@ private theorem invertBytes_size (bs : ByteArray) : (invertBytes bs).size = bs.s
         out := out.push (bs.get! i ^^^ 0xff)
       return out) =
     (List.range' 0 bs.size).foldl (fun out i => out.push (bs.get! i ^^^ 0xff)) (ByteArray.emptyWithCapacity bs.size) := by
-    simp [Id.run]
+    simp [Id.run]; rfl
   rw [hId, byteArray_size_foldl_push]
-  simp [ByteArray.emptyWithCapacity, ByteArray.size]
+  simp [ByteArray.emptyWithCapacity]; rfl
 
 private theorem zipBytes_size {f : UInt8 → UInt8 → UInt8} {a b r : ByteArray}
     (h : zipBytes f a b = some r) : a.size = b.size ∧ r.size = a.size := by
@@ -2422,9 +2425,9 @@ private theorem zipBytes_size {f : UInt8 → UInt8 → UInt8} {a b r : ByteArray
           out := out.push (f (a.get! i) (b.get! i))
         return out) =
       (List.range' 0 a.size).foldl (fun out i => out.push (f (a.get! i) (b.get! i))) (ByteArray.emptyWithCapacity a.size) := by
-      simp [Id.run]
+      simp [Id.run]; rfl
     rw [hId, byteArray_size_foldl_push]
-    simp [ByteArray.emptyWithCapacity, ByteArray.size]
+    simp [ByteArray.emptyWithCapacity]; rfl
 
 private theorem array_size_foldl_set! {α : Type} [Inhabited α] (xs : List Nat) (f : Array α → Nat → Array α)
     (hpres : ∀ (arr : Array α) (i : Nat), (f arr i).size = arr.size) (acc : Array α) :
@@ -2433,9 +2436,9 @@ private theorem array_size_foldl_set! {α : Type} [Inhabited α] (xs : List Nat)
   | nil => rfl
   | cons x xs ih => simp only [List.foldl_cons, ih, hpres]
 
-private theorem array_size_foldl_pair {α β : Type} (xs : List Nat) (f : MProd β (Array α) → Nat → MProd β (Array α))
-    (hpres : ∀ (p : MProd β (Array α)) (i : Nat), (f p i).snd.size = p.snd.size) (st : MProd β (Array α)) :
-    (xs.foldl f st).snd.size = st.snd.size := by
+private theorem array_size_foldl_pair {α β : Type} (xs : List Nat) (f : Array α × β → Nat → Array α × β)
+    (hpres : ∀ (p : Array α × β) (i : Nat), (f p i).fst.size = p.fst.size) (st : Array α × β) :
+    (xs.foldl f st).fst.size = st.fst.size := by
   induction xs generalizing st with
   | nil => rfl
   | cons x xs ih => simp only [List.foldl_cons, ih, hpres]
@@ -2447,16 +2450,16 @@ private theorem binaryShiftLeft_size (src : ByteArray) (n : Nat) :
   · rfl
   · dsimp only
     by_cases h1 : n / 8 < src.size <;> by_cases h2 : (n % 8 != 0) = true
-    · simp [Id.run, h1, h2, Array.set!]
-      refine (array_size_foldl_pair _ _ ?_ ⟨(0 : UInt8), _⟩).trans ?_
+    · simp [Id.run, h1, h2, Array.set!]; dsimp only [Pure.pure, Bind.bind]
+      refine (array_size_foldl_pair _ _ ?_ (_, (0 : UInt8))).trans ?_
       · intro _ _; exact Array.size_setIfInBounds
       · exact (array_size_foldl_set! _ _ (fun _ _ => Array.size_setIfInBounds) _).trans Array.size_replicate
-    · simp [Id.run, h1, h2, Array.set!]
+    · simp [Id.run, h1, h2, Array.set!]; dsimp only [Pure.pure, Bind.bind]
       exact (array_size_foldl_set! _ _ (fun _ _ => Array.size_setIfInBounds) _).trans Array.size_replicate
-    · simp [Id.run, h1, h2, Array.set!]
-      refine (array_size_foldl_pair _ _ ?_ ⟨(0 : UInt8), _⟩).trans Array.size_replicate
+    · simp [Id.run, h1, h2, Array.set!]; dsimp only [Pure.pure, Bind.bind]
+      refine (array_size_foldl_pair _ _ ?_ (_, (0 : UInt8))).trans Array.size_replicate
       intro _ _; exact Array.size_setIfInBounds
-    · simp [Id.run, h1, h2]
+    · simp [Id.run, h1, h2]; dsimp only [Pure.pure, Bind.bind]
       exact Array.size_replicate
 
 private theorem binaryShiftRight_size (src : ByteArray) (n : Nat) :
@@ -2466,16 +2469,16 @@ private theorem binaryShiftRight_size (src : ByteArray) (n : Nat) :
   · rfl
   · dsimp only
     by_cases h1 : n / 8 < src.size <;> by_cases h2 : (n % 8 != 0) = true
-    · simp [Id.run, h1, h2, Array.set!]
-      refine (array_size_foldl_pair _ _ ?_ ⟨(0 : UInt8), _⟩).trans ?_
+    · simp [Id.run, h1, h2, Array.set!]; dsimp only [Pure.pure, Bind.bind]
+      refine (array_size_foldl_pair _ _ ?_ (_, (0 : UInt8))).trans ?_
       · intro _ _; exact Array.size_setIfInBounds
       · exact (array_size_foldl_set! _ _ (fun _ _ => Array.size_setIfInBounds) _).trans Array.size_replicate
-    · simp [Id.run, h1, h2, Array.set!]
+    · simp [Id.run, h1, h2, Array.set!]; dsimp only [Pure.pure, Bind.bind]
       exact (array_size_foldl_set! _ _ (fun _ _ => Array.size_setIfInBounds) _).trans Array.size_replicate
-    · simp [Id.run, h1, h2, Array.set!]
-      refine (array_size_foldl_pair _ _ ?_ ⟨(0 : UInt8), _⟩).trans Array.size_replicate
+    · simp [Id.run, h1, h2, Array.set!]; dsimp only [Pure.pure, Bind.bind]
+      refine (array_size_foldl_pair _ _ ?_ (_, (0 : UInt8))).trans Array.size_replicate
       intro _ _; exact Array.size_setIfInBounds
-    · simp [Id.run, h1, h2]
+    · simp [Id.run, h1, h2]; dsimp only [Pure.pure, Bind.bind]
       exact Array.size_replicate
 
 private theorem hash256_size (msg : ByteArray) : (Sha256.hash256 msg).size = 32 := by
@@ -2525,7 +2528,7 @@ private theorem tdiv_mem_corners {alo a ahi blo b bhi : Int}
     have hna := tdiv_natAbs_le a b
     have ham : a.natAbs ≤ max alo.natAbs ahi.natAbs := by omega
     have hle : (Int.tdiv a b).natAbs ≤ max alo.natAbs ahi.natAbs := Nat.le_trans hna ham
-    simp only [Int.ofNat_eq_coe]; omega
+    simp only [Int.ofNat_eq_natCast]; omega
   · intro hnot
     have hmonoNum : ∀ d : Int, 0 < d → ∀ x y : Int, x ≤ y → Int.tdiv x d ≤ Int.tdiv y d := by
       intro d hd x y hxy
@@ -2535,16 +2538,16 @@ private theorem tdiv_mem_corners {alo a ahi blo b bhi : Int}
       | ofNat m =>
         cases y with
         | ofNat n =>
-          have hmn : m ≤ n := by simp only [Int.ofNat_eq_coe] at hxy; omega
+          have hmn : m ≤ n := by simp only [Int.ofNat_eq_natCast] at hxy; omega
           exact Int.ofNat_le.mpr (Nat.div_le_div_right hmn)
-        | negSucc n => simp only [Int.ofNat_eq_coe, Int.negSucc_eq] at hxy; omega
+        | negSucc n => simp only [Int.ofNat_eq_natCast, Int.negSucc_eq] at hxy; omega
       | negSucc m =>
         cases y with
         | ofNat n =>
           have h1 : Int.tdiv (Int.negSucc m) (d.toNat : Int) ≤ 0 := by
             change -(((m + 1) / d.toNat : Nat) : Int) ≤ 0
-            exact Int.neg_nonpos_of_nonneg (Int.ofNat_nonneg _)
-          have h2 : 0 ≤ Int.tdiv (Int.ofNat n) (d.toNat : Int) := Int.ofNat_nonneg _
+            exact Int.neg_nonpos_of_nonneg (Int.natCast_nonneg _)
+          have h2 : 0 ≤ Int.tdiv (Int.ofNat n) (d.toNat : Int) := Int.natCast_nonneg _
           exact Int.le_trans h1 h2
         | negSucc n =>
           have hnm : n ≤ m := by simp only [Int.negSucc_eq] at hxy; omega
@@ -2566,7 +2569,7 @@ private theorem tdiv_mem_corners {alo a ahi blo b bhi : Int}
       · intro hx
         cases x with
         | ofNat n =>
-          have hn : n = 0 := by simp only [Int.ofNat_eq_coe] at hx; omega
+          have hn : n = 0 := by simp only [Int.ofNat_eq_natCast] at hx; omega
           subst hn; rw [h1, h2]; simp
         | negSucc m =>
           rw [h1, h2]
@@ -2646,7 +2649,7 @@ private theorem rshift_mem_bounds {vlo v vhi : Int} {loS s : Nat}
       Int.fdiv v (Int.ofNat (2 ^ s)) ∧
     Int.fdiv v (Int.ofNat (2 ^ s)) ≤
       max (if vhi < 0 then -1 else 0) (Int.fdiv vhi (Int.ofNat (2 ^ loS))) := by
-  have hpowPos : ∀ n, (0 : Int) < (2 ^ n : Nat) := fun n => Int.ofNat_pos.mpr (Nat.two_pow_pos n)
+  have hpowPos : ∀ n, (0 : Int) < (2 ^ n : Nat) := fun n => Int.natCast_pos.mpr (Nat.two_pow_pos n)
   have hpowLe : (2 ^ loS : Nat) ≤ 2 ^ s := Nat.pow_le_pow_right (by decide) hs
   have hfEqEdiv : ∀ (x : Int) (d : Nat), 0 < d → Int.fdiv x (Int.ofNat d) = x / (d : Int) := by
     intro x d hd
@@ -2669,17 +2672,17 @@ private theorem rshift_mem_bounds {vlo v vhi : Int} {loS s : Nat}
     · intro hx
       have hx0 : x = (x.toNat : Int) := by omega
       rw [hx0]
-      exact ⟨Int.ofNat_nonneg _, Int.ofNat_le.mpr (Nat.div_le_div_left hpowLe (Nat.two_pow_pos loS))⟩
+      exact ⟨Int.natCast_nonneg _, Int.ofNat_le.mpr (Nat.div_le_div_left hpowLe (Nat.two_pow_pos loS))⟩
     · intro hx
       cases x with
-      | ofNat n => simp only [Int.ofNat_eq_coe] at hx; omega
+      | ofNat n => simp only [Int.ofNat_eq_natCast] at hx; omega
       | negSucc m =>
         have hEq : ∀ (d : Nat), 0 < d → Int.negSucc m / (d : Int) = -(((m / d : Nat) : Int) + 1) := by
           intro d hd; cases d with | zero => omega | succ d' => rfl
         rw [hEq (2 ^ loS) (Nat.two_pow_pos loS), hEq (2 ^ s) (Nat.two_pow_pos s)]
         have hle : ((m / 2 ^ s : Nat) : Int) ≤ ((m / 2 ^ loS : Nat) : Int) :=
           Int.ofNat_le.mpr (Nat.div_le_div_left (a := m) hpowLe (Nat.two_pow_pos loS))
-        have hnn : (0 : Int) ≤ ((m / 2 ^ s : Nat) : Int) := Int.ofNat_nonneg _
+        have hnn : (0 : Int) ≤ ((m / 2 ^ s : Nat) : Int) := Int.natCast_nonneg _
         omega
   constructor
   · by_cases h0 : 0 ≤ vlo
@@ -2704,7 +2707,7 @@ private theorem ba_size_append_eq (a b : ByteArray) : (a ++ b).size = a.size + b
 private theorem ba_append_empty_eq (a : ByteArray) : a ++ ByteArray.empty = a := by
   apply ba_ext
   rw [ba_data_append]
-  simp [ByteArray.empty, ByteArray.emptyWithCapacity]
+  exact Array.append_empty
 
 private theorem byteAt_extract_last {v : ByteArray} {k : Nat} (hk : k < v.size) :
     0 < (v.extract k v.size).size ∧
@@ -2756,8 +2759,8 @@ private theorem padScriptNum_size_and_tail {z : Int} {targetLen : Nat} {padded :
       simp only [Option.map_some, Option.some.injEq] at hpad
       subst hpad
       have hlen : (encodeScriptNum z).size = targetLen := by
-        simpa [ByteArray.size] using eq_of_beq heqLen
-      refine ⟨by simpa [ByteArray.size] using hlen, ?_⟩
+        simpa using eq_of_beq heqLen
+      refine ⟨by simpa using hlen, ?_⟩
       intro hge1 hnn hlt
       cases z with
       | negSucc _ => simp only [Int.negSucc_eq] at hnn; omega
@@ -2818,7 +2821,8 @@ private theorem padScriptNum_size_and_tail {z : Int} {targetLen : Nat} {padded :
                 simpa [hsub1] using hih
           have hneE := encodeNatLE_ne_nil (k + 1) (by omega)
           have hlenEq : (attachSign false (encodeNatLE (k + 1))).length = targetLen := by
-            simpa [encodeScriptNum, encodeScriptNumBytes, ByteArray.size] using hlen
+            have h1 : (encodeScriptNum (Int.ofNat (k + 1))).data.size = targetLen := hlen
+            simpa [encodeScriptNum, encodeScriptNumBytes] using h1
           have hsb : signExtraByte (encodeNatLE (k + 1)) ≤ 1 := by
             have hgen : ∀ l : List UInt8, signExtraByte l ≤ 1 := by
               intro l; induction l with
@@ -2830,13 +2834,16 @@ private theorem padScriptNum_size_and_tail {z : Int} {targetLen : Nat} {padded :
           have hlast := hattachLast (encodeNatLE (k + 1)) hneE hplus1
           unfold byteAt Array.getD
           have hsz' : (ByteArray.mk (encodeScriptNum (Int.ofNat (k + 1))).data.toList.toArray).size = targetLen := by
-            simpa [ByteArray.size] using hlen
+            simpa using hlen
           have hidx : (ByteArray.mk (encodeScriptNum (Int.ofNat (k + 1))).data.toList.toArray).size - 1 <
               (ByteArray.mk (encodeScriptNum (Int.ofNat (k + 1))).data.toList.toArray).data.size := by
             change (ByteArray.mk _).size - 1 < (ByteArray.mk _).size; rw [hsz']; omega
           simp only [hidx, ↓reduceDIte]
           change (encodeScriptNum (Int.ofNat (k + 1))).data.toList.toArray[(ByteArray.mk (encodeScriptNum (Int.ofNat (k + 1))).data.toList.toArray).size - 1]'hidx = 0x00
-          simpa [encodeScriptNum, encodeScriptNumBytes, ByteArray.size] using hlast
+          have hidxEq : (ByteArray.mk (encodeScriptNum (Int.ofNat (k + 1))).data.toList.toArray).size - 1 =
+              (attachSign false (encodeNatLE (k + 1))).length - 1 := by rw [hsz', hlenEq]
+          simp only [List.getElem_toArray, hidxEq]
+          exact hlast
     · next hnotgt hneLen =>
       simp only [Option.map_some, Option.some.injEq] at hpad
       subst hpad
@@ -3419,9 +3426,10 @@ theorem absStepActive_sound {env : AbsTxEnv} {senv : SplitEnv}
               have hle10k : (aV ++ bV).size ≤ 10000 := by
                 unfold checkItemLen at hc
                 rw [hmax10k] at hc
-                by_cases hgt : (aV ++ bV).data.size > 10000
-                · simp [hgt] at hc
-                · change (aV ++ bV).data.size ≤ 10000; omega
+                simp only [show (10000 != 0) = true by decide, Bool.true_and, gt_iff_lt,
+                           decide_eq_true_eq] at hc
+                have hszCat' : (aV ++ bV).size = aV.size + bV.size := ba_size_append_eq aV bV
+                rw [hszCat']; simp at hc; exact hc
               have hszCat : (aV ++ bV).size = aV.size + bV.size := ba_size_append_eq aV bV
               have hresRef : absRefines senv (aV ++ bV) (match aA.exact?, bA.exact? with
                   | some ba, some bb => absExact (ba ++ bb)
@@ -3441,10 +3449,7 @@ theorem absStepActive_sound {env : AbsTxEnv} {senv : SplitEnv}
                   · split at htb
                     · next hb0 =>
                       have hbz : bV.size = 0 := by have := eq_of_beq hb0; have := hb.2.1; omega
-                      have hbe : bV = ByteArray.empty := by
-                        apply ba_ext; apply Array.ext
-                        · simpa [ByteArray.size, ByteArray.empty, ByteArray.emptyWithCapacity] using hbz
-                        · intro i hi; change i < bV.size at hi; omega
+                      have hbe : bV = ByteArray.empty := ByteArray.size_eq_zero_iff.mp hbz
                       rw [hbe, ba_append_empty_eq]
                       exact ha'.2.2.2.2.1 tb htb
                     · cases htb
@@ -3875,7 +3880,7 @@ theorem absStepActive_sound {env : AbsTxEnv} {senv : SplitEnv}
                             have := mul_mem_corners hv1 hv2 (Int.le_refl pLo) hp2
                             rw [hnz, Int.zero_mul] at this; exact this
                           have ⟨hm1, hm2⟩ := hmem (Int.ofNat (2 ^ loS)) (Int.ofNat (2 ^ hiS))
-                            (Int.ofNat_pos.mpr (Nat.two_pow_pos _))
+                            (Int.natCast_pos.mpr (Nat.two_pow_pos _))
                             (Int.ofNat_le.mpr (Nat.pow_le_pow_right (by decide) (by omega)))
                           exact ⟨hcfg, hmax10k, htx, hac, ⟨(by
                             change absRefines senv (encodeScriptNum 0) _
@@ -4085,8 +4090,8 @@ theorem absStepActive_sound {env : AbsTxEnv} {senv : SplitEnv}
                     split at hok
                     · simp [fail] at hok
                     · next h2 =>
-                      rw [if_neg h1, if_neg h2]
-                      simp only [stepActiveCost, hs, hidEq, hbodyEq, if_neg h1, if_neg h2]
+                      rw [ite_eq_right h1, ite_eq_right h2]
+                      simp only [stepActiveCost, hs, hidEq, hbodyEq, ite_eq_right h1, ite_eq_right h2]
                       exact ⟨hcfg, hmax10k, htx, hac, hvr, halt, by rw [hfn], hmLift (VmMetrics.le_refl _)⟩
     | opInvoke => simp [absStepActiveDelta] at hd
     | op1Add =>
@@ -4740,7 +4745,7 @@ theorem absStepActive_sound {env : AbsTxEnv} {senv : SplitEnv}
       simp only [absStepActiveDelta, Option.some.injEq, Prod.mk.injEq] at hd
       rcases hd with ⟨rfl, rfl, rfl, rfl⟩
       simp only [stepActive, stepActiveCost]
-      have href := absRefines_numInterval senv (Int.ofNat_nonneg _) (Int.ofNat_le.mpr htx.2.2.2.2.2.1)
+      have href := absRefines_numInterval senv (Int.natCast_nonneg _) (Int.ofNat_le.mpr htx.2.2.2.2.2.1)
       exact ⟨hcfg, hmax10k, htx, hac, ⟨href, hstk⟩, halt, hfn,
         hmLift ⟨Nat.le_refl _, href.2.1, Nat.le_refl _, Nat.le_refl _, Nat.le_refl _, Nat.le_refl _⟩⟩
     | opUtxoValue | opUtxoTokenCategory | opUtxoTokenAmount =>

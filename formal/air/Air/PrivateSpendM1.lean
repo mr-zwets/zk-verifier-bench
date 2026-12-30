@@ -277,28 +277,30 @@ theorem me_meInv (x : Fin 8 → Fp) : me (meInv x) = x := by
       exact congrArg ofInt (by omega)
     rw [h3, mul_assoc, ← mul_assoc (Fp.ofNat 3), show Fp.ofNat 3 * Fp.ofNat 35 = Fp.ofNat 105 by decide,
         mul_105_inv105, mul_one]
-  unfold me meInv
-  dsimp only
+  simp only [me, meInv]
   rw [hm4_scale, hm4_scale, m4_m4Inv35, m4_m4Inv35]
-  dsimp only
   match j with
   | ⟨0, _⟩ => simp only [h105, hcomb]
   | ⟨1, _⟩ => simp only [h105, hcomb]
   | ⟨2, _⟩ => simp only [h105, hcomb]
   | ⟨3, _⟩ => simp only [h105, hcomb]
   | ⟨4, _⟩ =>
+    simp only []
     rw [add_comm ((x ⟨0, by decide⟩ * Fp.ofNat 2 - x ⟨4, by decide⟩) * Fp.ofNat 35 * INV_105)
                  ((x ⟨4, by decide⟩ * Fp.ofNat 2 - x ⟨0, by decide⟩) * Fp.ofNat 35 * INV_105)]
     simp only [h105, hcomb]
   | ⟨5, _⟩ =>
+    simp only []
     rw [add_comm ((x ⟨1, by decide⟩ * Fp.ofNat 2 - x ⟨5, by decide⟩) * Fp.ofNat 35 * INV_105)
                  ((x ⟨5, by decide⟩ * Fp.ofNat 2 - x ⟨1, by decide⟩) * Fp.ofNat 35 * INV_105)]
     simp only [h105, hcomb]
   | ⟨6, _⟩ =>
+    simp only []
     rw [add_comm ((x ⟨2, by decide⟩ * Fp.ofNat 2 - x ⟨6, by decide⟩) * Fp.ofNat 35 * INV_105)
                  ((x ⟨6, by decide⟩ * Fp.ofNat 2 - x ⟨2, by decide⟩) * Fp.ofNat 35 * INV_105)]
     simp only [h105, hcomb]
   | ⟨7, _⟩ =>
+    simp only []
     rw [add_comm ((x ⟨3, by decide⟩ * Fp.ofNat 2 - x ⟨7, by decide⟩) * Fp.ofNat 35 * INV_105)
                  ((x ⟨7, by decide⟩ * Fp.ofNat 2 - x ⟨3, by decide⟩) * Fp.ofNat 35 * INV_105)]
     simp only [h105, hcomb]
@@ -323,21 +325,18 @@ theorem meInv_me (x : Fin 8 → Fp) : meInv (me x) = x := by
                  mul_comm s (Fp.ofNat 4), mul_comm s (Fp.ofNat 11)]
     simp only [m4Inv35, hrow]
   funext j
-  unfold meInv me
-  dsimp only
-  simp only [hdiff, hdiff']
   have hmul3 : ∀ a : Fp, a * Fp.ofNat 35 * Fp.ofNat 3 * INV_105 = a := fun a => by
     rw [mul_assoc, mul_assoc, ← mul_assoc (Fp.ofNat 35),
         show Fp.ofNat 35 * Fp.ofNat 3 = Fp.ofNat 105 by decide, mul_105_inv105, mul_one]
   match j with
-  | ⟨0, _⟩ => dsimp only; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
-  | ⟨1, _⟩ => dsimp only; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
-  | ⟨2, _⟩ => dsimp only; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
-  | ⟨3, _⟩ => dsimp only; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
-  | ⟨4, _⟩ => dsimp only; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
-  | ⟨5, _⟩ => dsimp only; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
-  | ⟨6, _⟩ => dsimp only; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
-  | ⟨7, _⟩ => dsimp only; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
+  | ⟨0, _⟩ => simp only [meInv, me, hdiff, hdiff']; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
+  | ⟨1, _⟩ => simp only [meInv, me, hdiff, hdiff']; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
+  | ⟨2, _⟩ => simp only [meInv, me, hdiff, hdiff']; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
+  | ⟨3, _⟩ => simp only [meInv, me, hdiff, hdiff']; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
+  | ⟨4, _⟩ => simp only [meInv, me, hdiff, hdiff']; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
+  | ⟨5, _⟩ => simp only [meInv, me, hdiff, hdiff']; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
+  | ⟨6, _⟩ => simp only [meInv, me, hdiff, hdiff']; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
+  | ⟨7, _⟩ => simp only [meInv, me, hdiff, hdiff']; rw [hm4Inv_scale, m4Inv35_m4]; exact hmul3 _
 
 /-! ## 3. Independent Poseidon2-Gl-8 Permutation & `M1` Statement Specification (`AIR-SPEC.md` §2–3.1) -/
 
@@ -487,15 +486,13 @@ private theorem whir_eqLo_bools :
       cases x <;> cases y <;> simp [ofBool, eqBitM1, sub_self, sub_zero, zero_mul, mul_zero,
                                     one_mul, mul_one, zero_add, add_zero]
       · by_cases hEq : boolsToNat xs = boolsToNat ys
-        · rw [if_pos hEq, if_pos (by omega)]
-        · rw [if_neg hEq, if_neg (by omega)]
-      · have hne : 2 * boolsToNat xs ≠ 1 + 2 * boolsToNat ys := by omega
-        rw [if_neg hne]
-      · have hne : 1 + 2 * boolsToNat xs ≠ 2 * boolsToNat ys := by omega
-        rw [if_neg hne]
+        · rw [ite_eq_left hEq, ite_eq_left (by omega)]
+        · rw [ite_eq_right hEq, ite_eq_right (by omega)]
+      · intro hne; omega
+      · intro hne; omega
       · by_cases hEq : boolsToNat xs = boolsToNat ys
-        · rw [if_pos hEq, if_pos (by omega)]
-        · rw [if_neg hEq, if_neg (by omega)]
+        · rw [ite_eq_left hEq, ite_eq_left (by omega)]
+        · rw [ite_eq_right hEq, ite_eq_right (by omega)]
 
 private theorem whir_incLo_bools :
     ∀ (xb yb : List Bool), xb.length = yb.length → ∀ (carry noc : Bool),
@@ -577,13 +574,13 @@ theorem evalWhirShiftT_bools (sx sy px py : Nat) (hsx : sx < 32) (hsy : sy < 32)
     rw [List.map_append, List.take_append_of_le_length (by simp [natToBools_length]),
         List.take_of_length_le (by simp [natToBools_length])]
   have hx5 : ((natToBools 5 sx ++ natToBools 2 px).map ofBool).getD 5 0 = ofBool (px % 2 == 1) := by
-    simp [List.map_append, List.getD_eq_getElem?_getD, List.getElem?_append, natToBools_length, natToBools]
+    simp [List.map_append, List.getD_eq_getElem?_getD, natToBools]
   have hx6 : ((natToBools 5 sx ++ natToBools 2 px).map ofBool).getD 6 0 = ofBool ((px / 2) % 2 == 1) := by
-    simp [List.map_append, List.getD_eq_getElem?_getD, List.getElem?_append, natToBools_length, natToBools]
+    simp [List.map_append, List.getD_eq_getElem?_getD, natToBools]
   have hy5 : ((natToBools 5 sy ++ natToBools 2 py).map ofBool).getD 5 0 = ofBool (py % 2 == 1) := by
-    simp [List.map_append, List.getD_eq_getElem?_getD, List.getElem?_append, natToBools_length, natToBools]
+    simp [List.map_append, List.getD_eq_getElem?_getD, natToBools]
   have hy6 : ((natToBools 5 sy ++ natToBools 2 py).map ofBool).getD 6 0 = ofBool ((py / 2) % 2 == 1) := by
-    simp [List.map_append, List.getD_eq_getElem?_getD, List.getElem?_append, natToBools_length, natToBools]
+    simp [List.map_append, List.getD_eq_getElem?_getD, natToBools]
   rw [htakeX, htakeY, hx5, hx6, hy5, hy6]
   have heqLo := whir_eqLo_bools (natToBools 5 sx) (natToBools 5 sy) (by simp [natToBools_length])
   rw [boolsToNat_natToBools 5 sx hsx, boolsToNat_natToBools 5 sy hsy] at heqLo
@@ -622,18 +619,17 @@ theorem evalWhirShiftT_bools (sx sy px py : Nat) (hsx : sx < 32) (hsy : sy < 32)
     have hcase : (sy = (sx + 1) % 32) ↔ (sy = sx + 1 ∨ (sx = 31 ∧ sy = 0)) := by omega
     by_cases hstep : sy = sx + 1
     · have hmod := hcase.mpr (Or.inl hstep)
-      have hne31 : sx ≠ 31 := by omega
-      rw [if_pos hmod]
-      simp [hstep, hne31, ofBool, zero_add]
+      rw [ite_eq_left hmod]
+      simp [hstep, ofBool, zero_add]
     · by_cases hwrap : sx = 31 ∧ sy = 0
       · have hmod := hcase.mpr (Or.inr hwrap)
-        rw [if_pos hmod]
-        simp [hstep, hwrap.1, hwrap.2, ofBool, add_zero]
+        rw [ite_eq_left hmod]
+        simp [hwrap.1, hwrap.2, ofBool, add_zero]
       · have hmod : sy ≠ (sx + 1) % 32 := fun hm => (hcase.mp hm).elim hstep hwrap
         have hb : ((sx == 31) && (sy == 0)) = false := by
           cases h1' : (sx == 31) <;> cases h2' : (sy == 0) <;> simp at h1' h2' ⊢
           exact hwrap ⟨h1', h2'⟩
-        simp only [if_neg hmod, show (sy == sx + 1) = false from beq_false_of_ne hstep, hb,
+        simp only [ite_eq_right hmod, show (sy == sx + 1) = false from beq_false_of_ne hstep, hb,
                    ofBool, Bool.false_eq_true, ite_false, add_zero]
   rw [hincSum]
   have hpx4 : px = 0 ∨ px = 1 ∨ px = 2 ∨ px = 3 := by omega
@@ -832,8 +828,7 @@ private theorem phase1_fold_eq_internalRounds :
       simp only [show ¬ (8 + k < 8) by omega, show 8 + k < 30 by omega, ite_false, ite_true,
                  show 8 + k - 8 = k by omega]
     constructor
-    · simp only [phase1Step, hfin_k, hmod_k]
-      dsimp only
+    · simp only [phase1Step, hmod_k]
       rw [hst_k, hcol_k, hrc_k]; rfl
     · intro rIdx hr
       by_cases heq : rIdx = k
@@ -862,8 +857,8 @@ theorem slot_computes_poseidon2
   have hrc0_1 : ∀ i : Fin 8, rcPhaseV2 0 (8 + i.val) = (RC_INIT.getD 1 #[]).getD i.val 0 := fun i => by
     unfold rcPhaseV2; simp [show ¬ (8 + i.val < 8) by omega, show 8 + i.val < 16 by omega]
   have hrc0_2 : ∀ i : Fin 8, rcPhaseV2 0 (16 + i.val) = (RC_INIT.getD 2 #[]).getD i.val 0 := fun i => by
-    unfold rcPhaseV2; simp [show ¬ (16 + i.val < 8) by omega, show ¬ (16 + i.val < 16) by omega,
-                            show 16 + i.val < 24 by omega]
+    simp only [rcPhaseV2, show ¬ (16 + i.val < 8) by omega, show ¬ (16 + i.val < 16) by omega,
+               show 16 + i.val < 24 by omega, ite_false, ite_true, show 16 + i.val - 16 = i.val by omega]
   have hs1 : (fun i : Fin 8 => tr ⟨0, by decide⟩ slot ⟨8 + i.val, by omega⟩) =
       externalRound (RC_INIT.getD 0 #[]) (me sIn) := by
     funext j
@@ -933,7 +928,7 @@ theorem slot_computes_poseidon2
   -- Phase 2: 4 final external rounds + truncation into `nxt[8..11] = tr 0 ((slot + 1) % 32)[24..27]`
   have hrc2 : ∀ (r : Nat) (i : Fin 8), r < 4 →
       rcPhaseV2 2 (8 * r + i.val) = (RC_FINAL.getD r #[]).getD i.val 0 := fun r i _ => by
-    unfold rcPhaseV2
+    simp only [rcPhaseV2]
     have hdiv : (8 * r + i.val) / 8 = r := by omega
     have hmod : (8 * r + i.val) % 8 = i.val := by omega
     rw [hdiv, hmod]
@@ -1246,12 +1241,11 @@ private theorem phase1_fold_complete (s4 : Fin 8 → Fp) (col : Fin 32 → Fp)
       Fin.ext hmod_k
     have hc_k := hcol k hk
     constructor
-    · simp only [phase1Step, hfin_k, hmod_k]
-      dsimp only
+    · simp only [phase1Step, hmod_k]
       rw [hst_k, hc_k, hrc]; rfl
     · intro c hc
       rcases List.mem_cons.mp hc with rfl | hmem
-      · simp only [phase1Step, hfin_k]
+      · simp only [hfin_k]
         rw [hst_k, hc_k, sub_self]
       · exact hacc_k c hmem
 
@@ -1384,11 +1378,12 @@ theorem m1_witness_satisfies_air
   have hrc0_1 : ∀ i : Fin 8, rcPhaseV2 0 (8 + i.val) = (RC_INIT.getD 1 #[]).getD i.val 0 := fun i => by
     unfold rcPhaseV2; simp [show ¬ (8 + i.val < 8) by omega, show 8 + i.val < 16 by omega]
   have hrc0_2 : ∀ i : Fin 8, rcPhaseV2 0 (16 + i.val) = (RC_INIT.getD 2 #[]).getD i.val 0 := fun i => by
-    unfold rcPhaseV2; simp [show ¬ (16 + i.val < 8) by omega, show ¬ (16 + i.val < 16) by omega, show 16 + i.val < 24 by omega]
+    simp only [rcPhaseV2, show ¬ (16 + i.val < 8) by omega, show ¬ (16 + i.val < 16) by omega, show 16 + i.val < 24 by omega,
+               ite_false, ite_true, show 16 + i.val - 16 = i.val by omega]
   have hrc1_0 : ∀ i : Fin 8, rcPhaseV2 1 i.val = (RC_INIT.getD 3 #[]).getD i.val 0 := fun i => by simp [rcPhaseV2, i.isLt]
   have hrc2 : ∀ (rIdx : Nat) (i : Fin 8), rIdx < 4 →
       rcPhaseV2 2 (8 * rIdx + i.val) = (RC_FINAL.getD rIdx #[]).getD i.val 0 := fun rIdx i _ => by
-    unfold rcPhaseV2
+    simp only [rcPhaseV2]
     rw [show (8 * rIdx + i.val) / 8 = rIdx by omega, show (8 * rIdx + i.val) % 8 = i.val by omega]
   rcases phase with ⟨p, hp⟩
   have hp3 : p = 0 ∨ p = 1 ∨ p = 2 := by omega
@@ -1539,24 +1534,28 @@ theorem m1_witness_satisfies_air
         rw [buildM1_p2_8]
         apply sub_eq_zero.mpr
         exact congrArg (fun f => me f j) (funext fun i => by
-          rw [buildM1_p2_0]; simpa using congrArg (fun v => sbox7 (s5 i + v)) (hrc2 0 i (by decide)).symm)
+          have h := hrc2 0 i (by decide); simp only [Nat.mul_zero, Nat.zero_add] at h
+          rw [buildM1_p2_0, h])
       · -- col[16+j] - mf1[j] = 0
         rw [buildM1_p2_16]
         apply sub_eq_zero.mpr
         exact congrArg (fun f => me f j) (funext fun i => by
-          rw [buildM1_p2_8]; simpa using congrArg (fun v => sbox7 (s6 i + v)) (hrc2 1 i (by decide)).symm)
+          have h := hrc2 1 i (by decide); simp only [Nat.mul_one] at h
+          rw [buildM1_p2_8, h])
       · -- col[24+j] - mf2[j] = 0
         rw [buildM1_p2_24]
         apply sub_eq_zero.mpr
         exact congrArg (fun f => me f j) (funext fun i => by
-          rw [buildM1_p2_16]; simpa using congrArg (fun v => sbox7 (s7 i + v)) (hrc2 2 i (by decide)).symm)
+          have h := hrc2 2 i (by decide)
+          rw [buildM1_p2_16, h])
       · -- nxt[8+j] - mf3[j] = 0
         have hmf3 : me (fun i : Fin 8 => sbox7 (buildM1Trace root nf nk r bits sibs ⟨2, by decide⟩ slot ⟨24 + i.val, by omega⟩ + rcPhaseV2 2 (24 + i.val))) =
             poseidon2Perm sIn := by
           have hStep : poseidon2Perm sIn = externalRound (RC_FINAL.getD 3 #[]) s8 := rfl
           rw [hStep]
           exact congrArg me (funext fun i => by
-            rw [buildM1_p2_24]; simpa using congrArg (fun v => sbox7 (s8 i + v)) (hrc2 3 i (by decide)))
+            have h := hrc2 3 i (by decide)
+            rw [buildM1_p2_24, h])
         rw [hmf3]
         have hnxt : m1NextRow (buildM1Trace root nf nk r bits sibs) ⟨2, by decide⟩ slot ⟨8 + j.val, by omega⟩ =
             slotPrevOut root nf r bits sibs ⟨(slot.val + 1) % 32, Nat.mod_lt _ (by decide)⟩ j := by
@@ -1574,7 +1573,7 @@ theorem m1_witness_satisfies_air
         · have hsIn1 : sIn = concat4 nf r := by simp [sIn, slotInput, hs1]
           have hmod2 : (slot.val + 1) % 32 = 2 := by omega
           simp only [slotPrevOut, hmod2, show ¬ (2 = 0) by decide, show ¬ (2 = 1) by decide, ite_false,
-                     hsIn1, merkleClimb, compressH, trunc4, sub_self]
+                     Nat.sub_self, hsIn1, merkleClimb, compressH, trunc4, sub_self]
         · let k := slot.val - 2
           have hne0 : slot.val ≠ 0 := by omega
           have hne1 : slot.val ≠ 1 := by omega
@@ -1771,11 +1770,12 @@ theorem whir_m1_trace_uniquely_determined
   have hrc0_1 : ∀ i : Fin 8, rcPhaseV2 0 (8 + i.val) = (RC_INIT.getD 1 #[]).getD i.val 0 := fun i => by
     unfold rcPhaseV2; simp [show ¬ (8 + i.val < 8) by omega, show 8 + i.val < 16 by omega]
   have hrc0_2 : ∀ i : Fin 8, rcPhaseV2 0 (16 + i.val) = (RC_INIT.getD 2 #[]).getD i.val 0 := fun i => by
-    unfold rcPhaseV2; simp [show ¬ (16 + i.val < 8) by omega, show ¬ (16 + i.val < 16) by omega, show 16 + i.val < 24 by omega]
+    simp only [rcPhaseV2, show ¬ (16 + i.val < 8) by omega, show ¬ (16 + i.val < 16) by omega, show 16 + i.val < 24 by omega,
+               ite_false, ite_true, show 16 + i.val - 16 = i.val by omega]
   have hrc1_0 : ∀ i : Fin 8, rcPhaseV2 1 i.val = (RC_INIT.getD 3 #[]).getD i.val 0 := fun i => by simp [rcPhaseV2, i.isLt]
   have hrc2 : ∀ (rIdx : Nat) (i : Fin 8), rIdx < 4 →
       rcPhaseV2 2 (8 * rIdx + i.val) = (RC_FINAL.getD rIdx #[]).getD i.val 0 := fun rIdx i _ => by
-    unfold rcPhaseV2; rw [show (8 * rIdx + i.val) / 8 = rIdx by omega, show (8 * rIdx + i.val) % 8 = i.val by omega]
+    simp only [rcPhaseV2]; rw [show (8 * rIdx + i.val) / 8 = rIdx by omega, show (8 * rIdx + i.val) % 8 = i.val by omega]
   have hs1 : (fun i : Fin 8 => tr ⟨0, by decide⟩ slot ⟨8 + i.val, by omega⟩) =
       externalRound (RC_INIT.getD 0 #[]) (me (slotInput nf nk r bits sibs slot)) := by
     funext j
@@ -1853,7 +1853,7 @@ theorem whir_m1_trace_uniquely_determined
             have hc : c = ⟨24 + (c.val - 24), by omega⟩ := Fin.ext (by dsimp only; omega)
             have h := congrFun hPOut_sl ⟨c.val - 24, by omega⟩; dsimp only at h; rwa [← hc] at h
           · by_cases h4 : c.val = 28
-            · simp only [h0, h1, h2, h3, h4, dite_false, ite_true]
+            · simp only [h4, ite_true]
               have hc : c = ⟨28, by decide⟩ := Fin.ext h4
               conv => lhs; rw [hc]
               exact hBitEq slot

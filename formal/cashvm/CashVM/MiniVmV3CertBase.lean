@@ -442,7 +442,7 @@ private theorem miniVmV3_R_loop_extract (tx : Tx) (inputIdx : Nat) (cfg : VmConf
       Array.getElem?_eq_getElem (by omega)
     change (runLoop f2 (stepOne _ .opUtxoBytecode)).error = none at hok
     have htoNatI : (Int.ofNat i).toNat = i := rfl
-    have hnotNegI : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+    have hnotNegI : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
     cases hchkU : checkItemLen cfg (tx.sourceOutputs[i]'(by omega)).lockingBytecode with
     | some errU =>
       have hs6 : stepOne
@@ -588,7 +588,7 @@ private theorem miniVmV3_R_loop_extract (tx : Tx) (inputIdx : Nat) (cfg : VmConf
               stack := encodeScriptNum (Int.ofNat (i + 1)) :: initStack, altStack := [],
               controlStack := [.loop 4 false], fnTable := [], tx := tx,
               inputIndex := inputIdx, cfg := cfg, error := none } := by
-          unfold stepOne; rw [hne4]; simp [executionIsActive, encodeBool, toBool, toBoolBytes]; rfl
+          unfold stepOne; rw [hne4]; simp [executionIsActive, encodeBool, toBool, toBoolBytes]
         have hok' : (runLoop f9 (stepOne
             { ops := miniVmV3_R_ops, ip := 13, codeSep := 0,
               stack := encodeBool (Int.ofNat (i + 1) == 4) :: encodeScriptNum (Int.ofNat (i + 1)) :: initStack,
@@ -1430,7 +1430,7 @@ private theorem miniVmV3_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmConf
       apply runsTo_step_eq _ _ .opUtxoBytecode rfl (by dsimp; decide) rfl
       unfold stepOne stepActive
       have hU : tx.sourceOutputs[i]? = some (tx.sourceOutputs[i]'(by omega)) := Array.getElem?_eq_getElem (by omega)
-      have hnotNeg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.ofNat_nonneg _)
+      have hnotNeg : ¬ (Int.ofNat i < 0) := Int.not_lt.mpr (Int.natCast_nonneg _)
       have htoN : (Int.ofNat i).toNat = i := rfl
       simp only [hact, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
                  decodeNum_okCfg_encode hcfg hfitI, hnotNeg, htoN, hU, hAllR i hi]
@@ -1488,8 +1488,7 @@ private theorem miniVmV3_R_loop_forward (tx : Tx) (inputIdx : Nat) (cfg : VmConf
       by_cases h4eq : i + 1 = 4
       · simp [h4eq, executionIsActive, encodeBool, toBool, toBoolBytes]
       · have hne : (Int.ofNat (i + 1) == 4) = false := by simp; omega
-        have htb : toBoolBytes ByteArray.empty.data.toList = false := rfl
-        rw [hne]; simp [h4eq, executionIsActive, encodeBool, toBool, htb]
+        rw [hne]; simp [h4eq, executionIsActive, encodeBool, toBool, toBoolBytes]
     exact runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans hs5 hs6) hs7) hs8) hs9) hs10) hs11) hs12) hs13
   have r0 := stepIter 0 (by decide)
   have r1 := stepIter 1 (by decide)
@@ -1563,7 +1562,7 @@ private theorem miniVmV3_R_e2e_dispatch_aux (blob : ByteArray)
     apply ba_ext
     rw [ba_data_extract _ 0 3 (by decide)]
     apply Array.toList_inj.mp
-    simp only [Array.toList_extract, List.extract_eq_drop_take, List.drop_zero, Nat.sub_zero, u1, ba_data_append, Array.toList_append]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, List.drop_zero, Nat.sub_zero, u1, ba_data_append, Array.toList_append]
     rw [List.append_assoc, List.take_append_of_le_length (by decide)]; rfl
   have hSplit3R : u1.extract 3 u1.size = blob ++ u1Tail := by
     apply ba_ext
@@ -1572,7 +1571,7 @@ private theorem miniVmV3_R_e2e_dispatch_aux (blob : ByteArray)
     have hu1Sz : u1.size = 3 + blob.data.size + u1Tail.data.size := by
       change u1.data.size = _; simp only [u1, ba_data_append, Array.size_append]; rfl
     rw [hu1Sz]
-    simp only [Array.toList_extract, List.extract_eq_drop_take, u1, ba_data_append, Array.toList_append]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, u1, ba_data_append, Array.toList_append]
     rw [List.append_assoc, List.drop_append_of_le_length (by decide)]
     have hd3 : List.drop 3 ([77, 7, 35] : List UInt8) = [] := rfl
     change List.take (3 + blob.data.size + u1Tail.data.size - 3)
@@ -1604,7 +1603,7 @@ private theorem miniVmV3_R_e2e_dispatch_aux (blob : ByteArray)
     rw [ba_data_extract _ 0 8967 (by decide)]
     apply Array.toList_inj.mp
     have hb : blob.data.toList.length = 8967 := hblobSz
-    simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append, List.drop_zero, Nat.sub_zero]
+    simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append, List.drop_zero, Nat.sub_zero]
     rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
   rw [hSplitBL] at h23
   have h24 := step1_drop { st0 with stack := (blob ++ u1Tail).extract 8967 (blob ++ u1Tail).size :: blob :: sk, ip := 24 }
@@ -1799,7 +1798,7 @@ theorem cert_mv3_fn41_UNP_F_iff
   · intro ⟨hok, _⟩
     rw [hfin6] at hok
     by_cases hlt : x < P
-    · exact ⟨Int.ofNat_nonneg _, hlt⟩
+    · exact ⟨Int.natCast_nonneg _, hlt⟩
     · have hfalse : decide (x < P) = false := decide_eq_false hlt
       rw [hfalse] at hok
       obtain ⟨f', _, hstep⟩ := runLoop_step_of_ok hok rfl (by decide : 6 < mv3FnOps_41.size)

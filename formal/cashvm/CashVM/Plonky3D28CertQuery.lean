@@ -92,7 +92,7 @@ private theorem p3q_not_succ_toBool (n : Nat) :
 
 private theorem p3q_rshift4_nat (n : Nat) :
     Int.fdiv (Int.ofNat n) (Int.ofNat (2 ^ 4)) = Int.ofNat (n / 16) := by
-  rw [Int.fdiv_eq_ediv]; simp only [Int.ofNat_eq_coe]; omega
+  rw [Int.fdiv_eq_ediv]; simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem p3q_tmod16_nat (n : Nat) :
     Int.tmod (Int.ofNat n) (Int.ofNat 16) = Int.ofNat (n % 16) := by
@@ -100,15 +100,15 @@ private theorem p3q_tmod16_nat (n : Nat) :
 
 private theorem p3q_sub_nat {a b : Nat} (h : b ≤ a) :
     (Int.ofNat a - Int.ofNat b : Int) = Int.ofNat (a - b) := by
-  simp only [Int.ofNat_eq_coe]; omega
+  simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem p3q_add_nat (a b : Nat) :
     (Int.ofNat a + Int.ofNat b : Int) = Int.ofNat (a + b) := by
-  simp only [Int.ofNat_eq_coe]; omega
+  simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem p3q_mul_nat (a b : Nat) :
     (Int.ofNat a * Int.ofNat b : Int) = Int.ofNat (a * b) := by
-  simp only [Int.ofNat_eq_coe]; omega
+  simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem p3q_enc_4 : encodeScriptNum (Int.ofNat 4) = p3FnId_97 :=
   encodeScriptNum_of_pos_bytes 4 [0x04] _ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -223,7 +223,8 @@ def p3Fn2Unpack18 : ByteArray → Nat → List ByteArray → List ByteArray
 
 private theorem p3Fn2Unpack18_succ (bs : ByteArray) (k : Nat) (acc : List ByteArray) :
     p3Fn2Unpack18 bs (k + 1) acc =
-      p3Fn2Unpack18 (bs.extract 18 bs.size) k (encodeScriptNum (decodeScriptNum (bs.extract 0 18) % P) :: acc) := rfl
+      p3Fn2Unpack18 (bs.extract 18 bs.size) k (encodeScriptNum (decodeScriptNum (bs.extract 0 18) % P) :: acc) := by
+  conv => lhs; unfold p3Fn2Unpack18
 
 def p3Fn2Unpack18Nonneg : Nat → ByteArray → Prop
   | 0, _ => True
@@ -302,7 +303,8 @@ def p3Fn2Split17 : ByteArray → Nat → List ByteArray → List ByteArray
   | bs, k + 1, acc => p3Fn2Split17 (bs.extract 17 bs.size) k (bs.extract 0 17 :: acc)
 
 private theorem p3Fn2Split17_succ (bs : ByteArray) (k : Nat) (acc : List ByteArray) :
-    p3Fn2Split17 bs (k + 1) acc = p3Fn2Split17 (bs.extract 17 bs.size) k (bs.extract 0 17 :: acc) := rfl
+    p3Fn2Split17 bs (k + 1) acc = p3Fn2Split17 (bs.extract 17 bs.size) k (bs.extract 0 17 :: acc) := by
+  conv => lhs; unfold p3Fn2Split17
 
 private theorem p3Fn2Split17_11 (bs : ByteArray) (acc : List ByteArray) :
     p3Fn2Split17 bs 11 acc =
@@ -548,8 +550,8 @@ private theorem p3_fn2_loop2 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       apply rt_rot hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c3 29 (by decide))
       apply rt_add hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c3 30 (by decide)) hfMul hfAcc hfAdd
       apply rt_swap hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c3 31 (by decide))
-      apply rt_1sub hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c3 32 (by decide)) (p3q_fits_nat (k + 1) (by omega)) (by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]; exact p3q_fits_nat k (by omega))
-      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]
+      apply rt_1sub hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c3 32 (by decide)) (p3q_fits_nat (k + 1) (by omega)) (by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3q_fits_nat k (by omega))
+      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c3 33 (by decide))
       apply rt_not hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c3 34 (by decide)) (p3q_fits_nat k (by omega))
       exact runsTo_refl _
@@ -691,8 +693,8 @@ private theorem p3_fn2_loop4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
         (p3FnLookup_of_hasTable htbl p3FnLookup_60) decode_p3FnBody_60
         ⟨hcfg, rfl, rfl, rfl, a, b, acc, p3q_canon_fits ha, p3q_canon_fits hb, hab.1, hab.2, rfl, rfl⟩
       apply rt_fromAlt hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c9 39 (by decide))
-      apply rt_1sub hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 0 (by decide)) (p3q_fits_nat (k + 1) (by omega)) (by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]; exact p3q_fits_nat k (by omega))
-      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]
+      apply rt_1sub hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 0 (by decide)) (p3q_fits_nat (k + 1) (by omega)) (by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3q_fits_nat k (by omega))
+      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 1 (by decide))
       apply rt_toAlt hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 2 (by decide))
       apply rt_not hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 3 (by decide)) (p3q_fits_nat k (by omega))
@@ -769,8 +771,8 @@ private theorem p3_fn2_loop5 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCf
       apply rt_rot hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 17 (by decide))
       apply rt_add hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 18 (by decide)) hfMul hfAcc hfAdd
       apply rt_swap hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 19 (by decide))
-      apply rt_1sub hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 20 (by decide)) (p3q_fits_nat (k + 1) (by omega)) (by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]; exact p3q_fits_nat k (by omega))
-      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_coe]; omega]
+      apply rt_1sub hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 20 (by decide)) (p3q_fits_nat (k + 1) (by omega)) (by rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3q_fits_nat k (by omega))
+      rw [show (Int.ofNat (k + 1) - 1 : Int) = Int.ofNat k from by simp only [Int.ofNat_eq_natCast]; omega]
       apply rt_dup hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 21 (by decide))
       apply rt_not hcfg hact1 (p3_fn2_lt _ (by decide)) (p3Fn2_op_c10 22 (by decide)) (p3q_fits_nat k (by omega))
       exact runsTo_refl _
@@ -959,8 +961,8 @@ private theorem p3_fn2_seg0 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg
   apply rt_pick hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 4 (by decide)) (p3q_fits_nat (256 - q) (by omega)) (item := encodeScriptNum (Int.ofNat qIdx)) hpkQ
   apply rt_depth hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 5 (by decide))
   rw [hdepEq]
-  apply rt_1sub hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 6 (by decide)) (p3q_fits_nat _ (by omega)) (by rw [show (Int.ofNat (2 + tbl.length + qBlobs.length + 1 + 1) - 1 : Int) = Int.ofNat (2 + tbl.length + qBlobs.length + 1) from by simp only [Int.ofNat_eq_coe]; omega]; exact p3q_fits_nat _ (by omega))
-  rw [show (Int.ofNat (2 + tbl.length + qBlobs.length + 1 + 1) - 1 : Int) = Int.ofNat (2 + tbl.length + qBlobs.length + 1) from by simp only [Int.ofNat_eq_coe]; omega]
+  apply rt_1sub hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 6 (by decide)) (p3q_fits_nat _ (by omega)) (by rw [show (Int.ofNat (2 + tbl.length + qBlobs.length + 1 + 1) - 1 : Int) = Int.ofNat (2 + tbl.length + qBlobs.length + 1) from by simp only [Int.ofNat_eq_natCast]; omega]; exact p3q_fits_nat _ (by omega))
+  rw [show (Int.ofNat (2 + tbl.length + qBlobs.length + 1 + 1) - 1 : Int) = Int.ofNat (2 + tbl.length + qBlobs.length + 1) from by simp only [Int.ofNat_eq_natCast]; omega]
   apply rt_roll hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 7 (by decide)) (p3q_fits_nat _ (by omega)) (item := qBlob) (r' := encodeScriptNum (Int.ofNat qIdx) :: encodeScriptNum (Int.ofNat q) :: encodeScriptNum (Int.ofNat endQ) :: tbl ++ qBlobs) hremQb
   apply rt_size hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 8 (by decide))
   rw [show qBlob.data.size = 3312 from hqbSz]
@@ -973,7 +975,7 @@ private theorem p3_fn2_seg0 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg
   apply rt_toAlt hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 13 (by decide))
   apply rt_over hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 14 (by decide))
   apply rt_smallInt 4 hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 15 (by decide))
-  apply rt_rshift hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 16 (by decide)) (p3q_fits_nat qIdx (by omega)) (fitsNum_small 4 (by decide)) (Int.ofNat_zero_le _) (by rw [p3q_rshift4_nat]; exact p3q_fits_nat (qIdx / 16) (by omega))
+  apply rt_rshift hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 16 (by decide)) (p3q_fits_nat qIdx (by omega)) (fitsNum_small 4 (by decide)) (Int.natCast_nonneg _) (by rw [p3q_rshift4_nat]; exact p3q_fits_nat (qIdx / 16) (by omega))
   rw [p3q_rshift4_nat]
   apply rt_dup hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 17 (by decide))
   apply rt_smallInt 16 hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 18 (by decide))
@@ -987,7 +989,7 @@ private theorem p3_fn2_seg0 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg
   apply rt_pick hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 23 (by decide)) (p3q_fits_nat _ (by omega)) (item := encodeScriptNum t5) hpk5
   apply rt_swap hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 24 (by decide))
   apply rt_smallInt 4 hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 25 (by decide))
-  apply rt_rshift hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 26 (by decide)) (p3q_fits_nat (qIdx / 16) (by omega)) (fitsNum_small 4 (by decide)) (Int.ofNat_zero_le _) (by rw [p3q_rshift4_nat]; exact p3q_fits_nat (qIdx / 16 / 16) (by omega))
+  apply rt_rshift hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 26 (by decide)) (p3q_fits_nat (qIdx / 16) (by omega)) (fitsNum_small 4 (by decide)) (Int.natCast_nonneg _) (by rw [p3q_rshift4_nat]; exact p3q_fits_nat (qIdx / 16 / 16) (by omega))
   rw [p3q_rshift4_nat, show qIdx / 16 / 16 = qIdx / 256 from by omega]
   apply rt_dup hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 27 (by decide))
   apply rt_smallInt 16 hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c0 28 (by decide))
@@ -1354,7 +1356,7 @@ private theorem p3q_dec17_lt {b : ByteArray} (hb : b.size = 17) :
     unfold decodeScriptNum decodeScriptNumBytes
     have hlt : decodeNatLE (splitSign b.data.toList).2 < 256 ^ b.data.toList.length := by
       rw [← p3q_splitSign_len]; exact p3q_decodeNatLE_lt _
-    cases h : (splitSign b.data.toList).1 <;> simp [h, hlt]
+    cases h : (splitSign b.data.toList).1 <;> simpa [h] using hlt
   have hlen : b.data.toList.length = 17 := by simpa using hb
   rw [hlen] at h1
   have hpow : (256 ^ 17 : Nat) < 256 ^ 18 := by decide
@@ -1599,23 +1601,23 @@ private theorem p3_fn2_seg4 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg
      leaf100, fri376, encodeScriptNum xSh, encodeScriptNum gFull,
      encodeScriptNum (Int.ofNat qIdx), encodeScriptNum (Int.ofNat q), encodeScriptNum (Int.ofNat endQ)]
   have hp219 : (encodeScriptNum x2 :: encodeScriptNum xSh :: base17 ++ tbl ++ qBlobs)[238]? = some (encodeScriptNum u1.c0) := by
-    have h := p3q_get_mid (encodeScriptNum x2 :: encodeScriptNum xSh :: base17) tbl qBlobs 219 _ ht219; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum x2 :: encodeScriptNum xSh :: base17) tbl qBlobs 219 _ ht219; simpa [List.append_assoc, base17] using h
   have hp218 : (encodeScriptNum u1.c0 :: encodeScriptNum x2 :: encodeScriptNum xSh :: base17 ++ tbl ++ qBlobs)[238]? = some (encodeScriptNum u1.c1) := by
-    have h := p3q_get_mid (encodeScriptNum u1.c0 :: encodeScriptNum x2 :: encodeScriptNum xSh :: base17) tbl qBlobs 218 _ ht218; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum u1.c0 :: encodeScriptNum x2 :: encodeScriptNum xSh :: base17) tbl qBlobs 218 _ ht218; simpa [List.append_assoc, base17] using h
   have hp217 : (encodeScriptNum u1.c1 :: encodeScriptNum u1.c0 :: encodeScriptNum x2 :: encodeScriptNum xSh :: base17 ++ tbl ++ qBlobs)[238]? = some (encodeScriptNum u1.c2) := by
-    have h := p3q_get_mid (encodeScriptNum u1.c1 :: encodeScriptNum u1.c0 :: encodeScriptNum x2 :: encodeScriptNum xSh :: base17) tbl qBlobs 217 _ ht217; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum u1.c1 :: encodeScriptNum u1.c0 :: encodeScriptNum x2 :: encodeScriptNum xSh :: base17) tbl qBlobs 217 _ ht217; simpa [List.append_assoc, base17] using h
   have hp234 : (base22 ++ tbl ++ qBlobs)[256]? = some (encodeScriptNum b1.c0) := by
-    have h := p3q_get_mid base22 tbl qBlobs 234 _ ht234; simpa [List.append_assoc] using h
+    have h := p3q_get_mid base22 tbl qBlobs 234 _ ht234; simpa [List.append_assoc, base22] using h
   have hp233 : (encodeScriptNum b1.c0 :: base22 ++ tbl ++ qBlobs)[256]? = some (encodeScriptNum b1.c1) := by
-    have h := p3q_get_mid (encodeScriptNum b1.c0 :: base22) tbl qBlobs 233 _ ht233; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum b1.c0 :: base22) tbl qBlobs 233 _ ht233; simpa [List.append_assoc, base22] using h
   have hp232 : (encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22 ++ tbl ++ qBlobs)[256]? = some (encodeScriptNum b1.c2) := by
-    have h := p3q_get_mid (encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22) tbl qBlobs 232 _ ht232; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22) tbl qBlobs 232 _ ht232; simpa [List.append_assoc, base22] using h
   have hp231 : (encodeScriptNum b1.c2 :: encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22 ++ tbl ++ qBlobs)[256]? = some (encodeScriptNum c1.c0) := by
-    have h := p3q_get_mid (encodeScriptNum b1.c2 :: encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22) tbl qBlobs 231 _ ht231; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum b1.c2 :: encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22) tbl qBlobs 231 _ ht231; simpa [List.append_assoc, base22] using h
   have hp230 : (encodeScriptNum c1.c0 :: encodeScriptNum b1.c2 :: encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22 ++ tbl ++ qBlobs)[256]? = some (encodeScriptNum c1.c1) := by
-    have h := p3q_get_mid (encodeScriptNum c1.c0 :: encodeScriptNum b1.c2 :: encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22) tbl qBlobs 230 _ ht230; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum c1.c0 :: encodeScriptNum b1.c2 :: encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22) tbl qBlobs 230 _ ht230; simpa [List.append_assoc, base22] using h
   have hp229 : (encodeScriptNum c1.c1 :: encodeScriptNum c1.c0 :: encodeScriptNum b1.c2 :: encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22 ++ tbl ++ qBlobs)[256]? = some (encodeScriptNum c1.c2) := by
-    have h := p3q_get_mid (encodeScriptNum c1.c1 :: encodeScriptNum c1.c0 :: encodeScriptNum b1.c2 :: encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22) tbl qBlobs 229 _ ht229; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum c1.c1 :: encodeScriptNum c1.c0 :: encodeScriptNum b1.c2 :: encodeScriptNum b1.c1 :: encodeScriptNum b1.c0 :: base22) tbl qBlobs 229 _ ht229; simpa [List.append_assoc, base22] using h
   apply rt_cast_cost (by omega : 1 + (1 + (1 + (1 + (1 + (1 + ((1 + 3) + (1 + (1 + (1 + (1 + ((1 + 3) + (1 + (1 + (1 + (1 + ((1 + 3) + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 137) + 0)))))))))))))))))))))))))))))))))))))))))))))) = 193)
   apply rt_drop hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c5 15 (by decide))
   apply rt_smallInt 10 hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c5 16 (by decide))
@@ -1735,23 +1737,23 @@ private theorem p3_fn2_seg5 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg
      encodeScriptNum invD2, encodeScriptNum invD1, encodeScriptNum invGhi, leaf100, fri376, encodeScriptNum gFull,
      encodeScriptNum (Int.ofNat qIdx), encodeScriptNum (Int.ofNat q), encodeScriptNum (Int.ofNat endQ)]
   have hp216 : (base17 ++ tbl ++ qBlobs)[233]? = some (encodeScriptNum u2.c0) := by
-    have h := p3q_get_mid base17 tbl qBlobs 216 _ ht216; simpa [List.append_assoc] using h
+    have h := p3q_get_mid base17 tbl qBlobs 216 _ ht216; simpa [List.append_assoc, base17] using h
   have hp215 : (encodeScriptNum u2.c0 :: base17 ++ tbl ++ qBlobs)[233]? = some (encodeScriptNum u2.c1) := by
-    have h := p3q_get_mid (encodeScriptNum u2.c0 :: base17) tbl qBlobs 215 _ ht215; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum u2.c0 :: base17) tbl qBlobs 215 _ ht215; simpa [List.append_assoc, base17] using h
   have hp214 : (encodeScriptNum u2.c1 :: encodeScriptNum u2.c0 :: base17 ++ tbl ++ qBlobs)[233]? = some (encodeScriptNum u2.c2) := by
-    have h := p3q_get_mid (encodeScriptNum u2.c1 :: encodeScriptNum u2.c0 :: base17) tbl qBlobs 214 _ ht214; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum u2.c1 :: encodeScriptNum u2.c0 :: base17) tbl qBlobs 214 _ ht214; simpa [List.append_assoc, base17] using h
   have hp225 : (base20 ++ tbl ++ qBlobs)[245]? = some (encodeScriptNum b2.c0) := by
-    have h := p3q_get_mid base20 tbl qBlobs 225 _ ht225; simpa [List.append_assoc] using h
+    have h := p3q_get_mid base20 tbl qBlobs 225 _ ht225; simpa [List.append_assoc, base20] using h
   have hp224 : (encodeScriptNum b2.c0 :: base20 ++ tbl ++ qBlobs)[245]? = some (encodeScriptNum b2.c1) := by
-    have h := p3q_get_mid (encodeScriptNum b2.c0 :: base20) tbl qBlobs 224 _ ht224; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum b2.c0 :: base20) tbl qBlobs 224 _ ht224; simpa [List.append_assoc, base20] using h
   have hp223 : (encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20 ++ tbl ++ qBlobs)[245]? = some (encodeScriptNum b2.c2) := by
-    have h := p3q_get_mid (encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20) tbl qBlobs 223 _ ht223; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20) tbl qBlobs 223 _ ht223; simpa [List.append_assoc, base20] using h
   have hp222 : (encodeScriptNum b2.c2 :: encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20 ++ tbl ++ qBlobs)[245]? = some (encodeScriptNum c2.c0) := by
-    have h := p3q_get_mid (encodeScriptNum b2.c2 :: encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20) tbl qBlobs 222 _ ht222; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum b2.c2 :: encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20) tbl qBlobs 222 _ ht222; simpa [List.append_assoc, base20] using h
   have hp221 : (encodeScriptNum c2.c0 :: encodeScriptNum b2.c2 :: encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20 ++ tbl ++ qBlobs)[245]? = some (encodeScriptNum c2.c1) := by
-    have h := p3q_get_mid (encodeScriptNum c2.c0 :: encodeScriptNum b2.c2 :: encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20) tbl qBlobs 221 _ ht221; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum c2.c0 :: encodeScriptNum b2.c2 :: encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20) tbl qBlobs 221 _ ht221; simpa [List.append_assoc, base20] using h
   have hp220 : (encodeScriptNum c2.c1 :: encodeScriptNum c2.c0 :: encodeScriptNum b2.c2 :: encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20 ++ tbl ++ qBlobs)[245]? = some (encodeScriptNum c2.c2) := by
-    have h := p3q_get_mid (encodeScriptNum c2.c1 :: encodeScriptNum c2.c0 :: encodeScriptNum b2.c2 :: encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20) tbl qBlobs 220 _ ht220; simpa [List.append_assoc] using h
+    have h := p3q_get_mid (encodeScriptNum c2.c1 :: encodeScriptNum c2.c0 :: encodeScriptNum b2.c2 :: encodeScriptNum b2.c1 :: encodeScriptNum b2.c0 :: base20) tbl qBlobs 220 _ ht220; simpa [List.append_assoc, base20] using h
   apply rt_cast_cost (by omega : 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 137) + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 4) + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 4) + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + 4) + (1 + ((1 + 6) + (1 + ((1 + 23) + 0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) = 245)
   apply rt_smallInt 12 hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c6 22 (by decide))
   apply rt_roll hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c6 23 (by decide)) (fitsNum_small 12 (by decide)) rfl
@@ -1941,18 +1943,18 @@ private theorem p3_fn2_seg6 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg
      encodeScriptNum (Int.ofNat qIdx), encodeScriptNum (Int.ofNat q), encodeScriptNum (Int.ofNat endQ)]
   let b26 : List ByteArray := encodeScriptNum r1.c0 :: encodeScriptNum r0.c2 :: encodeScriptNum r0.c1 :: encodeScriptNum r0.c0 :: base22
   let b30 : List ByteArray := encodeScriptNum r2.c1 :: encodeScriptNum r2.c0 :: encodeScriptNum r1.c2 :: encodeScriptNum r1.c1 :: b26
-  have h52a_1 : (base22 ++ tbl ++ qBlobs)[161]? = some (encodeScriptNum r0.c0) := by have h := p3q_get_mid base22 tbl qBlobs 139 _ ht139; simpa [List.append_assoc] using h
-  have h52a_2 : (base22 ++ tbl ++ qBlobs)[160]? = some (encodeScriptNum r0.c1) := by have h := p3q_get_mid base22 tbl qBlobs 138 _ ht138; simpa [List.append_assoc] using h
-  have h52a_3 : (base22 ++ tbl ++ qBlobs)[159]? = some (encodeScriptNum r0.c2) := by have h := p3q_get_mid base22 tbl qBlobs 137 _ ht137; simpa [List.append_assoc] using h
-  have h52a_4 : (base22 ++ tbl ++ qBlobs)[158]? = some (encodeScriptNum r1.c0) := by have h := p3q_get_mid base22 tbl qBlobs 136 _ ht136; simpa [List.append_assoc] using h
-  have h52b_1 : (b26 ++ tbl ++ qBlobs)[161]? = some (encodeScriptNum r1.c1) := by have h := p3q_get_mid b26 tbl qBlobs 135 _ ht135; simpa [List.append_assoc] using h
-  have h52b_2 : (b26 ++ tbl ++ qBlobs)[160]? = some (encodeScriptNum r1.c2) := by have h := p3q_get_mid b26 tbl qBlobs 134 _ ht134; simpa [List.append_assoc] using h
-  have h52b_3 : (b26 ++ tbl ++ qBlobs)[159]? = some (encodeScriptNum r2.c0) := by have h := p3q_get_mid b26 tbl qBlobs 133 _ ht133; simpa [List.append_assoc] using h
-  have h52b_4 : (b26 ++ tbl ++ qBlobs)[158]? = some (encodeScriptNum r2.c1) := by have h := p3q_get_mid b26 tbl qBlobs 132 _ ht132; simpa [List.append_assoc] using h
-  have h52c_1 : (b30 ++ tbl ++ qBlobs)[161]? = some (encodeScriptNum r2.c2) := by have h := p3q_get_mid b30 tbl qBlobs 131 _ ht131; simpa [List.append_assoc] using h
-  have h52c_2 : (b30 ++ tbl ++ qBlobs)[160]? = some (encodeScriptNum r3.c0) := by have h := p3q_get_mid b30 tbl qBlobs 130 _ ht130; simpa [List.append_assoc] using h
-  have h52c_3 : (b30 ++ tbl ++ qBlobs)[159]? = some (encodeScriptNum r3.c1) := by have h := p3q_get_mid b30 tbl qBlobs 129 _ ht129; simpa [List.append_assoc] using h
-  have h52c_4 : (b30 ++ tbl ++ qBlobs)[158]? = some (encodeScriptNum r3.c2) := by have h := p3q_get_mid b30 tbl qBlobs 128 _ ht128; simpa [List.append_assoc] using h
+  have h52a_1 : (base22 ++ tbl ++ qBlobs)[161]? = some (encodeScriptNum r0.c0) := by have h := p3q_get_mid base22 tbl qBlobs 139 _ ht139; simpa [List.append_assoc, base22] using h
+  have h52a_2 : (base22 ++ tbl ++ qBlobs)[160]? = some (encodeScriptNum r0.c1) := by have h := p3q_get_mid base22 tbl qBlobs 138 _ ht138; simpa [List.append_assoc, base22] using h
+  have h52a_3 : (base22 ++ tbl ++ qBlobs)[159]? = some (encodeScriptNum r0.c2) := by have h := p3q_get_mid base22 tbl qBlobs 137 _ ht137; simpa [List.append_assoc, base22] using h
+  have h52a_4 : (base22 ++ tbl ++ qBlobs)[158]? = some (encodeScriptNum r1.c0) := by have h := p3q_get_mid base22 tbl qBlobs 136 _ ht136; simpa [List.append_assoc, base22] using h
+  have h52b_1 : (b26 ++ tbl ++ qBlobs)[161]? = some (encodeScriptNum r1.c1) := by have h := p3q_get_mid b26 tbl qBlobs 135 _ ht135; simpa [List.append_assoc, b26, base22] using h
+  have h52b_2 : (b26 ++ tbl ++ qBlobs)[160]? = some (encodeScriptNum r1.c2) := by have h := p3q_get_mid b26 tbl qBlobs 134 _ ht134; simpa [List.append_assoc, b26, base22] using h
+  have h52b_3 : (b26 ++ tbl ++ qBlobs)[159]? = some (encodeScriptNum r2.c0) := by have h := p3q_get_mid b26 tbl qBlobs 133 _ ht133; simpa [List.append_assoc, b26, base22] using h
+  have h52b_4 : (b26 ++ tbl ++ qBlobs)[158]? = some (encodeScriptNum r2.c1) := by have h := p3q_get_mid b26 tbl qBlobs 132 _ ht132; simpa [List.append_assoc, b26, base22] using h
+  have h52c_1 : (b30 ++ tbl ++ qBlobs)[161]? = some (encodeScriptNum r2.c2) := by have h := p3q_get_mid b30 tbl qBlobs 131 _ ht131; simpa [List.append_assoc, b30, b26, base22] using h
+  have h52c_2 : (b30 ++ tbl ++ qBlobs)[160]? = some (encodeScriptNum r3.c0) := by have h := p3q_get_mid b30 tbl qBlobs 130 _ ht130; simpa [List.append_assoc, b30, b26, base22] using h
+  have h52c_3 : (b30 ++ tbl ++ qBlobs)[159]? = some (encodeScriptNum r3.c1) := by have h := p3q_get_mid b30 tbl qBlobs 129 _ ht129; simpa [List.append_assoc, b30, b26, base22] using h
+  have h52c_4 : (b30 ++ tbl ++ qBlobs)[158]? = some (encodeScriptNum r3.c2) := by have h := p3q_get_mid b30 tbl qBlobs 128 _ ht128; simpa [List.append_assoc, b30, b26, base22] using h
   apply rt_cast_cost (by omega : 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + ((1 + (2 + 26 * 16)) + (1 + ((1 + 8) + (1 + ((1 + 8) + (1 + ((1 + 8) + (1 + (1 + (1 + ((1 + 1244) + 0)))))))))))))))))))))))))))))))))))))))))))))) = 1733)
   apply rt_smallInt 6 hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c8 9 (by decide))
   apply rt_roll hcfg hact (p3_fn2_lt _ (by decide)) (p3Fn2_op_c8 10 (by decide)) (fitsNum_small 6 (by decide)) rfl

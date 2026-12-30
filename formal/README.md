@@ -1,6 +1,6 @@
 # Lean 4 Formal Verification Suite (`formal/`)
 
-Zero-dependency Lean 4 (`v4.20.0`, no Mathlib) verification suite covering all four active STARK board leaders in `zk-verifier-bench`:
+Zero-dependency Lean 4 (`v4.37.1`, no Mathlib) verification suite covering all four active STARK board leaders in `zk-verifier-bench`:
 
 - **`whir-m1-d13-v2`** — `private-spend.open-system.bch-2026.128` (`35,925 B`, 1 tx, 4 inputs)
 - **`minivm-v3`** — `general-program.open-system.bch-2026.128` (`36,256 B`, 1 tx, 4 inputs)

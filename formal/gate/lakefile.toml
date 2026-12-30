@@ -1,6 +1,7 @@
 name = "lean-gate"
 version = "0.1.0"
 defaultTargets = ["LockedSpec", "MiniVmV3AirBridge", "WhirM2Blake3V2AirBridge", "CheckWhirD13V2", "CheckMiniVmV3", "CheckPlonky3D28", "CheckWhirM2Blake3V2"]
+moreLeanArgs = ["-s", "32768"]
 
 [[require]]
 name = "cashvm"

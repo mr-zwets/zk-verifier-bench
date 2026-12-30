@@ -169,19 +169,19 @@ theorem m2v2_unpack17_mulCol17Pk (r e : EF3) (hr : r.canonical) (he : e.canonica
       generalize B * (B * (e0 * r2)) = C0; generalize B * (B * (e1 * r1)) = C1; generalize B * (B * (e2 * r0)) = C2
       omega
     have hcast := congrArg Int.ofNat (hnat (256 ^ 17))
-    simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] at hcast
+    simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] at hcast
     dsimp only [r0, r1, r2, u1, u2, e0, e1, e2] at hcast
     conv at hcast => lhs; rw [Int.toNat_of_nonneg hr.1.1, Int.toNat_of_nonneg hr.2.1.1, Int.toNat_of_nonneg hr.2.2.1,
         Int.toNat_of_nonneg hw1.1, Int.toNat_of_nonneg hw2.1,
         Int.toNat_of_nonneg he.1.1, Int.toNat_of_nonneg he.2.1.1, Int.toNat_of_nonneg he.2.2.1]
-    simpa only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul] using hcast
+    simpa only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul] using hcast
   rw [hEq, unpack17_of_packed h0lt h1lt h2lt]
   unfold EF3.mul; simp only [EF3.mk.injEq]
   have hmR : ∀ x y : Int, x * (y % P) % P = (x * y) % P := fun x y => by
     rw [Int.mul_emod, Int.emod_emod, ← Int.mul_emod]
   have haddMod : ∀ {x y z w : Int}, x % P = z % P → y % P = w % P → (x + y) % P = (z + w) % P := by
     intro x y z w hx hy; rw [Int.add_emod, hx, hy, ← Int.add_emod]
-  simp only [Int.ofNat_eq_coe, Int.natCast_add, Int.natCast_mul, r0, r1, r2, u1, u2, e0, e1, e2,
+  simp only [Int.ofNat_eq_natCast, Int.natCast_add, Int.natCast_mul, r0, r1, r2, u1, u2, e0, e1, e2,
     Int.toNat_of_nonneg hr.1.1, Int.toNat_of_nonneg hr.2.1.1, Int.toNat_of_nonneg hr.2.2.1,
     Int.toNat_of_nonneg hw1.1, Int.toNat_of_nonneg hw2.1,
     Int.toNat_of_nonneg he.1.1, Int.toNat_of_nonneg he.2.1.1, Int.toNat_of_nonneg he.2.2.1]
@@ -776,10 +776,10 @@ private theorem fn88_pack51_block {ip0 : Nat}
     apply rt_cast_cost (rfl : 1 + (1 + 1) = 3)
     apply rt_push .op0 ByteArray.empty hcfg hact (by omega) h0 (by decide) (by decide)
     by_cases hle : n ≤ 16
-    · rw [if_pos hle] at hPush
+    · rw [ite_eq_left hle] at hPush
       apply rt_smallInt n hact (by omega) hPush
       exact runsTo_begin _ rfl hact (by change ip0 + 2 < m2v2FnOps_88.size; omega) h2
-    · rw [if_neg hle] at hPush
+    · rw [ite_eq_right hle] at hPush
       have ⟨hm, hs⟩ := hMin (by omega)
       apply rt_push (.direct 1) _ hcfg hact (by omega) hPush hm hs
       exact runsTo_begin _ rfl hact (by change ip0 + 2 < m2v2FnOps_88.size; omega) h2
@@ -854,7 +854,7 @@ theorem fn88_phase1
   let sl := fun a b => m2v2Pack51Asc ((eq7Asc.drop a).take (b - a))
   have hL6 := fn88_pack51_block (ip0 := 116) tx idx cfg hcfg fn cs ctrl hact 20 (by decide) (by decide)
     (by rw [m2v2FnOps_88_size]; decide)
-    (by rw [fn88_op_c2 37 (by decide), if_neg (by decide), ← m2v2_w0_enc_20]; rfl)
+    (by rw [fn88_op_c2 37 (by decide), ite_eq_right (by decide), ← m2v2_w0_enc_20]; rfl)
     (fn88_op_c2 36 (by decide)) (fn88_op_c2 38 (by decide)) (fn88_op_c2 39 (by decide))
     (fn88_op_c3 0 (by decide)) (fn88_op_c3 1 (by decide)) (fn88_op_c3 2 (by decide))
     (fn88_op_c3 3 (by decide)) (fn88_op_c3 4 (by decide)) (fn88_op_c3 5 (by decide))
@@ -864,7 +864,7 @@ theorem fn88_phase1
     w6 (by dsimp [w6]; simp [List.length_take, List.length_drop, heqLen]) (hwB 100 20) r6 alt
   have hL5 := fn88_pack51_block (ip0 := 131) tx idx cfg hcfg fn cs ctrl hact 25 (by decide) (by decide)
     (by rw [m2v2FnOps_88_size]; decide)
-    (by rw [fn88_op_c3 12 (by decide), if_neg (by decide), ← m2v2_w0_enc_25]; rfl)
+    (by rw [fn88_op_c3 12 (by decide), ite_eq_right (by decide), ← m2v2_w0_enc_25]; rfl)
     (fn88_op_c3 11 (by decide)) (fn88_op_c3 13 (by decide)) (fn88_op_c3 14 (by decide))
     (fn88_op_c3 15 (by decide)) (fn88_op_c3 16 (by decide)) (fn88_op_c3 17 (by decide))
     (fn88_op_c3 18 (by decide)) (fn88_op_c3 19 (by decide)) (fn88_op_c3 20 (by decide))
@@ -874,7 +874,7 @@ theorem fn88_phase1
     w5 (by dsimp [w5]; simp [List.length_take, List.length_drop, heqLen]) (hwB 75 25) r5 (sl 100 120 :: alt)
   have hL4 := fn88_pack51_block (ip0 := 146) tx idx cfg hcfg fn cs ctrl hact 20 (by decide) (by decide)
     (by rw [m2v2FnOps_88_size]; decide)
-    (by rw [fn88_op_c3 27 (by decide), if_neg (by decide), ← m2v2_w0_enc_20]; rfl)
+    (by rw [fn88_op_c3 27 (by decide), ite_eq_right (by decide), ← m2v2_w0_enc_20]; rfl)
     (fn88_op_c3 26 (by decide)) (fn88_op_c3 28 (by decide)) (fn88_op_c3 29 (by decide))
     (fn88_op_c3 30 (by decide)) (fn88_op_c3 31 (by decide)) (fn88_op_c3 32 (by decide))
     (fn88_op_c3 33 (by decide)) (fn88_op_c3 34 (by decide)) (fn88_op_c3 35 (by decide))
@@ -884,7 +884,7 @@ theorem fn88_phase1
     w4 (by dsimp [w4]; simp [List.length_take, List.length_drop, heqLen]) (hwB 55 20) r4 (sl 75 100 :: sl 100 120 :: alt)
   have hL3 := fn88_pack51_block (ip0 := 161) tx idx cfg hcfg fn cs ctrl hact 7 (by decide) (by decide)
     (by rw [m2v2FnOps_88_size]; decide)
-    (by rw [fn88_op_c4 2 (by decide), if_pos (by decide)]; rfl)
+    (by rw [fn88_op_c4 2 (by decide), ite_eq_left (by decide)]; rfl)
     (fn88_op_c4 1 (by decide)) (fn88_op_c4 3 (by decide)) (fn88_op_c4 4 (by decide))
     (fn88_op_c4 5 (by decide)) (fn88_op_c4 6 (by decide)) (fn88_op_c4 7 (by decide))
     (fn88_op_c4 8 (by decide)) (fn88_op_c4 9 (by decide)) (fn88_op_c4 10 (by decide))
@@ -894,7 +894,7 @@ theorem fn88_phase1
     w3 (by dsimp [w3]; simp [List.length_take, List.length_drop, heqLen]) (hwB 48 7) r3 (sl 55 75 :: sl 75 100 :: sl 100 120 :: alt)
   have hL2 := fn88_pack51_block (ip0 := 176) tx idx cfg hcfg fn cs ctrl hact 8 (by decide) (by decide)
     (by rw [m2v2FnOps_88_size]; decide)
-    (by rw [fn88_op_c4 17 (by decide), if_pos (by decide)]; rfl)
+    (by rw [fn88_op_c4 17 (by decide), ite_eq_left (by decide)]; rfl)
     (fn88_op_c4 16 (by decide)) (fn88_op_c4 18 (by decide)) (fn88_op_c4 19 (by decide))
     (fn88_op_c4 20 (by decide)) (fn88_op_c4 21 (by decide)) (fn88_op_c4 22 (by decide))
     (fn88_op_c4 23 (by decide)) (fn88_op_c4 24 (by decide)) (fn88_op_c4 25 (by decide))
@@ -904,7 +904,7 @@ theorem fn88_phase1
     w2 (by dsimp [w2]; simp [List.length_take, List.length_drop, heqLen]) (hwB 40 8) r2 (sl 48 55 :: sl 55 75 :: sl 75 100 :: sl 100 120 :: alt)
   have hL1 := fn88_pack51_block (ip0 := 191) tx idx cfg hcfg fn cs ctrl hact 25 (by decide) (by decide)
     (by rw [m2v2FnOps_88_size]; decide)
-    (by rw [fn88_op_c4 32 (by decide), if_neg (by decide), ← m2v2_w0_enc_25]; rfl)
+    (by rw [fn88_op_c4 32 (by decide), ite_eq_right (by decide), ← m2v2_w0_enc_25]; rfl)
     (fn88_op_c4 31 (by decide)) (fn88_op_c4 33 (by decide)) (fn88_op_c4 34 (by decide))
     (fn88_op_c4 35 (by decide)) (fn88_op_c4 36 (by decide)) (fn88_op_c4 37 (by decide))
     (fn88_op_c4 38 (by decide)) (fn88_op_c4 39 (by decide)) (fn88_op_c5 0 (by decide))
@@ -914,7 +914,7 @@ theorem fn88_phase1
     w1 (by dsimp [w1]; simp [List.length_take, List.length_drop, heqLen]) (hwB 15 25) r1 (sl 40 48 :: sl 48 55 :: sl 55 75 :: sl 75 100 :: sl 100 120 :: alt)
   have hL0 := fn88_pack51_block (ip0 := 206) tx idx cfg hcfg fn cs ctrl hact 15 (by decide) (by decide)
     (by rw [m2v2FnOps_88_size]; decide)
-    (by rw [fn88_op_c5 7 (by decide), if_pos (by decide)]; rfl)
+    (by rw [fn88_op_c5 7 (by decide), ite_eq_left (by decide)]; rfl)
     (fn88_op_c5 6 (by decide)) (fn88_op_c5 8 (by decide)) (fn88_op_c5 9 (by decide))
     (fn88_op_c5 10 (by decide)) (fn88_op_c5 11 (by decide)) (fn88_op_c5 12 (by decide))
     (fn88_op_c5 13 (by decide)) (fn88_op_c5 14 (by decide)) (fn88_op_c5 15 (by decide))
@@ -1063,12 +1063,12 @@ theorem fn88_phase2
   have hSplit0 : (sl 0 100).extract 0 51 = m2v2Pack51 c0 := by
     have h := m2v2Pack51Asc_extract_chunk w0100 0 (by omega)
     have hget : w0100.getD 0 0 = c0 := by
-      dsimp [w0100, c0]; unfold List.getD; rw [List.getElem?_take_of_lt (by decide)]
+      dsimp [w0100, c0]; unfold List.getD; rw [List.getElem?_take_of_lt (by decide)]; rfl
     rw [hget] at h; simpa [sl, w0100] using h
   have hSplit1 : (sl 0 100).extract 51 (sl 0 100).size = m2v2Pack51Asc w199 := by
     have h := m2v2Pack51Asc_extract_drop w0100 1 (by omega)
     have hdrop : w0100.drop 1 = w199 := by
-      dsimp [w0100, w199]; rw [List.drop_take]
+      dsimp [w0100, w199]; rw [List.drop_take]; rfl
     rw [hdrop] at h
     have hsz : (sl 0 100).size = 51 * w0100.length := m2v2Pack51Asc_size w0100
     rw [hsz]; exact h
@@ -1145,7 +1145,7 @@ theorem fn88_phase2
               PackedBound M0 s0 → (∀ w ∈ ls, PackedBound (8 * PNat) w) →
               PackedBound (M0 + ls.length * (8 * PNat)) (m2v2ShiftHornerAcc r ls h0 s0).2 := by
             intro ls; induction ls with
-            | nil => intro _ _ _ h0 _; simpa using h0
+            | nil => intro _ _ _ h0 _; simpa [m2v2ShiftHornerAcc] using h0
             | cons x xt ihx =>
               intro h0 s0 M0 hs0 hls
               simp only [m2v2ShiftHornerAcc, List.length_cons]

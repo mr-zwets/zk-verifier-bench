@@ -163,7 +163,7 @@ private theorem encodeNotInt_nat' (n : Nat) :
     rw [h1, h2]; rfl
 
 private theorem ofNat_succ_sub_one' (m : Nat) : Int.ofNat (m + 1) - 1 = Int.ofNat m := by
-  simp only [Int.ofNat_eq_coe]; omega
+  simp only [Int.ofNat_eq_natCast]; omega
 
 private theorem ba_size_append'' (a b : ByteArray) : (a ++ b).size = a.size + b.size := by
   change (a ++ b).data.size = a.data.size + b.data.size; rw [ba_data_append, Array.size_append]
@@ -171,7 +171,7 @@ private theorem ba_size_append'' (a b : ByteArray) : (a ++ b).size = a.size + b.
 private theorem ba_extract_append_left'' (a b : ByteArray) : (a ++ b).extract 0 a.size = a := by
   apply ba_ext; rw [ba_data_extract _ 0 a.size (Nat.zero_le _)]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append,
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append,
              List.drop_zero, Nat.sub_zero]
   have hlen : a.size = a.data.toList.length := rfl; rw [hlen, List.take_left]
 
@@ -180,7 +180,7 @@ private theorem ba_extract_append_right'' (a b : ByteArray) : (a ++ b).extract a
     change a.data.size ≤ (a ++ b).data.size; rw [ba_data_append, Array.size_append]; omega
   apply ba_ext; rw [ba_data_extract _ a.size (a ++ b).size hle]
   apply Array.toList_inj.mp
-  simp only [Array.toList_extract, List.extract_eq_drop_take, ba_data_append, Array.toList_append]
+  simp only [Array.toList_extract, List.extract_eq_take_drop, ba_data_append, Array.toList_append]
   have hlen : a.size = a.data.toList.length := rfl; rw [hlen, List.drop_left]
   apply List.take_of_length_le
   change b.data.size ≤ (a ++ b).data.size - a.data.size
@@ -204,7 +204,7 @@ private theorem ops84_c0 (i : Nat) (hi : i < 40) :
   unfold m2v2FnOps_84 m2v2Fn_84__t1_0 m2v2Fn_84__t0_0
   rw [Array.getElem_append_left (by simp only [Array.size_append, m2v2Fn_84__sz_c0, m2v2Fn_84__sz_c1, m2v2Fn_84__sz_t0_1]; omega)]
   rw [Array.getElem_append_left (by simp only [Array.size_append, m2v2Fn_84__sz_c0, m2v2Fn_84__sz_c1]; omega)]
-  rw [Array.getElem_append_left (by rw [m2v2Fn_84__sz_c0]; omega)]
+  rw [Array.getElem_append_left (by rw [m2v2Fn_84__sz_c0]; omega)]; rfl
 
 private theorem ops84_c1 (i : Nat) (hi : i < 40) :
     m2v2FnOps_84[40 + i]'(by rw [m2v2FnOps_84_size]; omega) = m2v2Fn_84__c1[i]'hi := by
@@ -212,7 +212,7 @@ private theorem ops84_c1 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by simp only [Array.size_append, m2v2Fn_84__sz_c0, m2v2Fn_84__sz_c1, m2v2Fn_84__sz_t0_1]; omega)]
   rw [Array.getElem_append_left (by simp only [Array.size_append, m2v2Fn_84__sz_c0, m2v2Fn_84__sz_c1]; omega)]
   rw [Array.getElem_append_right (by rw [m2v2Fn_84__sz_c0]; omega)]
-  simp only [m2v2Fn_84__sz_c0, Nat.add_sub_cancel_left]
+  simp only [m2v2Fn_84__sz_c0, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops84_c2 (i : Nat) (hi : i < 40) :
     m2v2FnOps_84[80 + i]'(by rw [m2v2FnOps_84_size]; omega) = m2v2Fn_84__c2[i]'hi := by
@@ -220,7 +220,7 @@ private theorem ops84_c2 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_left (by simp only [Array.size_append, m2v2Fn_84__sz_t0_0, m2v2Fn_84__sz_c2, m2v2Fn_84__sz_c3]; omega)]
   rw [Array.getElem_append_right (by rw [m2v2Fn_84__sz_t0_0]; omega)]
   simp only [m2v2Fn_84__sz_t0_0, Nat.add_sub_cancel_left]
-  rw [Array.getElem_append_left (by rw [m2v2Fn_84__sz_c2]; omega)]
+  rw [Array.getElem_append_left (by rw [m2v2Fn_84__sz_c2]; omega)]; rfl
 
 private theorem ops84_c3 (i : Nat) (hi : i < 40) :
     m2v2FnOps_84[120 + i]'(by rw [m2v2FnOps_84_size]; omega) = m2v2Fn_84__c3[i]'hi := by
@@ -229,7 +229,7 @@ private theorem ops84_c3 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_right (by rw [m2v2Fn_84__sz_t0_0]; omega)]
   simp only [m2v2Fn_84__sz_t0_0, show 120 + i - 80 = 40 + i by omega]
   rw [Array.getElem_append_right (by rw [m2v2Fn_84__sz_c2]; omega)]
-  simp only [m2v2Fn_84__sz_c2, Nat.add_sub_cancel_left]
+  simp only [m2v2Fn_84__sz_c2, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops84_c4 (i : Nat) (hi : i < 40) :
     m2v2FnOps_84[160 + i]'(by rw [m2v2FnOps_84_size]; omega) = m2v2Fn_84__c4[i]'hi := by
@@ -237,7 +237,7 @@ private theorem ops84_c4 (i : Nat) (hi : i < 40) :
   rw [Array.getElem_append_right (by rw [m2v2Fn_84__sz_t1_0]; omega)]
   simp only [m2v2Fn_84__sz_t1_0, Nat.add_sub_cancel_left]
   rw [Array.getElem_append_left (by simp only [Array.size_append, m2v2Fn_84__sz_c4, m2v2Fn_84__sz_c5]; omega)]
-  rw [Array.getElem_append_left (by rw [m2v2Fn_84__sz_c4]; omega)]
+  rw [Array.getElem_append_left (by rw [m2v2Fn_84__sz_c4]; omega)]; rfl
 
 private theorem ops84_c5 (i : Nat) (hi : i < 40) :
     m2v2FnOps_84[200 + i]'(by rw [m2v2FnOps_84_size]; omega) = m2v2Fn_84__c5[i]'hi := by
@@ -246,7 +246,7 @@ private theorem ops84_c5 (i : Nat) (hi : i < 40) :
   simp only [m2v2Fn_84__sz_t1_0, show 200 + i - 160 = 40 + i by omega]
   rw [Array.getElem_append_left (by simp only [Array.size_append, m2v2Fn_84__sz_c4, m2v2Fn_84__sz_c5]; omega)]
   rw [Array.getElem_append_right (by rw [m2v2Fn_84__sz_c4]; omega)]
-  simp only [m2v2Fn_84__sz_c4, Nat.add_sub_cancel_left]
+  simp only [m2v2Fn_84__sz_c4, Nat.add_sub_cancel_left]; rfl
 
 private theorem ops84_c6 (i : Nat) (hi : i < 40) :
     m2v2FnOps_84[240 + i]'(by rw [m2v2FnOps_84_size]; omega) = m2v2Fn_84__c6[i]'hi := by
@@ -255,7 +255,7 @@ private theorem ops84_c6 (i : Nat) (hi : i < 40) :
   simp only [m2v2Fn_84__sz_t1_0, show 240 + i - 160 = 80 + i by omega]
   rw [Array.getElem_append_right (by rw [m2v2Fn_84__sz_t0_2]; omega)]
   simp only [m2v2Fn_84__sz_t0_2, Nat.add_sub_cancel_left]
-  rw [Array.getElem_append_left (by rw [m2v2Fn_84__sz_c6]; omega)]
+  rw [Array.getElem_append_left (by rw [m2v2Fn_84__sz_c6]; omega)]; rfl
 
 private theorem ops84_c7 (i : Nat) (hi : i < 38) :
     m2v2FnOps_84[280 + i]'(by rw [m2v2FnOps_84_size]; omega) = m2v2Fn_84__c7[i]'hi := by
@@ -265,7 +265,7 @@ private theorem ops84_c7 (i : Nat) (hi : i < 38) :
   rw [Array.getElem_append_right (by rw [m2v2Fn_84__sz_t0_2]; omega)]
   simp only [m2v2Fn_84__sz_t0_2, show 120 + i - 80 = 40 + i by omega]
   rw [Array.getElem_append_right (by rw [m2v2Fn_84__sz_c6]; omega)]
-  simp only [m2v2Fn_84__sz_c6, Nat.add_sub_cancel_left]
+  simp only [m2v2Fn_84__sz_c6, Nat.add_sub_cancel_left]; rfl
 
 /-! ### Pure Helpers for `MERKLE_PRUNED` (`fn 99`) -/
 
@@ -276,7 +276,7 @@ private theorem toBool_encodeScriptNum_nat (n : Nat) :
       by_cases hne : Int.ofNat n = 0
       · exact hne
       · exact absurd ((toBool_encode_iff (Int.ofNat n)).mpr hne) (by rw [h]; decide)
-    have hn0 : n = 0 := by simp only [Int.ofNat_eq_coe] at h0; omega
+    have hn0 : n = 0 := by simp only [Int.ofNat_eq_natCast] at h0; omega
     subst hn0; rfl
   · have hne : Int.ofNat n ≠ 0 := (toBool_encode_iff (Int.ofNat n)).mp h
     have hn : n ≠ 0 := by intro h0; subst h0; exact hne rfl
@@ -286,15 +286,15 @@ private theorem concatBytes_append' (xs ys : List ByteArray) :
     concatBytes (xs ++ ys) = concatBytes xs ++ concatBytes ys := by
   induction xs with
   | nil =>
-    apply ba_ext; simp [concatBytes, ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]
+    apply ba_ext; simp [concatBytes, ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
   | cons a r ih =>
     apply ba_ext; simp [concatBytes, ih, ba_data_append, Array.append_assoc]
 
 private theorem ba_append_empty_right (a : ByteArray) : a ++ ByteArray.empty = a := by
-  apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]
+  apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
 
 private theorem ba_append_empty_left (a : ByteArray) : ByteArray.empty ++ a = a := by
-  apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]
+  apply ba_ext; simp [ba_data_append, ByteArray.empty, ByteArray.emptyWithCapacity]; rfl
 
 private theorem ba_append_assoc' (a b c : ByteArray) : (a ++ b) ++ c = a ++ (b ++ c) := by
   apply ba_ext; simp [ba_data_append, Array.append_assoc]
@@ -357,7 +357,7 @@ private theorem zipBytes_4' (f : UInt8 → UInt8 → UInt8) (a0 a1 a2 a3 b0 b1 b
       some (ByteArray.mk #[f a0 b0, f a1 b1, f a2 b2, f a3 b3]) := by
   unfold zipBytes
   simp only [ByteArray.size, Array.size, List.length_cons, List.length_nil, bne_self_eq_false,
-             Bool.false_eq_true, ↓reduceIte, Id.run, Std.Range.forIn_eq_forIn_range',
+             Bool.false_eq_true, ↓reduceIte, Id.run, Std.Legacy.Range.forIn_eq_forIn_range',
              Nat.add_zero, Nat.sub_zero, Nat.div_one, List.range', List.forIn_cons, List.forIn_nil,
              ByteArray.emptyWithCapacity, ByteArray.push, ByteArray.get!, Array.getD, Array.push,
              bind, pure]
@@ -479,7 +479,7 @@ private theorem merklePrechunkAux_props (fuel : Nat) (stk alt : List ByteArray)
         · simp only [hpos, ↓reduceIte]
           have hc0 : c = ByteArray.empty := by
             apply ba_ext; have : c.data.size = 0 := by change c.size = 0; omega
-            simp [ByteArray.empty, ByteArray.emptyWithCapacity, Array.eq_empty_of_size_eq_zero this]
+            simp [ByteArray.empty, ByteArray.emptyWithCapacity, Array.eq_empty_of_size_eq_zero this]; rfl
           have hmeas : prechunkMeasure r ≤ f := by simp only [prechunkMeasure] at hfuel; omega
           have hih := ih r alt hmeas hrMod haltSz
           rcases hih with ⟨hcat, hsz⟩
@@ -880,7 +880,7 @@ private theorem fn84_prechunk_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg 
   by_cases hgt : 384 < c.size
   · simp only [hgt, ↓reduceIte]
     have hd : decide (Int.ofNat c.size > Int.ofNat 384) = true := by
-      simp only [decide_eq_true_eq, Int.ofNat_eq_coe]; omega
+      simp only [decide_eq_true_eq, Int.ofNat_eq_natCast]; omega
     rw [hd] at h5_7
     have h8 := runsTo_if_enter
       { st0 with ip := 14, stack := encodeBool true :: c :: (stk ++ ByteArray.empty :: rest) }
@@ -899,7 +899,7 @@ private theorem fn84_prechunk_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg 
       apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + 0)))))) (by decide)
       apply rt_size hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c0 15 (by decide)]; rfl)
       apply rt_smallInt 6 hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c0 16 (by decide)]; rfl)
-      apply rt_rshift hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c0 17 (by decide)]; rfl) hfC hf6 (Int.ofNat_nonneg _)
+      apply rt_rshift hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c0 17 (by decide)]; rfl) hfC hf6 (Int.natCast_nonneg _)
         (by rw [fdiv_nat_eq]; exact fitsNum_small _ (by omega))
       rw [fdiv_nat_eq]
       apply rt_smallInt 5 hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c0 18 (by decide)]; rfl)
@@ -949,7 +949,7 @@ private theorem fn84_prechunk_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg 
     exact rt_cast_cost (by decide) (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans h5_7 h8) h9_14) h15) h16_21) h22) hT)
   · simp only [hgt, ↓reduceIte]
     have hd : decide (Int.ofNat c.size > Int.ofNat 384) = false := by
-      simp only [decide_eq_false_iff_not, Int.ofNat_eq_coe]; omega
+      simp only [decide_eq_false_iff_not, Int.ofNat_eq_natCast]; omega
     rw [hd] at h5_7
     have h8 := runsTo_if_enter
       { st0 with ip := 14, stack := encodeBool false :: c :: (stk ++ ByteArray.empty :: rest) }
@@ -1239,7 +1239,7 @@ private theorem fn84_msb32_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
     apply rt_cast_cost (c1 := 1 + (1 + (1 + 0))) (by decide)
     apply rt_dup hact (by omega) hop0
     apply rt_smallInt shift hact (by omega) hop1
-    apply rt_rshift hcfg hact (by omega) hop2 hfN hfS (Int.ofNat_nonneg _) (by rw [fdiv_nat_eq]; exact hfD)
+    apply rt_rshift hcfg hact (by omega) hop2 hfN hfS (Int.natCast_nonneg _) (by rw [fdiv_nat_eq]; exact hfD)
     rw [fdiv_nat_eq]; exact runsTo_refl _
   have hIf := runsTo_if_enter
     { ops := m2v2FnOps_84, ip := ip0 + 3, codeSep := cs,
@@ -1261,7 +1261,7 @@ private theorem fn84_msb32_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : O
           altStack := alt, controlStack := .cond true :: ctrl, fnTable := fn, tx := tx, inputIndex := idx, cfg := cfg, error := none } := by
       apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + 0)))))) (by decide)
       apply rt_smallInt shift hactIf (by omega) hop4
-      apply rt_rshift hcfg hactIf (by omega) hop5 hfN hfS (Int.ofNat_nonneg _) (by rw [fdiv_nat_eq]; exact hfD)
+      apply rt_rshift hcfg hactIf (by omega) hop5 hfN hfS (Int.natCast_nonneg _) (by rw [fdiv_nat_eq]; exact hfD)
       rw [fdiv_nat_eq]
       apply rt_swap hactIf (by omega) hop6
       apply rt_smallInt shift hactIf (by omega) hop7
@@ -1422,7 +1422,7 @@ private theorem fn84_msb32 (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : OkCfg 
       apply rt_dup hact (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c3 1 (by decide)]; rfl)
       apply rt_smallInt 1 hact (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c3 2 (by decide)]; rfl)
       apply rt_rshift hcfg hact (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c3 3 (by decide)]; rfl)
-        hfP4 (fitsNum_small 1 (by decide)) (Int.ofNat_nonneg _) (by rw [fdiv_nat_eq]; exact hfP4D)
+        hfP4 (fitsNum_small 1 (by decide)) (Int.natCast_nonneg _) (by rw [fdiv_nat_eq]; exact hfP4D)
       rw [fdiv_nat_eq]; exact runsTo_refl _
     have hIf5 := runsTo_if_enter
       { ops := m2v2FnOps_84, ip := 124, codeSep := cs,
@@ -1821,7 +1821,7 @@ private theorem fn84_leaf_dispatch (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg 
         change RunsTo _ { ops := _, ip := _, codeSep := _, stack := encodeScriptNum 0 :: _, altStack := _, controlStack := _, fnTable := _, tx := _, inputIndex := _, cfg := _, error := _ } _
         apply rt_gt hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c1 33 (by decide)]; rfl) hfDiff (fitsNum_small 0 (by decide))
         have hgtT : decide (Int.ofNat diff > Int.ofNat 0) = true := by
-          simp only [decide_eq_true_eq, Int.ofNat_eq_coe]; omega
+          simp only [decide_eq_true_eq, Int.ofNat_eq_natCast]; omega
         rw [hgtT]
         apply rt_verify hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c1 34 (by decide)]; rfl) (by decide)
         apply rt_push .op0 ByteArray.empty hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c1 35 (by decide)]; rfl) (by decide) (by decide)
@@ -1981,7 +1981,7 @@ private theorem fn84_refill_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
     have hC := hCmp buf (ByteArray.mk #[0x81] :: altOut) hbufSz
     by_cases hlt : buf.size < 32 * target
     · have hd : decide (Int.ofNat buf.size < Int.ofNat (target * 32)) = true := by
-        simp only [decide_eq_true_eq, Int.ofNat_eq_coe]; omega
+        simp only [decide_eq_true_eq, Int.ofNat_eq_natCast]; omega
       rw [hd] at hC
       have h138 := runsTo_if_enter
         { ops := m2v2FnOps_84, ip := 152, codeSep := cs,
@@ -2061,7 +2061,7 @@ private theorem fn84_refill_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
         (by dsimp only; rw [ops84_c4 7 (by decide)]; rfl) rfl rfl (by rw [h1_enc]; decide)
       exact rt_cast_cost (by decide) (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans hC h138) h139_142) h143) h144_145) h146) h147_148) h149) h150) h151) h152) h153)
     · have hd : decide (Int.ofNat buf.size < Int.ofNat (target * 32)) = false := by
-        simp only [decide_eq_false_iff_not, Int.ofNat_eq_coe]; omega
+        simp only [decide_eq_false_iff_not, Int.ofNat_eq_natCast]; omega
       rw [hd] at hC
       exact rt_cast_cost (by decide) (runsTo_trans hC (hExitGe buf (ByteArray.mk #[0x81] :: altOut)))
   | cons c cs' ih =>
@@ -2072,7 +2072,7 @@ private theorem fn84_refill_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
     by_cases hlt : buf.size < 32 * target
     · simp only [hlt, ↓reduceIte]
       have hd : decide (Int.ofNat buf.size < Int.ofNat (target * 32)) = true := by
-        simp only [decide_eq_true_eq, Int.ofNat_eq_coe]; omega
+        simp only [decide_eq_true_eq, Int.ofNat_eq_natCast]; omega
       rw [hd] at hC
       have h138 := runsTo_if_enter
         { ops := m2v2FnOps_84, ip := 152, codeSep := cs,
@@ -2093,7 +2093,7 @@ private theorem fn84_refill_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
         apply rt_smallInt 1 hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c3 35 (by decide)]; rfl)
         apply rt_gt hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c3 36 (by decide)]; rfl) (fitsNum_small c.size (by omega)) hf1
         have hgt1 : decide (Int.ofNat c.size > Int.ofNat 1) = true := by
-          simp only [decide_eq_true_eq, Int.ofNat_eq_coe]; omega
+          simp only [decide_eq_true_eq, Int.ofNat_eq_natCast]; omega
         rw [hgt1]; exact runsTo_refl _
       have h143 := runsTo_if_enter
         { ops := m2v2FnOps_84, ip := 157, codeSep := cs,
@@ -2166,7 +2166,7 @@ private theorem fn84_refill_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
       exact runsTo_trans hIter hrec
     · simp only [hlt, ↓reduceIte]
       have hd : decide (Int.ofNat buf.size < Int.ofNat (target * 32)) = false := by
-        simp only [decide_eq_false_iff_not, Int.ofNat_eq_coe]; omega
+        simp only [decide_eq_false_iff_not, Int.ofNat_eq_natCast]; omega
       rw [hd] at hC
       exact rt_cast_cost (by decide) (runsTo_trans hC (hExitGe buf (c :: (cs' ++ ByteArray.mk #[0x81] :: altOut))))
 
@@ -2308,13 +2308,13 @@ private theorem fn84_climb_inner_step (tx : Tx) (idx : Nat) (cfg : VmConfig) (hc
     apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + (1 + 0))))))) (by decide)
     apply rt_rot hactL (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 27 (by decide)]; rfl)
     apply rt_smallInt 1 hactL (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 28 (by decide)]; rfl)
-    apply rt_rshift hcfg hactL (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 29 (by decide)]; rfl) hfn hf1 (Int.ofNat_nonneg _)
+    apply rt_rshift hcfg hactL (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 29 (by decide)]; rfl) hfn hf1 (Int.natCast_nonneg _)
       (by rw [fdiv_nat_eq]; exact hfn2)
     rw [fdiv_nat_eq]
     apply rt_rot hactL (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 30 (by decide)]; rfl)
     apply rt_over hactL (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 31 (by decide)]; rfl)
     have hsubEq : Int.ofNat (nodeIdx / 2) - 1 = Int.ofNat (nodeIdx / 2 - 1) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     apply rt_1sub hcfg hactL (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 32 (by decide)]; rfl) hfn2 (by rw [hsubEq]; exact hfsub)
     rw [hsubEq]
     apply rt_not hcfg hactL (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 33 (by decide)]; rfl) hfsub
@@ -2456,7 +2456,7 @@ private theorem fn84_climb_d_pos (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
     apply rt_smallInt 5 hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c4 33 (by decide)]; rfl)
     apply rt_pick hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c4 34 (by decide)]; rfl) hf5 rfl
     apply rt_swap hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c4 35 (by decide)]; rfl)
-    apply rt_rshift hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c4 36 (by decide)]; rfl) hfIdx hfD (Int.ofNat_nonneg _)
+    apply rt_rshift hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c4 36 (by decide)]; rfl) hfIdx hfD (Int.natCast_nonneg _)
       (by rw [fdiv_nat_eq]; exact hfIdxD)
     rw [fdiv_nat_eq]
     apply rt_swap hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c4 37 (by decide)]; rfl)
@@ -2478,7 +2478,7 @@ private theorem fn84_climb_d_pos (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
     apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 1))))))))))))) (by decide)
     apply rt_swap hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c4 39 (by decide)]; rfl)
     have h1mul : Int.ofNat 1 * Int.ofNat (2 ^ d) = Int.ofNat (2 ^ d) := by
-      simp only [Int.ofNat_eq_coe]; omega
+      simp only [Int.ofNat_eq_natCast]; omega
     apply rt_lshift hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 0 (by decide)]; rfl) hf1 hfD (by omega)
       (by rw [h1mul]; exact hf2d)
     rw [h1mul]
@@ -2487,7 +2487,7 @@ private theorem fn84_climb_d_pos (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
     apply rt_roll hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 3 (by decide)]; rfl) hf6 rfl
     apply rt_swap hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 4 (by decide)]; rfl)
     apply rt_mod hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 5 (by decide)]; rfl) hfIdx hf2d
-      (by simp only [Int.ofNat_eq_coe]; omega) (by rw [tmod_nat_eq]; exact hfMod)
+      (by simp only [Int.ofNat_eq_natCast]; omega) (by rw [tmod_nat_eq]; exact hfMod)
     rw [tmod_nat_eq]
     apply rt_add hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c5 6 (by decide)]; rfl) hf2d hfMod
       (by rw [ofNat_add_eq]; exact hfNode)
@@ -2673,7 +2673,7 @@ private theorem fn84_merge_check (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
         apply rt_cast_cost (c1 := 1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + (1 + 0))))))))))) (by decide)
         apply rt_rot hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c6 15 (by decide)]; rfl)
         apply rt_smallInt 1 hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c6 16 (by decide)]; rfl)
-        apply rt_rshift hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c6 17 (by decide)]; rfl) hfIdx hf1 (Int.ofNat_nonneg _)
+        apply rt_rshift hcfg hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c6 17 (by decide)]; rfl) hfIdx hf1 (Int.natCast_nonneg _)
           (by rw [fdiv_nat_eq]; exact hfIdx2)
         rw [fdiv_nat_eq]
         apply rt_smallInt 3 hactIf (by rw [m2v2FnOps_84_size]; omega) (by rw [ops84_c6 18 (by decide)]; rfl)
@@ -2698,7 +2698,7 @@ private theorem fn84_merge_check (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
       exact rt_cast_cost (by decide) (runsTo_trans (runsTo_trans (runsTo_trans (runsTo_trans h227_231 h232) h233_240) h241_251) h252)
   · simp only [hm, ↓reduceIte]
     have hd : decide (Int.ofNat lvl1 = Int.ofNat topPendLvl) = false := by
-      simp only [decide_eq_false_iff_not, Int.ofNat_eq_coe]; omega
+      simp only [decide_eq_false_iff_not, Int.ofNat_eq_natCast]; omega
     rw [hd] at h227_231
     have h232 := runsTo_if_enter
       { ops := m2v2FnOps_84, ip := 246, codeSep := cs,
@@ -3001,12 +3001,12 @@ private theorem fn84_climb_outer_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hc
         have hminEq : (if Int.ofNat target < Int.ofNat topPendLvl then Int.ofNat target else Int.ofNat topPendLvl) = Int.ofNat stop := by
           dsimp only [stop]
           by_cases hcmp : target < topPendLvl
-          · have h1 : Int.ofNat target < Int.ofNat topPendLvl := by simp only [Int.ofNat_eq_coe]; omega
+          · have h1 : Int.ofNat target < Int.ofNat topPendLvl := by simp only [Int.ofNat_eq_natCast]; omega
             simp only [h1, ↓reduceIte]; congr 1; omega
-          · have h1 : ¬ Int.ofNat target < Int.ofNat topPendLvl := by simp only [Int.ofNat_eq_coe]; omega
+          · have h1 : ¬ Int.ofNat target < Int.ofNat topPendLvl := by simp only [Int.ofNat_eq_natCast]; omega
             simp only [h1, ↓reduceIte]; congr 1; omega
         have hsubEq : Int.ofNat stop - Int.ofNat lvl = Int.ofNat d := by
-          dsimp only [d]; simp only [Int.ofNat_eq_coe]; omega
+          dsimp only [d]; simp only [Int.ofNat_eq_natCast]; omega
         have hfStop := fitsNum_small stop (by dsimp [stop]; omega)
         have hfL := fitsNum_small lvl (by omega)
         have hfD := fitsNum_small d (by dsimp [d, stop]; omega)
@@ -3181,7 +3181,7 @@ private theorem fn84_climb_outer_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hc
             exact rt_cast_cost (by decide) (runsTo_trans h253_257 h258)
           · simp only [hdone, ↓reduceIte]
             have hd : decide (Int.ofNat target = Int.ofNat lvlN) = false := by
-              simp only [decide_eq_false_iff_not, Int.ofNat_eq_coe]; omega
+              simp only [decide_eq_false_iff_not, Int.ofNat_eq_natCast]; omega
             rw [hd] at h253_257
             have h258 := runsTo_until_continue
               { ops := m2v2FnOps_84, ip := 272, codeSep := cs,
@@ -3198,7 +3198,7 @@ private theorem fn84_climb_outer_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hc
         rw [htopEq] at hMerge
         change (if stop = topPendLvl then _ else _) = some _ at hres
         by_cases hm : stop = topPendLvl
-        · rw [if_pos hm] at hMerge hres
+        · rw [ite_eq_left hm] at hMerge hres
           cases pend with
           | nil => cases hres
           | cons pe pend' =>
@@ -3234,7 +3234,7 @@ private theorem fn84_climb_outer_loop (tx : Tx) (idx : Nat) (cfg : VmConfig) (hc
                   curR sibsR pendR cR hltNext (sha256_size _) (by omega)
                   (fun q hq => hpend q (List.Mem.tail _ hq)) hrec
                 exact ⟨idxF, runsTo_trans hStep hIH⟩
-        · rw [if_neg hm] at hMerge hres
+        · rw [ite_eq_right hm] at hMerge hres
           have hstopTarget : stop = target := by dsimp [stop] at hm ⊢; omega
           change (match merkleClimbTo target height f cur1 sibs1 idx1 stop pend with | none => none | some (curF, sibsF, pendF, cRest) => some (curF, sibsF, pendF, (if d = 0 then 96 else 74 + 22 * d) + cRest)) = some (curF, sibsF, pendF, cClimb) at hres
           cases hrec : merkleClimbTo target height f cur1 sibs1 idx1 stop pend with
@@ -3328,7 +3328,7 @@ private theorem fn84_climb_guard (tx : Tx) (idx : Nat) (cfg : VmConfig) (hcfg : 
     exact ⟨leafIdx, rt_cast_cost (by decide) (runsTo_trans (runsTo_trans (runsTo_trans h154_160 h161) hSkip) h259)⟩
   · simp only [ht0, ↓reduceIte]
     have hd : decide (Int.ofNat target > Int.ofNat 0) = true := by
-      simp only [decide_eq_true_eq, Int.ofNat_eq_coe]; omega
+      simp only [decide_eq_true_eq, Int.ofNat_eq_natCast]; omega
     rw [hd] at h154_160
     have h161 := runsTo_if_enter
       { ops := m2v2FnOps_84, ip := 175, codeSep := cs,
@@ -4196,7 +4196,7 @@ private theorem m2v2_decode_neg1_le1 {cfg : VmConfig} (hcfg : OkCfg cfg) {bs : B
       · have hmag := m2v2_isMinimalBytes_ge2_mag bs.data.toList hm hge2
         unfold decodeScriptNumBytes at hdec
         cases hneg : (splitSign bs.data.toList).1 <;> simp [hneg] at hdec <;> omega
-      · have hsz : bs.size = bs.data.toList.length := by simp [ByteArray.size]
+      · have hsz : bs.size = bs.data.toList.length := rfl
         omega
 
 /-- **Forward `FnSpec` Certification of `m2v2FnOps_84` (`MERKLE_PRUNED_N`, `318 ops`, `id = 0x31`):** -/

@@ -287,7 +287,7 @@ theorem b2_packedBound_16p2_sub {w : Int} (hw : PackedBound (15 * (1 * 1) * PNat
     have h1 : Int.ofNat (16 * PNat ^ 2 - a) = (P - Int.ofNat a % P) + (16 * P - 1 - Int.ofNat a / P) * P := by
       have : (16 * PNat ^ 2 - a) + a = 16 * PNat ^ 2 := Nat.sub_add_cancel (by omega)
       have hi : Int.ofNat (16 * PNat ^ 2 - a) + Int.ofNat a = Int.ofNat (16 * PNat ^ 2) := congrArg Int.ofNat this
-      have hdm := Int.ediv_add_emod (Int.ofNat a) P
+      have hdm := Int.mul_ediv_add_emod (Int.ofNat a) P
       rw [h16P] at hi
       have hmul : (16 * P - 1 - Int.ofNat a / P) * P = 16 * P * P - P - P * (Int.ofNat a / P) := by
         simp only [Int.sub_mul, Int.one_mul, Int.mul_comm (Int.ofNat a / P) P]
@@ -300,7 +300,7 @@ theorem b2_ef3_add_neg (a b : EF3) : EF3.add a (ef3Neg b) = EF3.sub a b := by
   have h : ∀ x y : Int, (x + (P - y % P) % P) % P = (x - y + P) % P := fun x y => by
     rw [Int.add_emod, Int.emod_emod, ← Int.add_emod]
     have h1 : x + (P - y % P) = (x - y + P) + (y / P) * P := by
-      have hdm := Int.ediv_add_emod y P
+      have hdm := Int.mul_ediv_add_emod y P
       rw [Int.mul_comm] at hdm; omega
     rw [h1, Int.add_mul_emod_self_right]
   exact ⟨h _ _, h _ _, h _ _⟩
@@ -611,7 +611,7 @@ theorem cert_m2v2_b2Fn48_DROP26 :
     | succ m ih =>
       intro ip p hip hp
       cases p with
-      | nil => simp at hp; omega
+      | nil => simp at hp
       | cons a p1 =>
         cases p1 with
         | nil => simp at hp; omega
